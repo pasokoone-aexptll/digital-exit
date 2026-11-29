@@ -625,7 +625,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.consent.age_private` | 年齢情報は他の利用者には表示しません。 |
 | `txt.consent.meetup_notice` | 成人を含む他の利用者と現地で合流できるサービスです。 |
 | `txt.consent.read_terms` / `read_privacy` | 利用規約を読む / プライバシーポリシーを読む |
-| `txt.consent.agree_label` | 利用規約に同意し、プライバシーポリシーを確認しました |
+| `txt.consent.agree_label` | 利用規約と、プライバシーポリシー（外国にある事業者への情報の提供を含む）に同意します |
 | `txt.consent.next` | 同意して次へ |
 | `txt.consent.decline_unregistered` | 同意せずにやめる |
 | `txt.consent.decline_member` | 同意せず退会 |
