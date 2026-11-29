@@ -75,8 +75,8 @@
     },
 
     "seed": {
-      // P-01 では投入するデータを持たない。
-      "enabled": false,
+      // P-04: ローカルの仮の規約だけを投入。
+      "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
       "sql_paths": ["./seed.sql"]
@@ -258,14 +258,14 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -282,6 +282,12 @@
       //   "sender_name": "Admin"
       // },
 
+      "template": {
+        "confirmation": {"subject": "電信出口の確認コード", "content_path": "./supabase/templates/code.html"},
+        "magic_link": {"subject": "電信出口の確認コード", "content_path": "./supabase/templates/code.html"},
+        "email_change": {"subject": "メールアドレスの変更", "content_path": "./supabase/templates/change.html"}
+      },
+      // 文言の正本: spec/05 txt.mail.*（件名も上記に対応）。
       // Uncomment to customize email template
       // "template": {
       //   "invite": {
@@ -347,6 +353,8 @@
     //     "uri": "pg-functions://<database>/<schema>/<hook_name>"
     //   }
     // },
+
+    "hook": {"custom_access_token": {"enabled": true, "uri": "pg-functions://postgres/private/custom_access_token"}},
 
     // Multi-factor-authentication is available to Supabase Pro plan.
     "mfa": {

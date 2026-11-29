@@ -8,7 +8,9 @@ DESTINATION="${SIMULATOR_DESTINATION:-platform=iOS Simulator,name=$SIMULATOR_NAM
 cd "$ROOT/backend"
 npx --no-install supabase start >/dev/null
 npx --no-install supabase migration up --local
+docker exec -i supabase_db_digital-exit psql -U postgres -v ON_ERROR_STOP=1 < supabase/seed.sql
 npx --no-install supabase test db
 
 cd "$ROOT"
-SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p02-test.py
+python3 scripts/p04-test.py
+SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
