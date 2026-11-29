@@ -2,3 +2,6 @@
 .build/
 node_modules/
 xcuserdata/
+web/node_modules/
+web/dist/
+web/.astro/
