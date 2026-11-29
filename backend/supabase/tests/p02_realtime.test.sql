@@ -1,0 +1,16 @@
+begin;
+select plan(10);
+select ok((select relrowsecurity from pg_class where oid = 'public.p02_members'::regclass), '検証用会員表の RLS');
+select ok((select relrowsecurity from pg_class where oid = 'realtime.messages'::regclass), 'Realtime の RLS');
+select ok(not has_table_privilege('authenticated', 'public.p02_members', 'SELECT'), '会員表はアプリに公開しない');
+select ok(not has_function_privilege('anon', 'public.p02_send(text)', 'EXECUTE'), '未ログインは送信不可');
+select ok(not has_function_privilege('authenticated', 'public.p02_send(text)', 'EXECUTE'), 'アプリは送信不可');
+select ok(has_function_privilege('service_role', 'public.p02_send(text)', 'EXECUTE'), 'テストから送信可');
+select ok((select prosecdef and proconfig @> array['search_path=""'] from pg_proc where oid = 'public.p02_send(text)'::regprocedure), '送信関数の権限と search_path');
+select ok((select prosecdef and proconfig @> array['search_path=""'] from pg_proc where oid = 'p02_private.is_member(text)'::regprocedure), '認可関数の権限と search_path');
+select throws_ok($$select public.p02_send('street:invalid')$$, 'P0001', 'p02 topic required', '検証用 topic だけ送信');
+set local role authenticated;
+select is(p02_private.is_member('p02:unknown'), false, 'JWT のない呼び出しは会員ではない');
+reset role;
+select * from finish();
+rollback;
