@@ -363,7 +363,7 @@
 
 **作る・直す（`pin_edit`）**
 
-作るときの初めの値：本文は空、表示時間のスイッチは切（24時間）、スイッチを入れたときの表示時間は15分、募集モードは切、定員のスイッチは切、定員のスイッチを入れたときの定員は 3 の 1-5、場所はなし。直すときは、今の PIN の値。
+作るときの初めの値：本文は空、表示時間のスイッチは切（24時間）、スイッチを入れたときの表示時間は 3 の 1-5、募集モードは切、定員のスイッチは切、定員のスイッチを入れたときの定員は 3 の 1-5、場所はなし。直すときは、今の PIN の値。
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
@@ -602,8 +602,6 @@
 | `txt.auth.already_registered` | このメールは登録済みです。ログインしました |
 | `txt.auth.code_wrong` | コードが違うか、期限が切れています。 |
 | `txt.auth.email_invalid` | メールアドレスの形が正しくありません。 |
-
-Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.code_wrong`。メールアドレスの形 → `txt.auth.email_invalid`。送る回数の上限 → `txt.common.rate_limited`。審査用のログインの失敗 → `txt.auth.review_failed`。そのほか → `txt.common.failed`。
 | `txt.auth.change_email` | メールアドレスを変更 |
 | `txt.auth.login` | ログイン |
 | `txt.auth.review_entry` | App Review ログイン |
@@ -613,6 +611,8 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.mail.code_body` | アプリに次の確認コードを入力してください。／（コード）／このコードを他の人に渡さないでください。 |
 | `txt.mail.change_subject` | メールアドレスの変更 |
 | `txt.mail.change_body` | 確認コード：（コード）／アプリの確認画面で入力してください。心当たりがなければ入力しないでください。 |
+
+Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.code_wrong`。メールアドレスの形 → `txt.auth.email_invalid`。送る回数の上限 → `txt.common.rate_limited`。審査用のログインの失敗 → `txt.auth.review_failed`。そのほか → `txt.common.failed`。
 
 ### 4-4. 同意・招待を受け取る・初期設定・入街・退出・利用停止
 

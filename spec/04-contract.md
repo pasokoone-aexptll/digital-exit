@@ -179,7 +179,7 @@ Auth の設定：
 
 ### `profile_save`
 - 呼べる人：初期設定。入力：`name`。出力：`profile_get` と同じ。
-- 誤り：`invalid_input`（3 の 1-1）、`name_taken`。、`content_blocked`
+- 誤り：`invalid_input`（3 の 1-1）、`name_taken`、`content_blocked`。
 
 ### `profile_avatar_set`
 - 呼べる人：初期設定。入力：`path`（`avatar_upload_path` に送った場所）。出力：`profile_get` と同じ。
@@ -294,14 +294,14 @@ Auth の設定：
 - 呼べる人：利用中。制限で止まる。
 - 入力：`body`、`duration_min`（3 の 1-5 の表示時間を分で）、`place: {lat, lon}`、`recruiting`、`capacity`（`recruiting` が true のときだけ。null は定員なし）。
 - 出力：`pin`。
-- 誤り：`posting_restricted`、`invalid_input`（範囲の外の場所を含む）、`daily_limit`、`active_limit`、`recruit_limit`。、`content_blocked`
+- 誤り：`posting_restricted`、`invalid_input`（範囲の外の場所を含む）、`daily_limit`、`active_limit`、`recruit_limit`、`content_blocked`。
 
 ### `pin_edit`（受付）
 - 呼べる人：ホスト。制限で止まる。
 - 入力：`id`、`version`、変える項目（`body`、`place`、`recruiting`、`capacity`）。編集の sheet の「保存」は、変えた項目をすべて1回で送る。
 - 出力：`pin`。
 - 全部を1つのまとまりとして処理する（全部変わるか、何も変わらない）。版は1つだけ上がる。
-- 誤り：`not_found`、`version_conflict`、`posting_restricted`、`invalid_input`、`recruit_limit`（募集モードをオンにするとき）。、`content_blocked`
+- 誤り：`not_found`、`version_conflict`、`posting_restricted`、`invalid_input`、`recruit_limit`（募集モードをオンにするとき）、`content_blocked`。
 - 効果：募集モードをオフにしたら参加をなくし、`pin_ended` を知らせる（3 の 2-6）。そうでなければ、参加者に「PIN が変わった」（3 の 1-7）。定員を下げてあふれたら、外す（3 の 1-5）。
 
 ### `pin_delete`（受付）
@@ -335,7 +335,7 @@ Auth の設定：
 ### `chat_send`（受付）
 - 呼べる人：利用中。制限で止まる。入力：`body`、`mentions: [id]`（本文の「@名前」に対応する人。重ならない）。
 - 出力：`message`。
-- 誤り：`posting_restricted`、`invalid_input`（文字数、人数が上限を超える、メンションの相手にできない人）、`rate_limited`。、`content_blocked`
+- 誤り：`posting_restricted`、`invalid_input`（文字数、人数が上限を超える、メンションの相手にできない人）、`rate_limited`、`content_blocked`。
 - 効果：メンションの知らせ（3 の 1-6）。
 
 ### `chat_levels`
@@ -538,7 +538,7 @@ Auth の設定：
 | Push の配信 | 新しいお知らせができたとき（と、1分ごとのやり直し）。Postgres から `pg_net` で Edge Function を呼ぶ（`timeout_milliseconds` は10000）。Edge Function が APNs に送る（HTTP/2、ES256 の署名のトークン。できるかは 08 の 0-1b で確かめる） | 3 の 2-11。APNs に送る。失敗は1分・5分・30分あけて3回まで。APNs が「このトークンは使えない」と答えたら、その登録を消す |
 | 退会の後始末 | 1分ごと | 3 の 5-2 の 8〜10 |
 | 鍵の更新 | 1日ごとに確かめる | §16 |
-| 審査用の見本の作り直し | PIN と投稿は1時間ごと、気配は5分ごと | 09 §6-1 の見本のデータを作り直す（審査用の街だけ。3 の §4） |
+| 審査用の見本の作り直し | 1時間ごと（PIN と投稿。作り直し方は 3 の §4）、気配は5分ごと | 09 §6-1 の見本のデータを作り直す（審査用の街だけ。3 の §4） |
 
 - Push に使う APNs の鍵は、Supabase の秘密（Edge Functions の環境）に置く。オーナーが Apple Developer で作って渡す。
 
@@ -546,7 +546,7 @@ Auth の設定：
 
 招待を出せる会員がまだいないので、最初の1人（オーナー）だけは、次の手順で作る。
 
-0. 禁止語の最初の一覧（オーナーが用意）を入れる。
+0. 禁止語の表を作る。最初の一覧（オーナーが用意）は、ローカルでは受け取った段（P-13）で入れ、本番（P-21）にはその一覧を入れる。
 1. Claude Code が、規約の版（`policy`）の最初の行を入れる：版は、このアプリのために新しく作った規約とプライバシーポリシーのページに書いてある版と同じ文字列、URL はそのページのもの（00-tech-baseline.md）。
 2. 招待の鍵の最初の世代（1）を Vault に入れる（§16）。
 3. 本番の街（池袋）の行を作る。範囲はまだない（ステッカーを公開するまで、入街できない）。審査用の街の行も作る。審査用の街の範囲は、本番の範囲を初めて公開したときに、Claude Code が写す（3 の §4）。
