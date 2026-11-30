@@ -24,4 +24,5 @@ python3 scripts/p11-test.py
 python3 scripts/p12-test.py
 python3 scripts/p13-test.py
 python3 scripts/p13-loader-test.py
+python3 scripts/p14-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
