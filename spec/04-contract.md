@@ -329,6 +329,8 @@ Auth の設定：
 
 `{id, kind（post・arrival）, author: person, level_since（null か時刻）, body, mentions: [{person, name_at_send}], mine, created_at}`
 
+- `mentions` の `person`：見る人とブロックの関係にある人、見えない人（利用停止・審査用の分け方）は `null`（`name_at_send` だけを返す）。退会した人は `person` も `name_at_send` も `null`（3 の 5-2）（2026-12-01、オーナーが決定。P-18 の監査）。
+
 - `level_since`：書いた人が今街にいてゴーストでないときだけ、その滞在に入った時刻。アプリは、今の時刻から今のレベルを計算する（3 の 1-3）。それ以外は null（レベルを出さない）。
 
 - `arrival` は入街の行（`body` は null）。
