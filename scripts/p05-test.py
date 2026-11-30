@@ -150,5 +150,5 @@ finally:
       delete from private.members where id='{UID}';
       delete from auth.users where id='{UID}';
     """)
-check(sql("select count(*) from private.command_handlers() where execute_function is not null or result_function is not null;") == '0', '試験用処理の登録を撤去')
+check(sql("select pg_get_functiondef('private.command_handlers()'::regprocedure);") == original, '試験用処理の登録を撤去')
 print(f'P-05 HTTP: {COUNT}/{COUNT} 成功')
