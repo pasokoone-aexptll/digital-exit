@@ -107,6 +107,7 @@
 - 受付の種類（`kind`）：`invite_create`、`chat_send`、`pin_create`、`pin_edit`、`pin_delete`、`pin_attend`、`sticker_create`。
 - `command_execute` の同じ `id`・同じ `body` の再送は、覚えた結果を返す（期限を過ぎていても）。`body` が違えば `body_mismatch`。種類の処理が誤りを出したら、受付は完了にしない。
 - `body` が同じかは、`body` を jsonb にして文字列にしたものの SHA-256 で比べる。
+- `command_status` の値（2026-11-30、オーナーが決定）：`result` は完了していなければ `null`。`expired` は、完了・取り消しにかかわらず、今が受付の期限を過ぎたかだけで決める（取り消したあと期限を過ぎれば、`expired` と `canceled` がどちらも `true`）。
 
 ---
 
