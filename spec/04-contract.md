@@ -411,7 +411,7 @@ Auth の設定：
 ## 10. 退会
 
 ### `withdraw_prepare`
-- 呼べる人：ログイン（同意待ち・利用停止でも）。入力：なし。出力：`{ticket, expires_at}`（10分）。
+- 呼べる人：ログイン（同意待ち・利用停止でも）。入力：なし。出力：`{ticket, expires_at}`（10分）。もう一度呼ぶと、前の `ticket` は使えなくなり、新しいものになる（2026-11-30、Claude Code が P-16 で足した）。
 
 ### `withdraw_confirm`
 - 呼べる人：同じ人。入力：`ticket`。出力：`{withdrawn: true}`。
@@ -439,6 +439,7 @@ Auth の設定：
 - 呼べる人：`register` は利用中、`remove` はログイン（ログアウトの前に、どの状態でも消せるように）。入力：`action`（`register`・`remove`）、`register` のとき `environment`（`development`・`production`）と `token`（16進の文字列）。
 - 出力：`{registered}`。
 - 1人が持てる登録は、セッションごとに1つ。ログアウト・退会・利用停止で消える。
+- `remove` に `environment`・`token` を付けたら `invalid_input`（消すのは、呼んだセッションの登録）（2026-11-30、Claude Code が P-16 で足した）。
 
 ---
 
