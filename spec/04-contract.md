@@ -389,12 +389,13 @@ Auth の設定：
 - 誤り：`not_found`、`invalid_input`（使われた招待）。
 
 ### `block_list`
-- 呼べる人：利用中。入力：なし。出力：`{people: [person]}`（自分がブロックした人）。
+- 呼べる人：利用中。入力：なし。出力：`{people: [person]}`（自分がブロックした人。利用停止の人も、解除できるように出す（2026-11-30、Claude Code が P-14 で足した））。
 
 ### `block_set`
 - 呼べる人：利用中。入力：`id`（相手）、`blocked`（真偽）。出力：`{blocked}`。同じ状態の再送もそのまま。
 - 誤り：`not_found`、`invalid_input`（自分）。
 - 効果：3 の 2-6（参加を外す）。
+- 相手にブロックされていても、自分からブロックできる。利用停止の人を新しくブロックすると `not_found`、前からのブロックの解除はできる（2026-11-30、Claude Code が P-14 で足した）。
 
 ### `report_create`
 - 呼べる人：利用中。
@@ -403,6 +404,7 @@ Auth の設定：
 - 画像の通報は、送られた版（見ていた版）を証拠にする。その版がもう残っていなければ `not_found`。証拠の版は、通報が消えるまで消さない（3 の 2-9）。
 - 入街の行（`kind: arrival`）は通報できない（`invalid_input`）。自分の投稿・PIN・画像も通報できない（`invalid_input`）。見えないもの（ブロックの関係・審査用の分け方・消えた）は `not_found`（2026-11-30、Claude Code が P-14 の前に足した）。
 - 誤り：`not_found`、`invalid_input`、`rate_limited`。
+- 同じものの再送（同じ `id` を返すもの）は、回数の上限に数えない。再送のときも、見えなければ `not_found`。投稿・PIN の通報に `version` を付けたら `invalid_input`（2026-11-30、Claude Code が P-14 で足した）。
 
 ---
 
