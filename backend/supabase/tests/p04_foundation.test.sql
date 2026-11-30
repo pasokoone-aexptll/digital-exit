@@ -71,6 +71,8 @@ declare op record; value jsonb; begin
   return next throws_ok(format('select public.street_api(''consent_accept'',%L)',value),'PT422','invalid_input','必須キー');
  end loop;
 end $$;
+-- 入力検証は利用中の会員で行い、会員の門で先に拒否されないようにする。
+update private.profiles set name='test' where id=auth.uid();
 select * from pg_temp.check_input();
 select throws_ok(format('select public.street_api(''time'',%L)',jsonb_build_object('x',repeat('a',(private.constants()->>'payload_bytes')::int))),'PT422','invalid_input','§1-8 バイト上限');
 create function pg_temp.check_size_boundary() returns setof text language plpgsql as $$
