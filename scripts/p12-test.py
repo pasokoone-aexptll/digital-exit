@@ -136,17 +136,24 @@ try:
     notices=rpc('notification_list',person=1)['items']
     check(notices[0]['kind']=='pin_deleted' and all(n['pin_body'] is None for n in notices),'削除後は全通知の本文がnull')
     # 同じ了解を並行して送る。本人以外には変更させない。
-    check(rpc('notification_ack',{'id':nid},1)['acked'] is True,'他人のIDは中身を漏らさず成功')
+    rpc('notification_ack',{'id':nid},1,status=404,word='not_found')
+    check(sql(f"select count(*) from private.push_pending() where notification_id='{nid}';")=='1','他人の了解でPush候補は変わらない')
     check(sql(f"select acknowledged_at is null from private.notifications where id='{nid}';")=='t','他人の了解は行を変更しない')
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         answers=list(pool.map(lambda _:raw('notification_ack',{'id':nid}),range(2)))
     check(all(status==200 and data['acked'] for status,data in answers),'並行した了解は両方成功')
     check(all(n['id']!=nid for n in rpc('notification_list')['items']),'了解済みが一覧にない')
     check(sql(f"select count(*) from private.push_pending() where notification_id='{nid}';")=='0','了解済みが送信候補にない')
+    check(rpc('notification_ack',{'id':nid})['acked'] is True,'本人の了解済みIDは再送成功')
+    rpc('notification_ack',{'id':nid},1,status=404,word='not_found')
+    sql(f"delete from private.notifications where id='{nid}';")
+    check(rpc('notification_ack',{'id':nid})['acked'] is True,'本人の物理削除済みIDは再送成功')
     check(rpc('notification_ack',{'id':str(uuid.uuid4())})['acked'] is True,'不存在の了解も成功')
     sql(f"update private.notifications set created_at=now()-make_interval(days=>(private.constants()->>'notification_days')::int) where recipient_id='{PEOPLE[1]}';")
     check(rpc('notification_list',person=1)['items']==[],'期限ちょうどを過ぎた通知は清掃前でも消える')
     check(sql(f"select count(*) from private.push_pending() o join private.notifications n on n.id=o.notification_id where n.recipient_id='{PEOPLE[1]}';")=='0','期限切れはPush候補から消える')
+    rpc('notification_ack',{'id':changed_id},status=404,word='not_found')
+    check(rpc('notification_ack',{'id':changed_id},1)['acked'] is True,'本人の期限切れIDも了解成功')
     check(rpc('notification_list',person=3)['items']==[],'審査側へ通知が漏れない')
     for bad in ({},{'id':None},{'id':4},{'id':'bad'},{'id':nid,'extra':True}):
         rpc('notification_ack',bad,status=422,word='invalid_input')

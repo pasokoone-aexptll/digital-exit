@@ -43,8 +43,9 @@ update private.notifications set created_at=now()-interval '1 hour' where id=pg_
 select is(pg_temp.items()->-1->>'id',pg_temp.ref('pin_joined')::text,'新しい順');
 select pg_temp.login(2);
 select is(pg_temp.items(),'[]'::jsonb,'他人の一覧は見えない');
-select is(pg_temp.ack('pin_joined'),'{"acked":true}'::jsonb,'他人のIDも存在を漏らさない応答');
+select throws_ok($$select pg_temp.ack('pin_joined')$$,'PT404','not_found','§1-7 他人の既存IDは拒否');
 select ok((select acknowledged_at is null from private.notifications where id=pg_temp.ref('pin_joined')),'他人の了解は変更しない');
+select ok(exists(select 1 from private.push_pending() where notification_id=pg_temp.ref('pin_joined')),'他人の了解でPush候補は変わらない');
 select pg_temp.login(8);
 select is(pg_temp.items(),'[]'::jsonb,'審査の人にも他人の通知なし');
 select pg_temp.login();
@@ -71,6 +72,11 @@ select ok(not exists(select 1 from private.push_pending() where notification_id=
 select is((select state from private.push_outbox where notification_id=pg_temp.ref('pin_joined')),'cancelled','了解で未送信を中止');
 select ok((select finished_at is not null from private.push_outbox where notification_id=pg_temp.ref('pin_joined')),'中止した時刻を保持');
 select is(pg_temp.ack('pin_joined'),'{"acked":true}'::jsonb,'了解の再送');
+select pg_temp.login(2);
+select throws_ok($$select pg_temp.ack('pin_joined')$$,'PT404','not_found','他人の了解済み行も拒否');
+select pg_temp.login();
+delete from private.notifications where id=pg_temp.ref('pin_joined');
+select is(pg_temp.ack('pin_joined'),'{"acked":true}'::jsonb,'本人の物理削除済みIDも再送成功');
 select is(pg_temp.api('notification_ack',jsonb_build_object('id',pg_temp.uid(999))),'{"acked":true}'::jsonb,'存在しないIDも了解成功');
 select throws_ok($$select pg_temp.api('notification_ack')$$,'PT422','invalid_input','ID必須');
 select throws_ok($$select pg_temp.api('notification_ack','{"id":"bad"}')$$,'PT422','invalid_input','UUID必須');
@@ -80,6 +86,9 @@ select ok(not private.notification_active(n,n.created_at+make_interval(days=>pg_
 update private.notifications set created_at=now()-make_interval(days=>pg_temp.c('notification_days')) where id=pg_temp.ref('mention');
 select ok(pg_temp.item('mention') is null,'清掃なしでも期限で一覧から消える');
 select ok(not exists(select 1 from private.push_pending() where notification_id=pg_temp.ref('mention')),'§7-6 清掃なしで期限切れPushを除く');
+select pg_temp.login(2);
+select throws_ok($$select pg_temp.ack('mention')$$,'PT404','not_found','他人の期限切れ行も拒否');
+select pg_temp.login();
 select is(pg_temp.ack('mention'),'{"acked":true}'::jsonb,'期限切れの了解');
 insert into r values('replacement',private.notification_create(pg_temp.uid(1),'pin_changed',pg_temp.uid(101)));
 select ok(pg_temp.ref('replacement')<>pg_temp.ref('pin_changed'),'置換は新ID');
