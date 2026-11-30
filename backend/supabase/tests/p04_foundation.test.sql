@@ -123,7 +123,9 @@ declare t record; role_name text; action text; f record; begin
  return next ok(not exists(select 1 from pg_policies where schemaname='private' and roles && array['anon','authenticated','public']::name[]),'アプリ用 policy なし');
  for f in select p.oid,p.proname,p.prosecdef,p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' or (n.nspname='public' and p.proname='street_api') loop
   return next ok(f.prosecdef and 'search_path=""'=any(f.proconfig),f.proname||' definer / search_path');
-  if f.proname <> 'street_api' then
+  if f.proname in ('image_writable','image_readable') then
+   return next ok(has_function_privilege('authenticated',f.oid,'EXECUTE') and not has_schema_privilege('authenticated','private','USAGE') and not has_function_privilege('anon',f.oid,'EXECUTE'),f.proname||' Storage policy だけで利用');
+  elsif f.proname <> 'street_api' then
    return next ok(not has_function_privilege('authenticated',f.oid,'EXECUTE') and not has_function_privilege('anon',f.oid,'EXECUTE'),f.proname||' 内部関数');
   end if;
  end loop;
