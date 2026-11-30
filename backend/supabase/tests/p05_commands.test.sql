@@ -51,7 +51,7 @@ select ok(bool_and(abs(extract(epoch from ((payload->>'accept_until')::timestamp
 create function pg_temp.payload(label text, body jsonb default '{}'::jsonb) returns jsonb language sql as $$
  select jsonb_build_object('id',payload->'id','body',body) from receipts where label=$1;
 $$;
-select throws_ok(format('select public.street_api(''command_execute'',%L)',pg_temp.payload(label)),'PT503','request_failed','未登録の処理 '||label) from receipts where label not in ('invite_create','sticker_create');
+select throws_ok(format('select public.street_api(''command_execute'',%L)',pg_temp.payload(label)),'PT503','request_failed','未登録の処理 '||label) from receipts where label in (select kind from private.command_handlers() where execute_function is null);
 select ok((select bool_and(completed_at is null and result is null and body_hash is null) from private.commands),'未登録は未完了');
 select is(public.street_api('command_status',pg_temp.payload('pin_create')-'body')-'server_time','{"completed":false,"result":null,"expired":false,"canceled":false}'::jsonb,'未完了 status');
 select pg_temp.login('05000000-0000-0000-0000-000000000002');

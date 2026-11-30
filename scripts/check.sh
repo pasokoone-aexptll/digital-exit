@@ -19,4 +19,5 @@ python3 scripts/p07-test.py
 python3 scripts/p08-test.py
 python3 scripts/p09-test.py
 python3 scripts/p10-test.py
+python3 scripts/p11-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
