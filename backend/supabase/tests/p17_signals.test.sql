@@ -63,7 +63,7 @@ select pg_temp.expect_signal($a$delete from private.blocks where blocker_id=pg_t
 select ok(exists(select 1 from sent where topic='user:'||pg_temp.uid(2) and what='visibility'),'ブロック解除相手にも送る');
 select pg_temp.expect_signal($a$update private.members set suspended_at=now() where id=pg_temp.uid(1)$a$,'user:'||pg_temp.uid(1),'account','利用停止');
 select ok(not private.signal_authorized('street:'||pg_temp.street()),'利用停止の街は拒否');
-select ok(private.signal_authorized('user:'||pg_temp.uid(1)),'利用停止でも本人の状態変更を受信');
+select ok(not private.signal_authorized('user:'||pg_temp.uid(1)),'利用停止後の本人チャンネルへの新規接続は拒否');
 select pg_temp.expect_signal($a$update private.members set suspended_at=null where id=pg_temp.uid(1)$a$,'user:'||pg_temp.uid(1),'account','利用停止解除');
 select pg_temp.expect_signal($a$insert into private.restrictions values(pg_temp.uid(1),now()+interval '1 hour')$a$,'user:'||pg_temp.uid(1),'account','投稿制限');
 select pg_temp.expect_signal($a$delete from private.restrictions where id=pg_temp.uid(1)$a$,'user:'||pg_temp.uid(1),'account','投稿制限解除');

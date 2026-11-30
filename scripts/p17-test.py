@@ -142,6 +142,14 @@ try:
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(cases)) as pool:
         for client,ok,label in pool.map(try_join,cases):
             check(ok,label+' private join');client.close();SOCKETS.remove(client)
+    # P-18: JWT の期限内でも、新しい接続は現在のセッションと会員状態で判定。
+    for change in ["delete from auth.sessions where id='{uid}'",
+                   "update private.members set withdrawn_at=now() where id='{uid}'",
+                   "update private.members set suspended_at=now() where id='{uid}'"]:
+        sql(change.format(uid=PEOPLE[1]))
+        for topic in ['street:'+STREET,'user:'+PEOPLE[1]]:
+            denied=WS(TOKENS[1]);check(not denied.join(topic),'P-18: 失効・退会・停止の新規接続拒否');denied.close();SOCKETS.remove(denied)
+        sql(f"insert into auth.sessions(id,user_id) values('{PEOPLE[1]}','{PEOPLE[1]}') on conflict do nothing; update private.members set withdrawn_at=null,suspended_at=null where id='{PEOPLE[1]}';")
     anon=WS(STATUS['ANON_KEY']);check(not anon.join('street:'+STREET),'未ログイン private join 拒否');anon.close();SOCKETS.remove(anon)
     # 以前の試験・初期設定の合図を接続前に消費し、実操作の合図だけを受信する。
     sql('select private.signal_flush();')

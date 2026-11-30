@@ -63,12 +63,12 @@ export async function handler(request: Request): Promise<Response> {
         });
       }
     } else if (task === 'cleanup') {
-      for (const image of await sql`select * from private.cleanup_images() where not exists(select 1 from private.withdrawals w where split_part(path,'/',1)=w.person_id::text)`) {
+      for (const image of await sql`select * from private.cleanup_images() ci where not exists(select 1 from private.withdrawals w where (split_part(path,'/',1)=w.person_id::text or exists(select 1 from private.street_icons i where bucket='street-icons' and i.path=ci.path and i.owner_id=w.person_id)))`) {
         await sql.begin(async tx => {
           // Storage の書き込みは既存 image_writable が同じ Auth 行をロックする。
-          await tx`select id from auth.users where id::text=split_part(${image.path},'/',1) for update`;
+          await tx`select id from auth.users where id::text=split_part(${image.path},'/',1) or id in(select owner_id from private.street_icons where ${image.bucket}='street-icons' and path=${image.path}) for update`;
           // 通報の証拠取得・画像公開との競争も直列化して、候補を再検査する。
-          await tx`select id from private.profiles where id::text=split_part(${image.path},'/',1) for update`;
+          await tx`select id from private.profiles where id::text=split_part(${image.path},'/',1) or id in(select owner_id from private.street_icons where ${image.bucket}='street-icons' and path=${image.path}) for update`;
           await tx`select id from private.street_icons where path=${image.path} for update`;
           const eligible = await tx`select 1 from private.cleanup_images() where bucket=${image.bucket} and path=${image.path}`;
           if (!eligible.length) return;
@@ -85,7 +85,7 @@ export async function handler(request: Request): Promise<Response> {
           const [due] = await sql`select * from private.withdrawals where person_id=${w.person_id} and next_attempt_at<=clock_timestamp()`;
           if (!due) continue;
           if (due.stage === 'data') {
-            const images = await sql`select bucket_id,name from storage.objects where bucket_id in ('avatars','street-icons') and (split_part(name,'/',1)=${w.person_id} or owner_id=${w.person_id})`;
+            const images = await sql`select bucket_id,name from storage.objects where bucket_id in ('avatars','street-icons') and (split_part(name,'/',1)=${w.person_id} or owner_id=${w.person_id} or (bucket_id='street-icons' and name in(select path from private.street_icons where owner_id=${w.person_id})))`;
             for (const image of images) await remove(image.bucket_id, image.name);
             await sql`select private.withdraw_data(${w.person_id})`;
           }
