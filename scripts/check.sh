@@ -14,4 +14,5 @@ npx --no-install supabase test db
 cd "$ROOT"
 python3 scripts/p04-test.py
 python3 scripts/p05-test.py
+python3 scripts/p06-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
