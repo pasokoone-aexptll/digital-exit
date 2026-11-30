@@ -260,6 +260,7 @@ Auth の設定：
 - 入力：`ghost`（真偽）、`request_id`（UUID）、`mode_version`。通常に戻すときで滞在があるときは、`visit_observe` と同じ観測の一式（`inside` で `point` あり）も付ける。
 - 出力：`{visit, ghost_preference, mode_version}`。同じ `request_id` の再送は、同じ答え。
 - 誤り：`version_conflict`、`wrong_writer`、`inactive_visit`、`stale_observation`、観測の誤り。
+- 通常に戻すときに付けた観測の `seq` が、前に受け付けた番号以下なら `stale_observation` で、何も変えない。同じ `request_id` で同じ答えを返すのは、成功した答えだけ（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）。
 - 効果：3 の 2-4。
 
 ---
@@ -297,7 +298,8 @@ Auth の設定：
 - 呼べる人：利用中。制限で止まる。
 - 入力：`body`、`duration_min`（3 の 1-5 の表示時間を分で）、`place: {lat, lon}`、`recruiting`、`capacity`（`recruiting` が true のときだけ。null は定員なし）。
 - 出力：`pin`。
-- 誤り：`posting_restricted`、`invalid_input`（範囲の外の場所を含む）、`daily_limit`、`active_limit`、`recruit_limit`、`content_blocked`。
+- 誤り：`posting_restricted`、`invalid_input`（範囲の外の場所を含む。範囲が公開されていない街も）、`daily_limit`、`active_limit`、`recruit_limit`、`content_blocked`。
+- 定員（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）：`recruiting` が true で `capacity` を省いたら定員なし。`recruiting` が false で `capacity` を付けたら `invalid_input`。`pin_edit` で `capacity` を省いたら今の値のまま。募集モードをオフにしたら定員は null。
 
 ### `pin_edit`（受付）
 - 呼べる人：ホスト。制限で止まる。
@@ -308,7 +310,7 @@ Auth の設定：
 - 効果：募集モードをオフにしたら参加をなくし、`pin_ended` を知らせる（3 の 2-6）。そうでなければ、参加者に「PIN が変わった」（3 の 1-7）。定員を下げてあふれたら、外す（3 の 1-5）。
 
 ### `pin_delete`（受付）
-- 呼べる人：ホスト（制限中も消せる）。入力：`id`。出力：`{deleted: true}`。もう消えていても同じ。
+- 呼べる人：ホスト（制限中も消せる）。入力：`id`。出力：`{deleted: true}`。もう消えていても同じ。時間切れの自分の PIN も消せる。持ち主を確かめられない ID は `not_found`（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）。
 - 効果：参加者に「PIN が消された」。
 
 ### `pin_attend`（受付）
@@ -364,7 +366,7 @@ Auth の設定：
 - 一覧にあるものだけ（3 の 2-10）。
 
 ### `notification_ack`
-- 呼べる人：受け取った本人。入力：`id`。出力：`{acked: true}`（もう消えていても）。
+- 呼べる人：受け取った本人。入力：`id`。出力：`{acked: true}`（もう消えていても。行がもうない ID も）。ほかの人の、今あるお知らせは `not_found`（7 の §1-7）（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）。
 
 ---
 
@@ -379,6 +381,7 @@ Auth の設定：
 - 新しく出す：数（3 の 1-2）に入る。使える招待がほかにあっても出せる。
 - 再発行：本人の、使われていない・消されていない招待だけ（使える・期限切れのどちらでも）。中身を新しくし、期限を今から7日。数に入れない（3 の 2-7）。ほかは `not_found`。
 - 誤り：`invite_limit`、`invite_paused`。
+- 受付から同じ結果を返すとき（3 の 2-12）：使える・期限切れの招待は `{id, code, expires_at}`（今の `code`）。使われた・消された招待は `{id, state: "used"}`・`{id, state: "revoked"}`（`code` と `expires_at` は入れない）。招待の行がなければ `{id, deleted: true}`（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）。
 
 ### `invite_revoke`
 - 呼べる人：出した本人。入力：`id`。出力：`{revoked: true}`。
@@ -471,7 +474,7 @@ Auth の設定：
 | `op_filter_words` | なし | `{words: [文字列]}` |
 | `op_filter_words_set` | `add`（文字列の並び）、`remove`（文字列の並び）、`reason` | `{words}` |
 | `op_policy_raise` | `version`（これまでに使ったどの版とも違う1〜100文字。使ったことのある版は `invalid_input`）、`reason` | `{version}`（3 の 2-1） |
-| `op_stickers` | なし | `{stickers: [{id, sticker_id, name, place, state, updated_at}], area_version}` |
+| `op_stickers` | なし | `{stickers: [{id, sticker_id, name, place, state, updated_at}], area_version}`。`state` は `registered`（登録）・`verified_locked`（照合済み）・`installed`（設置済み）・`published`（公開中）・`suspended`（停止）・`replaced`（交換済み）（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた） |
 | `sticker_create`（受付） | `name`（3 の 1-8）、`place: {lat, lon}`、`reason` | `{id, sticker_id}`（ID はサーバーが作る） |
 | `op_sticker_step` | `id`、`step`（`verified_locked`・`installed`）、`reason` | 1行（3 の 2-8 の順でなければ `invalid_input`。もうその段まで進んでいれば、同じ1行を返す（再送）） |
 | `op_sticker_move` | `id`、`place`、`reason` | 1行（場所を変える。範囲は作り直して公開するまで変わらない） |
