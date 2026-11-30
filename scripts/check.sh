@@ -8,6 +8,15 @@ DESTINATION="${SIMULATOR_DESTINATION:-platform=iOS Simulator,name=$SIMULATOR_NAM
 cd "$ROOT/backend"
 npx --no-install supabase start >/dev/null
 npx --no-install supabase migration up --local
+# 試験では時刻をずらして関数を直接呼ぶ。Cron の並行実行を止め、終了時に戻す。
+P16_ACTIVE_JOBS="$(docker exec supabase_db_digital-exit psql -U postgres -At -c "select string_agg(jobid::text,',') from cron.job where jobname like 'p16-%' and active")"
+restore_p16_cron() {
+  if [[ -n "$P16_ACTIVE_JOBS" ]]; then
+    docker exec supabase_db_digital-exit psql -U postgres -At -c "select cron.alter_job(jobid,active:=true) from cron.job where jobid in ($P16_ACTIVE_JOBS)" >/dev/null
+  fi
+}
+trap restore_p16_cron EXIT
+docker exec supabase_db_digital-exit psql -U postgres -At -c "select cron.alter_job(jobid,active:=false) from cron.job where jobname like 'p16-%'" >/dev/null
 docker exec -i supabase_db_digital-exit psql -U postgres -v ON_ERROR_STOP=1 < supabase/seed.sql
 python3 "$ROOT/scripts/load-filter-words.py"
 npx --no-install supabase test db
@@ -26,4 +35,6 @@ python3 scripts/p13-test.py
 python3 scripts/p13-loader-test.py
 python3 scripts/p14-test.py
 python3 scripts/p15-test.py
+deno check backend/supabase/functions/maintenance/index.ts
+python3 scripts/p16-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
