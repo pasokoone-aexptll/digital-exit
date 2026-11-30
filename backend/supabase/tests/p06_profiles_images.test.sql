@@ -1,4 +1,6 @@
 begin;
+-- ローカルの一覧に依存せず、テスト終了時に元に戻す。
+delete from private.filter_words;
 select no_plan();
 insert into auth.users(id) select ('06000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid from generate_series(1,4) n;
 insert into auth.sessions(id,user_id) select id,id from auth.users where id::text like '06000000%';

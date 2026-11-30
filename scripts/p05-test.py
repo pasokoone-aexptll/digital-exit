@@ -96,7 +96,6 @@ try:
     receipt = expect('command_prepare', {'kind': 'pin_create'})
     payload = {'id': receipt['id'], 'body': {}}
     unregistered = expect('command_prepare', {'kind': 'chat_send'})
-    expect('command_execute', {'id': unregistered['id'], 'body': {}}, 503, 'request_failed')
     # 並行する実行が同じ結果に収束することを実 HTTP 接続で確認する。
     sql("""
       create table private.p05_effects(id uuid primary key default gen_random_uuid());
@@ -117,6 +116,8 @@ try:
        from unnest(array['invite_create','chat_send','pin_create','pin_edit','pin_delete','pin_attend','sticker_create']) k;
       $$;
     """)
+    # chat_send の実装有無に依存せず、試験用の未登録ハンドラーを確かめる。
+    expect('command_execute', {'id': unregistered['id'], 'body': {}}, 503, 'request_failed')
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(lambda _: rpc('command_execute', payload), range(8)))
     check(all(code == 200 for code, _ in results), '並行する execute はすべて成功')
