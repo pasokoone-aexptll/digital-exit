@@ -1,4 +1,6 @@
 begin;
+-- ローカルの一覧に依存せず、テスト終了時に元に戻す。
+delete from private.filter_words;
 select no_plan();
 create function pg_temp.invite_payload() returns jsonb language sql as $$
  select jsonb_build_object('code',repeat('A',(private.constants()->>'invite_length')::int));
@@ -92,7 +94,7 @@ select * from pg_temp.check_size_boundary();
 select throws_ok($$select public.street_api('unknown','{}')$$,'PT422','invalid_input','未実装の操作');
 
 -- 禁止語はテストのトランザクションだけに置く。
-select is(private.content_blocked('Example'),false,'初めの禁止語一覧は空');
+select is(private.content_blocked('Example'),false,'テスト用の空一覧では通る');
 insert into private.filter_words(word) values ('Ａb c'),('かたかな');
 select ok(private.content_blocked('prefix A-Ｂ　Ｃ suffix'),'NFKC・大小・空白・記号・部分一致');
 select ok(private.content_blocked('ab★c'),'Unicode 記号');
