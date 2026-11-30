@@ -192,6 +192,7 @@ Auth の設定：
 - 呼べる人：利用中。入力：`id`（ほかの人）。
 - 出力：`{person, blocked_by_me}`。今街にいるか、PIN は返さない（2. 要件 8-3）。
 - 誤り：`not_found`（退会・利用停止・相手にブロックされている・審査用の分け方で見えない）。
+- 自分の `id` なら、自分の `person` と `blocked_by_me: false` を返す（2026-11-30、Claude Code が P-14 の前に足した）。
 
 ### `street_icon_get`
 - 呼べる人：初期設定。入力：なし（街は本人の街）。
@@ -400,7 +401,7 @@ Auth の設定：
 - 入力：`target_kind`（`message`・`pin`・`avatar`・`street_icon`）、`target_id`（投稿・PIN の ID。`avatar` はその人の ID、`street_icon` は気配の `icon_id`）、`version`（画像のとき。見ていた版）、`reason`（`spam`・`harassment`・`other`）、`description`（3 の 1-8）。
 - 出力：`{id}`。同じものを片付く前にもう一度通報したら、同じ `id`。
 - 画像の通報は、送られた版（見ていた版）を証拠にする。その版がもう残っていなければ `not_found`。証拠の版は、通報が消えるまで消さない（3 の 2-9）。
-- 入街の行（`kind: arrival`）は通報できない（`invalid_input`）。
+- 入街の行（`kind: arrival`）は通報できない（`invalid_input`）。自分の投稿・PIN・画像も通報できない（`invalid_input`）。見えないもの（ブロックの関係・審査用の分け方・消えた）は `not_found`（2026-11-30、Claude Code が P-14 の前に足した）。
 - 誤り：`not_found`、`invalid_input`、`rate_limited`。
 
 ---
