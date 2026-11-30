@@ -95,7 +95,8 @@ try:
             check(status == 404, table+' 直接 '+method+' 拒否')
     receipt = expect('command_prepare', {'kind': 'pin_create'})
     payload = {'id': receipt['id'], 'body': {}}
-    expect('command_execute', payload, 503, 'request_failed')
+    unregistered = expect('command_prepare', {'kind': 'chat_send'})
+    expect('command_execute', {'id': unregistered['id'], 'body': {}}, 503, 'request_failed')
     # 並行する実行が同じ結果に収束することを実 HTTP 接続で確認する。
     sql("""
       create table private.p05_effects(id uuid primary key default gen_random_uuid());
