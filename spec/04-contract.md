@@ -492,6 +492,10 @@ Auth の設定：
   - `op_member_restrict` の `until` は分に切り捨ててから、今より後かを見る（3 の 1-8）。
   - `op_message_delete`・`op_pin_delete`・`op_image_hide` は、通報の種類と合わなければ `invalid_input`（投稿の通報で `op_pin_delete` など）。もう消した・止めたものには、同じ答えを返す（記録は増やさない）。
   - `op_filter_words_set`：もうある語を `add`、ない語を `remove` しても、何も起きない。語は 3 の 1-8 の長さと数で見る。正規化（3 の 1-8）すると空になる語は `invalid_input`。
+  - （P-15 で足した）`op_filter_words_set` の `add`・`remove` は、語をそのままの文字で見る（照らすときだけ正規化する）。同じ語を両方に入れたら、消してから足す（残る）。
+  - `op_members` に退会した人は出さない。退会した人・審査用のアカウント・ない人への変える操作は `not_found`。
+  - `op_invite_disable` で使われた招待は `invalid_input`。
+  - 変える操作は、状態が同じになる要求でも、そのたびに記録する（記録しないのは上の通報の3つの操作の再送だけ）。
 - `op_report_resolve` を片付いた通報にもう一度送ったら、前と同じ答えを返す（3 の 2-9）。
 
 ---
