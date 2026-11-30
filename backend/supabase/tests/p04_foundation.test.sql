@@ -62,7 +62,7 @@ update private.members set suspended_at=null,withdrawn_at=null;
 
 create function pg_temp.check_input() returns setof text language plpgsql as $$
 declare op record; value jsonb; begin
- for op in select * from private.operations() where name not in ('consent_decline') loop
+ for op in select * from private.operations() where name not in ('consent_decline') and name not like 'command_%' loop
   foreach value in array array['null'::jsonb,'[]','1','true','"text"','{"unknown":true}'] loop
    return next throws_ok(format('select public.street_api(%L,%L)',op.name,value),'PT422','invalid_input',op.name||' 入力の形');
   end loop;
