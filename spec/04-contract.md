@@ -487,6 +487,11 @@ Auth の設定：
 | `op_area_publish` | `ids`、`reason` | `{area_version, area}` |
 
 - 運営の操作でも、ほかの決まりは同じ。運営も、審査用の街は見ない（3 の §3）。
+- 細かい決まり（2026-11-30、Claude Code が P-15 の前に足した）：
+  - `op_members`・`op_invites`・`op_reports` に、審査用のアカウントと審査用の街のもの（審査用のアカウントの通報も）は出さない。`op_members` の `query` は、名前の先頭が「同じ」（3 の 1-1）人。
+  - `op_member_restrict` の `until` は分に切り捨ててから、今より後かを見る（3 の 1-8）。
+  - `op_message_delete`・`op_pin_delete`・`op_image_hide` は、通報の種類と合わなければ `invalid_input`（投稿の通報で `op_pin_delete` など）。もう消した・止めたものには、同じ答えを返す（記録は増やさない）。
+  - `op_filter_words_set`：もうある語を `add`、ない語を `remove` しても、何も起きない。語は 3 の 1-8 の長さと数で見る。正規化（3 の 1-8）すると空になる語は `invalid_input`。
 - `op_report_resolve` を片付いた通報にもう一度送ったら、前と同じ答えを返す（3 の 2-9）。
 
 ---
