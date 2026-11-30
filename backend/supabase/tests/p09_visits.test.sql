@@ -150,8 +150,8 @@ select is((select count(*) from private.visits where state='expired' and person_
 select pg_temp.prepare('suspension');
 update private.members set suspended_at=now() where id=auth.uid();
 select throws_ok(format('select pg_temp.api(''checkin_commit'',%L)',pg_temp.attempt('suspension')),'PT403','membership_required','commit で利用中を再検査');
-select lives_ok($$select pg_temp.api('visit_get')$$,'停止中でも後始末の参照');
-select lives_ok($$select pg_temp.end_visit()$$,'停止中でも後始末の退出');
+select throws_ok($$select pg_temp.api('visit_get')$$,'PT403','membership_required','停止中は後始末の参照を拒否');
+select throws_ok($$select pg_temp.end_visit()$$,'PT403','membership_required','停止中は後始末の退出を拒否');
 update private.members set suspended_at=null where id=auth.uid();
 select pg_temp.prepare('consent');
 select pg_temp.api('checkin_commit',pg_temp.attempt('consent'));

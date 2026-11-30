@@ -19,6 +19,7 @@ trap restore_p16_cron EXIT
 docker exec supabase_db_digital-exit psql -U postgres -At -c "select cron.alter_job(jobid,active:=false) from cron.job where (jobname like 'p16-%' or jobname='p17-signals')" >/dev/null
 docker exec -i supabase_db_digital-exit psql -U postgres -v ON_ERROR_STOP=1 < supabase/seed.sql
 python3 "$ROOT/scripts/load-filter-words.py"
+# P-18 の回帰テスト（p18_audit・p18_mentions_names）も tests/ から自動収集する。
 npx --no-install supabase test db
 
 cd "$ROOT"

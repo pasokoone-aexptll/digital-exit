@@ -81,7 +81,7 @@ def raw(op, payload, person=0):
 
 C = json.loads(sql('select private.constants();'))
 JPEG = base64.b64decode('/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAAQABAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAAf/aAAwDAQACEQMRAD8A/fyiiigD/9k=')
-BUILD = ROOT/'.build/P-16'
+BUILD = Path(os.environ.get('TASK_BUILD_DIR', ROOT/'.build/P-16'))
 BUILD.mkdir(parents=True, exist_ok=True)
 SECRET = secrets.token_urlsafe(32)
 FAKE = subprocess.Popen(['deno','run','--allow-net','scripts/p16-fake-apns.ts'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
@@ -206,15 +206,19 @@ try:
     sql("delete from vault.secrets where name in ('maintenance_url','maintenance_secret');")
     # Storage API で画像を用意し、後始末で実ファイルがなくなることを確認。
     for bucket in ['avatars','street-icons']:
-        path=PEOPLE[0]+'/cleanup.jpg'
+        path=PEOPLE[0]+'/cleanup.jpg' if bucket=='avatars' else str(uuid.uuid4())+'.jpg'
+        if bucket=='street-icons':
+            sql(f"insert into private.street_icons(owner_id,street_id,path) values('{PEOPLE[0]}','{street}','{path}');")
         req=urllib.request.Request(STATUS['API_URL']+'/storage/v1/object/'+bucket+'/'+path,data=JPEG,headers={'apikey':STATUS['SECRET_KEY'],'Authorization':'Bearer '+STATUS['SECRET_KEY'],'Content-Type':'image/jpeg'},method='POST')
         with urllib.request.urlopen(req) as r: check(r.status==200,'清掃用JPEGを作成')
         FILES.append((bucket,path))
+    opaque_path=path
     ticket=rpc('withdraw_prepare')['ticket']; rpc('withdraw_confirm',{'ticket':ticket})
     rpc('time',status=403,word='membership_required')
     check(worker('withdrawals')==200,'後始末を実行')
     check(sql(f"select count(*) from auth.users where id='{PEOPLE[0]}';")=='0','Auth行・セッションをDBで削除')
     check(sql(f"select count(*) from storage.objects where name like '{PEOPLE[0]}/%';")=='0','画像をStorage APIで削除')
+    check(sql(f"select count(*) from storage.objects where bucket_id='street-icons' and name='{opaque_path}';")=='0','P-18: 持ち主を含まない画像も退会で削除')
     check(sql(f"select count(*) from private.withdrawals where person_id='{PEOPLE[0]}';")=='0','完了した退会記録を消す')
     # 同じメールアドレスを Auth にもう一度登録でき、新しい人になる。
     recreated=admin_request('/auth/v1/admin/users', {'email':PEOPLE[0]+'@example.invalid','email_confirm':True})
@@ -240,7 +244,7 @@ try:
     check(len(samples)==3,'見本3人')
     for sample in samples:
         if sample not in existing_samples: SAMPLE_PEOPLE.append(sample)
-    check(sql("select count(*) from storage.objects o join private.review_samples r on split_part(o.name,'/',1)=r.person_id::text where o.bucket_id in ('avatars','street-icons');")=='6','見本の写真とアイコン6ファイル')
+    check(sql("select count(*) from storage.objects o where (o.bucket_id='avatars' and exists(select 1 from private.review_samples r join private.profiles p on p.id=r.person_id where p.avatar_path=o.name)) or (o.bucket_id='street-icons' and exists(select 1 from private.review_samples r join private.street_icons i on i.owner_id=r.person_id where i.path=o.name and i.published));")=='6','見本の写真とアイコン6ファイル')
     # 障害は5分後。テスト用トリガーがDBの後始末だけ失敗させる。
     sql("create function private.p16_test_failure() returns trigger language plpgsql as $$ begin raise exception 'synthetic_failure'; end $$; create trigger p16_test_failure before delete on private.members for each row execute function private.p16_test_failure();")
     ticket=rpc('withdraw_prepare',person=1)['ticket']; rpc('withdraw_confirm',{'ticket':ticket},person=1)

@@ -129,6 +129,7 @@ try:
     check(download('avatars',old_path,1)!=200,'差し替え前の写真はほかの人も読めない')
     check(sql(f"select count(*) from private.retired_avatars where owner_id='{PEOPLE[0]}';")=='1','前の写真と差し替え時刻を保存')
     prepared=rpc('street_icon_prepare'); new_icon=prepared['upload_path']
+    check(new_icon==prepared['id']+'.jpg','P-18: 街アイコンのパスに持ち主を含めない')
     check(upload('street-icons',new_icon)==200,'差し替え用 JPEG')
     check(download('street-icons',new_icon)==200,'自分の未公開街アイコンは読める')
     check(download('street-icons',new_icon,1)!=200,'他人の未公開街アイコンは読めない')
