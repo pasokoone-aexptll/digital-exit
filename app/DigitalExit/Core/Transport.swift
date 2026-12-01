@@ -3,6 +3,9 @@ import Observation
 
 // spec/03 §1-1・§1-10、spec/04 §0 の値はここだけに置く。
 enum DeviceRules {
+    static let codeResendInterval: TimeInterval = 60
+    static let imageMaxSide = 512
+    static let imageMaxBytes = 2_097_152
     static let welcomeDuration: TimeInterval = 10
     static let timeout: TimeInterval = 12
     static let refreshLead: TimeInterval = 60

@@ -9,7 +9,7 @@ struct DigitalExitApp: App {
 
     var body: some Scene {
         WindowGroup {
-            EmptyView()
+            TempRootView()
         }
     }
 }
