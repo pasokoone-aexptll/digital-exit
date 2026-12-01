@@ -882,3 +882,250 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.plist.camera` | 招待QRを読み取るために使います。 |
 | `txt.plist.photo_library` | プロフィール写真と街のアイコンの画像を選ぶために使います。 |
 | `txt.plist.nfc` | 街に貼られた電信出口のステッカーを読むために使います。 |
+
+---
+
+## 5. 項目のつながる先（§1・§3 の「元」の列が空の項目）
+
+§1・§3 の項目表で「元」の列が空の項目について、その項目が、契約（4）・端末の手順（6）・数の決まり（3）のどこにつながるかを書く（2026-12-01、オーナーの依頼で、Claude Code が足した。画面と中身をつなぐ図 `design/interface/` の元）。「元」の列に書いてある項目は、ここに書かない（1か所にだけ書く）。
+
+書き方：
+
+| 形 | 意味 |
+| --- | --- |
+| `→ 画面 <画面>` | 押すと、その画面に移る |
+| `→ <操作>` | 押すと、その操作を呼ぶ（受付の操作は「（受付）」） |
+| `→ <操作>.<入力>` | その操作の入力の1つを決める（`= 値` は、選んだときに入る値） |
+| `← <操作>.<出力>` | その操作の出力を出す |
+| `← <操作> の誤り <語>` | その誤りの語を受けたときの状態 |
+| `← <操作> を送っている間` | その操作の答えを待っている間の状態 |
+| `← 3 の …`・`← 6 …` | 数の決まり・端末の手順・状態の名前から決まる |
+| `端末だけ（…）` | iPhone の中だけでする（カメラ、写真を選ぶ、など）。契約にはつながらない |
+| `画面だけ` | 題・説明の文・閉じる・戻る、など。契約にも端末の手順にもつながらない |
+
+| キー | つながる先 |
+| --- | --- |
+| `cmp.person_chip.st.withdrawn` | ← 4 の 0-2（`person.id`・name が null） |
+| `cmp.avatar_stack.more` | ← `pin_get.arrived`、← `pin_list.pins.arrived`（表示しきれない人数） |
+| `cmp.toast` | ← 6 の状態の名前、← 地図の toast（5 §4-5）、← 通信できない（6 §12）、← 「PIN が変わった」の toast（6 §10） |
+| `cmp.confirm_dialog` | 画面だけ |
+| `cmp.tab_bar` | → 画面 `home`、→ 画面 `map`、→ 画面 `inbox`、→ 画面 `settings` |
+| `cmp.presence_group.label` | ← `presence_get.groups.members`（人数） |
+| `cmp.presence_group.icons` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
+| `cmp.presence_group.opacity` | ← `presence_get.groups.members.expires_at`、← 3 の 1-4（濃さ） |
+| `launch.st.playing` | 画面だけ |
+| `launch.st.done` | 画面だけ |
+| `welcome.title` | 画面だけ |
+| `welcome.act.create` | → 画面 `auth_email`（作成） |
+| `welcome.act.login` | → 画面 `auth_email`（ログイン） |
+| `welcome.act.review_entry` | → 画面 `review_login` |
+| `welcome_done.message` | 画面だけ |
+| `welcome_done.countdown` | ← 3 の 1-1（Home へ自動で移るまでの秒数） |
+| `welcome_done.act.go_home` | → 画面 `home` |
+| `auth_email.title` | 画面だけ |
+| `auth_email.act.email` | → Auth `otp`（コードを送る）の `email` |
+| `auth_email.st.sending` | ← Auth `otp` を送っている間 |
+| `auth_email.error` | ← Auth `otp` の誤り（5 §4-3 の Auth の失敗の振り分け）、← 通信できない（6 §12） |
+| `auth_email.act.back` | → 画面 `welcome` |
+| `auth_code.sent` | ← 3 の 1-1（コードの桁数） |
+| `auth_code.act.code` | → Auth `verify`（コードで入る）の `token`、← 3 の 1-1（コードの桁数） |
+| `auth_code.st.registered_notice` | ← `account_access.status`（作成を選び、認証後に登録済みと判明したとき） |
+| `auth_code.error` | ← Auth `verify`・`otp` の誤り（5 §4-3 の Auth の失敗の振り分け）、← 通信できない（6 §12） |
+| `auth_code.act.change_email` | → 画面 `auth_email` |
+| `review_login.note` | 画面だけ |
+| `consent.title` | 画面だけ |
+| `consent.age.act.under13` | 画面だけ |
+| `consent.age.act.13_17` | → `consent_accept.age_band` = 13_17 |
+| `consent.age.act.18_plus` | → `consent_accept.age_band` = 18_plus |
+| `consent.age.st.under13` | 画面だけ |
+| `consent.guardian.act.check` | → `consent_accept.guardian_declared` |
+| `consent.age_private` | 画面だけ |
+| `consent.meetup_notice` | 画面だけ |
+| `consent.act.agree_switch` | → `consent_accept.terms_accepted` |
+| `consent.st.saving` | ← `consent_accept` を送っている間 |
+| `withdraw.title` | 画面だけ |
+| `withdraw.detail` | 画面だけ |
+| `withdraw.st.working` | ← `withdraw_prepare`・`withdraw_confirm` を送っている間 |
+| `invite_scan.title` | 画面だけ |
+| `invite_scan.guide` | 画面だけ |
+| `invite_scan.camera` | 端末だけ（カメラで招待QR を読む。2 の 4-2）→ `invite_accept.code` |
+| `invite_scan.st.camera_denied` | 端末だけ（カメラの許可がない） |
+| `invite_scan.st.not_invite` | ← 4 の 0-2（招待QR の中身の形に合わない） |
+| `invite_scan.act.logout` | → ログアウト（6 §1） |
+| `invite_checking.st.accepted` | ← `invite_accept.accepted` |
+| `invite_checking.st.failed` | ← `invite_accept` の誤り `invalid_input` |
+| `invite_checking.act.rescan` | → 画面 `invite_scan` |
+| `setup_name.act.name` | → `profile_save.name` |
+| `setup_name.st.taken` | ← `profile_save` の誤り `name_taken` |
+| `setup_name.st.invalid` | ← `profile_save` の誤り `invalid_input`、← 3 の 1-1（名前の文字数） |
+| `setup_name.act.logout` | → ログアウト（6 §1） |
+| `setup_name.act.withdraw` | → 画面 `withdraw` |
+| `setup_avatar.preview` | 端末だけ（選んで切り抜いた写真。送る前） |
+| `setup_avatar.note` | 画面だけ |
+| `setup_avatar.act.pick` | 端末だけ（カメラロールから写真を選ぶ。2 の 1-5） |
+| `setup_avatar.act.crop` | 端末だけ（正方形に切り抜く。2 の 1-5、3 の 1-1） |
+| `setup_avatar.st.uploading` | ← Storage へ送っている間（4 §11）、`profile_avatar_set` を送っている間 |
+| `setup_avatar.st.failed` | ← Storage へ送れなかった（4 §11）、`profile_avatar_set` の誤りの語 |
+| `setup_avatar.act.logout` | → ログアウト（6 §1） |
+| `setup_avatar.act.withdraw` | → 画面 `withdraw` |
+| `setup_icon.note` | 画面だけ |
+| `setup_icon.st.uploading` | ← `street_icon_prepare`・Storage（4 §11）・`street_icon_publish` を送っている間 |
+| `setup_icon.st.failed` | ← Storage へ送れなかった（4 §11）、`street_icon_publish` の誤りの語 |
+| `setup_icon.act.logout` | → ログアウト（6 §1） |
+| `setup_icon.act.withdraw` | → 画面 `withdraw` |
+| `blocked_access.st.withdrawn` | ← `account_access.status`（withdrawn） |
+| `blocked_access.act.logout` | → ログアウト（6 §1） |
+| `blocked_access.act.withdraw` | → 画面 `withdraw` |
+| `home.logo` | 画面だけ |
+| `home.ghost_toggle` | ← ゴーストの選び（6 §6-1）、← 6 の状態の名前、→ ゴーストの切り替え（6 §6-1） |
+| `home.act.create_pin` | → 画面 `map`、→ 画面 `pin_edit` |
+| `home.section.mine` | 画面だけ |
+| `home.section.recruiting` | 画面だけ |
+| `home.section.plain` | 画面だけ |
+| `home.section.joined` | 画面だけ |
+| `home.section.mine.st.empty` | ← `pin_list.pins`（`my_state` = host の項目が0件） |
+| `home.section.recruiting.st.empty` | ← `pin_list.pins`（`my_state` = none かつ recruiting = true の項目が0件） |
+| `home.section.plain.st.empty` | ← `pin_list.pins`（`my_state` ≠ host かつ recruiting = false の項目が0件） |
+| `home.section.joined.st.empty` | ← `pin_list.pins`（`my_state` = planned または arrived の項目が0件） |
+| `home.pins.row.act.locate` | → 画面 `map`（選んだ PIN の place へ） |
+| `home.pins.row.act.open` | → 画面 `pin` |
+| `home.invite_banner.act.open` | → 画面 `invite` |
+| `home.st.empty` | ← `pin_list.pins`（0件） |
+| `map.street_count.st.unknown` | ← `presence_get.count`（取得できないとき） |
+| `map.ghost_toggle` | ← ゴーストの選び（6 §6-1）、← 6 の状態の名前、→ ゴーストの切り替え（6 §6-1） |
+| `map.act.create_pin` | → 画面 `pin_edit` |
+| `map.act.locate_me.st.failed` | ← 現在地に戻るの時間切れ（6 §8） |
+| `map.toast` | ← 6 の状態の名前、← 地図の toast（5 §4-5）、← 通信できない（6 §12）、← 「PIN が変わった」の toast（6 §10）、← 現在地に戻るの結果（6 §8） |
+| `map.chat.title` | 画面だけ |
+| `map.chat.act.jump_latest` | 画面だけ |
+| `map.chat.st.empty` | ← `chat_list.messages`（0件） |
+| `map.chat.act.input` | → `chat_send.body` |
+| `map.chat.mention_selected` | → `chat_send.mentions`、← `member_search.people` |
+| `map.chat.st.sending` | ← `chat_send`（受付）を送っている間 |
+| `map.chat.st.send_failed` | ← 通信できない（6 §12）、← 通信できない（6 §12） |
+| `map.chat.st.restricted` | ← `chat_send` の誤り `posting_restricted`、← `account_access.restricted_until` |
+| `map.chat.st.mention_limit` | ← 3 の 1-6（メンション人数の上限） |
+| `entry.title` | 画面だけ |
+| `entry.st.reading` | ← NFC を読んでいる間（6 §9-1）、`checkin_prepare`・`checkin_commit` を送っている間（6 §4） |
+| `entry.st.success` | ← 入街が受け付けられた（6 §4） |
+| `pin.counts` | ← `pin_get.counts.arrived`、← `pin_get.capacity` |
+| `pin.act.main.st.join` | ← `pin_get.my_state`（none）、← `pin_get.recruiting`、→ `pin_attend.action` = join、→ `pin_attend`（受付） |
+| `pin.act.main.st.full` | ← `pin_get.capacity`、← `pin_get.counts`（ホストを含む参加人数で判定）、← `pin_attend` の誤り full |
+| `pin.act.main.st.arrive` | ← `pin_get.my_state`（planned）、→ `pin_attend.action` = arrive、→ `pin_attend`（受付） |
+| `pin.act.cancel` | → `pin_attend.action` = cancel、→ `pin_attend`（受付） |
+| `pin.act.main.st.leave` | ← `pin_get.my_state`（arrived）、→ `pin_attend.action` = leave、→ `pin_attend`（受付） |
+| `pin.act.main.st.none` | ← `pin_get.recruiting`（false）、← `pin_get.my_state`（host 以外） |
+| `pin.act.main.st.working` | ← `pin_attend`（受付）を送っている間 |
+| `pin.act.more` | → 画面 `report`、→ `block_set`（ブロックの確認後） |
+| `pin.act.show_on_map` | → 画面 `map`（対象の PIN の place へ） |
+| `pin.st.gone` | ← `pin_get` の誤り `not_found`、← `pin_attend` の誤り `not_found` |
+| `pin.st.error` | ← `pin_get`・`pin_attend` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
+| `pin_joined.title` | ← `pin_attend.my_state`（join 成功後） |
+| `pin_joined.message` | ← `pin_attend.my_state`（join 成功後） |
+| `pin_joined.check` | ← `pin_attend.my_state`（join 成功後） |
+| `pin_joined.act.close` | → 画面 `pin` |
+| `presence_sheet.label` | ← `presence_get.groups.members`（選んだまとまりの人数） |
+| `presence_sheet.icons.row` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
+| `presence_sheet.icons.row.act.report` | → 画面 `report`、→ `report_create.target_kind` = `street_icon`、→ `report_create.target_id`（`icon_id`）、→ `report_create.version`（`presence_get.groups.members.icon_version`） |
+| `pin_edit.title` | 画面だけ |
+| `pin_edit.act.body` | → `pin_create.body`、→ `pin_edit.body` |
+| `pin_edit.act.duration_switch` | → `pin_create.duration_min`、← 3 の 1-5（切の値・入れたときの初期値） |
+| `pin_edit.act.duration_minus` | → `pin_create.duration_min`、← 3 の 1-5（表示時間の選択肢） |
+| `pin_edit.act.duration_plus` | → `pin_create.duration_min`、← 3 の 1-5（表示時間の選択肢） |
+| `pin_edit.duration_value` | → `pin_create.duration_min`、← 3 の 1-5（選んだ表示時間） |
+| `pin_edit.duration_fixed` | 画面だけ |
+| `pin_edit.act.recruit_switch` | → `pin_create.recruiting`、→ `pin_edit.recruiting` |
+| `pin_edit.act.capacity_switch` | → `pin_create.capacity`、→ `pin_edit.capacity`、← 3 の 1-5（定員なし・初期値） |
+| `pin_edit.act.capacity_minus` | → `pin_create.capacity`、→ `pin_edit.capacity`、← 3 の 1-5（定員の範囲） |
+| `pin_edit.act.capacity_plus` | → `pin_create.capacity`、→ `pin_edit.capacity`、← 3 の 1-5（定員の範囲） |
+| `pin_edit.capacity_value` | → `pin_create.capacity`、→ `pin_edit.capacity` |
+| `pin_edit.act.place` | → 画面 `pin_place` |
+| `pin_edit.place_preview` | → `pin_create.place`、→ `pin_edit.place` |
+| `pin_edit.act.close` | 画面だけ |
+| `pin_edit.limits_note` | ← 3 の 1-5（1日の作成数・同時の数・募集の数） |
+| `pin_edit.st.saving` | ← `pin_create`・`pin_edit`（受付）を送っている間 |
+| `pin_edit.st.restricted` | ← `pin_create` の誤り `posting_restricted`、← `pin_edit` の誤り `posting_restricted`、← `account_access.restricted_until` |
+| `pin_edit.st.offline` | ← 通信できない（6 §12）、← 通信できない（6 §12） |
+| `pin_edit.st.daily_limit` | ← `pin_create` の誤り `daily_limit`、← 3 の 1-5（1日の作成数） |
+| `pin_edit.st.active_limit` | ← `pin_create` の誤り `active_limit`、← 3 の 1-5（同時の数） |
+| `pin_edit.st.recruit_limit` | ← `pin_create` の誤り `recruit_limit`、← `pin_edit` の誤り `recruit_limit` |
+| `pin_edit.st.version_conflict` | ← `pin_edit` の誤り `version_conflict` |
+| `pin_edit.st.invalid` | ← `pin_create` の誤り `invalid_input`、← `pin_edit` の誤り `invalid_input` |
+| `pin_place.guide` | 画面だけ |
+| `pin_place.st.outside` | ← `street_get.area`（選んだ場所が範囲外）、← 3 の 2-5（場所の条件） |
+| `pin_place.act.done` | → `pin_create.place`、→ `pin_edit.place`、→ 画面 `pin_edit` |
+| `pin_place.act.back` | → 画面 `pin_edit` |
+| `inbox.title` | 画面だけ |
+| `inbox.day_heading` | ← `notification_list.items.created_at` |
+| `inbox.items.row.icon` | ← `notification_list.items.kind`、← `notification_list.items.actor` |
+| `inbox.items.row.text` | ← `notification_list.items.kind`、← `notification_list.items.actor`、← `notification_list.items.pin_body` |
+| `inbox.items.row.time` | ← `notification_list.items.created_at` |
+| `inbox.items.row.act.open` | → 画面 `inbox_detail` |
+| `inbox.st.empty` | ← `notification_list.items`（0件） |
+| `inbox_detail.text` | ← `notification_list.items.kind`、← `notification_list.items.actor`、← `notification_list.items.pin_body` |
+| `inbox_detail.pin_body` | ← `notification_list.items.pin_body`（null のとき削除済みの文） |
+| `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
+| `settings.act.profile` | → 画面 `profile_edit` |
+| `settings.act.street_icon` | → 画面 `street_icon` |
+| `settings.act.invite` | → 画面 `invite` |
+| `settings.act.blocks` | → 画面 `blocks` |
+| `settings.act.account` | → 画面 `account` |
+| `settings.act.terms` | ← `policy_get.terms_url`（外のページを開く） |
+| `settings.act.privacy` | ← `policy_get.privacy_url`（外のページを開く） |
+| `settings.act.support` | → サポートのページ `https://hello.dreamcloud.sh/support/` を開く（00-tech-baseline） |
+| `profile_edit.avatar` | ← `profile_get.avatar_path`、← `profile_get.avatar_version` |
+| `profile_edit.act.pick` | 端末だけ（写真を選んで正方形に切り抜く。2 の 1-5） |
+| `profile_edit.act.name` | → `profile_save.name` |
+| `profile_edit.act.save` | → `profile_save`、→ `profile_avatar_set`（写真を変更したときは Storage への送信後） |
+| `profile_edit.st.saved` | ← `profile_save.name`、← `profile_avatar_set.avatar_path`（必要な保存がすべて成功したとき） |
+| `profile_edit.st.taken` | ← `profile_save` の誤り `name_taken` |
+| `profile_edit.st.invalid` | ← `profile_save` の誤り `invalid_input`、← 3 の 1-1（名前の文字数） |
+| `profile_edit.st.upload_failed` | ← Storage へ送れなかった（4 §11）、`profile_avatar_set` の誤りの語 |
+| `street_icon.mine` | ← `street_icon_get.contribution_path`、← `street_icon_get.contribution_version` |
+| `street_icon.note` | 画面だけ |
+| `street_icon.st.uploading` | ← `street_icon_prepare`・Storage（4 §11）・`street_icon_publish` を送っている間 |
+| `street_icon.st.failed` | ← Storage へ送れなかった（4 §11）、`street_icon_publish` の誤りの語 |
+| `invite.expires` | ← `invite_list.current.expires_at` |
+| `invite.remaining` | ← `invite_list.remaining` |
+| `invite.st.no_current` | ← `invite_list.current`（null） |
+| `invite.act.issue` | → `invite_create`（受付） |
+| `invite.st.limit` | ← `invite_create` の誤り `invite_limit`、← `invite_list.weekly_limit`、← 3 の 1-2（集計する日数） |
+| `invite.st.paused` | ← `invite_list.paused`、← `invite_create` の誤り `invite_paused` |
+| `invite.history.row.date` | ← `invite_list.history.created_at` |
+| `invite.history.row.state` | ← `invite_list.history.state` |
+| `invite.history.row.recipient` | ← `invite_list.history.recipient` |
+| `invite.history.st.empty` | ← `invite_list.history`（0件） |
+| `blocks.note` | 画面だけ |
+| `blocks.results.st.empty` | ← `member_search.people`（0件） |
+| `blocks.list.st.empty` | ← `block_list.people`（0件） |
+| `account.change.act.new_email` | → Auth `user`（メールアドレスの変更）の `email` |
+| `account.change.act.code_current` | → Auth `verify`（`email_change`）の `token`（今のメールアドレスのコード） |
+| `account.change.act.code_new` | → Auth `verify`（`email_change`）の `token`（新しいメールアドレスのコード） |
+| `account.change.act.submit` | → Auth `user`（メールアドレスの変更）（新しいメールの入力後）、→ Auth `verify`（`email_change`）（各コードの入力後） |
+| `account.change.act.cancel` | 画面だけ |
+| `account.change.st.sent` | ← Auth `user`（メールアドレスの変更）が通った（4 §1） |
+| `account.change.st.one_left` | ← Auth `verify`（`email_change`）で、片方のコードだけが通った（2 の 1-6） |
+| `account.change.st.done` | ← Auth `verify`（`email_change`）で、両方のコードが通った（2 の 1-6） |
+| `account.change.st.failed` | ← Auth `user`・`verify`（`email_change`）の誤り（4 §1、5 §4-3 の Auth の失敗の振り分け）、← 通信できない（6 §12） |
+| `account.act.logout` | → ログアウト（6 §1） |
+| `account.act.delete` | → 画面 `withdraw` |
+| `person.act.report` | → 画面 `report`、→ `report_create.target_kind` = avatar、→ `report_create.target_id`（`profile_view.person.id`）、→ `report_create.version`（`profile_view.person.avatar_version`） |
+| `person.st.gone` | ← `profile_view` の誤り `not_found` |
+| `report.title` | 画面だけ |
+| `report.target` | ← `chat_list.messages.body`（投稿）、← `pin_get.body`（PIN）、← `profile_view.person.avatar_path`（プロフィール写真）、← `presence_get.groups.members.icon_path`（街のアイコン） |
+| `report.act.target_image` | → `report_create.target_kind`（avatar または `street_icon`）、→ `report_create.target_id`、→ `report_create.version` |
+| `report.act.reason.spam` | → `report_create.reason` = spam |
+| `report.act.reason.harassment` | → `report_create.reason` = harassment |
+| `report.act.reason.other` | → `report_create.reason` = other |
+| `report.act.description` | → `report_create.description`、← 3 の 1-8（説明の文字数） |
+| `report.privacy_note` | 画面だけ |
+| `report.st.sent` | ← `report_create.id`（受付成功時） |
+| `report.st.failed` | ← `report_create` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
+| `report.st.rate_limited` | ← `report_create` の誤り `rate_limited` |
+| `op_home.act.members` | → 画面 `op_members` |
+| `op_home.act.reports` | → 画面 `op_reports` |
+| `op_home.act.invites` | → 画面 `op_invites` |
+| `op_home.act.stickers` | → 画面 `op_stickers` |
+| `op_home.act.policy` | → 画面 `op_policy` |
+| `op_place.act.done` | → `sticker_create.place`（新規）、→ `op_sticker_move.place`（移設）、→ 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
+| `op_place.act.back` | → 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
