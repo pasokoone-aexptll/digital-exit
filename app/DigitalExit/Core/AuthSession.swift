@@ -80,6 +80,8 @@ actor AuthSession {
     private var identityObserver: (@MainActor @Sendable (UUID) async -> Void)?
     func observeIdentity(_ observer: @escaping @MainActor @Sendable (UUID) async -> Void) { identityObserver = observer }
     private func notifyIdentity() async { await identityObserver?(generation) }
+    private var tokenObserver: (@Sendable (String) async -> Void)?
+    func observeToken(_ observer: (@Sendable (String) async -> Void)?) { tokenObserver = observer }
     private var refresh: (UUID, Task<LoginCredentials, Error>)?
     private let now: @Sendable () -> Date
     init(transport: HTTPTransport, store: any CredentialStore, now: @escaping @Sendable () -> Date = { Date() }) throws {
@@ -126,6 +128,7 @@ actor AuthSession {
                 if refresh?.0 == id {
                     if !next.review { try store.write(next) }
                     credentials = next; refresh = nil
+                    await tokenObserver?(next.accessToken)
                 }
             } catch {
                 try validate(expected)
@@ -169,6 +172,7 @@ actor AuthSession {
             let next = try LoginCredentials.parse(result, review: credentials!.review)
             guard next.user == credentials?.user, next.sessionID == credentials?.sessionID else { throw ClientFailure.staleSession }
             if !next.review { try store.write(next) }; credentials = next
+            await tokenObserver?(next.accessToken)
         }
     }
     func serverLogout() async throws {

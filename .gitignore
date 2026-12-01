@@ -13,3 +13,5 @@ backend/supabase/functions/.env.*
 app/Config/Local.xcconfig
 
 app/Config/Production.xcconfig
+
+backend/supabase/functions/.secrets/

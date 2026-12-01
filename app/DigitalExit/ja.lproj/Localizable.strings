@@ -1,2 +1,4 @@
 "txt.entry.nfc_prompt" = "電信出口のステッカーにiPhoneの上部を近づけてください";
 "txt.exit.notification" = "街の範囲から出たため、街から退出しました。";
+
+"txt.push.pin_changed" = "参加中の電信PINが変更されました";

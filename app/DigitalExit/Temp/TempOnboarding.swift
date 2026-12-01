@@ -10,6 +10,14 @@ import Network
     let router: AccountRouter
     let connection: ConnectionState
     @ObservationIgnored private let networkMonitor = NWPathMonitor()
+    var push: PushCoordinator?
+    let signals: SignalState
+    private var realtime: RealtimeClient?
+    private var signalTask: Task<Void, Never>?
+    private var signalSession: UUID?
+    private var foreground = true
+    private var signalGeneration = UUID()
+    private var connectingSignals = false
     var visit: VisitCoordinator?
     private var visitSession: UUID?
     private var visitIntent: IntentStore?
@@ -33,6 +41,7 @@ import Network
         let auth = try AuthSession(transport: transport, store: KeychainCredentials(service: configuration.url.absoluteString))
         let connection = ConnectionState()
         self.transport = transport; self.auth = auth; self.connection = connection
+        signals = SignalState(connection: connection)
         router = AccountRouter(auth: auth, connection: connection) { id in
             StreetClient(transport: transport, auth: auth, connection: connection, sessionID: id)
         }
@@ -48,6 +57,46 @@ import Network
         }
         networkMonitor.start(queue: DispatchQueue(label: "VisitConnectivity"))
     }
+    func notificationsForeground(_ active: Bool) async {
+        foreground = active
+        if !active { await realtime?.foreground(false); return }
+        guard let credentials = await auth.current() else { return }
+        let api = StreetClient(transport: transport, auth: auth, connection: connection, sessionID: credentials.sessionID)
+        if signalSession != credentials.sessionID {
+            push?.invalidate(); await realtime?.foreground(false); signalTask?.cancel()
+            signalSession = credentials.sessionID
+            push = PushCoordinator(device: PhonePushDevice.shared, api: api)
+            signals.fetchNotifications = { try await api.call("notification_list", payload: [:]) }
+            push?.didTap = { [weak self] in Task { await self?.signals.refreshNotifications() } }
+            PushDelegate.coordinator = push
+            if PushDelegate.pendingTap { push?.tapped(); PushDelegate.pendingTap = false }
+        }
+        push?.foreground(homeOpened: router.destination == .home)
+        guard router.account?.status == .active else { await realtime?.foreground(false); return }
+        if realtime == nil {
+            guard !connectingSignals else { return }
+            connectingSignals = true
+            defer { connectingSignals = false }
+            let generation = signalGeneration
+            do {
+                let value = try await api.call("street_get", payload: [:])
+                guard foreground, generation == signalGeneration,
+                      let street = value["id"].string.flatMap(UUID.init(uuidString:)) else { return }
+                let auth = self.auth
+                let client = RealtimeClient(configuration: transport.configuration, street: street, user: credentials.user,
+                    authorize: { try await auth.authorize().token })
+                realtime = client
+                await auth.observeToken { token in await client.updateAccessToken(token) }
+                signalTask = Task { [weak self] in
+                    for await event in client.events {
+                        guard let self, !Task.isCancelled, self.foreground, self.signalGeneration == generation else { continue }
+                        await self.signals.receive(event, account: self.router)
+                    }
+                }
+            } catch { return }
+        }
+        await realtime?.foreground(foreground)
+    }
     func resumeVisit() async throws {
         guard let credentials = await auth.current() else { visit?.invalidate(); visit = nil; return }
         if visitSession != credentials.sessionID {
@@ -60,6 +109,11 @@ import Network
                 account: { [weak self] in self?.router.account })
             router.identityChanged = { [weak self] in
                 self?.visit?.invalidate(); self?.visit = nil; self?.visitSession = nil
+                self?.push?.invalidate(); self?.push = nil; self?.signalSession = nil
+                self?.signalTask?.cancel(); self?.signalGeneration = UUID(); self?.signals.reset()
+                if let client = self?.realtime { Task { await client.foreground(false) } }
+                self?.realtime = nil
+                PushDelegate.coordinator = nil
             }
         }
         await visit?.resume()
@@ -69,7 +123,10 @@ import Network
         let cleanup = VisitCoordinator(api: visit.api, store: intent, serverClock: clock, connection: connection,
             source: PhoneLocationSource(), nfc: PhoneNFCReader(), automatic: false, account: { nil })
         let coordinator = LogoutCoordinator(auth: auth, intent: intent, connection: connection, clock: clock,
-            removePush: {}, exitVisit: { try await cleanup.exit(reason: "logout") })
+            removePush: {
+                let value = try await cleanup.api.call("push_registration", payload: ["action": .string("remove")])
+                guard value["registered"] == .bool(false) else { throw ClientFailure.invalidResponse }
+            }, exitVisit: { try await cleanup.exit(reason: "logout") })
         try await coordinator.logout(); await router.refresh()
     }
     var canConsent: Bool { Self.canConsent(age: age, guardian: guardian, agreed: agreed) && policy["version"].string != nil }
@@ -86,7 +143,7 @@ import Network
         defer { busy = false }
         do { try await work() }
         catch let error as APIError { errorWord = error.word }
-        catch { errorWord = "txt.common.failed" }
+        catch { errorWord = error as? ClientFailure == .offline ? "txt.common.offline_write" : "txt.common.failed" }
     }
     func sendCode() async throws {
         if let sentAt, Date().timeIntervalSince(sentAt) < DeviceRules.codeResendInterval { return }
@@ -192,12 +249,16 @@ struct TempOnboardingView: View {
         .task(id: model.router.destination) {
             photo = nil
             if model.router.destination == .home { try? await model.resumeVisit() }
+            await model.notificationsForeground(phase == .active)
             if model.router.destination == .consent {
                 await model.run { model.policy = try await model.api("policy_get") }
             }
         }
         .onChange(of: phase) { _, next in
-            if next == .active { Task { await model.router.foreground(); try? await model.resumeVisit() } }
+            Task {
+                if next == .active { await model.router.foreground(); try? await model.resumeVisit() }
+                await model.notificationsForeground(next == .active)
+            }
         }
         .onChange(of: model.connection.offline) { previous, next in
             if previous && !next { Task { try? await model.resumeVisit() } }
