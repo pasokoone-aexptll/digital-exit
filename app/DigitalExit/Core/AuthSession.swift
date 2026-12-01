@@ -77,6 +77,9 @@ actor AuthSession {
     let store: any CredentialStore
     private var credentials: LoginCredentials?
     private var generation = UUID()
+    private var identityObserver: (@MainActor @Sendable (UUID) async -> Void)?
+    func observeIdentity(_ observer: @escaping @MainActor @Sendable (UUID) async -> Void) { identityObserver = observer }
+    private func notifyIdentity() async { await identityObserver?(generation) }
     private var refresh: (UUID, Task<LoginCredentials, Error>)?
     private let now: @Sendable () -> Date
     init(transport: HTTPTransport, store: any CredentialStore, now: @escaping @Sendable () -> Date = { Date() }) throws {
@@ -85,22 +88,26 @@ actor AuthSession {
     }
     func current() -> LoginCredentials? { credentials }
     func identityGeneration() -> UUID { generation }
-    func beginIdentityChange() {
+    func beginIdentityChange() async {
         generation = UUID(); refresh?.1.cancel(); refresh = nil
+        await notifyIdentity()
     }
     func validate(_ expected: UUID) throws { guard expected == generation else { throw ClientFailure.staleSession } }
-    func install(_ next: LoginCredentials) throws {
+    func install(_ next: LoginCredentials) async throws {
         if next.review { try store.remove() } else { try store.write(next) }
         generation = UUID(); refresh?.1.cancel(); refresh = nil; credentials = next
+        await notifyIdentity()
     }
-    func clear() throws {
+    func clear(expectedGeneration: UUID? = nil) async throws {
+        if let expectedGeneration { try validate(expectedGeneration) }
         try store.remove()
         generation = UUID(); refresh?.1.cancel(); refresh = nil; credentials = nil
+        await notifyIdentity()
     }
-    func authorize() async throws -> Lease {
+    func authorize(forceRefresh: Bool = false) async throws -> Lease {
         guard let current = credentials else { throw APIError("unauthorized") }
         let expected = generation
-        if current.expiresAt.timeIntervalSince(now()) < DeviceRules.refreshLead {
+        if forceRefresh || current.expiresAt.timeIntervalSince(now()) < DeviceRules.refreshLead {
             let task: Task<LoginCredentials, Error>
             let id: UUID
             if let pending = refresh { id = pending.0; task = pending.1 }
@@ -143,9 +150,10 @@ actor AuthSession {
     private func signIn(path: String, query: [URLQueryItem], body: [String: JSONValue], review: Bool) async throws {
         generation = UUID(); refresh?.1.cancel(); refresh = nil
         let expected = generation
+        await notifyIdentity()
         let value = try await transport.request(path, query: query, body: .object(body))
         try validate(expected)
-        try install(LoginCredentials.parse(value, review: review))
+        try await install(LoginCredentials.parse(value, review: review))
     }
     func changeEmail(_ email: String) async throws {
         let lease = try await authorize()

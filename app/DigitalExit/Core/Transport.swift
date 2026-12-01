@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 
-// spec/03 §1-10、spec/04 §0 の値はここだけに置く。
+// spec/03 §1-1・§1-10、spec/04 §0 の値はここだけに置く。
 enum DeviceRules {
+    static let welcomeDuration: TimeInterval = 10
     static let timeout: TimeInterval = 12
     static let refreshLead: TimeInterval = 60
     static let clockSamples = 3
@@ -60,6 +61,7 @@ enum ClientFailure: Error, Equatable { case offline, staleSession, invalidConfig
 
 @MainActor @Observable final class ConnectionState {
     var offline = false
+    @ObservationIgnored var membershipRequired: (@MainActor @Sendable (UUID) async -> Void)?
     var stateKey: String? { offline ? "st.offline" : nil }
     var writeMessageKey: String? { offline ? "txt.common.offline_write" : nil }
 }
@@ -138,15 +140,47 @@ struct StreetClient: StreetCalling {
         let expected = await auth.identityGeneration()
         do {
             let lease = try await auth.authorize()
+            guard lease.generation == expected else { throw ClientFailure.staleSession }
             guard await auth.current()?.sessionID == sessionID else { throw ClientFailure.staleSession }
-            let result = try await transport.request("rest/v1/rpc/street_api", body: .object(["operation": .string(operation), "payload": .object(payload)]), token: lease.token)
+            let result: JSONValue
+            do {
+                result = try await request(operation, payload: payload, token: lease.token)
+            } catch let error as APIError where error.word == "unauthorized" {
+                try await auth.validate(expected)
+                let renewed: AuthSession.Lease
+                do { renewed = try await auth.authorize(forceRefresh: true) }
+                catch {
+                    try await auth.validate(expected)
+                    try await auth.clear(expectedGeneration: expected)
+                    throw ClientFailure.staleSession
+                }
+                guard renewed.generation == expected else { throw ClientFailure.staleSession }
+                do { result = try await request(operation, payload: payload, token: renewed.token) }
+                catch let failure as APIError where failure.word == "unauthorized" {
+                    try await auth.validate(expected)
+                    try await auth.clear(expectedGeneration: expected)
+                    throw ClientFailure.staleSession
+                }
+            }
             try await auth.validate(lease.generation)
             await MainActor.run { connection.offline = false }
             return result
         } catch {
+            // clear() が世代を進めた場合も、呼び出し元には古い応答を渡さない。
             try await auth.validate(expected)
+            if let failure = error as? APIError, failure.word == "unauthorized" {
+                try await auth.clear(expectedGeneration: expected)
+                throw ClientFailure.staleSession
+            }
+            if let failure = error as? APIError, failure.word == "membership_required", operation != "account_access" {
+                await connection.membershipRequired?(expected)
+                try await auth.validate(expected)
+            }
             if error as? ClientFailure == .offline { await MainActor.run { connection.offline = true } }
             throw error
         }
+    }
+    private func request(_ operation: String, payload: [String: JSONValue], token: String) async throws -> JSONValue {
+        try await transport.request("rest/v1/rpc/street_api", body: .object(["operation": .string(operation), "payload": .object(payload)]), token: token)
     }
 }
