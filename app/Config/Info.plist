@@ -9,7 +9,11 @@
     <key>UIBackgroundModes</key>
     <array><string>location</string></array>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>プロフィール写真と街のアイコンの画像を選ぶために使います。</string>
+    <string>txt.plist.photo_library</string>
+    <key>NSCameraUsageDescription</key>
+    <string>txt.plist.camera</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>SupabaseURL</key>
     <string>$(SUPABASE_URL)</string>
     <key>SupabasePublicKey</key>

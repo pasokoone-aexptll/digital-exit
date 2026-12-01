@@ -37,6 +37,7 @@ python3 scripts/p13-loader-test.py
 python3 -B scripts/p21-test.py
 python3 -B scripts/p22-test.py
 python3 -B scripts/p25-prod-test.py
+python3 -B scripts/p26a-test.py
 python3 scripts/p14-test.py
 python3 scripts/p15-test.py
 deno check backend/supabase/functions/maintenance/index.ts
