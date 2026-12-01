@@ -7,6 +7,7 @@ enum VisitLocationState: String, Sendable {
     case updateFailed = "update_failed", otherDevice = "other_device"
     case permissionLost = "location_permission_lost", permissionRequired = "location_permission_required"
     case exitPending = "exit_pending", switchingToGhost = "switching_to_ghost"
+    case exiting, switchingToPublic = "switching_to_public"
     var messageKey: String {
         switch self {
         case .permissionRequired: "txt.entry.location_denied"
@@ -25,6 +26,7 @@ struct ObservedVisit: Sendable {
 struct LocationHooks {
     var resume: @MainActor () async -> Void = {}
     var exitPending: @MainActor (UUID) async -> Void = { _ in }
+    var publicObservation: @MainActor ([String: JSONValue]) async -> Bool = { _ in false }
     var notify: @MainActor (String) -> Void = { _ in }
 }
 
@@ -69,7 +71,7 @@ struct LocationHooks {
         self.store = store; self.source = source; self.clock = clock; self.review = review; self.hooks = hooks
     }
     // P-24 は開始前に writer と退出意思を渡す。開始時にも永続記録を確かめる。
-    func start(automatic: Bool = true) async {
+    func start(automatic: Bool = true, clockReady: Bool = false) async {
         stop()
         let token = generation
         do {
@@ -77,7 +79,7 @@ struct LocationHooks {
             guard record.exit == nil else { state = .exitPending; return }
             guard visit.isWriter else { state = .otherDevice; return }
             state = .offline
-            try await serverClock.waitUntilSynchronized(using: api, connection: connection)
+            if !clockReady { try await serverClock.waitUntilSynchronized(using: api, connection: connection) }
             guard generation == token, !Task.isCancelled else { return }
             area = try StreetArea(response: await api.call("street_get", payload: [:]))
             guard generation == token else { return }
@@ -104,6 +106,12 @@ struct LocationHooks {
         switchingToGhost = value
         if value { state = .switchingToGhost }
         Task { await armTimer() }
+    }
+    func acceptMode(ghost: Bool, version: Int, expires: Date?) {
+        visit.ghost = ghost; visit.modeVersion = version; switchingToGhost = false
+        if let expires { visit.expiresAt = expires }
+        currentPoint = nil; pending = nil
+        state = ghost ? .ghost : .observing
     }
     private func beginEvents() {
         let (events, continuation) = AsyncStream<Event>.makeStream()
@@ -200,7 +208,10 @@ struct LocationHooks {
             guard generation == token else { return }
             if area?.version != updated.version { outside = OutsideConfirmation() }
             area = updated
-        } catch { await failed(error, outside: false); return }
+        } catch {
+            // 取得済みの範囲で外の確定を続ける。通信がなくても退出意思を守る。
+            if error as? ClientFailure != .offline || area == nil { await failed(error, outside: false); return }
+        }
         guard let area else { return }
         let point = StreetProjection.project(sample.coordinate)
         let verdict = StreetArea.verdict(distance: StreetArea.signedDistance(point, polygon: area.polygon), accuracy: sample.accuracy)
@@ -208,6 +219,20 @@ struct LocationHooks {
         if outside.accept(verdict, at: measured) { await send(observation, outside: true, point: nil); return }
         guard verdict == .inside else { return }
         let chosen = PresencePoint.choose(current: currentPoint, position: point, accuracy: sample.accuracy)
+        if visit.ghost, sample.accuracy <= LocationRules.pointAccuracy, let chosen {
+            var record: IntentRecord
+            do { record = try await store.read() } catch { state = .updateFailed; return }
+            if record.modeChange?.ghost == false {
+                let sequence: Int
+                do { sequence = try await store.nextObservation(visit: visit.id) } catch { state = .updateFailed; return }
+                let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                let body: [String: JSONValue] = ["visit_id": .id(visit.id), "seq": .number(Double(sequence)),
+                    "area_version": .number(Double(area.version)), "observed_at": .string(f.string(from: measured)),
+                    "accuracy_m": .number(sample.accuracy), "verdict": .string("inside"),
+                    "point": .object(["x": .number(chosen.x), "y": .number(chosen.y)])]
+                if await hooks.publicObservation(body) { return }
+            }
+        }
         if !visit.ghost, let chosen, chosen != currentPoint {
             currentPoint = chosen; pendingTimer = true
             pending = IntentRecord.UnsentPresence(gridX: chosen.x, gridY: chosen.y, observedAt: measured, accuracy: sample.accuracy)
@@ -254,9 +279,11 @@ struct LocationHooks {
         await process(LocationSample(coordinate: coordinate, measuredAt: clock.wall(), accuracy: 0))
     }
     private func persistPending() async throws {
-        var record = try await store.read()
-        record.visit = visit.id; record.unsentPresence = pending
-        try await store.replace(record)
+        let id = visit.id, point = pending
+        try await store.update { record in
+            guard record.exit == nil else { return }
+            record.visit = id; record.unsentPresence = point
+        }
     }
     private func send(_ observation: LocationSample, outside isOutside: Bool, point: PlanePoint?) async {
         guard active, !switchingToGhost, let area else { return }
@@ -265,11 +292,8 @@ struct LocationHooks {
         do {
             let now = try await serverClock.now()
             guard now < visit.expiresAt else { finish(.expired); return }
-            var record = try await store.read()
-            guard record.exit == nil else { finish(.exitPending); return }
-            let sequence = (record.lastObservationNumber ?? 0) + 1
-            record.visit = visit.id; record.lastObservationNumber = sequence
-            try await store.replace(record)
+            guard try await store.read().exit == nil else { finish(.exitPending); return }
+            let sequence = try await store.nextObservation(visit: visit.id)
             let formatter = ISO8601DateFormatter(); formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             var body: [String: JSONValue] = ["visit_id": .id(visit.id), "seq": .number(Double(sequence)),
                 "area_version": .number(Double(area.version)), "observed_at": .string(formatter.string(from: observation.measuredAt)),
@@ -299,11 +323,14 @@ struct LocationHooks {
             state = .offline
             if isOutside {
                 do {
-                    var record = try await store.read()
-                    record.exit = IntentRecord.Exit(visit: visit.id, reason: "outside"); record.unsentPresence = nil
-                    try await store.replace(record)
+                    let id = visit.id
+                    try await store.update { record in
+                        record.exit = IntentRecord.Exit(visit: id, reason: "outside"); record.unsentPresence = nil
+                    }
                     finish(.exitPending); hooks.notify("txt.exit.notification"); await hooks.exitPending(visit.id)
-                } catch { finish(.updateFailed) }
+                } catch {
+                    finish(.exitPending); hooks.notify("txt.exit.notification"); await hooks.exitPending(visit.id)
+                }
             }
         } else if let error = error as? APIError {
             switch error.word {

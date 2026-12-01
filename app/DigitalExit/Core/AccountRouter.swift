@@ -40,6 +40,7 @@ struct AccountAccess: Sendable, Equatable {
     private(set) var destination: Destination = .launch
     private(set) var account: AccountAccess?
     private(set) var stateKey: String?
+    @ObservationIgnored var identityChanged: (@MainActor () -> Void)?
     @ObservationIgnored private let auth: AuthSession
     @ObservationIgnored private let connection: ConnectionState
     @ObservationIgnored private let makeAPI: @MainActor (UUID) -> any StreetCalling
@@ -110,6 +111,7 @@ struct AccountAccess: Sendable, Equatable {
         }
     }
     private func reset(generation: UUID) {
+        identityChanged?()
         self.generation = generation; requestID = UUID(); account = nil; stateKey = nil
         move(.launch)
         // 呼び出し元はログインなどの完了後に refresh() する。古い画面は即座に閉じる。
