@@ -55,6 +55,16 @@ actor IntentStore {
         var values = URLResourceValues(); values.isExcludedFromBackup = true
         try url.setResourceValues(values)
     }
+    func update(_ change: @Sendable (inout IntentRecord) -> Void) throws {
+        var record = try read(); change(&record); try replace(record)
+    }
+    func nextObservation(visit: UUID) throws -> Int {
+        var record = try read()
+        guard record.exit == nil else { throw ClientFailure.busy }
+        let sequence = (record.lastObservationNumber ?? 0) + 1
+        record.visit = visit; record.lastObservationNumber = sequence
+        try replace(record); return sequence
+    }
     func save(_ command: PendingCommand) throws {
         var record = try read()
         record.commands.removeAll { $0.id == command.id }

@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import Observation
+import Network
 
 // P-28以降で捨てる検証用。表示文は仕様のキーをそのまま出す。
 @MainActor @Observable final class TempOnboarding {
@@ -8,6 +9,11 @@ import Observation
     let auth: AuthSession
     let router: AccountRouter
     let connection: ConnectionState
+    @ObservationIgnored private let networkMonitor = NWPathMonitor()
+    var visit: VisitCoordinator?
+    private var visitSession: UUID?
+    private var visitIntent: IntentStore?
+    private var visitClock: ServerClock?
     var authScreen = "welcome"
     var email = ""
     var code = ""
@@ -30,6 +36,41 @@ import Observation
         router = AccountRouter(auth: auth, connection: connection) { id in
             StreetClient(transport: transport, auth: auth, connection: connection, sessionID: id)
         }
+        networkMonitor.pathUpdateHandler = { [weak self] path in
+            let connected = path.status == .satisfied
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if connected {
+                    await self.router.foreground()
+                    try? await self.resumeVisit()
+                } else { self.connection.offline = true }
+            }
+        }
+        networkMonitor.start(queue: DispatchQueue(label: "VisitConnectivity"))
+    }
+    func resumeVisit() async throws {
+        guard let credentials = await auth.current() else { visit?.invalidate(); visit = nil; return }
+        if visitSession != credentials.sessionID {
+            visit?.invalidate()
+            let intent = try IntentStore(directory: IntentStore.applicationDirectory(), endpoint: transport.configuration.url, sessionID: credentials.sessionID)
+            let clock = ServerClock()
+            visitIntent = intent; visitClock = clock; visitSession = credentials.sessionID
+            visit = VisitCoordinator(api: StreetClient(transport: transport, auth: auth, connection: connection, sessionID: credentials.sessionID),
+                store: intent, serverClock: clock, connection: connection, source: PhoneLocationSource(), nfc: PhoneNFCReader(),
+                account: { [weak self] in self?.router.account })
+            router.identityChanged = { [weak self] in
+                self?.visit?.invalidate(); self?.visit = nil; self?.visitSession = nil
+            }
+        }
+        await visit?.resume()
+    }
+    func logout() async throws {
+        guard let visit, let intent = visitIntent, let clock = visitClock else { return }
+        let cleanup = VisitCoordinator(api: visit.api, store: intent, serverClock: clock, connection: connection,
+            source: PhoneLocationSource(), nfc: PhoneNFCReader(), automatic: false, account: { nil })
+        let coordinator = LogoutCoordinator(auth: auth, intent: intent, connection: connection, clock: clock,
+            removePush: {}, exitVisit: { try await cleanup.exit(reason: "logout") })
+        try await coordinator.logout(); await router.refresh()
     }
     var canConsent: Bool { Self.canConsent(age: age, guardian: guardian, agreed: agreed) && policy["version"].string != nil }
     static func canConsent(age: String, guardian: Bool, agreed: Bool) -> Bool {
@@ -142,19 +183,24 @@ struct TempOnboardingView: View {
                 content
                 Button("txt.common.retry") { perform {
                     await model.router.refresh()
+                    try await model.resumeVisit()
                     if model.router.destination == .consent { model.policy = try await model.api("policy_get") }
                 } }
             }.disabled(model.busy)
         }
-        .task { await model.router.start() }
+        .task { await model.router.start(); try? await model.resumeVisit() }
         .task(id: model.router.destination) {
             photo = nil
+            if model.router.destination == .home { try? await model.resumeVisit() }
             if model.router.destination == .consent {
                 await model.run { model.policy = try await model.api("policy_get") }
             }
         }
         .onChange(of: phase) { _, next in
-            if next == .active { Task { await model.router.foreground() } }
+            if next == .active { Task { await model.router.foreground(); try? await model.resumeVisit() } }
+        }
+        .onChange(of: model.connection.offline) { previous, next in
+            if previous && !next { Task { try? await model.resumeVisit() } }
         }
         .onChange(of: photo) { _, selection in
             guard let selection else { return }
@@ -221,6 +267,19 @@ struct TempOnboardingView: View {
         case .setup_avatar, .setup_icon:
             PhotosPicker(selection: $photo, matching: .images) { Text("txt.profile.pick_photo") }
         case .home, .blocked_access:
+            if let visit = model.visit {
+                Text(visit.state.rawValue)
+                if let entry = visit.entryState { Text(entry) }
+                if let message = visit.messageKey { Text(message) }
+                Text("txt.entry.count_format: \(visit.visitCount)")
+                Toggle("map.act.entry_switch", isOn: Binding(get: { visit.showsJoined }, set: { value in
+                    Task { if value { await visit.enter() } else { try? await visit.exit() } }
+                }))
+                Toggle("cmp.ghost_toggle", isOn: Binding(get: { visit.ghost }, set: { value in
+                    Task { await visit.selectGhost(value) }
+                }))
+                Button("txt.common.logout") { perform { try await model.logout() } }
+            }
             if let account = model.router.account {
                 Text("status: \(account.status.rawValue)")
                 Text("operator: \(String(account.isOperator))")
