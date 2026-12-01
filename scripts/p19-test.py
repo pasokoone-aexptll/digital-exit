@@ -49,7 +49,7 @@ try:
         env['TEST_RUNNER_P19_' + key] = value
     result = subprocess.run(['xcodebuild', 'test', '-project', 'app/DigitalExit.xcodeproj', '-scheme', 'DigitalExit',
         '-destination', os.environ.get('SIMULATOR_DESTINATION', 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'),
-        '-derivedDataPath', str(ROOT/'.build/P-19'), '-only-testing:DigitalExitTests/P19CoreTests',
+        '-derivedDataPath', os.environ.get('TASK_BUILD_DIR', str(ROOT/'.build/P-19')), '-only-testing:DigitalExitTests/P19CoreTests',
         '-only-testing:DigitalExitTests/P19IntegrationTests', 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', *sys.argv[1:]], cwd=ROOT, env=env)
 finally:
     if uid:

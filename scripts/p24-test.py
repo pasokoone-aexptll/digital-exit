@@ -75,7 +75,7 @@ try:
         env['TEST_RUNNER_P24_' + key] = value
     result = subprocess.run(['xcodebuild', 'test', '-project', 'app/DigitalExit.xcodeproj', '-scheme', 'DigitalExit',
         '-destination', os.environ.get('SIMULATOR_DESTINATION', 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'),
-        '-derivedDataPath', str(ROOT/'.build/P-24'), '-only-testing:DigitalExitTests/P24VisitTests',
+        '-derivedDataPath', os.environ.get('TASK_BUILD_DIR', str(ROOT/'.build/P-24')), '-only-testing:DigitalExitTests/P24VisitTests',
         '-only-testing:DigitalExitTests/P24IntegrationTests', 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', *sys.argv[1:]], cwd=ROOT, env=env)
 finally:
     try:
