@@ -2,3 +2,13 @@
 "txt.exit.notification" = "街の範囲から出たため、街から退出しました。";
 
 "txt.push.pin_changed" = "参加中の電信PINが変更されました";
+
+"txt.op.write_guide" = "ステッカーにiPhoneの上部を近づけてください（書き込み・照合・ロック）";
+
+"txt.op.write_reason" = "書き込み・照合・ロック";
+
+"txt.op.write_done" = "書き込み・照合・ロックが完了しました";
+
+"txt.op.write_mismatch" = "読み直した内容が違います。もう一度書き込んでください。";
+
+"txt.op.write_locked" = "このステッカーは書き込めません。新しいステッカーを使ってください。";

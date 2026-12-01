@@ -18,6 +18,7 @@ import Network
     private var foreground = true
     private var signalGeneration = UUID()
     private var connectingSignals = false
+    var stickerWriter: StickerWriter?
     var visit: VisitCoordinator?
     private var visitSession: UUID?
     private var visitIntent: IntentStore?
@@ -104,10 +105,13 @@ import Network
             let intent = try IntentStore(directory: IntentStore.applicationDirectory(), endpoint: transport.configuration.url, sessionID: credentials.sessionID)
             let clock = ServerClock()
             visitIntent = intent; visitClock = clock; visitSession = credentials.sessionID
+            stickerWriter?.invalidate()
+            stickerWriter = StickerWriter(api: StreetClient(transport: transport, auth: auth, connection: connection, sessionID: credentials.sessionID), store: intent, nfc: PhoneNFCWriter())
             visit = VisitCoordinator(api: StreetClient(transport: transport, auth: auth, connection: connection, sessionID: credentials.sessionID),
                 store: intent, serverClock: clock, connection: connection, source: PhoneLocationSource(), nfc: PhoneNFCReader(),
                 account: { [weak self] in self?.router.account })
             router.identityChanged = { [weak self] in
+                self?.stickerWriter?.invalidate(); self?.stickerWriter = nil
                 self?.visit?.invalidate(); self?.visit = nil; self?.visitSession = nil
                 self?.push?.invalidate(); self?.push = nil; self?.signalSession = nil
                 self?.signalTask?.cancel(); self?.signalGeneration = UUID(); self?.signals.reset()
@@ -328,6 +332,17 @@ struct TempOnboardingView: View {
         case .setup_avatar, .setup_icon:
             PhotosPicker(selection: $photo, matching: .images) { Text("txt.profile.pick_photo") }
         case .home, .blocked_access:
+            if model.router.destination == .home, model.router.account?.isOperator == true, let writer = model.stickerWriter {
+                Section("op_stickers") {
+                    Button("txt.common.retry") { perform { try await writer.refresh() } }
+                    ForEach(writer.stickers) { sticker in
+                        Text("\(sticker.name): \(sticker.state)")
+                        Button("txt.op.write_reason") { perform { await writer.write(sticker); try await writer.refresh() } }
+                            .disabled(writer.busy || ["suspended", "replaced"].contains(sticker.state))
+                    }
+                    if let key = writer.messageKey { Text(key) }
+                }.task { try? await writer.refresh() }
+            }
             if let visit = model.visit {
                 Text(visit.state.rawValue)
                 if let entry = visit.entryState { Text(entry) }
