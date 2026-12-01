@@ -57,10 +57,20 @@ struct StickerRecord: Sendable {
 }
 
 enum ExitNotification {
-    static func post(key: String) {
+    @MainActor static func post(key: String) {
+        Task {
+            try? await deliver(key: key, permitted: {
+                let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                return [.authorized, .provisional, .ephemeral].contains(status)
+            }, enqueue: { try await UNUserNotificationCenter.current().add($0) })
+        }
+    }
+    @MainActor static func deliver(key: String, permitted: () async -> Bool,
+                                  enqueue: (UNNotificationRequest) async throws -> Void) async throws {
+        guard await permitted() else { return }
         let content = UNMutableNotificationContent()
         content.body = NSLocalizedString(key, comment: "")
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request) { _ in }
+        try await enqueue(request)
     }
 }

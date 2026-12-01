@@ -36,12 +36,13 @@ python3 scripts/p13-test.py
 python3 scripts/p13-loader-test.py
 python3 -B scripts/p21-test.py
 python3 -B scripts/p22-test.py
+python3 -B scripts/p25-prod-test.py
 python3 scripts/p14-test.py
 python3 scripts/p15-test.py
 deno check backend/supabase/functions/maintenance/index.ts
 python3 scripts/p16-test.py
 python3 scripts/p17-test.py
-SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
+SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/app-test.py
 
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p19-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p20-test.py
@@ -49,3 +50,5 @@ SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p20-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p23-test.py
 
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p24-test.py
+
+SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p25-test.py

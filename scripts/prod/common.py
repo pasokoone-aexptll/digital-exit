@@ -47,7 +47,7 @@ def generate():
     (target / 'config.jsonc').write_text(json.dumps(config(), ensure_ascii=False, indent=2)+'\n')
     for name in ('templates', 'migrations', 'functions'):
         shutil.copytree(ROOT / 'backend/supabase' / name, target / name,
-                        dirs_exist_ok=True, ignore=shutil.ignore_patterns('.env', '.env.*'))
+                        dirs_exist_ok=True, ignore=shutil.ignore_patterns('.env', '.env.*', '.secrets', '*.p8'))
     return WORK
 
 

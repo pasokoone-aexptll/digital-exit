@@ -3,6 +3,9 @@ import Observation
 
 // spec/03 §1-1・§1-10、spec/04 §0 の値はここだけに置く。
 enum DeviceRules {
+    static let pushTimeout: TimeInterval = 20
+    static let realtimeRetry: [TimeInterval] = [1, 2, 5, 10]
+    static let realtimeHeartbeat: TimeInterval = 25
     static let codeResendInterval: TimeInterval = 60
     static let imageMaxSide = 512
     static let imageMaxBytes = 2_097_152
