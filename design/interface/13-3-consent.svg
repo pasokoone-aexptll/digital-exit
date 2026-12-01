@@ -1,0 +1,207 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="2484" height="1902" viewBox="0 0 2484 1902">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
+    </marker>
+  </defs>
+  <text x="24" y="35" font-size="22" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面の層 — §3-3 consent・withdraw</text>
+  <g id="legend">
+    <rect x="24" y="52" width="18" height="18" fill="#EAF2FA" rx="0" />
+    <text x="49" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">値・画像・一覧</text>
+    <rect x="214" y="52" width="18" height="18" fill="#E6F4EE" rx="0" />
+    <text x="239" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一覧の1行</text>
+    <rect x="404" y="52" width="18" height="18" fill="#EEE9FB" rx="4" />
+    <text x="429" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">押す・入力</text>
+    <rect x="594" y="52" width="18" height="18" fill="#FFF2D8" rx="0" />
+    <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
+    <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
+    <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+  </g>
+  <g id="consent">
+    <rect x="24" y="150" width="820" height="1722" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent</text>
+    <g id="consent.title">
+      <rect x="40" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.title</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">年齢の確認</text>
+    </g>
+    <g id="consent.age.act.under13">
+      <rect x="40" y="306" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.age.act.under13</text>
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">年齢の区分（13 歳未満 など）</text>
+    </g>
+    <g id="consent.age.act.13_17">
+      <rect x="40" y="407" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.age.act.13_17</text>
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">年齢の区分（13 歳未満 など）</text>
+    </g>
+    <g id="consent.age.act.18_plus">
+      <rect x="40" y="508" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.age.act.18_plus</text>
+      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">年齢の区分（13 歳未満 など）</text>
+    </g>
+    <g id="consent.age.st.under13">
+      <polygon points="52,609 816,609 828,621 828,684 816,696 52,696 40,684 40,621" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.age.st.under13</text>
+      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">13歳未満の方は利用できません。（進めない）</text>
+    </g>
+    <g id="consent.guardian.act.check">
+      <rect x="40" y="710" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="733" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.guardian.act.check</text>
+      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">保護者の同意（13〜17歳のときだけ出す）親権者などの保護者に利用規約とプラ</text>
+      <text x="54" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">イバシーポリシーを確認してもらい、利用の同意を得ています。</text>
+    </g>
+    <g id="consent.age_private">
+      <rect x="40" y="832" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.age_private</text>
+      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">年齢情報は他の利用者には表示しません。</text>
+    </g>
+    <g id="consent.meetup_notice">
+      <rect x="40" y="933" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.meetup_notice</text>
+      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">成人を含む他の利用者と現地で合流できるサービスです。</text>
+    </g>
+    <g id="consent.act.terms">
+      <rect x="40" y="1034" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1057" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.terms</text>
+      <text x="54" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ policy_get</text>
+      <text x="54" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">利用規約を読む / プライバシーポリシーを読む（外のページ）</text>
+    </g>
+    <g id="consent.act.privacy">
+      <rect x="40" y="1135" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1158" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.privacy</text>
+      <text x="54" y="1179" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ policy_get</text>
+      <text x="54" y="1200" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">利用規約を読む / プライバシーポリシーを読む（外のページ）</text>
+    </g>
+    <g id="consent.act.agree_switch">
+      <rect x="40" y="1236" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1259" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.agree_switch</text>
+      <text x="54" y="1280" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="1301" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">利用規約と、プライバシーポリシー（外国にある事業者への情報の提供を含む）</text>
+      <text x="54" y="1322" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">に同意します</text>
+    </g>
+    <g id="consent.act.next">
+      <rect x="40" y="1358" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1381" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.next</text>
+      <text x="54" y="1402" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ consent_accept</text>
+      <text x="54" y="1423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">同意して次へ</text>
+    </g>
+    <g id="consent.act.decline">
+      <rect x="40" y="1459" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1482" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.decline</text>
+      <text x="54" y="1503" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ consent_decline / withdraw</text>
+      <text x="54" y="1524" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">未登録：同意せずにやめる、同意待ち：同意せず退会</text>
+    </g>
+    <g id="consent.st.saving">
+      <polygon points="52,1560 816,1560 828,1572 828,1635 816,1647 52,1647 40,1635 40,1572" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="1583" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.st.saving</text>
+      <text x="54" y="1604" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="1625" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">保存しています…</text>
+    </g>
+    <g id="consent.act.logout">
+      <rect x="40" y="1661" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1684" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent.act.logout</text>
+      <text x="54" y="1705" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ LogoutCoordinator</text>
+      <text x="54" y="1726" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ログアウト（同意待ちのとき）</text>
+    </g>
+    <text x="44" y="1840" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-consent.act.terms-0">
+    <path d="M 828 1077.5 C 863 1077.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-consent.act.privacy-0">
+    <path d="M 828 1178.5 C 863 1178.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-consent.act.next-0">
+    <path d="M 828 1401.5 C 863 1401.5, 874 329, 909 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-consent.act.decline-0">
+    <path d="M 828 1502.5 C 863 1502.5, 874 424, 909 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-consent.act.logout-0">
+    <path d="M 828 1704.5 C 863 1704.5, 874 519, 909 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-3-consent-0">
+    <rect x="909" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">policy_get</text>
+  </g>
+  <g id="ref-3-consent-1">
+    <rect x="909" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent_accept</text>
+  </g>
+  <g id="ref-3-consent-2">
+    <rect x="909" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">consent_decline</text>
+  </g>
+  <g id="ref-3-consent-3">
+    <rect x="909" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LogoutCoordinator</text>
+  </g>
+  <g id="withdraw">
+    <rect x="1374" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1394" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw</text>
+    <g id="withdraw.title">
+      <rect x="1390" y="205" width="548" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1404" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw.title</text>
+      <text x="1404" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1404" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントを削除しますか？ / 投稿、PIN、プロフィール、街のアイコンなど、</text>
+      <text x="1404" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">あなたのデータはすべて削除されます。元には戻せません。</text>
+    </g>
+    <g id="withdraw.detail">
+      <rect x="1390" y="327" width="548" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1404" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw.detail</text>
+      <text x="1404" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1404" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントを削除しますか？ / 投稿、PIN、プロフィール、街のアイコンなど、</text>
+      <text x="1404" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">あなたのデータはすべて削除されます。元には戻せません。</text>
+    </g>
+    <g id="withdraw.act.confirm">
+      <rect x="1390" y="449" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1404" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw.act.confirm</text>
+      <text x="1404" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ withdraw_prepare、withdraw_confirm</text>
+      <text x="1404" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">削除する / キャンセル</text>
+    </g>
+    <g id="withdraw.act.cancel">
+      <rect x="1390" y="550" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1404" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw.act.cancel</text>
+      <text x="1404" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ withdraw_prepare、withdraw_confirm</text>
+      <text x="1404" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">削除する / キャンセル</text>
+    </g>
+    <g id="withdraw.st.working">
+      <polygon points="1402,651 1926,651 1938,663 1938,726 1926,738 1402,738 1390,726 1390,663" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1404" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw.st.working</text>
+      <text x="1404" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1404" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">削除しています…</text>
+    </g>
+  </g>
+  <g id="link-withdraw.act.confirm-0">
+    <path d="M 1938 492.5 C 1973 492.5, 1984 234, 2019 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-withdraw.act.confirm-1">
+    <path d="M 1938 492.5 C 1973 492.5, 1984 329, 2019 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-withdraw.act.cancel-0">
+    <path d="M 1938 593.5 C 1973 593.5, 1984 234, 2019 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-withdraw.act.cancel-1">
+    <path d="M 1938 593.5 C 1973 593.5, 1984 329, 2019 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-3-withdraw-0">
+    <rect x="2019" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2033" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw_prepare</text>
+  </g>
+  <g id="ref-3-withdraw-1">
+    <rect x="2019" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2033" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">withdraw_confirm</text>
+  </g>
+</svg>

@@ -1,0 +1,217 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="3354" height="1282" viewBox="0 0 3354 1282">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
+    </marker>
+  </defs>
+  <text x="24" y="35" font-size="22" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面の層 — §3-5 setup_name・setup_avatar・setup_icon</text>
+  <g id="legend">
+    <rect x="24" y="52" width="18" height="18" fill="#EAF2FA" rx="0" />
+    <text x="49" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">値・画像・一覧</text>
+    <rect x="214" y="52" width="18" height="18" fill="#E6F4EE" rx="0" />
+    <text x="239" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一覧の1行</text>
+    <rect x="404" y="52" width="18" height="18" fill="#EEE9FB" rx="4" />
+    <text x="429" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">押す・入力</text>
+    <rect x="594" y="52" width="18" height="18" fill="#FFF2D8" rx="0" />
+    <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
+    <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
+    <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+  </g>
+  <g id="setup_name">
+    <rect x="24" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name</text>
+    <g id="setup_name.act.name">
+      <rect x="40" y="205" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.act.name</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">名前の欄（@ 付き。見本 名前を入力）</text>
+    </g>
+    <g id="setup_name.act.next">
+      <rect x="40" y="306" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.act.next</text>
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ profile_save</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">次へ</text>
+    </g>
+    <g id="setup_name.st.taken">
+      <polygon points="52,407 576,407 588,419 588,482 576,494 52,494 40,482 40,419" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.st.taken</text>
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） name_taken</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">この名前はすでに使われています。</text>
+    </g>
+    <g id="setup_name.st.invalid">
+      <polygon points="52,508 576,508 588,520 588,583 576,595 52,595 40,583 40,520" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.st.invalid</text>
+      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） invalid_input</text>
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">名前は（最小）〜（最大）文字で入力してください。</text>
+    </g>
+    <g id="setup_name.act.logout">
+      <rect x="40" y="609" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.act.logout</text>
+      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">別のアカウントでログイン</text>
+    </g>
+    <g id="setup_name.act.withdraw">
+      <rect x="40" y="710" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="733" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_name.act.withdraw</text>
+      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントを削除 → withdraw</text>
+    </g>
+  </g>
+  <g id="link-setup_name.act.next-0">
+    <path d="M 588 349.5 C 623 349.5, 634 234, 669 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-5-setup_name-0">
+    <rect x="669" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="683" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">profile_save</text>
+  </g>
+  <g id="setup_avatar">
+    <rect x="1134" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1154" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar</text>
+    <g id="setup_avatar.preview">
+      <rect x="1150" y="205" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.preview</text>
+      <text x="1164" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1164" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだ写真</text>
+    </g>
+    <g id="setup_avatar.note">
+      <rect x="1150" y="306" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.note</text>
+      <text x="1164" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1164" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">チャットや電信PINで、名前と一緒に表示されます。</text>
+    </g>
+    <g id="setup_avatar.act.pick">
+      <rect x="1150" y="407" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.act.pick</text>
+      <text x="1164" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="1164" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">写真を選ぶ</text>
+    </g>
+    <g id="setup_avatar.act.crop">
+      <rect x="1150" y="508" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.act.crop</text>
+      <text x="1164" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入） 2. 要件 1-5</text>
+      <text x="1164" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">正方形の枠で、位置と大きさを合わせる（iPhone の標準の切り抜き。profile_e</text>
+      <text x="1164" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">dit・setup_icon・street_icon でも同じ）</text>
+    </g>
+    <g id="setup_avatar.act.next">
+      <rect x="1150" y="630" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.act.next</text>
+      <text x="1164" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ profile_avatar_set</text>
+      <text x="1164" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">次へ</text>
+    </g>
+    <g id="setup_avatar.st.uploading">
+      <polygon points="1162,731 1686,731 1698,743 1698,806 1686,818 1162,818 1150,806 1150,743" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1164" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.st.uploading</text>
+      <text x="1164" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1164" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">保存しています…</text>
+    </g>
+    <g id="setup_avatar.st.failed">
+      <polygon points="1162,832 1686,832 1698,844 1698,907 1686,919 1162,919 1150,907 1150,844" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1164" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.st.failed</text>
+      <text x="1164" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="1164" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画像を送信できませんでした。接続を確認して、もう一度お試しください。</text>
+    </g>
+    <g id="setup_avatar.act.logout">
+      <rect x="1150" y="933" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.act.logout</text>
+      <text x="1164" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="1164" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">別のアカウントでログイン</text>
+    </g>
+    <g id="setup_avatar.act.withdraw">
+      <rect x="1150" y="1034" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="1057" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_avatar.act.withdraw</text>
+      <text x="1164" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="1164" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントを削除 → withdraw</text>
+    </g>
+  </g>
+  <g id="link-setup_avatar.act.next-0">
+    <path d="M 1698 673.5 C 1733 673.5, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-5-setup_avatar-0">
+    <rect x="1779" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1793" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">profile_avatar_set</text>
+  </g>
+  <g id="setup_icon">
+    <rect x="2244" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="2264" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon</text>
+    <g id="setup_icon.note">
+      <rect x="2260" y="205" width="548" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.note</text>
+      <text x="2274" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="2274" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">匿名性を守るため、地図上の気配に表示されるアイコンはPoolの中からランダム</text>
+      <text x="2274" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">に選ばれます</text>
+    </g>
+    <g id="setup_icon.preview">
+      <rect x="2260" y="327" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.preview</text>
+      <text x="2274" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← street_icon_prepare、street_icon_publish</text>
+      <text x="2274" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだ画像 / 写真を選ぶ / 次へ</text>
+    </g>
+    <g id="setup_icon.act.pick">
+      <rect x="2260" y="428" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.act.pick</text>
+      <text x="2274" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ street_icon_prepare、street_icon_publish</text>
+      <text x="2274" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだ画像 / 写真を選ぶ / 次へ</text>
+    </g>
+    <g id="setup_icon.act.next">
+      <rect x="2260" y="529" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.act.next</text>
+      <text x="2274" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ street_icon_prepare、street_icon_publish</text>
+      <text x="2274" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだ画像 / 写真を選ぶ / 次へ</text>
+    </g>
+    <g id="setup_icon.st.uploading">
+      <polygon points="2272,630 2796,630 2808,642 2808,726 2796,738 2272,738 2260,726 2260,642" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="2274" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.st.uploading</text>
+      <text x="2274" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="2274" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">保存しています… / 画像を送信できませんでした。接続を確認して、もう一度お</text>
+      <text x="2274" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">試しください。</text>
+    </g>
+    <g id="setup_icon.st.failed">
+      <polygon points="2272,752 2796,752 2808,764 2808,848 2796,860 2272,860 2260,848 2260,764" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="2274" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.st.failed</text>
+      <text x="2274" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="2274" y="817" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">保存しています… / 画像を送信できませんでした。接続を確認して、もう一度お</text>
+      <text x="2274" y="838" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">試しください。</text>
+    </g>
+    <g id="setup_icon.act.logout">
+      <rect x="2260" y="874" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.act.logout</text>
+      <text x="2274" y="918" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="2274" y="939" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">別のアカウントでログイン</text>
+    </g>
+    <g id="setup_icon.act.withdraw">
+      <rect x="2260" y="975" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">setup_icon.act.withdraw</text>
+      <text x="2274" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="2274" y="1040" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントを削除 → withdraw</text>
+    </g>
+  </g>
+  <g id="link-setup_icon.preview-0">
+    <path d="M 2808 370.5 C 2843 370.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-setup_icon.preview-1">
+    <path d="M 2808 370.5 C 2843 370.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-setup_icon.act.pick-0">
+    <path d="M 2808 471.5 C 2843 471.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-setup_icon.act.pick-1">
+    <path d="M 2808 471.5 C 2843 471.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-setup_icon.act.next-0">
+    <path d="M 2808 572.5 C 2843 572.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-setup_icon.act.next-1">
+    <path d="M 2808 572.5 C 2843 572.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-5-setup_icon-0">
+    <rect x="2889" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2903" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">street_icon_prepare</text>
+  </g>
+  <g id="ref-5-setup_icon-1">
+    <rect x="2889" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2903" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">street_icon_publish</text>
+  </g>
+</svg>

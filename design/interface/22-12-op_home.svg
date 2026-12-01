@@ -1,0 +1,1188 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="13816" height="2061" viewBox="0 0 13816 2061">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
+    </marker>
+  </defs>
+  <text x="24" y="35" font-size="22" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面の層 — §3-12 運営の画面（op_*）</text>
+  <g id="legend">
+    <rect x="24" y="52" width="18" height="18" fill="#EAF2FA" rx="0" />
+    <text x="49" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">値・画像・一覧</text>
+    <rect x="214" y="52" width="18" height="18" fill="#E6F4EE" rx="0" />
+    <text x="239" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一覧の1行</text>
+    <rect x="404" y="52" width="18" height="18" fill="#EEE9FB" rx="4" />
+    <text x="429" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">押す・入力</text>
+    <rect x="594" y="52" width="18" height="18" fill="#FFF2D8" rx="0" />
+    <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
+    <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
+    <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+  </g>
+  <g id="op_home">
+    <rect x="24" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home</text>
+    <g id="op_home.act.members">
+      <rect x="40" y="205" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.pol</text>
+      <text x="54" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">icy（それぞれの画面へ）</text>
+    </g>
+    <g id="op_home.act.reports">
+      <rect x="40" y="327" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.reports</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.pol</text>
+      <text x="54" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">icy（それぞれの画面へ）</text>
+    </g>
+    <g id="op_home.act.invites">
+      <rect x="40" y="449" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.invites</text>
+      <text x="54" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.pol</text>
+      <text x="54" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">icy（それぞれの画面へ）</text>
+    </g>
+    <g id="op_home.act.stickers">
+      <rect x="40" y="571" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.stickers</text>
+      <text x="54" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="636" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.pol</text>
+      <text x="54" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">icy（それぞれの画面へ）</text>
+    </g>
+    <g id="op_home.act.policy">
+      <rect x="40" y="693" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.policy</text>
+      <text x="54" y="737" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="54" y="758" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.pol</text>
+      <text x="54" y="779" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">icy（それぞれの画面へ）</text>
+    </g>
+  </g>
+  <g id="op_members">
+    <rect x="1134" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1154" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members</text>
+    <g id="op_members.act.search">
+      <rect x="1150" y="205" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1164" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members.act.search</text>
+      <text x="1164" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_members</text>
+      <text x="1164" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members.act.search、op_members.list.row（cmp.person_chip、状態、制限</text>
+      <text x="1164" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">の終わり、招待の数）</text>
+    </g>
+    <g id="op_members.list.row">
+      <rect x="1150" y="327" width="548" height="108" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 1156 332 V 430" stroke="#537F71" stroke-width="3" />
+      <text x="1164" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members.list.row</text>
+      <text x="1164" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_members</text>
+      <text x="1164" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members.act.search、op_members.list.row（cmp.person_chip、状態、制限</text>
+      <text x="1164" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">の終わり、招待の数）</text>
+    </g>
+    <text x="1154" y="1220" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-op_members.act.search-0">
+    <path d="M 1698 259.0 C 1733 259.0, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_members.list.row-0">
+    <path d="M 1698 381.0 C 1733 381.0, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_members-0">
+    <rect x="1779" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1793" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_members</text>
+  </g>
+  <g id="op_member">
+    <rect x="2244" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="2264" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member</text>
+    <g id="op_member.act.suspend">
+      <rect x="2260" y="205" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.suspend</text>
+      <text x="2274" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_member_*、op_invite_policy</text>
+      <text x="2274" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・</text>
+      <text x="2274" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason</text>
+      <text x="2274" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（理由の欄）</text>
+    </g>
+    <g id="op_member.act.restrict">
+      <rect x="2260" y="348" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.restrict</text>
+      <text x="2274" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_member_*、op_invite_policy</text>
+      <text x="2274" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・</text>
+      <text x="2274" y="434" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason</text>
+      <text x="2274" y="455" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（理由の欄）</text>
+    </g>
+    <g id="op_member.act.invite_policy">
+      <rect x="2260" y="491" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.invite_policy</text>
+      <text x="2274" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_member_*、op_invite_policy</text>
+      <text x="2274" y="556" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・</text>
+      <text x="2274" y="577" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason</text>
+      <text x="2274" y="598" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（理由の欄）</text>
+    </g>
+    <g id="op_member.act.reason">
+      <rect x="2260" y="634" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="2274" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.reason</text>
+      <text x="2274" y="678" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_member_*、op_invite_policy</text>
+      <text x="2274" y="699" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・</text>
+      <text x="2274" y="720" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason</text>
+      <text x="2274" y="741" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（理由の欄）</text>
+    </g>
+  </g>
+  <g id="link-op_member.act.suspend-0">
+    <path d="M 2808 269.5 C 2843 269.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.suspend-1">
+    <path d="M 2808 269.5 C 2843 269.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.suspend-2">
+    <path d="M 2808 269.5 C 2843 269.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.restrict-0">
+    <path d="M 2808 412.5 C 2843 412.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.restrict-1">
+    <path d="M 2808 412.5 C 2843 412.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.restrict-2">
+    <path d="M 2808 412.5 C 2843 412.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.invite_policy-0">
+    <path d="M 2808 555.5 C 2843 555.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.invite_policy-1">
+    <path d="M 2808 555.5 C 2843 555.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.invite_policy-2">
+    <path d="M 2808 555.5 C 2843 555.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.reason-0">
+    <path d="M 2808 698.5 C 2843 698.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.reason-1">
+    <path d="M 2808 698.5 C 2843 698.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_member.act.reason-2">
+    <path d="M 2808 698.5 C 2843 698.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_member-0">
+    <rect x="2889" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2903" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member_suspend</text>
+  </g>
+  <g id="ref-12-op_member-1">
+    <rect x="2889" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2903" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_member_restrict</text>
+  </g>
+  <g id="ref-12-op_member-2">
+    <rect x="2889" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2903" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invite_policy</text>
+  </g>
+  <g id="op_reports">
+    <rect x="3354" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="3374" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports</text>
+    <g id="op_reports.act.filter">
+      <rect x="3370" y="205" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="3384" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports.act.filter</text>
+      <text x="3384" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_reports</text>
+      <text x="3384" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports.act.filter（片付いていない・片付いた）、op_reports.list.row（</text>
+      <text x="3384" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">対象の種類、理由、時刻）</text>
+    </g>
+    <g id="op_reports.list.row">
+      <rect x="3370" y="327" width="548" height="108" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 3376 332 V 430" stroke="#537F71" stroke-width="3" />
+      <text x="3384" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports.list.row</text>
+      <text x="3384" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_reports</text>
+      <text x="3384" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports.act.filter（片付いていない・片付いた）、op_reports.list.row（</text>
+      <text x="3384" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">対象の種類、理由、時刻）</text>
+    </g>
+    <text x="3374" y="1220" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-op_reports.act.filter-0">
+    <path d="M 3918 259.0 C 3953 259.0, 3964 234, 3999 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_reports.list.row-0">
+    <path d="M 3918 381.0 C 3953 381.0, 3964 234, 3999 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_reports-0">
+    <rect x="3999" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="4013" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_reports</text>
+  </g>
+  <g id="op_report">
+    <rect x="4464" y="150" width="691" height="1452" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="4484" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report</text>
+    <g id="op_report.evidence">
+      <rect x="4480" y="205" width="659" height="129" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence</text>
+      <text x="4494" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.reporter">
+      <rect x="4480" y="348" width="659" height="129" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.reporter</text>
+      <text x="4494" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="434" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="455" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.target_person">
+      <rect x="4480" y="491" width="659" height="129" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.target_person</text>
+      <text x="4494" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="556" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="577" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="598" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.delete_message">
+      <rect x="4480" y="634" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.delete_message</text>
+      <text x="4494" y="678" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="699" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="720" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="741" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.delete_pin">
+      <rect x="4480" y="777" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="800" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.delete_pin</text>
+      <text x="4494" y="821" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="842" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="863" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="884" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.hide_image">
+      <rect x="4480" y="920" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="943" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.hide_image</text>
+      <text x="4494" y="964" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="985" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="1006" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="1027" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.resolve_handled">
+      <rect x="4480" y="1063" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="1086" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.resolve_handled</text>
+      <text x="4494" y="1107" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="1128" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="1149" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="1170" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.resolve_no_action">
+      <rect x="4480" y="1206" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="1229" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.resolve_no_action</text>
+      <text x="4494" y="1250" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="1271" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="1292" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="1313" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <g id="op_report.act.reason">
+      <rect x="4480" y="1349" width="659" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4494" y="1372" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.act.reason</text>
+      <text x="4494" y="1393" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_report_*、op_message_delete、op_pin_delete、op_image_hide</text>
+      <text x="4494" y="1414" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.</text>
+      <text x="4494" y="1435" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・</text>
+      <text x="4494" y="1456" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.resolve_no_action、.act.reason</text>
+    </g>
+    <text x="4484" y="1570" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-op_report.evidence-0">
+    <path d="M 5139 269.5 C 5174 269.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.evidence-1">
+    <path d="M 5139 269.5 C 5174 269.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.evidence-2">
+    <path d="M 5139 269.5 C 5174 269.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.evidence-3">
+    <path d="M 5139 269.5 C 5174 269.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.evidence-4">
+    <path d="M 5139 269.5 C 5174 269.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.reporter-0">
+    <path d="M 5139 412.5 C 5174 412.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.reporter-1">
+    <path d="M 5139 412.5 C 5174 412.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.reporter-2">
+    <path d="M 5139 412.5 C 5174 412.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.reporter-3">
+    <path d="M 5139 412.5 C 5174 412.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.reporter-4">
+    <path d="M 5139 412.5 C 5174 412.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.target_person-0">
+    <path d="M 5139 555.5 C 5174 555.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.target_person-1">
+    <path d="M 5139 555.5 C 5174 555.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.target_person-2">
+    <path d="M 5139 555.5 C 5174 555.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.target_person-3">
+    <path d="M 5139 555.5 C 5174 555.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.target_person-4">
+    <path d="M 5139 555.5 C 5174 555.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_message-0">
+    <path d="M 5139 698.5 C 5174 698.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_message-1">
+    <path d="M 5139 698.5 C 5174 698.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_message-2">
+    <path d="M 5139 698.5 C 5174 698.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_message-3">
+    <path d="M 5139 698.5 C 5174 698.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_message-4">
+    <path d="M 5139 698.5 C 5174 698.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_pin-0">
+    <path d="M 5139 841.5 C 5174 841.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_pin-1">
+    <path d="M 5139 841.5 C 5174 841.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_pin-2">
+    <path d="M 5139 841.5 C 5174 841.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_pin-3">
+    <path d="M 5139 841.5 C 5174 841.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.delete_pin-4">
+    <path d="M 5139 841.5 C 5174 841.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.hide_image-0">
+    <path d="M 5139 984.5 C 5174 984.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.hide_image-1">
+    <path d="M 5139 984.5 C 5174 984.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.hide_image-2">
+    <path d="M 5139 984.5 C 5174 984.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.hide_image-3">
+    <path d="M 5139 984.5 C 5174 984.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.hide_image-4">
+    <path d="M 5139 984.5 C 5174 984.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_handled-0">
+    <path d="M 5139 1127.5 C 5174 1127.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_handled-1">
+    <path d="M 5139 1127.5 C 5174 1127.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_handled-2">
+    <path d="M 5139 1127.5 C 5174 1127.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_handled-3">
+    <path d="M 5139 1127.5 C 5174 1127.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_handled-4">
+    <path d="M 5139 1127.5 C 5174 1127.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_no_action-0">
+    <path d="M 5139 1270.5 C 5174 1270.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_no_action-1">
+    <path d="M 5139 1270.5 C 5174 1270.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_no_action-2">
+    <path d="M 5139 1270.5 C 5174 1270.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_no_action-3">
+    <path d="M 5139 1270.5 C 5174 1270.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.resolve_no_action-4">
+    <path d="M 5139 1270.5 C 5174 1270.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.reason-0">
+    <path d="M 5139 1413.5 C 5174 1413.5, 5185 234, 5220 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.reason-1">
+    <path d="M 5139 1413.5 C 5174 1413.5, 5185 329, 5220 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.reason-2">
+    <path d="M 5139 1413.5 C 5174 1413.5, 5185 424, 5220 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.reason-3">
+    <path d="M 5139 1413.5 C 5174 1413.5, 5185 519, 5220 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_report.act.reason-4">
+    <path d="M 5139 1413.5 C 5174 1413.5, 5185 614, 5220 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_report-0">
+    <rect x="5220" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5234" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report_get</text>
+  </g>
+  <g id="ref-12-op_report-1">
+    <rect x="5220" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5234" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_report_resolve</text>
+  </g>
+  <g id="ref-12-op_report-2">
+    <rect x="5220" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5234" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_message_delete</text>
+  </g>
+  <g id="ref-12-op_report-3">
+    <rect x="5220" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5234" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_pin_delete</text>
+  </g>
+  <g id="ref-12-op_report-4">
+    <rect x="5220" y="590" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5234" y="613" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_image_hide</text>
+  </g>
+  <g id="op_invites">
+    <rect x="5685" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="5705" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites</text>
+    <g id="op_invites.list.row">
+      <rect x="5701" y="205" width="548" height="108" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 5707 210 V 308" stroke="#537F71" stroke-width="3" />
+      <text x="5715" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.list.row</text>
+      <text x="5715" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_invites、op_invite_disable</text>
+      <text x="5715" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable</text>
+      <text x="5715" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">、.act.reason</text>
+    </g>
+    <g id="op_invites.list.row.act.disable">
+      <rect x="5701" y="327" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="5715" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.list.row.act.disable</text>
+      <text x="5715" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_invites、op_invite_disable</text>
+      <text x="5715" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable</text>
+      <text x="5715" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">、.act.reason</text>
+    </g>
+    <g id="op_invites.act.reason">
+      <rect x="5701" y="449" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="5715" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.act.reason</text>
+      <text x="5715" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_invites、op_invite_disable</text>
+      <text x="5715" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable</text>
+      <text x="5715" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">、.act.reason</text>
+    </g>
+  </g>
+  <g id="link-op_invites.list.row-0">
+    <path d="M 6249 259.0 C 6284 259.0, 6295 234, 6330 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_invites.list.row-1">
+    <path d="M 6249 259.0 C 6284 259.0, 6295 329, 6330 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_invites.list.row.act.disable-0">
+    <path d="M 6249 381.0 C 6284 381.0, 6295 234, 6330 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_invites.list.row.act.disable-1">
+    <path d="M 6249 381.0 C 6284 381.0, 6295 329, 6330 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_invites.act.reason-0">
+    <path d="M 6249 503.0 C 6284 503.0, 6295 234, 6330 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_invites.act.reason-1">
+    <path d="M 6249 503.0 C 6284 503.0, 6295 329, 6330 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_invites-0">
+    <rect x="6330" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="6344" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invites</text>
+  </g>
+  <g id="ref-12-op_invites-1">
+    <rect x="6330" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="6344" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_invite_disable</text>
+  </g>
+  <g id="op_stickers">
+    <rect x="6795" y="150" width="625" height="1313" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="6815" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers</text>
+    <g id="op_stickers.list.row">
+      <rect x="6811" y="205" width="593" height="150" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 6817 210 V 350" stroke="#537F71" stroke-width="3" />
+      <text x="6825" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row</text>
+      <text x="6825" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_stickers、op_area_*</text>
+      <text x="6825" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="333" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.list.row.act.select">
+      <rect x="6811" y="369" width="593" height="150" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row.act.select</text>
+      <text x="6825" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_stickers、op_area_*</text>
+      <text x="6825" y="434" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="455" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="476" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="497" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.act.create">
+      <rect x="6811" y="533" width="593" height="150" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="556" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.act.create</text>
+      <text x="6825" y="577" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_stickers、op_area_*</text>
+      <text x="6825" y="598" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="619" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="640" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="661" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.act.preview_area">
+      <rect x="6811" y="697" width="593" height="150" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="720" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.act.preview_area</text>
+      <text x="6825" y="741" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_stickers、op_area_*</text>
+      <text x="6825" y="762" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="783" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="804" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="825" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.act.publish_area">
+      <rect x="6811" y="861" width="593" height="150" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="884" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.act.publish_area</text>
+      <text x="6825" y="905" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_stickers、op_area_*</text>
+      <text x="6825" y="926" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="947" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="968" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="989" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.act.reason">
+      <rect x="6811" y="1025" width="593" height="150" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="1048" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.act.reason</text>
+      <text x="6825" y="1069" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_stickers、op_area_*</text>
+      <text x="6825" y="1090" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="1111" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="1132" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="1153" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+    <g id="op_stickers.area_map">
+      <rect x="6811" y="1189" width="593" height="150" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="6825" y="1212" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.area_map</text>
+      <text x="6825" y="1233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_stickers、op_area_*</text>
+      <text x="6825" y="1254" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入</text>
+      <text x="6825" y="1275" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticke</text>
+      <text x="6825" y="1296" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">r_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.</text>
+      <text x="6825" y="1317" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">area_map（今の範囲と、変えたあとの範囲）</text>
+    </g>
+  </g>
+  <g id="link-op_stickers.list.row-0">
+    <path d="M 7404 280.0 C 7439 280.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row-1">
+    <path d="M 7404 280.0 C 7439 280.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row-2">
+    <path d="M 7404 280.0 C 7439 280.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row-3">
+    <path d="M 7404 280.0 C 7439 280.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row.act.select-0">
+    <path d="M 7404 444.0 C 7439 444.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row.act.select-1">
+    <path d="M 7404 444.0 C 7439 444.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row.act.select-2">
+    <path d="M 7404 444.0 C 7439 444.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.list.row.act.select-3">
+    <path d="M 7404 444.0 C 7439 444.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.create-0">
+    <path d="M 7404 608.0 C 7439 608.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.create-1">
+    <path d="M 7404 608.0 C 7439 608.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.create-2">
+    <path d="M 7404 608.0 C 7439 608.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.create-3">
+    <path d="M 7404 608.0 C 7439 608.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.preview_area-0">
+    <path d="M 7404 772.0 C 7439 772.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.preview_area-1">
+    <path d="M 7404 772.0 C 7439 772.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.preview_area-2">
+    <path d="M 7404 772.0 C 7439 772.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.preview_area-3">
+    <path d="M 7404 772.0 C 7439 772.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.publish_area-0">
+    <path d="M 7404 936.0 C 7439 936.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.publish_area-1">
+    <path d="M 7404 936.0 C 7439 936.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.publish_area-2">
+    <path d="M 7404 936.0 C 7439 936.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.publish_area-3">
+    <path d="M 7404 936.0 C 7439 936.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.reason-0">
+    <path d="M 7404 1100.0 C 7439 1100.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.reason-1">
+    <path d="M 7404 1100.0 C 7439 1100.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.reason-2">
+    <path d="M 7404 1100.0 C 7439 1100.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.act.reason-3">
+    <path d="M 7404 1100.0 C 7439 1100.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.area_map-0">
+    <path d="M 7404 1264.0 C 7439 1264.0, 7450 234, 7485 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.area_map-1">
+    <path d="M 7404 1264.0 C 7439 1264.0, 7450 329, 7485 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.area_map-2">
+    <path d="M 7404 1264.0 C 7439 1264.0, 7450 424, 7485 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_stickers.area_map-3">
+    <path d="M 7404 1264.0 C 7439 1264.0, 7450 519, 7485 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_stickers-0">
+    <rect x="7485" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="7499" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_stickers</text>
+  </g>
+  <g id="ref-12-op_stickers-1">
+    <rect x="7485" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="7499" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_area_preview</text>
+  </g>
+  <g id="ref-12-op_stickers-2">
+    <rect x="7485" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="7499" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_area_publish</text>
+  </g>
+  <g id="ref-12-op_stickers-3">
+    <rect x="7485" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="7499" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">StickerWriter / PhoneNFCWriter</text>
+  </g>
+  <g id="op_sticker_new">
+    <rect x="7950" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="7970" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new</text>
+    <g id="op_sticker_new.act.name">
+      <rect x="7966" y="205" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="7980" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.name</text>
+      <text x="7980" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ sticker_create</text>
+      <text x="7980" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reas</text>
+      <text x="7980" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">on、.act.create</text>
+    </g>
+    <g id="op_sticker_new.act.place">
+      <rect x="7966" y="327" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="7980" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.place</text>
+      <text x="7980" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ sticker_create</text>
+      <text x="7980" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reas</text>
+      <text x="7980" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">on、.act.create</text>
+    </g>
+    <g id="op_sticker_new.act.reason">
+      <rect x="7966" y="449" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="7980" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.reason</text>
+      <text x="7980" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ sticker_create</text>
+      <text x="7980" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reas</text>
+      <text x="7980" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">on、.act.create</text>
+    </g>
+    <g id="op_sticker_new.act.create">
+      <rect x="7966" y="571" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="7980" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.create</text>
+      <text x="7980" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ sticker_create</text>
+      <text x="7980" y="636" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reas</text>
+      <text x="7980" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">on、.act.create</text>
+    </g>
+  </g>
+  <g id="link-op_sticker_new.act.name-0">
+    <path d="M 8514 259.0 C 8549 259.0, 8560 234, 8595 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker_new.act.place-0">
+    <path d="M 8514 381.0 C 8549 381.0, 8560 234, 8595 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker_new.act.reason-0">
+    <path d="M 8514 503.0 C 8549 503.0, 8560 234, 8595 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker_new.act.create-0">
+    <path d="M 8514 625.0 C 8549 625.0, 8560 234, 8595 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_sticker_new-0">
+    <rect x="8595" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="8609" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">sticker_create</text>
+  </g>
+  <g id="op_place">
+    <rect x="9060" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="9080" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_place</text>
+    <g id="op_place.act.done">
+      <rect x="9076" y="205" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="9090" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_place.act.done</text>
+      <text x="9090" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="9090" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの場所を選ぶ地図。pin_place と違い、街の範囲の外も選べる。開い</text>
+      <text x="9090" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">たときの中央：範囲があればその頂点の平均、なければ現在地。op_place.act.d</text>
+      <text x="9090" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">one・.act.back</text>
+    </g>
+    <g id="op_place.act.back">
+      <rect x="9076" y="348" width="548" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="9090" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_place.act.back</text>
+      <text x="9090" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
+      <text x="9090" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの場所を選ぶ地図。pin_place と違い、街の範囲の外も選べる。開い</text>
+      <text x="9090" y="434" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">たときの中央：範囲があればその頂点の平均、なければ現在地。op_place.act.d</text>
+      <text x="9090" y="455" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">one・.act.back</text>
+    </g>
+  </g>
+  <g id="op_sticker">
+    <rect x="10170" y="150" width="896" height="1881" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="10190" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker</text>
+    <g id="op_sticker.act.write">
+      <rect x="10186" y="205" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write</text>
+      <text x="10200" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.act.installed">
+      <rect x="10186" y="348" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.installed</text>
+      <text x="10200" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="434" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="455" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.act.move">
+      <rect x="10186" y="491" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.move</text>
+      <text x="10200" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="556" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="577" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="598" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.act.replace">
+      <rect x="10186" y="634" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.replace</text>
+      <text x="10200" y="678" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="699" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="720" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="741" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.act.suspend">
+      <rect x="10186" y="777" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="800" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.suspend</text>
+      <text x="10200" y="821" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="842" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="863" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="884" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.act.reason">
+      <rect x="10186" y="920" width="864" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="10200" y="943" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.reason</text>
+      <text x="10200" y="964" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_sticker_*、sticker_create</text>
+      <text x="10200" y="985" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1006" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1027" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.registered">
+      <polygon points="10198,1063 11038,1063 11050,1075 11050,1180 11038,1192 10198,1192 10186,1180 10186,1075" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1086" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.registered</text>
+      <text x="10200" y="1107" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1128" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1149" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1170" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.verified_locked">
+      <polygon points="10198,1206 11038,1206 11050,1218 11050,1323 11038,1335 10198,1335 10186,1323 10186,1218" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1229" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.verified_locked</text>
+      <text x="10200" y="1250" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1271" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1292" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1313" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.installed">
+      <polygon points="10198,1349 11038,1349 11050,1361 11050,1466 11038,1478 10198,1478 10186,1466 10186,1361" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1372" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.installed</text>
+      <text x="10200" y="1393" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1414" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1435" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1456" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.published">
+      <polygon points="10198,1492 11038,1492 11050,1504 11050,1609 11038,1621 10198,1621 10186,1609 10186,1504" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1515" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.published</text>
+      <text x="10200" y="1536" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1557" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1578" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1599" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.suspended">
+      <polygon points="10198,1635 11038,1635 11050,1647 11050,1752 11038,1764 10198,1764 10186,1752 10186,1647" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1658" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.suspended</text>
+      <text x="10200" y="1679" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1700" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1721" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1742" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+    <g id="op_sticker.st.replaced">
+      <polygon points="10198,1778 11038,1778 11050,1790 11050,1895 11038,1907 10198,1907 10186,1895 10186,1790" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="10200" y="1801" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.st.replaced</text>
+      <text x="10200" y="1822" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_sticker_*、sticker_create</text>
+      <text x="10200" y="1843" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、</text>
+      <text x="10200" y="1864" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;</text>
+      <text x="10200" y="1885" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの状態&gt;（3 の 2-8）</text>
+    </g>
+  </g>
+  <g id="link-op_sticker.act.write-0">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.write-1">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.write-2">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.write-3">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.write-4">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.write-5">
+    <path d="M 11050 269.5 C 11085 269.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-0">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-1">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-2">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-3">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-4">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.installed-5">
+    <path d="M 11050 412.5 C 11085 412.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-0">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-1">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-2">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-3">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-4">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.move-5">
+    <path d="M 11050 555.5 C 11085 555.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-0">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-1">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-2">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-3">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-4">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.replace-5">
+    <path d="M 11050 698.5 C 11085 698.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-0">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-1">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-2">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-3">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-4">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.suspend-5">
+    <path d="M 11050 841.5 C 11085 841.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-0">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-1">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-2">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-3">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-4">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.act.reason-5">
+    <path d="M 11050 984.5 C 11085 984.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-0">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-1">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-2">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-3">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-4">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.registered-5">
+    <path d="M 11050 1127.5 C 11085 1127.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-0">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-1">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-2">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-3">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-4">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.verified_locked-5">
+    <path d="M 11050 1270.5 C 11085 1270.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-0">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-1">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-2">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-3">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-4">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.installed-5">
+    <path d="M 11050 1413.5 C 11085 1413.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-0">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-1">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-2">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-3">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-4">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.published-5">
+    <path d="M 11050 1556.5 C 11085 1556.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-0">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-1">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-2">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-3">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-4">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.suspended-5">
+    <path d="M 11050 1699.5 C 11085 1699.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-0">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 234, 11131 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-1">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 329, 11131 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-2">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 424, 11131 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-3">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 519, 11131 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-4">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 614, 11131 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_sticker.st.replaced-5">
+    <path d="M 11050 1842.5 C 11085 1842.5, 11096 709, 11131 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_sticker-0">
+    <rect x="11131" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_step</text>
+  </g>
+  <g id="ref-12-op_sticker-1">
+    <rect x="11131" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_move</text>
+  </g>
+  <g id="ref-12-op_sticker-2">
+    <rect x="11131" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_replace</text>
+  </g>
+  <g id="ref-12-op_sticker-3">
+    <rect x="11131" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_sticker_suspend</text>
+  </g>
+  <g id="ref-12-op_sticker-4">
+    <rect x="11131" y="590" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="613" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">sticker_create</text>
+  </g>
+  <g id="ref-12-op_sticker-5">
+    <rect x="11131" y="685" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="11145" y="708" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">StickerWriter / PhoneNFCWriter</text>
+  </g>
+  <g id="op_filter">
+    <rect x="11596" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="11616" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter</text>
+    <g id="op_filter.words.row">
+      <rect x="11612" y="205" width="548" height="108" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 11618 210 V 308" stroke="#537F71" stroke-width="3" />
+      <text x="11626" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row</text>
+      <text x="11626" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_filter_words、op_filter_words_set</text>
+      <text x="11626" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.a</text>
+      <text x="11626" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ct.reason、.act.save</text>
+    </g>
+    <g id="op_filter.words.row.act.remove">
+      <rect x="11612" y="327" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="11626" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row.act.remove</text>
+      <text x="11626" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_filter_words、op_filter_words_set</text>
+      <text x="11626" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.a</text>
+      <text x="11626" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ct.reason、.act.save</text>
+    </g>
+    <g id="op_filter.act.add">
+      <rect x="11612" y="449" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="11626" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.act.add</text>
+      <text x="11626" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_filter_words、op_filter_words_set</text>
+      <text x="11626" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.a</text>
+      <text x="11626" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ct.reason、.act.save</text>
+    </g>
+    <g id="op_filter.act.reason">
+      <rect x="11612" y="571" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="11626" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.act.reason</text>
+      <text x="11626" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_filter_words、op_filter_words_set</text>
+      <text x="11626" y="636" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.a</text>
+      <text x="11626" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ct.reason、.act.save</text>
+    </g>
+    <g id="op_filter.act.save">
+      <rect x="11612" y="693" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="11626" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.act.save</text>
+      <text x="11626" y="737" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_filter_words、op_filter_words_set</text>
+      <text x="11626" y="758" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.a</text>
+      <text x="11626" y="779" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ct.reason、.act.save</text>
+    </g>
+  </g>
+  <g id="link-op_filter.words.row-0">
+    <path d="M 12160 259.0 C 12195 259.0, 12206 234, 12241 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.words.row-1">
+    <path d="M 12160 259.0 C 12195 259.0, 12206 329, 12241 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.words.row.act.remove-0">
+    <path d="M 12160 381.0 C 12195 381.0, 12206 234, 12241 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.words.row.act.remove-1">
+    <path d="M 12160 381.0 C 12195 381.0, 12206 329, 12241 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.add-0">
+    <path d="M 12160 503.0 C 12195 503.0, 12206 234, 12241 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.add-1">
+    <path d="M 12160 503.0 C 12195 503.0, 12206 329, 12241 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.reason-0">
+    <path d="M 12160 625.0 C 12195 625.0, 12206 234, 12241 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.reason-1">
+    <path d="M 12160 625.0 C 12195 625.0, 12206 329, 12241 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.save-0">
+    <path d="M 12160 747.0 C 12195 747.0, 12206 234, 12241 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_filter.act.save-1">
+    <path d="M 12160 747.0 C 12195 747.0, 12206 329, 12241 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_filter-0">
+    <rect x="12241" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="12255" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter_words</text>
+  </g>
+  <g id="ref-12-op_filter-1">
+    <rect x="12241" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="12255" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_filter_words_set</text>
+  </g>
+  <g id="op_policy">
+    <rect x="12706" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="12726" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy</text>
+    <g id="op_policy.current_version">
+      <rect x="12722" y="205" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="12736" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.current_version</text>
+      <text x="12736" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← op_policy_raise</text>
+      <text x="12736" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.current_version、.act.new_version、.act.raise、.act.reason</text>
+    </g>
+    <g id="op_policy.act.new_version">
+      <rect x="12722" y="306" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="12736" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.act.new_version</text>
+      <text x="12736" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_policy_raise</text>
+      <text x="12736" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.current_version、.act.new_version、.act.raise、.act.reason</text>
+    </g>
+    <g id="op_policy.act.raise">
+      <rect x="12722" y="407" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="12736" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.act.raise</text>
+      <text x="12736" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_policy_raise</text>
+      <text x="12736" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.current_version、.act.new_version、.act.raise、.act.reason</text>
+    </g>
+    <g id="op_policy.act.reason">
+      <rect x="12722" y="508" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="12736" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.act.reason</text>
+      <text x="12736" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ op_policy_raise</text>
+      <text x="12736" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy.current_version、.act.new_version、.act.raise、.act.reason</text>
+    </g>
+  </g>
+  <g id="link-op_policy.current_version-0">
+    <path d="M 13270 248.5 C 13305 248.5, 13316 234, 13351 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-op_policy.act.new_version-0">
+    <path d="M 13270 349.5 C 13305 349.5, 13316 234, 13351 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_policy.act.raise-0">
+    <path d="M 13270 450.5 C 13305 450.5, 13316 234, 13351 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-op_policy.act.reason-0">
+    <path d="M 13270 551.5 C 13305 551.5, 13316 234, 13351 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-12-op_policy-0">
+    <rect x="13351" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="13365" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">op_policy_raise</text>
+  </g>
+</svg>

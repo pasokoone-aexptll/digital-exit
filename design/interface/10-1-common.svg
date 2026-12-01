@@ -1,0 +1,249 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1779" height="2752" viewBox="0 0 1779 2752">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
+    </marker>
+  </defs>
+  <text x="24" y="35" font-size="22" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面の層 — §1 共通の部品</text>
+  <g id="legend">
+    <rect x="24" y="52" width="18" height="18" fill="#EAF2FA" rx="0" />
+    <text x="49" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">値・画像・一覧</text>
+    <rect x="214" y="52" width="18" height="18" fill="#E6F4EE" rx="0" />
+    <text x="239" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一覧の1行</text>
+    <rect x="404" y="52" width="18" height="18" fill="#EEE9FB" rx="4" />
+    <text x="429" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">押す・入力</text>
+    <rect x="594" y="52" width="18" height="18" fill="#FFF2D8" rx="0" />
+    <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
+    <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
+    <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+  </g>
+  <g id="ref-frame-cmp-0">
+    <rect x="24" y="150" width="1225" height="2572" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp</text>
+    <g id="cmp.person_chip">
+      <rect x="40" y="205" width="1193" height="108" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.person_chip</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 4 の person</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">人のプロフィール写真と名前（@名前）。押すとプロフィールの sheet（person</text>
+      <text x="54" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">）。自分のときは、押しても何も開かない</text>
+    </g>
+    <g id="cmp.person_chip.st.withdrawn">
+      <polygon points="52,327 1221,327 1233,339 1233,402 1221,414 52,414 40,402 40,339" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.person_chip.st.withdrawn</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">退会した人（退会した人）</text>
+    </g>
+    <g id="cmp.avatar_stack">
+      <rect x="40" y="428" width="1193" height="108" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.avatar_stack</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.arrived</text>
+      <text x="54" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">プロフィール写真を重ねたもの。重ねきれない人数は +N（何人まで重ねるかは </text>
+      <text x="54" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Figma）</text>
+    </g>
+    <g id="cmp.avatar_stack.more">
+      <rect x="40" y="550" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.avatar_stack.more</text>
+      <text x="54" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">重ねきれない人数（+N）</text>
+    </g>
+    <g id="cmp.ghost_toggle">
+      <rect x="40" y="651" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle</text>
+      <text x="54" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← visit_get、presence_mode_set</text>
+      <text x="54" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">上の段の「緑の点と ▾」。押すとゴースト／通常を選ぶ</text>
+    </g>
+    <g id="cmp.ghost_toggle.st.public">
+      <polygon points="52,752 1221,752 1233,764 1233,827 1221,839 52,839 40,827 40,764" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle.st.public</text>
+      <text x="54" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
+      <text x="54" y="817" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通常 / ゴースト / 切り替えの途中</text>
+    </g>
+    <g id="cmp.ghost_toggle.st.ghost">
+      <polygon points="52,853 1221,853 1233,865 1233,928 1221,940 52,940 40,928 40,865" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle.st.ghost</text>
+      <text x="54" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
+      <text x="54" y="918" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通常 / ゴースト / 切り替えの途中</text>
+    </g>
+    <g id="cmp.ghost_toggle.st.switching">
+      <polygon points="52,954 1221,954 1233,966 1233,1029 1221,1041 52,1041 40,1029 40,966" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle.st.switching</text>
+      <text x="54" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
+      <text x="54" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通常 / ゴースト / 切り替えの途中</text>
+    </g>
+    <g id="cmp.toast">
+      <rect x="40" y="1055" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.toast</text>
+      <text x="54" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="1120" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">地図の上の帯。中は文言のキー1つ</text>
+    </g>
+    <g id="cmp.confirm_dialog">
+      <rect x="40" y="1156" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1179" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.confirm_dialog</text>
+      <text x="54" y="1200" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="1221" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">「〜しますか？」の dialog。題・説明・はい・いいえ</text>
+    </g>
+    <g id="cmp.tab_bar">
+      <rect x="40" y="1257" width="1193" height="108" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1280" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.tab_bar</text>
+      <text x="54" y="1301" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
+      <text x="54" y="1322" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">下のタブ：tab.home・tab.map・tab.inbox・tab.settings。アイコンだけで、文</text>
+      <text x="54" y="1343" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">字は出さない（読み上げに txt.tab.*）</text>
+    </g>
+    <g id="cmp.tab_bar.inbox_badge">
+      <rect x="40" y="1379" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1402" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.tab_bar.inbox_badge</text>
+      <text x="54" y="1423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← notification_list</text>
+      <text x="54" y="1444" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">お知らせのタブの印（一覧にお知らせがあるとき）</text>
+    </g>
+    <g id="cmp.pin_marker">
+      <rect x="40" y="1480" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1503" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker</text>
+      <text x="54" y="1524" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin</text>
+      <text x="54" y="1545" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">地図の上の PIN の印</text>
+    </g>
+    <g id="cmp.pin_marker.st.plain">
+      <polygon points="52,1581 1221,1581 1233,1593 1233,1656 1221,1668 52,1668 40,1656 40,1593" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="1604" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.st.plain</text>
+      <text x="54" y="1625" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.recruiting</text>
+      <text x="54" y="1646" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">募集モードでない / 募集モード</text>
+    </g>
+    <g id="cmp.pin_marker.st.recruiting">
+      <polygon points="52,1682 1221,1682 1233,1694 1233,1757 1221,1769 52,1769 40,1757 40,1694" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="1705" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.st.recruiting</text>
+      <text x="54" y="1726" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.recruiting</text>
+      <text x="54" y="1747" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">募集モードでない / 募集モード</text>
+    </g>
+    <g id="cmp.pin_marker.photo">
+      <rect x="40" y="1783" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1806" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.photo</text>
+      <text x="54" y="1827" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.host</text>
+      <text x="54" y="1848" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ホストのプロフィール写真（募集モードでないとき）</text>
+    </g>
+    <g id="cmp.pin_marker.bubble">
+      <rect x="40" y="1884" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="1907" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.bubble</text>
+      <text x="54" y="1928" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.body</text>
+      <text x="54" y="1949" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本文の吹き出し</text>
+    </g>
+    <g id="cmp.pin_marker.header">
+      <rect x="40" y="1985" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2008" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.header</text>
+      <text x="54" y="2029" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.host、pin.counts、pin.capacity</text>
+      <text x="54" y="2050" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ホストの名前・現地の人数/定員（募集モードのとき）</text>
+    </g>
+    <g id="cmp.pin_marker.arrived">
+      <rect x="40" y="2086" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2109" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker.arrived</text>
+      <text x="54" y="2130" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin.arrived</text>
+      <text x="54" y="2151" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">現地の人のプロフィール写真（cmp.avatar_stack）</text>
+    </g>
+    <g id="cmp.presence_group">
+      <rect x="40" y="2187" width="1193" height="108" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2210" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group</text>
+      <text x="54" y="2231" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← presence_get.groups</text>
+      <text x="54" y="2252" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">気配のまとまり。押すと presence_sheet（アイコンが並び、選んで通報できる</text>
+      <text x="54" y="2273" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">）</text>
+    </g>
+    <g id="cmp.presence_group.label">
+      <rect x="40" y="2309" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2332" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group.label</text>
+      <text x="54" y="2353" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） members の数</text>
+      <text x="54" y="2374" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ここに（人数）人の気配（N人の気配）</text>
+    </g>
+    <g id="cmp.presence_group.icons">
+      <rect x="40" y="2410" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2433" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group.icons</text>
+      <text x="54" y="2454" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） members の icon</text>
+      <text x="54" y="2475" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街のアイコンを重ねたもの</text>
+    </g>
+    <g id="cmp.presence_group.opacity">
+      <rect x="40" y="2511" width="1193" height="87" rx="3" fill="#F8E6ED" stroke="#A0AABA" stroke-width="2" />
+      <text x="54" y="2534" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group.opacity</text>
+      <text x="54" y="2555" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） expires_at</text>
+      <text x="54" y="2576" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">濃さ（3 の 1-4）</text>
+    </g>
+    <text x="44" y="2690" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-cmp.person_chip-0">
+    <path d="M 1233 259.0 C 1268 259.0, 1279 234, 1314 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.avatar_stack-0">
+    <path d="M 1233 482.0 C 1268 482.0, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle-0">
+    <path d="M 1233 694.5 C 1268 694.5, 1279 424, 1314 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle-1">
+    <path d="M 1233 694.5 C 1268 694.5, 1279 519, 1314 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle-2">
+    <path d="M 1233 694.5 C 1268 694.5, 1279 614, 1314 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle.st.public-0">
+    <path d="M 1233 795.5 C 1268 795.5, 1279 614, 1314 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle.st.ghost-0">
+    <path d="M 1233 896.5 C 1268 896.5, 1279 614, 1314 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.ghost_toggle.st.switching-0">
+    <path d="M 1233 997.5 C 1268 997.5, 1279 614, 1314 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.tab_bar.inbox_badge-0">
+    <path d="M 1233 1422.5 C 1268 1422.5, 1279 709, 1314 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker-0">
+    <path d="M 1233 1523.5 C 1268 1523.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.st.plain-0">
+    <path d="M 1233 1624.5 C 1268 1624.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.st.recruiting-0">
+    <path d="M 1233 1725.5 C 1268 1725.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.photo-0">
+    <path d="M 1233 1826.5 C 1268 1826.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.bubble-0">
+    <path d="M 1233 1927.5 C 1268 1927.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.header-0">
+    <path d="M 1233 2028.5 C 1268 2028.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.pin_marker.arrived-0">
+    <path d="M 1233 2129.5 C 1268 2129.5, 1279 329, 1314 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-cmp.presence_group-0">
+    <path d="M 1233 2241.0 C 1268 2241.0, 1279 804, 1314 804" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="ref-0-cmp-0">
+    <rect x="1314" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">型: person</text>
+  </g>
+  <g id="ref-0-cmp-1">
+    <rect x="1314" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">型: pin</text>
+  </g>
+  <g id="ref-0-cmp-2">
+    <rect x="1314" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">visit_get</text>
+  </g>
+  <g id="ref-0-cmp-3">
+    <rect x="1314" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">presence_mode_set</text>
+  </g>
+  <g id="ref-0-cmp-4">
+    <rect x="1314" y="590" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="613" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">VisitCoordinator</text>
+  </g>
+  <g id="ref-0-cmp-5">
+    <rect x="1314" y="685" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="708" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">notification_list</text>
+  </g>
+  <g id="ref-0-cmp-6">
+    <rect x="1314" y="780" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="1328" y="803" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">presence_get</text>
+  </g>
+</svg>
