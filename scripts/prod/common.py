@@ -15,7 +15,7 @@ VERSION = '2026-12-01'
 SITE = 'https://hello.dreamcloud.sh/'
 EMAIL_LIMIT = 100
 SMTP = dict(enabled=True, host='smtp.resend.com', port=465, user='resend',
-            admin_email='no-reply@dreamcloud.sh', sender_name='電信出口',
+            admin_email='no-reply@auth.dreamcloud.sh', sender_name='電信出口',
             **{'pass': 'env(RESEND_API_KEY)'})
 
 
