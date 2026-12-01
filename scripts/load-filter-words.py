@@ -11,7 +11,7 @@ import shutil
 DEFAULT_FILE = Path(__file__).resolve().parent.parent / 'backend/supabase/filter_words.local.txt'
 
 
-def database_sql(statement, db_url=None):
+def database_sql(statement, db_url=None, on_error=None):
     # 接続文字列は子プロセスの引数やエラーに出さない。
     env = os.environ.copy()
     if db_url:
@@ -30,6 +30,11 @@ def database_sql(statement, db_url=None):
         command = ['docker', 'exec', '-i', 'supabase_db_digital-exit', 'psql', '-X', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1']
     result = subprocess.run(command, input=statement, text=True, capture_output=True, env=env)
     if result.returncode:
+        if on_error:
+            on_error(result.stderr)
+        elif db_url:
+            from prod.common import preview
+            preview(result.stderr, (db_url,), diagnostics=True)
         raise ValueError('DB への取り込みに失敗しました（内容は表示しません）。')
     return result.stdout.strip()
 

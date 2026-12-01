@@ -42,7 +42,7 @@ def set_secrets(ref, url):
         with os.fdopen(fd, 'w') as stream:
             os.fchmod(stream.fileno(), 0o600)
             stream.write(f'MAINTENANCE_SECRET={secret}\nMAINTENANCE_DB_URL={url}\n')
-        cli('secrets', 'set', '--remote='+ref, '--yes', '--env-file', name)
+        cli('secrets', 'set', '--remote='+ref, '--yes', '--env-file', name, secrets=(secret, url))
     finally:
         if name:
             Path(name).unlink(missing_ok=True)
@@ -126,6 +126,7 @@ def main():
                 result = subprocess.run(['python3', '-B', str(ROOT/'scripts/load-filter-words.py'), '--db-url'],
                                         input=url+'\n', text=True, capture_output=True)
                 if result.returncode:
+                    preview(result.stderr + result.stdout, (url, secret), diagnostics=True)
                     raise ValueError('禁止語の投入に失敗しました。段7から再開してください。')
         elif step == 8:
             dashboard()

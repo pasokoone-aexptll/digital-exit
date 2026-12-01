@@ -74,7 +74,7 @@ def project_ref(value=None):
     return value
 
 
-def cli(*args, env=None):
+def cli(*args, env=None, secrets=()):
     child = os.environ.copy()
     child.pop('SUPABASE_YES', None)
     child.pop('SUPABASE_DEBUG', None)
@@ -83,32 +83,67 @@ def cli(*args, env=None):
     result = subprocess.run([str(CLI), '--workdir', str(WORK), *args],
                             env=child, text=True, capture_output=True)
     if result.returncode:
-        raise ValueError('Supabase CLI が失敗しました。段と入力・権限・接続を確認してください（出力は非表示）。')
+        preview(result.stderr, (*secrets, *(env or {}).values(),
+                                *(v for k, v in child.items() if re.search(r'password|secret|token|key', k, re.I))), diagnostics=True)
+        raise ValueError('Supabase CLI が失敗しました。段と入力・権限・接続を確認してください。')
     return result.stdout if '--output' in args else result.stdout + result.stderr
 
 
-def preview(output, secrets=()):
-    # diff は旧 SMTP のパスワードを含む可能性があるため、秘密項目の行を隠す。
+def preview(output, secrets=(), diagnostics=False):
+    # 入力値はエンコード済み／復号済みも伏せる。URI のパスワード単体も対象。
+    values = set()
     for value in secrets:
+        if not value:
+            continue
+        values.update((value, urllib.parse.unquote(value), urllib.parse.quote(value, safe='')))
+        if value.startswith(('postgres://', 'postgresql://')):
+            try:
+                password = urllib.parse.urlsplit(value).password
+                if password:
+                    values.update((password, urllib.parse.unquote(password)))
+            except ValueError:
+                pass
+    for value in sorted(values, key=len, reverse=True):
         output = output.replace(value, '[非表示]')
-    output = re.sub(r'(?im)^.*(?:password|smtp_pass|"pass"|secret|token|api_key|postgres(?:ql)?://).*(?:\n|$)',
-                    '[秘密に関わる行は非表示]\n', output)
-    output = re.sub(r'[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
-                    lambda m: m[0] if m[0] == SMTP['admin_email'] else '[メールアドレス非表示]', output)
-    print(output)
+    # エラーは任意の本文・継続行を含み得る。既知の診断句だけを残す。
+    reasons = (r'connection refused', r'connection timed out', r'network is unreachable',
+               r'no route to host', r'could not translate host name',
+               r'could not resolve host', r'permission denied', r'access denied',
+               r'authentication failed', r'failed to connect', r'context deadline exceeded',
+               r'cannot connect to the docker daemon', r'docker daemon is not running',
+               r'no such file or directory', r'invalid configuration',
+               r'syntax error', r'duplicate key value violates unique constraint')
+    for line in output.splitlines():
+        if re.search(r'password|smtp_pass|"pass"|secret|token|api[_ -]?key|authorization|'
+                     r'postgres(?:ql)?://|sb_(?:secret|publishable)_|sbp_|re_[A-Za-z0-9]|'
+                     r'eyJ[A-Za-z0-9_-]+|-----BEGIN|[\x00-\x08\x0b-\x1f\x7f]', line, re.I):
+            print('[秘密に関わる行は非表示]')
+            continue
+        line = re.sub(r'[^\s<>"\']+@[^\s<>"\']+', '[メールアドレス非表示]', line)
+        if diagnostics:
+            # SQL の本文・DETAIL・CONTEXT・複数行の秘密は丸ごと捨てる。
+            if re.match(r'\s|(?:LINE|DETAIL|CONTEXT|HINT)\b', line, re.I):
+                print('[詳細行は非表示]')
+                continue
+            matches = [m.group(0) for pattern in reasons
+                       if (m := re.search(pattern, line, re.I))]
+            print('; '.join(matches) if matches else '[詳細行は非表示]')
+        else:
+            print(line)
 
 
 def db_url(ref):
-    value = hidden('Dashboard > Connect > Direct connection の URI（パスワード入力済み）')
+    value = hidden('Dashboard > Connect > Session pooler（IPv4・推奨）か Direct connection の URI（パスワード入力済み）')
     parsed = urllib.parse.urlsplit(value)
-    if (parsed.scheme not in ('postgres', 'postgresql') or
-            parsed.hostname != f'db.{ref}.supabase.co' or parsed.port not in (None, 5432) or
-            parsed.username != 'postgres' or not parsed.password or parsed.path != '/postgres' or
+    direct = parsed.hostname == f'db.{ref}.supabase.co' and parsed.username == 'postgres'
+    session = (re.fullmatch(r'aws-[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*\.pooler\.supabase\.com', parsed.hostname or '')
+               and parsed.username == f'postgres.{ref}' and parsed.port == 5432)
+    if (parsed.scheme not in ('postgres', 'postgresql') or not (direct or session) or
+            parsed.port not in (None, 5432) or not parsed.password or parsed.path != '/postgres' or
             parsed.query or parsed.fragment):
-        raise ValueError('選んだ ref の Direct connection URI を指定してください（query 不可）。')
-    # dotenv が $ や # を展開・解釈しない形にする。接続先は検査済みの値だけで再構成。
+        raise ValueError('選んだ ref の Session pooler（5432）か Direct connection URI を指定してください（query 不可）。')
     password = urllib.parse.quote(urllib.parse.unquote(parsed.password), safe='')
-    return f'{parsed.scheme}://postgres:{password}@{parsed.hostname}:5432/postgres?sslmode=require'
+    return f'{parsed.scheme}://{parsed.username}:{password}@{parsed.hostname}:5432/postgres?sslmode=require'
 
 
 def loader_module():
@@ -119,7 +154,8 @@ def loader_module():
 
 
 def sql(statement, url=None):
-    return loader_module().database_sql(statement, url)
+    return loader_module().database_sql(statement, url,
+        on_error=lambda stderr: preview(stderr, (url,), diagnostics=True))
 
 
 def literal(value):

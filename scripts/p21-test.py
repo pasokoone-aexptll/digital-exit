@@ -60,6 +60,64 @@ class ProductionTests(unittest.TestCase):
             with patch.object(common, 'hidden', return_value=url), self.assertRaises(ValueError):
                 common.db_url(ref)
 
+    def test_session_pooler_destination(self):
+        ref = 'a'*20
+        valid = f'postgresql://postgres.{ref}:synthetic@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres'
+        for url in (valid, valid.replace('aws-1-', 'aws-0-'), valid.replace('postgresql:', 'postgres:')):
+            with self.subTest(url=url), patch.object(common, 'hidden', return_value=url):
+                self.assertEqual(common.db_url(ref), url+'?sslmode=require')
+        for url in (valid.replace(ref, 'b'*20), valid.replace('5432', '6543'),
+                    valid.replace(':5432', ''), valid.replace('postgres.'+ref, 'postgres'),
+                    valid.replace('.com', '.com.invalid'), valid.replace('aws-1-', 'evil-'),
+                    valid.replace('pooler.supabase.com', 'supabase.com'),
+                    valid.replace('/postgres', '/other'), valid+'?sslmode=disable', valid+'#extra'):
+            with self.subTest(url=url), patch.object(common, 'hidden', return_value=url), self.assertRaises(ValueError):
+                common.db_url(ref)
+
+    def test_diagnostic_redaction(self):
+        url = 'postgresql://postgres:synthetic%24value@db.invalid:5432/postgres'
+        unsafe = ['synthetic%24value', 'synthetic$value', 'sb_secret_synthetic',
+                  'sbp_synthetic', 're_synthetic', 'eyJsynthetic.payload.signature',
+                  'person@example.invalid', 'password = unknown', 'token = unknown',
+                  'LINE 1: SELECT confidential', 'DETAIL: confidential',
+                  '  confidential', 'unrecognized-private-content']
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            common.preview('connection refused\n'+url+'\n'+'\n'.join(unsafe), (url,), diagnostics=True)
+        self.assertIn('connection refused', out.getvalue())
+        for value in unsafe + [url, 'confidential']:
+            self.assertNotIn(value, out.getvalue())
+
+    def test_cli_failure_diagnostic(self):
+        with patch.object(common.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()) as out:
+            run.return_value.returncode = 1
+            run.return_value.stderr = 'connection refused synthetic-input\nAPI_KEY=private-value'
+            with self.assertRaises(ValueError):
+                common.cli('config', 'push', env={'RESEND_API_KEY':'synthetic-input'})
+        self.assertIn('connection refused', out.getvalue())
+        self.assertNotIn('synthetic-input', out.getvalue())
+        self.assertNotIn('private-value', out.getvalue())
+
+    def test_sql_failure_diagnostic(self):
+        loader = common.loader_module()
+        with patch.object(common, 'loader_module', return_value=loader), patch.object(loader.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()) as out:
+            run.return_value.returncode = 1
+            run.return_value.stderr = 'connection refused\nLINE 1: private-content'
+            with self.assertRaises(ValueError):
+                common.sql('synthetic-statement', 'synthetic-uri')
+        self.assertIn('connection refused', out.getvalue())
+        self.assertNotIn('private-content', out.getvalue())
+
+    def test_loader_failure_diagnostic(self):
+        loader = common.loader_module()
+        with patch.object(loader.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()) as out:
+            run.return_value.returncode = 1
+            run.return_value.stderr = 'network is unreachable\nDETAIL: private-content'
+            with self.assertRaises(ValueError):
+                loader.database_sql('synthetic-statement', 'synthetic-uri')
+        self.assertIn('network is unreachable', out.getvalue())
+        self.assertNotIn('private-content', out.getvalue())
+
     def test_confirm_default_no(self):
         with patch('builtins.input', return_value=''), self.assertRaises(ValueError):
             common.confirm('test')
