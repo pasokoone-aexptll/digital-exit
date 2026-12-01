@@ -40,3 +40,5 @@ deno check backend/supabase/functions/maintenance/index.ts
 python3 scripts/p16-test.py
 python3 scripts/p17-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
+
+SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p19-test.py
