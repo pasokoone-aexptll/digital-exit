@@ -333,14 +333,41 @@ extension P23LocationTests {
         await observer.start(automatic: false)
         #expect(observer.state == .exitPending)
     }
-    @Test func invalidAccuracyDoesNotInventPrecision() async throws {
-        let (observer, api, time, _, _) = try await fixture()
-        await observer.receive(sample(time, accuracy: -1))
-        #expect(observer.state == .updateFailed)
-        #expect(await api.observations().isEmpty)
-        await observer.receive(sample(time, accuracy: LocationRules.pointAccuracy + 1))
-        #expect(observer.state == .observing)
-        #expect(await api.observations().count == 1)
+    @Test func invalidAccuracyIsDiscardedWithoutChangingStateOrNoLocationDeadline() async throws {
+        for ghost in [false, true] {
+            for hasUsableLocation in [false, true] {
+                let (observer, api, time, store, _) = try await fixture(ghost: ghost)
+                if hasUsableLocation {
+                    time.advance(LocationRules.noLocation / 2)
+                    await observer.receive(sample(time))
+                }
+                let expectedState: VisitLocationState = ghost ? .ghost : .observing
+                let callsBefore = await api.calls.count
+                let pointBefore = observer.currentPoint
+                let sequenceBefore = try await store.read().lastObservationNumber
+                time.advance(LocationRules.noLocation - 1)
+                for accuracy in [-1.0, Double.nan, Double.infinity, -Double.infinity] {
+                    await observer.receive(sample(time, accuracy: accuracy))
+                    #expect(observer.state == expectedState)
+                    #expect(observer.currentPoint == pointBefore)
+                    #expect(await api.calls.count == callsBefore)
+                    #expect(try await store.read().lastObservationNumber == sequenceBefore)
+                }
+                await observer.deadline()
+                #expect(observer.state == expectedState)
+                time.advance(1)
+                await observer.deadline()
+                #expect(observer.state == .noLocation)
+                for accuracy in [-1.0, Double.nan, Double.infinity, -Double.infinity] {
+                    await observer.receive(sample(time, accuracy: accuracy))
+                    #expect(observer.state == .noLocation)
+                    #expect(await api.calls.count == callsBefore)
+                }
+                // 有限で非負の精度は、点の精度上限を超えても使える。
+                await observer.receive(sample(time, accuracy: LocationRules.pointAccuracy + 1))
+                #expect(observer.state == expectedState)
+            }
+        }
     }
     @Test func fakeSequenceRunsThroughProductionLoop() async throws {
         let (observer, api, time, _, source) = try await fixture()

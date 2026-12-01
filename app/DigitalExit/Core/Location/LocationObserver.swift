@@ -179,7 +179,8 @@ struct LocationHooks {
     }
     private var localNow: Date? { anchor.map { $0.date.addingTimeInterval(clock.monotonic() - $0.tick) } }
     private func process(_ sample: LocationSample) async {
-        guard sample.coordinate.valid else { return }
+        // 負数・非有限の精度は無効な位置として、状態や最終使用時刻を変えずに捨てる。
+        guard sample.coordinate.valid, sample.accuracy.isFinite, sample.accuracy >= 0 else { return }
         if await serverClock.needsSynchronization() {
             state = .offline
             do { try await serverClock.synchronize(using: api, connection: connection) } catch { return }
@@ -190,8 +191,6 @@ struct LocationHooks {
         guard now.timeIntervalSince(measured) <= LocationRules.maximumAge, measured >= started,
               lastMeasurement.map({ measured >= $0 }) ?? true else { return }
         guard now < visit.expiresAt else { finish(.expired); return }
-        // Core Location の無効な精度は、契約の invalid_input と同じ失敗にする。
-        guard sample.accuracy.isFinite, sample.accuracy >= 0 else { state = .updateFailed; return }
         lastMeasurement = measured; lastUsable = now
         state = visit.ghost ? .ghost : .observing
         guard !switchingToGhost else { state = .switchingToGhost; return }
