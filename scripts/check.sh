@@ -42,3 +42,4 @@ python3 scripts/p17-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p04-probe-test.py
 
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p19-test.py
+SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p20-test.py
