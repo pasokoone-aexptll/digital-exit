@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import shutil
 
 DEFAULT_FILE = Path(__file__).resolve().parent.parent / 'backend/supabase/filter_words.local.txt'
 
@@ -15,7 +16,16 @@ def database_sql(statement, db_url=None):
     env = os.environ.copy()
     if db_url:
         env['PGDATABASE'] = db_url
-        command = ['psql', '-X', '-At', '-v', 'ON_ERROR_STOP=1']
+        env['PGOPTIONS'] = '-c log_statement=none -c log_min_error_statement=panic'
+        command = ['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
+        if not shutil.which('psql'):
+            # URL は Docker の引数・環境設定（inspect）にも置かず stdin で渡す。
+            command = ['docker', 'run', '--rm', '-i', 'postgres:17', 'sh', '-c',
+                       'IFS= read -r PGDATABASE; export PGDATABASE; '
+                       "export PGOPTIONS='-c log_statement=none -c log_min_error_statement=panic'; "
+                       'exec psql -X -qAt -v ON_ERROR_STOP=1']
+            statement = db_url + '\n' + statement
+            env.pop('PGDATABASE', None)
     else:
         command = ['docker', 'exec', '-i', 'supabase_db_digital-exit', 'psql', '-X', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1']
     result = subprocess.run(command, input=statement, text=True, capture_output=True, env=env)
@@ -44,10 +54,22 @@ def load(path, db_url=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--file', type=Path, default=DEFAULT_FILE)
-    parser.add_argument('--db-url', help='psqlの接続先。省略時はローカルのDocker DB。')
+    parser.add_argument('--db-url', nargs='?', const='stdin', help='接続先。値なしなら非表示入力（pipe は stdin の1行）。省略時はローカル Docker。')
     args = parser.parse_args()
     try:
-        load(args.file, args.db_url)
+        url = args.db_url
+        if url == 'stdin':
+            if sys.stdin.isatty():
+                import getpass
+                import warnings
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', getpass.GetPassWarning)
+                    url = getpass.getpass('DB URI: ')
+            else:
+                url = sys.stdin.readline().rstrip('\n')
+            if not url or any(c in url for c in '\r\n\x00'):
+                raise ValueError('接続先が不正です。')
+        load(args.file, url)
     except (ValueError, OSError, UnicodeError):
         print('禁止語の取り込みを中止しました。ファイル・長さ・件数・接続を確認してください（内容は表示しません）。', file=sys.stderr)
         return 1
