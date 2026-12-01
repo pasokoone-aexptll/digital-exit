@@ -4,6 +4,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -27,6 +28,29 @@ class TestFlightTests(unittest.TestCase):
         for key in ('NSLocationWhenInUseUsageDescription', 'NSCameraUsageDescription',
                     'NSPhotoLibraryUsageDescription', 'NFCReaderUsageDescription'):
             self.assertEqual(localized[key], source[info[key]])
+
+    def test_icon_composer_resource(self):
+        icon = ROOT/'app/DigitalExit/AppIcon.icon'
+        data = json.loads((icon/'icon.json').read_text())
+        layers = [layer for group in data['groups'] for layer in group['layers']]
+        self.assertTrue(layers)
+        for layer in layers:
+            self.assertTrue((icon/'Assets'/layer['image-name']).is_file())
+        project = (ROOT/'app/DigitalExit.xcodeproj/project.pbxproj').read_text()
+        self.assertEqual(project.count('ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;'), 2)
+        self.assertIn('lastKnownFileType = folder.iconcomposer; path = AppIcon.icon;', project)
+        self.assertRegex(project, r'isa = PBXResourcesBuildPhase;[^\n]+B026A0000000000000000002')
+
+    @unittest.skipUnless(os.environ.get('P26A_BUILT_APP'), 'Release 成果物を指定したときに検証')
+    def test_built_release_icon(self):
+        app = Path(os.environ['P26A_BUILT_APP'])
+        info = plistlib.loads((app/'Info.plist').read_bytes())
+        primary = info['CFBundleIcons']['CFBundlePrimaryIcon']
+        self.assertEqual(primary['CFBundleIconName'], 'AppIcon')
+        self.assertTrue((app/'Assets.car').is_file())
+        self.assertTrue(primary['CFBundleIconFiles'])
+        for name in primary['CFBundleIconFiles']:
+            self.assertTrue(list(app.glob(name+'*.png')))
 
     def test_encryption_and_identity(self):
         info = plistlib.loads((ROOT/'app/Config/Info.plist').read_bytes())
