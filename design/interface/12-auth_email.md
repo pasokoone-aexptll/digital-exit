@@ -49,8 +49,8 @@ flowchart LR
   n_ddb72cd53a09d27b -->|"ログイン・メール（Auth） コードを送る（otp）、3 の 1-1"| n_ecaac44a9cd2424a
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードを送る（otp）、3 の 1-1"| n_6eee1dcabc7ee3bf
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードで入る（verify）"| n_9a8d558f106b3fd3
-  n_9a20aa7930d563d0["2. 要件 1-3<br>数の決まり"]
-  n_9a20aa7930d563d0 -->|"2. 要件 1-3"| n_595a34f4677feec4
+  n_63373acb9f9582c5("account_access<br>アカウントの状態を取り直す")
+  n_63373acb9f9582c5 -->|"アカウントの状態を取り直す（account_access） の アカウントの状態（status）（作成を選び、認証後に登録済みと判明したとき）"| n_595a34f4677feec4
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードで入る（verify）・コードを送る（otp） の誤り（5 §4-3 の ログイン・メール（Auth） の失敗の振り分け）"| n_2773f9f32821a0a5
   n_0cad2b1cd5b96533[["6 §12<br>通信できないとき<br>HTTPTransport / StreetClient / ConnectionState"]]
   n_0cad2b1cd5b96533 -->|"通信できない（6 §12）"| n_2773f9f32821a0a5

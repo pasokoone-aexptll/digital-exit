@@ -128,9 +128,28 @@ class InterfaceMapTests(unittest.TestCase):
                          [('→','report_create','target_id'),('←','profile_view','person.id')])
         self.assertEqual(self.findings('→ `report_create.target_id`（`profile_view.person.id`）'),[])
 
-    def test_source_priority_and_screen_only(self):
+    def test_section_5_takes_priority_over_original_source(self):
+        overridden = []
         for row in self.model['rows']:
-            self.assertEqual(row['source'],row['original_source'] or self.model['supplements'].get(row['key'],''))
+            if row['key'] not in self.model['supplements']: continue
+            self.assertEqual(row['source'],self.model['supplements'][row['key']],row['key'])
+            if row['original_source'] and row['original_source'] != row['source']:
+                overridden.append(row['key'])
+            for edge in gen.item_edges(row,self.model):
+                self.assertIn('・§5',edge.location,row['key'])
+        self.assertIn('cmp.presence_group.icons',overridden)
+        edges=[e for e in self.model['edges'] if e.key=='cmp.presence_group.icons']
+        self.assertEqual([(e.target,e.path) for e in edges],
+                         [('presence_get','groups.members.icon_path'),
+                          ('presence_get','groups.members.icon_version')])
+
+    def test_original_source_without_section_5_and_screen_only(self):
+        unchanged = []
+        for row in self.model['rows']:
+            if row['key'] in self.model['supplements']: continue
+            self.assertEqual(row['source'],row['original_source'],row['key'])
+            unchanged.append(row['key'])
+        self.assertTrue(unchanged)
         edges=gen.item_edges(self.row('画面だけ'),self.model)
         self.assertEqual([e.category for e in edges],['画面だけ'])
 

@@ -33,10 +33,11 @@ flowchart LR
   n_160debac05a167d8 -->|"画面 blocks"| n_a37f60ae1fe26551
   n_f17e2ad51301c406{{"account<br>アカウント（メールアドレスの変更、ログアウト、退会）"}}
   n_9fdb155381602091 -->|"画面 account"| n_f17e2ad51301c406
-  n_a1cb8360319cbbe8["00-tech-baseline.md<br>数の決まり"]
-  n_95fa795b7b26dedb -->|"00-tech-baseline の md"| n_a1cb8360319cbbe8
-  n_355336785423fa99 -->|"00-tech-baseline の md"| n_a1cb8360319cbbe8
-  n_55fb8362e14e07cb -->|"00-tech-baseline の md"| n_a1cb8360319cbbe8
+  n_3681e6638fb04146("policy_get<br>規約の版と URL を取る")
+  n_3681e6638fb04146 -->|"規約の版と URL を取る（policy_get） の 規約の URL（terms_url）（外のページを開く）"| n_95fa795b7b26dedb
+  n_3681e6638fb04146 -->|"規約の版と URL を取る（policy_get） の プライバシーの URL（privacy_url）（外のページを開く）"| n_355336785423fa99
+  n_f8839b88fcca7855["00-tech-baseline<br>数の決まり"]
+  n_55fb8362e14e07cb -->|"サポートのページ https://hello の dreamcloud の sh/support/ を開く（00-tech-baseline）"| n_f8839b88fcca7855
   n_63373acb9f9582c5("account_access<br>アカウントの状態を取り直す")
   n_63373acb9f9582c5 -->|"アカウントの状態を取り直す（account_access） の 運営の印（operator）"| n_138d7d2511ff897c
   n_f81309b44a1b541d{{"op_home<br>運営の画面（§3-12）"}}
@@ -95,8 +96,8 @@ flowchart LR
   end
   n_e8a8da42d7592960("street_icon_get<br>街のアイコン")
   n_e8a8da42d7592960 -->|"街のアイコン（street_icon_get） の 今日の自分の街のアイコンの場所（today_path）"| n_318fe132fe5c723e
-  n_85229ee3d53642d7["contribution_path<br>自分が出した画像の場所"]
-  n_85229ee3d53642d7 -->|"自分が出した画像の場所（contribution_path）"| n_811cc828e1a26f04
+  n_e8a8da42d7592960 -->|"街のアイコン（street_icon_get） の 自分が出した画像の場所（contribution_path）"| n_811cc828e1a26f04
+  n_e8a8da42d7592960 -->|"街のアイコン（street_icon_get） の 自分が出した画像の版（contribution_version）"| n_811cc828e1a26f04
   n_21c0eaacd12bb356("street_icon_prepare<br>画像の送り先")
   n_bb6028c9c4c1b674 -->|"画像の送り先（street_icon_prepare）、画像を公開する（street_icon_publish）"| n_21c0eaacd12bb356
   n_7985c5c922841144("street_icon_publish<br>画像を公開する")
@@ -131,21 +132,21 @@ flowchart LR
   end
   n_dd95acbdab20d251("invite_list<br>招待の履歴")
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 使える招待のうち最後に出したもの（current） の 招待QR の中身（code）"| n_0866f375a1d3b9fa
-  n_000d35ab194e6568["current.expires_at<br>未解決"]
-  n_000d35ab194e6568 -->|"使える招待のうち最後に出したもの（current） の 期限（expires_at）"| n_dc2c3f38c4a85b94
-  n_41d15d73e4e9899a["remaining<br>残りの数"]
-  n_41d15d73e4e9899a -->|"残りの数（remaining）"| n_5870835407a74804
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 使える招待のうち最後に出したもの（current） の 期限（expires_at）"| n_dc2c3f38c4a85b94
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 残りの数（remaining）"| n_5870835407a74804
   n_5e6ec8c95266bb12("invite_create<br>招待を出す・再発行する")
   n_60f972180a8b2712 -->|"招待を出す・再発行する（invite_create）"| n_5e6ec8c95266bb12
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 使える招待のうち最後に出したもの（current）（なし（null））"| n_b0152fc2a965ee58
   n_85bc37de7c686c31 -->|"招待を出す・再発行する（invite_create）（受付）"| n_5e6ec8c95266bb12
-  n_577272fd43f88d65["invite_limit / invite_paused<br>未解決"]
-  n_577272fd43f88d65 -->|"招待の1週間の数（3 の 1-2）（invite_limit） / 運営が招待の発行を止めている（invite_paused）"| n_4357f820ce60389f
-  n_577272fd43f88d65 -->|"招待の1週間の数（3 の 1-2）（invite_limit） / 運営が招待の発行を止めている（invite_paused）"| n_e634579192cda00c
-  n_8f5e52cef4bb0782["history<br>招待の履歴"]
-  n_8f5e52cef4bb0782 -->|"招待の履歴（history）"| n_9d12f8b0bcee21eb
-  n_8f5e52cef4bb0782 -->|"招待の履歴（history）"| n_68eb82068afaba48
-  n_8f5e52cef4bb0782 -->|"招待の履歴（history）"| n_35d8f643cb2f9148
+  n_5e6ec8c95266bb12 -->|"招待を出す・再発行する（invite_create） の誤り 招待の1週間の数（3 の 1-2）（invite_limit）"| n_4357f820ce60389f
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の1週間の数（weekly_limit）"| n_4357f820ce60389f
+  n_86b98f58101df237["3 の 1-2<br>数の決まり"]
+  n_86b98f58101df237 -->|"3 の 1-2（集計する日数）"| n_4357f820ce60389f
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の発行を止めている（paused）"| n_e634579192cda00c
+  n_5e6ec8c95266bb12 -->|"招待を出す・再発行する（invite_create） の誤り 運営が招待の発行を止めている（invite_paused）"| n_e634579192cda00c
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history） の 作った時刻（created_at）"| n_9d12f8b0bcee21eb
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history） の 状態（state）"| n_68eb82068afaba48
+  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history） の 使った人（recipient）"| n_35d8f643cb2f9148
   n_e8a1dada0baa54a1 -->|"招待を出す・再発行する（invite_create）（ID（id））"| n_5e6ec8c95266bb12
   n_194ba1eac80a0093("invite_revoke<br>招待を消す")
   n_31600024ad2ab742 -->|"招待を消す（invite_revoke）"| n_194ba1eac80a0093
@@ -245,8 +246,7 @@ flowchart LR
   n_49007d21fafad76a -->|"通報する（report_create） の 対象の ID（target_id）（ほかの人のプロフィール（profile_view） の 人の見え方（person） の ID（id））"| n_7d6d0abbefdc560c
   n_7d6d0abbefdc560c -->|"通報する（report_create） の 版（version）（ほかの人のプロフィール（profile_view） の 人の見え方（person） の プロフィール写真の版（avatar_version））"| n_60e08acfe2d53af5
   n_49007d21fafad76a -->|"通報する（report_create） の 版（version）（ほかの人のプロフィール（profile_view） の 人の見え方（person） の プロフィール写真の版（avatar_version））"| n_7d6d0abbefdc560c
-  n_0d67efc06ecb54d3["not_found<br>ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）"]
-  n_0d67efc06ecb54d3 -->|"ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_2438b9fcb8976a85
+  n_49007d21fafad76a -->|"ほかの人のプロフィール（profile_view） の誤り ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_2438b9fcb8976a85
 ```
 
 ## report　通報の sheet
@@ -275,14 +275,18 @@ flowchart LR
   n_49007d21fafad76a -->|"ほかの人のプロフィール（profile_view） の 人の見え方（person） の プロフィール写真の場所（avatar_path）（プロフィール写真）"| n_20740a166680f87b
   n_1ef94ef707f6bc88("presence_get<br>気配を取る")
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の場所（icon_path）（街のアイコン）"| n_20740a166680f87b
-  n_bbfa324e8d0258d8["target_kind、version<br>未解決"]
-  n_71d2adc6410ca358 -->|"対象の種類（target_kind）、版（version）"| n_bbfa324e8d0258d8
   n_60e08acfe2d53af5("report_create<br>通報する")
+  n_71d2adc6410ca358 -->|"通報する（report_create） の 対象の種類（target_kind）（プロフィール写真（avatar） または 街のアイコン（street_icon））"| n_60e08acfe2d53af5
+  n_a871ee8edcf58bd4{{"street_icon<br>街のアイコン"}}
+  n_71d2adc6410ca358 -->|"通報する（report_create） の 対象の種類（target_kind）（プロフィール写真（avatar） または 街のアイコン（street_icon））"| n_a871ee8edcf58bd4
+  n_71d2adc6410ca358 -->|"通報する（report_create） の 対象の ID（target_id）"| n_60e08acfe2d53af5
+  n_71d2adc6410ca358 -->|"通報する（report_create） の 版（version）"| n_60e08acfe2d53af5
   n_d75c04a2fe7933fe -->|"通報する（report_create） の 理由（reason） = スパム（spam）"| n_60e08acfe2d53af5
   n_d044b3a8a671f0bc -->|"通報する（report_create） の 理由（reason） = 嫌がらせ（harassment）"| n_60e08acfe2d53af5
   n_cb51ecd94762e6a6 -->|"通報する（report_create） の 理由（reason） = その他（other）"| n_60e08acfe2d53af5
+  n_01057842cbd5038f -->|"通報する（report_create） の 説明（description）"| n_60e08acfe2d53af5
   n_cb665f4d3588e32a["3 の 1-8<br>数の決まり"]
-  n_01057842cbd5038f -->|"3 の 1-8"| n_cb665f4d3588e32a
+  n_cb665f4d3588e32a -->|"3 の 1-8（説明の文字数）"| n_01057842cbd5038f
   n_476a66d0da30931a -->|"通報する（report_create）"| n_60e08acfe2d53af5
   n_60e08acfe2d53af5 -->|"通報する（report_create） の ID（id）（受付成功時）"| n_60b6cf010aaf0093
   n_60e08acfe2d53af5 -->|"通報する（report_create） の誤りの語（4 の 0-3）"| n_209c49d9ee9d6c30

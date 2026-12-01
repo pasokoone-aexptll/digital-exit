@@ -41,11 +41,6 @@ flowchart LR
   n_e0bc08be3ea3fbe9 -->|"画面 map"| n_ae7fe6ce09f87204
   n_947e510f439467dd{{"pin_edit<br>PIN を作る・直す sheet"}}
   n_e0bc08be3ea3fbe9 -->|"画面 PIN を直す（pin_edit）"| n_947e510f439467dd
-  n_52ae2e3d65195109["2. 要件 8-1<br>数の決まり"]
-  n_52ae2e3d65195109 -->|"2. 要件 8-1"| n_fe820cc07145b48b
-  n_52ae2e3d65195109 -->|"2. 要件 8-1"| n_149cc29798b0c438
-  n_52ae2e3d65195109 -->|"2. 要件 8-1"| n_b50997d9945b7fec
-  n_52ae2e3d65195109 -->|"2. 要件 8-1"| n_50afc3f839db57a9
   n_a93736d32fd5d150("pin_list<br>PIN の一覧")
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list） の PIN の一覧（pins）（参加の状態（my_state） = ホスト（host） の項目が0件）"| n_693e08bc0150a996
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list） の PIN の一覧（pins）（参加の状態（my_state） = 参加していない（none） かつ 募集モード（recruiting） = 真（true） の項目が0件）"| n_be4b8963136f6cc1

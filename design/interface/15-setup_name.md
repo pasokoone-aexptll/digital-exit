@@ -19,10 +19,10 @@ flowchart LR
   n_edd9d37a856f35ef("profile_save<br>名前を直す")
   n_417cfed662c267a8 -->|"名前を直す（profile_save） の 名前（name）"| n_edd9d37a856f35ef
   n_bfa978cebadb2d35 -->|"名前を直す（profile_save）"| n_edd9d37a856f35ef
-  n_53ccf198e99ae11a["name_taken<br>名前がほかの人と同じ（3 の 1-1）"]
-  n_53ccf198e99ae11a -->|"名前がほかの人と同じ（3 の 1-1）（name_taken）"| n_a94a1a2a94851676
-  n_3ee529acb3080318["invalid_input<br>入力の形・値が違う"]
-  n_3ee529acb3080318 -->|"入力の形・値が違う（invalid_input）"| n_14b16b646cc85082
+  n_edd9d37a856f35ef -->|"名前を直す（profile_save） の誤り 名前がほかの人と同じ（3 の 1-1）（name_taken）"| n_a94a1a2a94851676
+  n_edd9d37a856f35ef -->|"名前を直す（profile_save） の誤り 入力の形・値が違う（invalid_input）"| n_14b16b646cc85082
+  n_c98146e267b25b54["3 の 1-1<br>数の決まり"]
+  n_c98146e267b25b54 -->|"3 の 1-1（名前の文字数）"| n_14b16b646cc85082
   n_5aca27e6c0ceb7ad[["6 §1<br>サーバーとの通信と、ログインの情報<br>LogoutCoordinator"]]
   n_30ae3cf815447cc8 -->|"ログアウト（6 §1）"| n_5aca27e6c0ceb7ad
   n_2ff69d5af427cf89{{"withdraw<br>退会の確かめ"}}
@@ -48,8 +48,10 @@ flowchart LR
   n_d52e900a28937aa3 -->|"端末だけ（選んで切り抜いた写真。送る前）"| n_bc5bbba6c4b48a99
   n_f1fa0683c21e3b00["端末だけ（カメラロールから写真を選ぶ。2 の 1-5）<br>端末だけ"]
   n_9df611aadb493e37 -->|"端末だけ（カメラロールから写真を選ぶ。2 の 1-5）"| n_f1fa0683c21e3b00
-  n_1382bc357ad92daa["2. 要件 1-5<br>数の決まり"]
-  n_51bacf552ada51f8 -->|"2. 要件 1-5"| n_1382bc357ad92daa
+  n_f90c7a4782d249dd["端末だけ（正方形に切り抜く。2 の 1-5、3 の 1-1）<br>端末だけ"]
+  n_51bacf552ada51f8 -->|"端末だけ（正方形に切り抜く。2 の 1-5、3 の 1-1）"| n_f90c7a4782d249dd
+  n_c98146e267b25b54["3 の 1-1<br>数の決まり"]
+  n_51bacf552ada51f8 -->|"端末だけ（正方形に切り抜く。2 の 1-5、3 の 1-1）"| n_c98146e267b25b54
   n_fb66cf22c8bd2410("profile_avatar_set<br>プロフィール写真を直す")
   n_a3dc633fe7cdec3e -->|"プロフィール写真を直す（profile_avatar_set）"| n_fb66cf22c8bd2410
   n_0dc220d13364d7a5("Storage<br>画像")

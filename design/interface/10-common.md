@@ -80,10 +80,10 @@ flowchart LR
   n_bb84d9f9a9af3cba -->|"PIN（pin） の 現地（arrived）"| n_3fb4c0897f081622
   n_1ef94ef707f6bc88("presence_get<br>気配を取る")
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups）"| n_d7cbfd3b24023fa9
-  n_cc5d1642e1435666["members の数<br>未解決"]
-  n_cc5d1642e1435666 -->|"人（members） の数"| n_c0eae8d7e6637304
-  n_5435bedc2462dc4f["members の icon<br>未解決"]
-  n_5435bedc2462dc4f -->|"人（members） の 街のアイコン（icon）"| n_cf5f18d7bc52a59d
-  n_a11ce8ac2af4d47a["expires_at<br>期限"]
-  n_a11ce8ac2af4d47a -->|"期限（expires_at）"| n_14410bf3ebdd6b03
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members）（人数）"| n_c0eae8d7e6637304
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の場所（icon_path）"| n_cf5f18d7bc52a59d
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version）"| n_cf5f18d7bc52a59d
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 期限（expires_at）"| n_14410bf3ebdd6b03
+  n_b426fb314f338c32["3 の 1-4<br>数の決まり"]
+  n_b426fb314f338c32 -->|"3 の 1-4（濃さ）"| n_14410bf3ebdd6b03
 ```

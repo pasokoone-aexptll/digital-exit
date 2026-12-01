@@ -474,7 +474,7 @@ def read_model(root=ROOT):
                    if l.startswith('| `') and re.fullmatch(r'[a-z_][a-z_0-9.]*', codes(cells(l)[0])[0])}
     for key, row in unique.items():
         row['original_source'] = row['source']
-        if not row['source']: row['source'] = supplements.get(key, '')
+        row['source'] = supplements.get(key, row['source'])
     screen_ja = {codes(cells(l)[0])[0]: clean(cells(l)[1]) for l in ss[2].splitlines() if l.startswith('| `')}
     for name in screen_names:
         if name.startswith('op_'): screen_ja[name] = screen_ja['op_*']
@@ -603,7 +603,7 @@ class Edge:
 def item_edges(row, m):
     source = row['source']; result = []
     loc = 'spec/05 §1' if row['section'] == 0 else 'spec/05 §3-'+str(row['section'])
-    if not row['original_source']: loc += '・§5'
+    if row['key'] in m['supplements']: loc += '・§5'
     if source == '画面だけ': return [Edge(row['key'], '←', '画面だけ', '画面だけ', location=loc)]
     default = '→' if kind(row['key']) == 'action' else '←'
     direction = default
@@ -966,7 +966,7 @@ def generate(out, root=ROOT):
     counts=Counter(f[0] for f in m['findings'])
     report='# つながりの照合\n\n'+LEGEND+'\n不一致・接続先を特定できない参照を一覧にする。仕様の正誤は決めない。\n\n'
     report+='A: 全キーの接続先、B: 入出力の各段、C: 誤りの語、D: アカウントの状態、E: 画面キー、F: Core の直接呼出し・端末の手順。\n\n'
-    report+='元の列があれば優先し、空欄だけ §5 で補う。省略された操作名は推測しない。D はアカウントの状態を照合し、本人・ホスト・同じセッション・投稿制限・審査用など実行時の条件を満たすかは未確認。Core 図はコメントを除いた直接呼び出しだけを載せ、注入された処理の呼出先は推測しない。Mermaid は生成構文と参照整合性をテストする。外部レンダラーでの表示は未確認。\n\n'
+    report+='§5 にあるキーは §5 を使い、§5 にないキーは元の列を使う。省略された操作名は推測しない。D はアカウントの状態を照合し、本人・ホスト・同じセッション・投稿制限・審査用など実行時の条件を満たすかは未確認。Core 図はコメントを除いた直接呼び出しだけを載せ、注入された処理の呼出先は推測しない。Mermaid は生成構文と参照整合性をテストする。外部レンダラーでの表示は未確認。\n\n'
     report+=' | '.join(f'{c}: {counts[c]}' for c in 'ABCDEF')+'\n\n| 番号 | 確かめ | キー | つながる先 | 何が合わないか | spec のどこ |\n| --- | --- | --- | --- | --- | --- |\n'
     for i,f in enumerate(m['findings'],1): report+='| '+str(i)+' | '+' | '.join(str(v).replace('|','／').replace('\n',' ') for v in f)+' |\n'
     report+='\n## 図の数\n\n| ファイル | 図 | ノード | 線 |\n| --- | --- | --- | --- |\n'

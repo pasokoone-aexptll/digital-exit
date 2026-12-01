@@ -149,7 +149,7 @@ flowchart TB
   n_280d44ab1e9f79b5 -->|"welcome.act.review_entry / 画面 review_login"| n_1ac5c23e8a4188d3
   n_12423e0482f3e81c -->|"consent.act.decline / ログインの情報と保存した同意を消す（consent_decline） / 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
   n_25aebacee4b52a9e -->|"invite_checking.st.failed / 押すと 招待QR を読む"| n_f8345ad9bc55196d
-  n_25aebacee4b52a9e -->|"invite_checking.act.rescan / 押すと 招待QR を読む"| n_f8345ad9bc55196d
+  n_25aebacee4b52a9e -->|"invite_checking.act.rescan / 画面 invite_scan"| n_f8345ad9bc55196d
   n_190f378765676377 -->|"setup_name.act.withdraw / 画面 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
   n_3c1a54414eb6fd80 -->|"setup_avatar.act.withdraw / 画面 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
   n_767097d80168d8cd -->|"setup_icon.act.withdraw / 画面 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
@@ -166,7 +166,8 @@ flowchart TB
   n_64f46a7526a186d2 -->|"pin.act.more / 画面 通報の sheet（report）"| n_845e91831319e89c
   n_64f46a7526a186d2 -->|"pin.act.show_on_map / 画面 map（対象の PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
   n_0db4657ae7c9adf8 -->|"pin_joined.act.close / 画面 PIN（pin）"| n_64f46a7526a186d2
-  n_60688faa86b660e9 -->|"presence_sheet.icons.row.act.report / 押すと 通報の sheet"| n_845e91831319e89c
+  n_60688faa86b660e9 -->|"presence_sheet.icons.row.act.report / 画面 通報の sheet（report）"| n_845e91831319e89c
+  n_60688faa86b660e9 -->|"presence_sheet.icons.row.act.report / 通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_d9d99aba9e7d5b10
   n_0c446de7c28ee8c2 -->|"pin_edit.act.place / 画面 pin_place"| n_32972c52c180b8c9
   n_32972c52c180b8c9 -->|"pin_place.act.done / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_32972c52c180b8c9 -->|"pin_place.act.back / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
@@ -181,6 +182,7 @@ flowchart TB
   n_cde0fb0dec1400c5 -->|"settings.act.operator / 押すと 運営の画面（§3-12）"| n_62988705510e33bd
   n_9af211329b2fc82e -->|"account.act.delete / 画面 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
   n_38a81e87e79631e6 -->|"person.act.report / 画面 通報の sheet（report）"| n_845e91831319e89c
+  n_845e91831319e89c -->|"report.act.target_image / 通報する（report_create） の 対象の種類（target_kind）（プロフィール写真（avatar） または 街のアイコン（street_icon））"| n_d9d99aba9e7d5b10
   n_62988705510e33bd -->|"op_home.act.members / 画面 会員の一覧（op_members）"| n_6f2777982fc03c37
   n_62988705510e33bd -->|"op_home.act.reports / 画面 通報の一覧（op_reports）"| n_d4e5ef49542b6073
   n_62988705510e33bd -->|"op_home.act.invites / 画面 すべての招待（op_invites）"| n_1b588c5d6542e0ce

@@ -18,13 +18,13 @@ flowchart LR
   n_7db4169722d481ad["inbox.st.empty<br>まだ何もありません"]
   n_2c54c104cd861b9c["inbox.act.enable_push<br>プッシュ通知を有効にする（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く"]
   end
-  n_46996a6f25aa3c80["created_at<br>作った時刻"]
-  n_46996a6f25aa3c80 -->|"作った時刻（created_at）"| n_478cc719145c23ce
-  n_86bbaacb9c0df83a["kind、actor<br>未解決"]
-  n_86bbaacb9c0df83a -->|"種類（kind）、参加した人・メンションした人（actor）"| n_6cc91f9f77f96213
-  n_13bd33b3d3433f23["kind、pin_body、actor<br>未解決"]
-  n_13bd33b3d3433f23 -->|"種類（kind）、今の PIN の本文（pin_body）、参加した人・メンションした人（actor）"| n_183d7cbe65c258dd
   n_b170ac970d26399a("notification_list<br>お知らせの一覧")
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 作った時刻（created_at）"| n_478cc719145c23ce
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）"| n_6cc91f9f77f96213
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 参加した人・メンションした人（actor）"| n_6cc91f9f77f96213
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）"| n_183d7cbe65c258dd
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 参加した人・メンションした人（actor）"| n_183d7cbe65c258dd
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 今の PIN の本文（pin_body）"| n_183d7cbe65c258dd
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 作った時刻（created_at）"| n_a2fc55ca2b9d24e2
   n_bfec7032870ff298{{"inbox_detail<br>お知らせの詳細"}}
   n_f2c14df1043eb852 -->|"画面 inbox_detail"| n_bfec7032870ff298
@@ -47,8 +47,7 @@ flowchart LR
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）"| n_7f9277cc1b5c3285
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 参加した人・メンションした人（actor）"| n_7f9277cc1b5c3285
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 今の PIN の本文（pin_body）"| n_7f9277cc1b5c3285
-  n_58dc6e8959e4d346["pin_body<br>今の PIN の本文"]
-  n_58dc6e8959e4d346 -->|"今の PIN の本文（pin_body）"| n_c4640e33e35acfde
+  n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 今の PIN の本文（pin_body）（なし（null） のとき削除済みの文）"| n_c4640e33e35acfde
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）"| n_744c0e111d7dd23c
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の PIN の ID（pin_id）"| n_744c0e111d7dd23c
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 元の投稿の ID（message_id）"| n_744c0e111d7dd23c

@@ -23,7 +23,7 @@ flowchart LR
   n_aa0d7b648180d95e["端末だけ（カメラの許可がない）<br>端末だけ"]
   n_aa0d7b648180d95e -->|"端末だけ（カメラの許可がない）"| n_ca169552922272b9
   n_8d1e9679c2d654cd["4 の 0-2<br>数の決まり"]
-  n_8d1e9679c2d654cd -->|"4 の 0-2"| n_d9128f39d3f3be4e
+  n_8d1e9679c2d654cd -->|"4 の 0-2（招待招待QR（QR） の中身の形に合わない）"| n_d9128f39d3f3be4e
   n_5aca27e6c0ceb7ad[["6 §1<br>サーバーとの通信と、ログインの情報<br>LogoutCoordinator"]]
   n_d0535dcf7a79ee97 -->|"ログアウト（6 §1）"| n_5aca27e6c0ceb7ad
 ```
@@ -41,10 +41,8 @@ flowchart LR
   n_0accd98633882f57("invite_accept<br>招待を確かめる")
   n_0accd98633882f57 -->|"招待を確かめる（invite_accept）"| n_c87cb20c6284df4f
   n_0accd98633882f57 -->|"招待を確かめる（invite_accept） の 受け付けた（accepted）"| n_82e8d13d9cdb5903
-  n_3ee529acb3080318["invalid_input<br>入力の形・値が違う"]
-  n_3ee529acb3080318 -->|"入力の形・値が違う（invalid_input）"| n_a7cff03ea8d7d452
+  n_0accd98633882f57 -->|"招待を確かめる（invite_accept） の誤り 入力の形・値が違う（invalid_input）"| n_a7cff03ea8d7d452
   n_8c6cd9efe8c52164{{"invite_scan<br>招待QR を読む"}}
   n_a7cff03ea8d7d452 -->|"押すと 招待QR を読む"| n_8c6cd9efe8c52164
-  n_978b0e468615e96d -->|"入力の形・値が違う（invalid_input）"| n_3ee529acb3080318
-  n_978b0e468615e96d -->|"押すと 招待QR を読む"| n_8c6cd9efe8c52164
+  n_978b0e468615e96d -->|"画面 invite_scan"| n_8c6cd9efe8c52164
 ```

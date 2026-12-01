@@ -131,7 +131,7 @@ flowchart LR
   n_256c463ec6f1aa26 -->|"チャットの投稿（chat_send） の誤り 投稿の制限中（3 の §3）（posting_restricted）"| n_4b45a1a0b3b5398e
   n_63373acb9f9582c5 -->|"アカウントの状態を取り直す（account_access） の 投稿の制限の終わりの時刻（restricted_until）"| n_4b45a1a0b3b5398e
   n_2ea2a42c24c4db86["3 の 1-6<br>数の決まり"]
-  n_2ea2a42c24c4db86 -->|"3 の 1-6"| n_b805d8587dc60e36
+  n_2ea2a42c24c4db86 -->|"3 の 1-6（メンション人数の上限）"| n_b805d8587dc60e36
 ```
 
 ## entry　入街の sheet
