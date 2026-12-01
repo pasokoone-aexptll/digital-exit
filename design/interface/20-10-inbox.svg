@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="2244" height="1282" viewBox="0 0 2244 1282">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="3184" height="1174" viewBox="0 0 3184 1174">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
@@ -17,106 +17,154 @@
     <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
     <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
     <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
-    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
-    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 押すと呼ぶ・決める / ← 出す・読む　線は接続先。画面：移る先。数の決まり：仕様の参照先。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">端末だけ：iPhone の中だけ / 画面だけ：契約につながらない（線なし）。文字は編集可能。</text>
   </g>
   <g id="inbox">
-    <rect x="24" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox</text>
+    <rect x="24" y="150" width="820" height="994" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox　お知らせの一覧（タブ3）</text>
     <g id="inbox.title">
-      <rect x="40" y="205" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.title</text>
-      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">お知らせ</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">お知らせ</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
     <g id="inbox.day_heading">
-      <rect x="40" y="306" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="306" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.day_heading</text>
-      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） created_at</text>
-      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">日付の見出し（今日は Today、ほかは 月/日）</text>
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">日付の見出し（今日は Today、ほかは txt.inbox.月/日）</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 作った時刻（created_at）</text>
     </g>
     <g id="inbox.items.row.icon">
-      <rect x="40" y="407" width="548" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="407" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
       <path d="M 46 412 V 489" stroke="#537F71" stroke-width="3" />
       <text x="54" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.items.row.icon</text>
-      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） kind、actor</text>
-      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類の印、または人のプロフィール写真</text>
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類の印、または人のプロフィール写真</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 種類（kind）、参加した人・メンションした人（actor）</text>
     </g>
     <g id="inbox.items.row.text">
-      <rect x="40" y="508" width="548" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="508" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
       <path d="M 46 513 V 590" stroke="#537F71" stroke-width="3" />
       <text x="54" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.items.row.text</text>
-      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） kind、pin_body、actor</text>
-      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類ごとの文（§4-6）</text>
+      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類ごとの文（§4-6）</text>
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 種類（kind）、今の PIN の本文（pin_body）、参加した人・メンションした人（actor）</text>
     </g>
     <g id="inbox.items.row.time">
-      <rect x="40" y="609" width="548" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="609" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
       <path d="M 46 614 V 691" stroke="#537F71" stroke-width="3" />
       <text x="54" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.items.row.time</text>
-      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">時刻（時:分（24時間、2桁。例 09:05））</text>
+      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">時刻（時:分（24時間、2桁。例 09:05））</text>
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← お知らせの一覧（notification_list） の お知らせの一覧（items） の 作った時刻（created_at）</text>
     </g>
     <g id="inbox.items.row.act.open">
-      <rect x="40" y="710" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="710" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="733" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.items.row.act.open</text>
-      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ inbox_detail</text>
+      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ inbox_detail</text>
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ お知らせの詳細 画面（inbox_detail）へ</text>
     </g>
     <g id="inbox.st.empty">
-      <polygon points="52,811 576,811 588,823 588,886 576,898 52,898 40,886 40,823" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,811 816,811 828,823 828,886 816,898 52,898 40,886 40,823" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="834" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.st.empty</text>
-      <text x="54" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">まだ何もありません</text>
+      <text x="54" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">まだ何もありません</text>
+      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← お知らせの一覧（notification_list） の お知らせの一覧（items）（0件）</text>
     </g>
     <g id="inbox.act.enable_push">
-      <rect x="40" y="912" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="912" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="935" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox.act.enable_push</text>
-      <text x="54" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ PhonePushDevice / PushCoordinator</text>
-      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">プッシュ通知を有効にする（Push が許可されていないとき）。まだ聞いていな</text>
-      <text x="54" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ければ許可を求め、断られていれば iPhone の設定アプリを開く</text>
+      <text x="54" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">プッシュ通知を有効にする（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られてい</text>
+      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">れば iPhone の設定アプリを開く</text>
+      <text x="54" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 6 §10</text>
     </g>
+    <text x="44" y="1112" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-inbox.items.row.time-0">
+    <path d="M 828 652.5 C 863 652.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-inbox.items.row.act.open-0">
+    <path d="M 828 753.5 C 863 753.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-inbox.st.empty-0">
+    <path d="M 828 854.5 C 863 854.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-inbox.act.enable_push-0">
-    <path d="M 588 966.0 C 623 966.0, 634 234, 669 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 966.0 C 863 966.0, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-10-inbox-0">
-    <rect x="669" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="683" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">PhonePushDevice / PushCoordinator</text>
+    <rect x="909" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: notification_list　お知らせの一覧</text>
+  </g>
+  <g id="ref-10-inbox-1">
+    <rect x="909" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: inbox_detail　お知らせの詳細</text>
+  </g>
+  <g id="ref-10-inbox-2">
+    <rect x="909" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: PhonePushDevice / PushCoordinator　Push の許可・登録・通知</text>
   </g>
   <g id="inbox_detail">
-    <rect x="1134" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="1154" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail</text>
+    <rect x="1604" y="150" width="820" height="695" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1624" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail　お知らせの詳細</text>
     <g id="inbox_detail.text">
-      <rect x="1150" y="205" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.text</text>
-      <text x="1164" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="1164" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類ごとの文（§4-6）</text>
+      <rect x="1620" y="205" width="788" height="129" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.text</text>
+      <text x="1634" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">種類ごとの文（§4-6）</text>
+      <text x="1634" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）、← お知らせの一覧（</text>
+      <text x="1634" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">notification_list） の お知らせの一覧（items） の 参加した人・メンションした人（actor）、← お知らせ</text>
+      <text x="1634" y="312" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">の一覧（notification_list） の お知らせの一覧（items） の 今の PIN の本文（pin_body）</text>
     </g>
     <g id="inbox_detail.pin_body">
-      <rect x="1150" y="306" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.pin_body</text>
-      <text x="1164" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） pin_body</text>
-      <text x="1164" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">PIN の本文（消えていれば 削除されました）</text>
+      <rect x="1620" y="348" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.pin_body</text>
+      <text x="1634" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">PIN の本文（消えていれば 削除されました）</text>
+      <text x="1634" y="413" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 今の PIN の本文（pin_body）</text>
     </g>
     <g id="inbox_detail.act.open_target">
-      <rect x="1150" y="407" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.act.open_target</text>
-      <text x="1164" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="1164" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">開く（PIN・チャットを開く）。PIN が消えた・見えないとき、メンションの投</text>
-      <text x="1164" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">稿が消えたとき、通報の対応の知らせのときは出さない</text>
+      <rect x="1620" y="449" width="788" height="171" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.act.open_target</text>
+      <text x="1634" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">開く（PIN・チャットを開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の</text>
+      <text x="1634" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">知らせのときは出さない</text>
+      <text x="1634" y="535" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← お知らせの一覧（notification_list） の お知らせの一覧（items） の 種類（kind）、← お知らせの一覧（</text>
+      <text x="1634" y="556" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">notification_list） の お知らせの一覧（items） の PIN の ID（pin_id）、← お知らせの一覧（notificatio</text>
+      <text x="1634" y="577" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">n_list） の お知らせの一覧（items） の 元の投稿の ID（message_id）、→ PIN の sheet 画面（pin）へ（PI</text>
+      <text x="1634" y="598" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">N（PIN））、→ 地図（タブ2）とチャット 画面（map）へ（チャット）</text>
     </g>
     <g id="inbox_detail.act.ack">
-      <rect x="1150" y="529" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.act.ack</text>
-      <text x="1164" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ notification_ack</text>
-      <text x="1164" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">了解しました（了解しました）</text>
+      <rect x="1620" y="634" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="657" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">inbox_detail.act.ack</text>
+      <text x="1634" y="678" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">了解しました（了解しました）</text>
+      <text x="1634" y="699" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 了解しました（notification_ack）</text>
     </g>
+    <text x="1624" y="813" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+  </g>
+  <g id="link-inbox_detail.text-0">
+    <path d="M 2408 269.5 C 2443 269.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-inbox_detail.act.open_target-0">
+    <path d="M 2408 534.5 C 2443 534.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-inbox_detail.act.open_target-1">
+    <path d="M 2408 534.5 C 2443 534.5, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-inbox_detail.act.open_target-2">
+    <path d="M 2408 534.5 C 2443 534.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-inbox_detail.act.ack-0">
-    <path d="M 1698 572.5 C 1733 572.5, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 677.5 C 2443 677.5, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-10-inbox_detail-0">
-    <rect x="1779" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="1793" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">notification_ack</text>
+    <rect x="2489" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: notification_list　お知らせの一覧</text>
+  </g>
+  <g id="ref-10-inbox_detail-1">
+    <rect x="2489" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: pin　PIN の sheet</text>
+  </g>
+  <g id="ref-10-inbox_detail-2">
+    <rect x="2489" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: map　地図（タブ2）とチャット</text>
+  </g>
+  <g id="ref-10-inbox_detail-3">
+    <rect x="2489" y="405" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="428" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: notification_ack　了解しました</text>
   </g>
 </svg>

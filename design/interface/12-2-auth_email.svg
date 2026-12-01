@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="4464" height="1282" viewBox="0 0 4464 1282">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="6344" height="1195" viewBox="0 0 6344 1195">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
@@ -17,239 +17,337 @@
     <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
     <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
     <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
-    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
-    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 押すと呼ぶ・決める / ← 出す・読む　線は接続先。画面：移る先。数の決まり：仕様の参照先。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">端末だけ：iPhone の中だけ / 画面だけ：契約につながらない（線なし）。文字は編集可能。</text>
   </g>
   <g id="auth_email">
-    <rect x="24" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email</text>
+    <rect x="24" y="150" width="820" height="792" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email　メールアドレスを入れる</text>
     <g id="auth_email.title">
-      <rect x="40" y="205" width="548" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.title</text>
-      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">作成：登録するメールアドレスを入力、ログイン：登録済みのメールアドレスを</text>
-      <text x="54" y="291" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入力</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">作成：登録するメールアドレスを入力、ログイン：登録済みのメールアドレスを入力</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
     <g id="auth_email.act.email">
-      <rect x="40" y="327" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.act.email</text>
-      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールアドレスの欄（見本：メールアドレスを入力）</text>
+      <rect x="40" y="306" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.act.email</text>
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールアドレスの欄（見本：メールアドレスを入力）</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） コードを送る（otp）（コードを送る）の メールアドレス（email）</text>
     </g>
     <g id="auth_email.act.send">
-      <rect x="40" y="428" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.act.send</text>
-      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ Auth otp</text>
-      <text x="54" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">コードを送る</text>
+      <rect x="40" y="407" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.act.send</text>
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">コードを送る</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） コードを送る（otp）</text>
     </g>
     <g id="auth_email.st.sending">
-      <polygon points="52,529 576,529 588,541 588,604 576,616 52,616 40,604 40,541" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.st.sending</text>
-      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールを送っています…</text>
+      <polygon points="52,508 816,508 828,520 828,583 816,595 52,595 40,583 40,520" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.st.sending</text>
+      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールを送っています…</text>
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ログイン・メール（Auth） コードを送る（otp） を送っている間</text>
     </g>
     <g id="auth_email.error">
-      <rect x="40" y="630" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.error</text>
-      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">誤りの文言（§4-2）</text>
+      <rect x="40" y="609" width="788" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.error</text>
+      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">誤りの文言（§4-2）</text>
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ログイン・メール（Auth） コードを送る（otp） の誤り（5 §4-3 の ログイン・メール（Auth） の失敗の振</text>
+      <text x="54" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">り分け）、← 通信できない（6 §12）</text>
     </g>
     <g id="auth_email.act.back">
-      <rect x="40" y="731" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="731" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_email.act.back</text>
-      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">戻る</text>
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">戻る</text>
+      <text x="54" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ようこそ（作成／ログインを選ぶ） 画面（welcome）へ</text>
     </g>
+  </g>
+  <g id="link-auth_email.act.email-0">
+    <path d="M 828 349.5 C 863 349.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.act.email-1">
+    <path d="M 828 349.5 C 863 349.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.act.email-2">
+    <path d="M 828 349.5 C 863 349.5, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_email.act.send-0">
-    <path d="M 588 471.5 C 623 471.5, 634 234, 669 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 450.5 C 863 450.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_email.act.send-1">
-    <path d="M 588 471.5 C 623 471.5, 634 329, 669 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 450.5 C 863 450.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_email.act.send-2">
-    <path d="M 588 471.5 C 623 471.5, 634 424, 669 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 450.5 C 863 450.5, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.st.sending-0">
+    <path d="M 828 551.5 C 863 551.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.st.sending-1">
+    <path d="M 828 551.5 C 863 551.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.st.sending-2">
+    <path d="M 828 551.5 C 863 551.5, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.error-0">
+    <path d="M 828 663.0 C 863 663.0, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.error-1">
+    <path d="M 828 663.0 C 863 663.0, 874 429, 909 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.error-2">
+    <path d="M 828 663.0 C 863 663.0, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.error-3">
+    <path d="M 828 663.0 C 863 663.0, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_email.act.back-0">
+    <path d="M 828 774.5 C 863 774.5, 874 515, 909 515" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-2-auth_email-0">
-    <rect x="669" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="683" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Auth</text>
+    <rect x="909" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: Auth　ログイン・メール</text>
   </g>
   <g id="ref-2-auth_email-1">
-    <rect x="669" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="683" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">AuthSession</text>
+    <rect x="909" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: AuthSession　ログインの情報・コードを送る・確かめる</text>
   </g>
   <g id="ref-2-auth_email-2">
-    <rect x="669" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="683" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LogoutCoordinator</text>
+    <rect x="909" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: LogoutCoordinator　ログアウト</text>
+  </g>
+  <g id="ref-2-auth_email-3">
+    <rect x="909" y="405" width="640" height="66" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="428" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: HTTPTransport / StreetClient / ConnectionState　サーバーとの通信・通信</text>
+    <text x="923" y="449" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">できないとき</text>
+  </g>
+  <g id="ref-2-auth_email-4">
+    <rect x="909" y="491" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: welcome　ようこそ（作成／ログインを選ぶ）</text>
   </g>
   <g id="auth_code">
-    <rect x="1134" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="1154" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code</text>
+    <rect x="1604" y="150" width="820" height="1015" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1624" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code　コードを入れる</text>
     <g id="auth_code.sent">
-      <rect x="1150" y="205" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.sent</text>
-      <text x="1164" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="1164" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（桁）桁のコードをメールに送信しました</text>
+      <rect x="1620" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.sent</text>
+      <text x="1634" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（桁）桁のコードをメールに送信しました</text>
+      <text x="1634" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 3 の 1-1（コードの桁数）</text>
     </g>
     <g id="auth_code.act.code">
-      <rect x="1150" y="306" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.code</text>
-      <text x="1164" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="1164" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">コードの欄（桁は 3 の 1-1）</text>
+      <rect x="1620" y="306" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.code</text>
+      <text x="1634" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">コードの欄（桁は 3 の 1-1）</text>
+      <text x="1634" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） コードで入る（verify）（コードで入る）の コード・トークン（token）、← 3 </text>
+      <text x="1634" y="392" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">の 1-1（コードの桁数）</text>
     </g>
     <g id="auth_code.act.resend">
-      <rect x="1150" y="407" width="548" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.resend</text>
-      <text x="1164" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ Auth otp、3 の 1-1</text>
-      <text x="1164" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒</text>
-      <text x="1164" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">、残り秒）</text>
+      <rect x="1620" y="428" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.resend</text>
+      <text x="1634" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒、残り秒）</text>
+      <text x="1634" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） コードを送る（otp）、3 の 1-1</text>
     </g>
     <g id="auth_code.resend_wait">
-      <rect x="1150" y="529" width="548" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.resend_wait</text>
-      <text x="1164" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← Auth otp、3 の 1-1</text>
-      <text x="1164" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒</text>
-      <text x="1164" y="615" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">、残り秒）</text>
+      <rect x="1620" y="529" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.resend_wait</text>
+      <text x="1634" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒、残り秒）</text>
+      <text x="1634" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ログイン・メール（Auth） コードを送る（otp）、3 の 1-1</text>
     </g>
     <g id="auth_code.st.verifying">
-      <polygon points="1162,651 1686,651 1698,663 1698,726 1686,738 1162,738 1150,726 1150,663" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="1164" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.st.verifying</text>
-      <text x="1164" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← Auth verify</text>
-      <text x="1164" y="716" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">認証中（6桁がそろったら自動で確かめる。ボタンはない）</text>
+      <polygon points="1632,630 2396,630 2408,642 2408,705 2396,717 1632,717 1620,705 1620,642" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.st.verifying</text>
+      <text x="1634" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">認証中（6桁がそろったら自動で確かめる。ボタンはない）</text>
+      <text x="1634" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ログイン・メール（Auth） コードで入る（verify）</text>
     </g>
     <g id="auth_code.st.registered_notice">
-      <polygon points="1162,752 1686,752 1698,764 1698,827 1686,839 1162,839 1150,827 1150,764" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="1164" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.st.registered_notice</text>
-      <text x="1164" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） 2. 要件 1-3</text>
-      <text x="1164" y="817" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">登録済みなのに作成を選んだ：このメールは登録済みです。ログインしました</text>
+      <polygon points="1632,731 2396,731 2408,743 2408,806 2396,818 1632,818 1620,806 1620,743" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.st.registered_notice</text>
+      <text x="1634" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">登録済みなのに作成を選んだ：このメールは登録済みです。ログインしました</text>
+      <text x="1634" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 2. 要件 1-3</text>
     </g>
     <g id="auth_code.error">
-      <rect x="1150" y="853" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.error</text>
-      <text x="1164" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="1164" y="918" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">誤りの文言</text>
+      <rect x="1620" y="832" width="788" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.error</text>
+      <text x="1634" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">誤りの文言</text>
+      <text x="1634" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ログイン・メール（Auth） コードで入る（verify）・コードを送る（otp） の誤り（5 §4-3 の ログイン・</text>
+      <text x="1634" y="918" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メール（Auth） の失敗の振り分け）、← 通信できない（6 §12）</text>
     </g>
     <g id="auth_code.act.change_email">
-      <rect x="1150" y="954" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="1164" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.change_email</text>
-      <text x="1164" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="1164" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールアドレスを変更</text>
+      <rect x="1620" y="954" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">auth_code.act.change_email</text>
+      <text x="1634" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">メールアドレスを変更</text>
+      <text x="1634" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ メールアドレスを入れる 画面（auth_email）へ</text>
     </g>
+  </g>
+  <g id="link-auth_code.sent-0">
+    <path d="M 2408 248.5 C 2443 248.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.code-0">
+    <path d="M 2408 360.0 C 2443 360.0, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.code-1">
+    <path d="M 2408 360.0 C 2443 360.0, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.code-2">
+    <path d="M 2408 360.0 C 2443 360.0, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.code-3">
+    <path d="M 2408 360.0 C 2443 360.0, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_code.act.resend-0">
-    <path d="M 1698 461.0 C 1733 461.0, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 471.5 C 2443 471.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_code.act.resend-1">
-    <path d="M 1698 461.0 C 1733 461.0, 1744 329, 1779 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 471.5 C 2443 471.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_code.act.resend-2">
-    <path d="M 1698 461.0 C 1733 461.0, 1744 424, 1779 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 471.5 C 2443 471.5, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.resend-3">
+    <path d="M 2408 471.5 C 2443 471.5, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-auth_code.resend_wait-0">
-    <path d="M 1698 583.0 C 1733 583.0, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 572.5 C 2443 572.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-auth_code.resend_wait-1">
-    <path d="M 1698 583.0 C 1733 583.0, 1744 329, 1779 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 572.5 C 2443 572.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-auth_code.resend_wait-2">
-    <path d="M 1698 583.0 C 1733 583.0, 1744 424, 1779 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 572.5 C 2443 572.5, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.resend_wait-3">
+    <path d="M 2408 572.5 C 2443 572.5, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-auth_code.st.verifying-0">
-    <path d="M 1698 694.5 C 1733 694.5, 1744 234, 1779 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 673.5 C 2443 673.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-auth_code.st.verifying-1">
-    <path d="M 1698 694.5 C 1733 694.5, 1744 329, 1779 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 673.5 C 2443 673.5, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-auth_code.st.verifying-2">
-    <path d="M 1698 694.5 C 1733 694.5, 1744 424, 1779 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 673.5 C 2443 673.5, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.error-0">
+    <path d="M 2408 886.0 C 2443 886.0, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.error-1">
+    <path d="M 2408 886.0 C 2443 886.0, 2454 494, 2489 494" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.error-2">
+    <path d="M 2408 886.0 C 2443 886.0, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.error-3">
+    <path d="M 2408 886.0 C 2443 886.0, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-auth_code.act.change_email-0">
+    <path d="M 2408 997.5 C 2443 997.5, 2454 580, 2489 580" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-2-auth_code-0">
-    <rect x="1779" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="1793" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Auth</text>
+    <rect x="2489" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">数の決まり: 3 の 1-1</text>
   </g>
   <g id="ref-2-auth_code-1">
-    <rect x="1779" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="1793" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">AuthSession</text>
+    <rect x="2489" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: Auth　ログイン・メール</text>
   </g>
   <g id="ref-2-auth_code-2">
-    <rect x="1779" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="1793" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LogoutCoordinator</text>
+    <rect x="2489" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: AuthSession　ログインの情報・コードを送る・確かめる</text>
+  </g>
+  <g id="ref-2-auth_code-3">
+    <rect x="2489" y="405" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="428" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: LogoutCoordinator　ログアウト</text>
+  </g>
+  <g id="ref-2-auth_code-4">
+    <rect x="2489" y="470" width="640" height="66" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: HTTPTransport / StreetClient / ConnectionState　サーバーとの通信・通信</text>
+    <text x="2503" y="514" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">できないとき</text>
+  </g>
+  <g id="ref-2-auth_code-5">
+    <rect x="2489" y="556" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="579" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: auth_email　メールアドレスを入れる</text>
   </g>
   <g id="review_login">
-    <rect x="2244" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="2264" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login</text>
+    <rect x="3184" y="150" width="820" height="569" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="3204" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login　審査用のログイン</text>
     <g id="review_login.act.email">
-      <rect x="2260" y="205" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="2274" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.email</text>
-      <text x="2274" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ Auth password</text>
-      <text x="2274" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <rect x="3200" y="205" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="3214" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.email</text>
+      <text x="3214" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <text x="3214" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） 審査用のアカウントで入る（password）</text>
     </g>
     <g id="review_login.act.password">
-      <rect x="2260" y="306" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="2274" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.password</text>
-      <text x="2274" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ Auth password</text>
-      <text x="2274" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <rect x="3200" y="306" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="3214" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.password</text>
+      <text x="3214" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <text x="3214" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） 審査用のアカウントで入る（password）</text>
     </g>
     <g id="review_login.act.login">
-      <rect x="2260" y="407" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="2274" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.login</text>
-      <text x="2274" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ Auth password</text>
-      <text x="2274" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <rect x="3200" y="407" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="3214" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.act.login</text>
+      <text x="3214" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用のメール・パスワード・ログイン</text>
+      <text x="3214" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ ログイン・メール（Auth） 審査用のアカウントで入る（password）</text>
     </g>
     <g id="review_login.note">
-      <rect x="2260" y="508" width="548" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="2274" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.note</text>
-      <text x="2274" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="2274" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査専用の街に接続します。</text>
+      <rect x="3200" y="508" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="3214" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">review_login.note</text>
+      <text x="3214" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査専用の街に接続します。</text>
+      <text x="3214" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
   </g>
   <g id="link-review_login.act.email-0">
-    <path d="M 2808 248.5 C 2843 248.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 248.5 C 4023 248.5, 4034 234, 4069 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.email-1">
-    <path d="M 2808 248.5 C 2843 248.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 248.5 C 4023 248.5, 4034 299, 4069 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.email-2">
-    <path d="M 2808 248.5 C 2843 248.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 248.5 C 4023 248.5, 4034 364, 4069 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.password-0">
-    <path d="M 2808 349.5 C 2843 349.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 349.5 C 4023 349.5, 4034 234, 4069 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.password-1">
-    <path d="M 2808 349.5 C 2843 349.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 349.5 C 4023 349.5, 4034 299, 4069 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.password-2">
-    <path d="M 2808 349.5 C 2843 349.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 349.5 C 4023 349.5, 4034 364, 4069 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.login-0">
-    <path d="M 2808 450.5 C 2843 450.5, 2854 234, 2889 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 450.5 C 4023 450.5, 4034 234, 4069 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.login-1">
-    <path d="M 2808 450.5 C 2843 450.5, 2854 329, 2889 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 450.5 C 4023 450.5, 4034 299, 4069 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-review_login.act.login-2">
-    <path d="M 2808 450.5 C 2843 450.5, 2854 424, 2889 424" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 3988 450.5 C 4023 450.5, 4034 364, 4069 364" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-2-review_login-0">
-    <rect x="2889" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2903" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Auth</text>
+    <rect x="4069" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="4083" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: Auth　ログイン・メール</text>
   </g>
   <g id="ref-2-review_login-1">
-    <rect x="2889" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2903" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">AuthSession</text>
+    <rect x="4069" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="4083" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: AuthSession　ログインの情報・コードを送る・確かめる</text>
   </g>
   <g id="ref-2-review_login-2">
-    <rect x="2889" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2903" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LogoutCoordinator</text>
+    <rect x="4069" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="4083" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: LogoutCoordinator　ログアウト</text>
   </g>
   <g id="ref-frame-welcome-2">
-    <rect x="3354" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="3374" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">welcome</text>
+    <rect x="4764" y="150" width="820" height="300" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="4784" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">welcome　ようこそ（作成／ログインを選ぶ）</text>
     <g id="welcome.act.review_entry">
-      <rect x="3370" y="205" width="548" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="3384" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">welcome.act.review_entry</text>
-      <text x="3384" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="3384" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">App Review ログイン（目立たない文字だけのボタン）→ review_login</text>
+      <rect x="4780" y="205" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="4794" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">welcome.act.review_entry</text>
+      <text x="4794" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">App Review ログイン（目立たない文字だけのボタン）→ txt.auth.review_login</text>
+      <text x="4794" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 審査用のログイン 画面（review_login）へ</text>
     </g>
+  </g>
+  <g id="link-welcome.act.review_entry-0">
+    <path d="M 5568 248.5 C 5603 248.5, 5614 234, 5649 234" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="ref-2-welcome-0">
+    <rect x="5649" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="5663" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: review_login　審査用のログイン</text>
   </g>
 </svg>

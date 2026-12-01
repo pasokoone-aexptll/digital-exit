@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="5011" height="4755" viewBox="0 0 5011 4755">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="4764" height="4713" viewBox="0 0 4764 4713">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#8794A3" />
@@ -17,609 +17,700 @@
     <text x="619" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">状態</text>
     <rect x="784" y="52" width="18" height="18" fill="#F8E6ED" rx="0" />
     <text x="809" y="67" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通部品</text>
-    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 呼ぶ / ← 読む　線は接続先。配置は仮。元が空欄・特定不能の場合は（元：未記入）。</text>
-    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">キーの ID は画面層に一度だけ配置。参照用の箱・線は ref- / link-。文字は編集可能。</text>
+    <text x="24" y="94" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 押すと呼ぶ・決める / ← 出す・読む　線は接続先。画面：移る先。数の決まり：仕様の参照先。</text>
+    <text x="24" y="114" font-size="13" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">端末だけ：iPhone の中だけ / 画面だけ：契約につながらない（線なし）。文字は編集可能。</text>
   </g>
   <g id="map">
-    <rect x="24" y="150" width="2179" height="4575" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map</text>
+    <rect x="24" y="150" width="820" height="4533" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="44" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map　地図（タブ2）とチャット</text>
     <g id="map.map">
-      <rect x="40" y="205" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.map</text>
-      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← street_get.area</text>
-      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Apple の地図（MapKit）。街の範囲を出す</text>
+      <text x="54" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Apple の地図（MapKit）。街の範囲を出す</text>
+      <text x="54" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 街の範囲を取る（street_get） の 街の範囲（area）</text>
     </g>
     <g id="map.street_count">
-      <rect x="40" y="306" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="306" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.street_count</text>
-      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← presence_get.count</text>
-      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街の人数（紫の数字）</text>
+      <text x="54" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街の人数（紫の数字）</text>
+      <text x="54" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 気配を取る（presence_get） の 街の人数（count）</text>
     </g>
     <g id="map.street_count.st.unknown">
-      <polygon points="52,407 2175,407 2187,419 2187,482 2175,494 52,494 40,482 40,419" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,407 816,407 828,419 828,482 816,494 52,494 40,482 40,419" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.street_count.st.unknown</text>
-      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">人数が取れない（—）</text>
+      <text x="54" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">人数が取れない（—）</text>
+      <text x="54" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 気配を取る（presence_get） の 街の人数（count）（取得できないとき）</text>
     </g>
     <g id="map.act.entry_switch">
-      <rect x="40" y="508" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="508" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.entry_switch</text>
-      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ VisitCoordinator</text>
-      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入街・退出の大きなスイッチ</text>
+      <text x="54" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入街・退出の大きなスイッチ</text>
+      <text x="54" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 6 §4・§6</text>
     </g>
     <g id="map.act.entry_switch.st.off">
-      <polygon points="52,609 2175,609 2187,621 2187,684 2175,696 52,696 40,684 40,621" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,609 816,609 828,621 828,684 816,696 52,696 40,684 40,621" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.entry_switch.st.off</text>
-      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← visit_get</text>
-      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入っていない / 入っている / 入街・退出の途中</text>
+      <text x="54" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入っていない</text>
+      <text x="54" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 今の滞在を取る（visit_get）</text>
     </g>
     <g id="map.act.entry_switch.st.on">
-      <polygon points="52,710 2175,710 2187,722 2187,785 2175,797 52,797 40,785 40,722" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,710 816,710 828,722 828,785 816,797 52,797 40,785 40,722" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="733" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.entry_switch.st.on</text>
-      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← visit_get</text>
-      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入っていない / 入っている / 入街・退出の途中</text>
+      <text x="54" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入っている</text>
+      <text x="54" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 今の滞在を取る（visit_get）</text>
     </g>
     <g id="map.act.entry_switch.st.working">
-      <polygon points="52,811 2175,811 2187,823 2187,886 2175,898 52,898 40,886 40,823" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,811 816,811 828,823 828,886 816,898 52,898 40,886 40,823" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="834" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.entry_switch.st.working</text>
-      <text x="54" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← visit_get</text>
-      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入っていない / 入っている / 入街・退出の途中</text>
+      <text x="54" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入街・退出の途中</text>
+      <text x="54" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 今の滞在を取る（visit_get）</text>
     </g>
     <g id="map.ghost_toggle">
-      <rect x="40" y="912" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="912" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="935" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.ghost_toggle</text>
-      <text x="54" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle</text>
+      <text x="54" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.ghost_toggle</text>
+      <text x="54" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← ゴーストの選び（6 §6-1）、← 6 の状態の名前、→ ゴーストの切り替え（6 §6-1）</text>
     </g>
     <g id="map.presence_groups">
-      <rect x="40" y="1013" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1013" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1036" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.presence_groups</text>
-      <text x="54" y="1057" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← presence_get</text>
-      <text x="54" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group の並び</text>
+      <text x="54" y="1057" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.presence_group の並び</text>
+      <text x="54" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 気配を取る（presence_get）</text>
     </g>
     <g id="map.pins">
-      <rect x="40" y="1114" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1114" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1137" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.pins</text>
-      <text x="54" y="1158" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← pin_list</text>
-      <text x="54" y="1179" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker の並び</text>
+      <text x="54" y="1158" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.pin_marker の並び</text>
+      <text x="54" y="1179" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← PIN の一覧（pin_list）</text>
     </g>
     <g id="map.act.create_pin">
-      <rect x="40" y="1215" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1215" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1238" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.create_pin</text>
-      <text x="54" y="1259" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="1280" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">右の「＋」→ pin_edit</text>
+      <text x="54" y="1259" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">右の「＋」→ pin_edit</text>
+      <text x="54" y="1280" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ PIN を作る・直す sheet 画面（pin_edit）へ</text>
     </g>
     <g id="map.act.locate_me">
-      <rect x="40" y="1316" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1316" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1339" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.locate_me</text>
-      <text x="54" y="1360" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ PhoneLocationSource / MapLocator</text>
-      <text x="54" y="1381" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">右の矢印（現在地に戻る）</text>
+      <text x="54" y="1360" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">右の矢印（現在地に戻る）</text>
+      <text x="54" y="1381" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 6 §8</text>
     </g>
     <g id="map.act.locate_me.st.failed">
-      <polygon points="52,1417 2175,1417 2187,1429 2187,1492 2175,1504 52,1504 40,1492 40,1429" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,1417 816,1417 828,1429 828,1492 816,1504 52,1504 40,1492 40,1429" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="1440" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.locate_me.st.failed</text>
-      <text x="54" y="1461" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="1482" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">現在地を取得できませんでした。しばらくしてから、もう一度お試しください。</text>
+      <text x="54" y="1461" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">現在地を取得できませんでした。しばらくしてから、もう一度お試しください。</text>
+      <text x="54" y="1482" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 現在地に戻るの時間切れ（6 §8）</text>
     </g>
     <g id="map.toast">
-      <rect x="40" y="1518" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1518" width="788" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1541" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.toast</text>
-      <text x="54" y="1562" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="1583" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.toast（6 の状態の名前と通信の誤りから。§4-5）</text>
+      <text x="54" y="1562" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.toast（6 の状態の名前と通信の誤りから。§4-5）</text>
+      <text x="54" y="1583" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6 の状態の名前、← 地図の 地図の上の帯（toast）（5 §4-5）、← 通信できない（6 §12）、← 「PIN（PIN） </text>
+      <text x="54" y="1604" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">が変わった」の 地図の上の帯（toast）（6 §10）、← 現在地に戻るの結果（6 §8）</text>
     </g>
     <g id="map.hidden_image_notice">
-      <rect x="40" y="1619" width="2147" height="129" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="1642" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.hidden_image_notice</text>
-      <text x="54" y="1663" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← account_access.hidden_images</text>
-      <text x="54" y="1684" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりま</text>
-      <text x="54" y="1705" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">した。新しい画像に差し替えてください。 と map.act.replace_image（→ profi</text>
-      <text x="54" y="1726" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">le_edit か street_icon）</text>
+      <rect x="40" y="1640" width="788" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="1663" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.hidden_image_notice</text>
+      <text x="54" y="1684" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりました。新しい画像に差し替えて</text>
+      <text x="54" y="1705" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ください。 と map.act.replace_image（→ profile_edit か street_icon）</text>
+      <text x="54" y="1726" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← アカウントの状態を取り直す（account_access） の 運営が公開を止めた画像（hidden_images）</text>
     </g>
     <g id="map.act.replace_image">
-      <rect x="40" y="1762" width="2147" height="129" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="1762" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="1785" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.act.replace_image</text>
-      <text x="54" y="1806" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ account_access.hidden_images</text>
-      <text x="54" y="1827" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりま</text>
-      <text x="54" y="1848" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">した。新しい画像に差し替えてください。 と map.act.replace_image（→ profi</text>
-      <text x="54" y="1869" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">le_edit か street_icon）</text>
+      <text x="54" y="1806" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりました。新しい画像に差し替えて</text>
+      <text x="54" y="1827" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ください。 と map.act.replace_image（→ profile_edit か street_icon）</text>
+      <text x="54" y="1848" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ アカウントの状態を取り直す（account_access） の 運営が公開を止めた画像（hidden_images）</text>
     </g>
     <g id="map.st.not_joined">
-      <polygon points="52,1905 2175,1905 2187,1917 2187,1980 2175,1992 52,1992 40,1980 40,1917" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="1928" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.not_joined</text>
-      <text x="54" y="1949" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="54" y="1970" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <polygon points="52,1884 816,1884 828,1896 828,1959 816,1971 52,1971 40,1959 40,1896" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="1907" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.not_joined</text>
+      <text x="54" y="1928" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <text x="54" y="1949" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6</text>
     </g>
     <g id="map.st.observing">
-      <polygon points="52,2006 2175,2006 2187,2018 2187,2081 2175,2093 52,2093 40,2081 40,2018" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="2029" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.observing</text>
-      <text x="54" y="2050" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="54" y="2071" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <polygon points="52,1985 816,1985 828,1997 828,2060 816,2072 52,2072 40,2060 40,1997" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="2008" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.observing</text>
+      <text x="54" y="2029" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <text x="54" y="2050" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6</text>
     </g>
     <g id="map.st.ghost">
-      <polygon points="52,2107 2175,2107 2187,2119 2187,2182 2175,2194 52,2194 40,2182 40,2119" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="2130" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.ghost</text>
-      <text x="54" y="2151" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="54" y="2172" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <polygon points="52,2086 816,2086 828,2098 828,2161 816,2173 52,2173 40,2161 40,2098" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="2109" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.ghost</text>
+      <text x="54" y="2130" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <text x="54" y="2151" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6</text>
     </g>
     <g id="map.st.other_device">
-      <polygon points="52,2208 2175,2208 2187,2220 2187,2283 2175,2295 52,2295 40,2283 40,2220" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="2231" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.other_device</text>
-      <text x="54" y="2252" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="54" y="2273" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <polygon points="52,2187 816,2187 828,2199 828,2262 816,2274 52,2274 40,2262 40,2199" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="2210" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.other_device</text>
+      <text x="54" y="2231" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <text x="54" y="2252" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6</text>
     </g>
     <g id="map.st.offline">
-      <polygon points="52,2309 2175,2309 2187,2321 2187,2384 2175,2396 52,2396 40,2384 40,2321" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="2332" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.offline</text>
-      <text x="54" y="2353" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="54" y="2374" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <polygon points="52,2288 816,2288 828,2300 828,2363 816,2375 52,2375 40,2363 40,2300" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="2311" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.offline</text>
+      <text x="54" y="2332" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">6 の状態の名前ごとの見え方（toast の文言は §4-5）</text>
+      <text x="54" y="2353" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6</text>
     </g>
     <g id="map.st.area_unpublished">
-      <polygon points="52,2410 2175,2410 2187,2422 2187,2485 2175,2497 52,2497 40,2485 40,2422" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="2433" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.area_unpublished</text>
-      <text x="54" y="2454" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← street_get.area が null</text>
-      <text x="54" y="2475" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">範囲がまだない（この街の範囲はまだ準備中です。）</text>
+      <polygon points="52,2389 816,2389 828,2401 828,2464 816,2476 52,2476 40,2464 40,2401" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="2412" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.st.area_unpublished</text>
+      <text x="54" y="2433" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">範囲がまだない（この街の範囲はまだ準備中です。）</text>
+      <text x="54" y="2454" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 街の範囲を取る（street_get） の 街の範囲（area） が なし（null）</text>
     </g>
     <g id="map.chat.title">
-      <rect x="40" y="2511" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="2534" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.title</text>
-      <text x="54" y="2555" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="2576" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街のチャット</text>
+      <rect x="40" y="2490" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="2513" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.title</text>
+      <text x="54" y="2534" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街のチャット</text>
+      <text x="54" y="2555" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
     <g id="map.chat.messages.row.author">
-      <rect x="40" y="2612" width="2147" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
-      <path d="M 46 2617 V 2694" stroke="#537F71" stroke-width="3" />
-      <text x="54" y="2635" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.author</text>
-      <text x="54" y="2656" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.author</text>
-      <text x="54" y="2677" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.person_chip</text>
+      <rect x="40" y="2591" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 46 2596 V 2673" stroke="#537F71" stroke-width="3" />
+      <text x="54" y="2614" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.author</text>
+      <text x="54" y="2635" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.person_chip</text>
+      <text x="54" y="2656" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 書いた人（author）</text>
     </g>
     <g id="map.chat.messages.row.level">
-      <rect x="40" y="2713" width="2147" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
-      <path d="M 46 2718 V 2795" stroke="#537F71" stroke-width="3" />
-      <text x="54" y="2736" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.level</text>
-      <text x="54" y="2757" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.level_since、chat_levels</text>
-      <text x="54" y="2778" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Lv（数）（Lv（数）。level_since があるときだけ。今の時刻から計算する）</text>
+      <rect x="40" y="2692" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 46 2697 V 2774" stroke="#537F71" stroke-width="3" />
+      <text x="54" y="2715" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.level</text>
+      <text x="54" y="2736" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Lv（数）（Lv（数）。level_since があるときだけ。今の時刻から計算する）</text>
+      <text x="54" y="2757" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の その滞在に入った時刻（level_since）、レベルの出方を今に合わせる（chat_levels）</text>
     </g>
     <g id="map.chat.messages.row.body">
-      <rect x="40" y="2814" width="2147" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
-      <path d="M 46 2819 V 2896" stroke="#537F71" stroke-width="3" />
-      <text x="54" y="2837" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.body</text>
-      <text x="54" y="2858" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.body、message.mentions</text>
-      <text x="54" y="2879" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本文。メンションの @名前 を目立たせる</text>
+      <rect x="40" y="2793" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 46 2798 V 2875" stroke="#537F71" stroke-width="3" />
+      <text x="54" y="2816" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.body</text>
+      <text x="54" y="2837" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">本文。メンションの @名前 を目立たせる</text>
+      <text x="54" y="2858" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 本文（body）、投稿（message） の メンション（mentions）</text>
     </g>
     <g id="map.chat.messages.row.time">
-      <rect x="40" y="2915" width="2147" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
-      <path d="M 46 2920 V 2997" stroke="#537F71" stroke-width="3" />
-      <text x="54" y="2938" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.time</text>
-      <text x="54" y="2959" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.created_at</text>
-      <text x="54" y="2980" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">時刻（時:分（24時間、2桁。例 09:05））</text>
+      <rect x="40" y="2894" width="788" height="87" rx="3" fill="#E6F4EE" stroke="#A0AABA" stroke-width="1" />
+      <path d="M 46 2899 V 2976" stroke="#537F71" stroke-width="3" />
+      <text x="54" y="2917" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.time</text>
+      <text x="54" y="2938" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">時刻（時:分（24時間、2桁。例 09:05））</text>
+      <text x="54" y="2959" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 作った時刻（created_at）</text>
     </g>
     <g id="map.chat.messages.row.st.post">
-      <polygon points="52,3016 2175,3016 2187,3028 2187,3091 2175,3103 52,3103 40,3091 40,3028" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="3039" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.post</text>
-      <text x="54" y="3060" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.kind、message.mine</text>
-      <text x="54" y="3081" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">投稿 / 入街の行（（名前）が街に参加） / 自分の投稿</text>
+      <polygon points="52,2995 816,2995 828,3007 828,3070 816,3082 52,3082 40,3070 40,3007" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="3018" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.post</text>
+      <text x="54" y="3039" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">投稿</text>
+      <text x="54" y="3060" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 種類（kind）、投稿（message） の 自分の投稿（mine）</text>
     </g>
     <g id="map.chat.messages.row.st.arrival">
-      <polygon points="52,3117 2175,3117 2187,3129 2187,3192 2175,3204 52,3204 40,3192 40,3129" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="3140" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.arrival</text>
-      <text x="54" y="3161" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.kind、message.mine</text>
-      <text x="54" y="3182" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">投稿 / 入街の行（（名前）が街に参加） / 自分の投稿</text>
+      <polygon points="52,3096 816,3096 828,3108 828,3171 816,3183 52,3183 40,3171 40,3108" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="3119" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.arrival</text>
+      <text x="54" y="3140" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入街の行（（名前）が街に参加）</text>
+      <text x="54" y="3161" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 種類（kind）、投稿（message） の 自分の投稿（mine）</text>
     </g>
     <g id="map.chat.messages.row.st.mine">
-      <polygon points="52,3218 2175,3218 2187,3230 2187,3293 2175,3305 52,3305 40,3293 40,3230" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="3241" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.mine</text>
-      <text x="54" y="3262" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← message.kind、message.mine</text>
-      <text x="54" y="3283" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">投稿 / 入街の行（（名前）が街に参加） / 自分の投稿</text>
+      <polygon points="52,3197 816,3197 828,3209 828,3272 816,3284 52,3284 40,3272 40,3209" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="3220" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.st.mine</text>
+      <text x="54" y="3241" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">自分の投稿</text>
+      <text x="54" y="3262" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 投稿（message） の 種類（kind）、投稿（message） の 自分の投稿（mine）</text>
     </g>
     <g id="map.chat.messages.row.act.long_press">
-      <rect x="40" y="3319" width="2147" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3342" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.act.long_press</text>
-      <text x="54" y="3363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ chat_delete、report、block_set</text>
-      <text x="54" y="3384" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">長押しのメニュー。投稿：自分なら 削除、ほかの人なら 通報・ブロック。入街</text>
-      <text x="54" y="3405" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">の行：ほかの人なら ブロック だけ、自分なら出さない</text>
+      <rect x="40" y="3298" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3321" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.messages.row.act.long_press</text>
+      <text x="54" y="3342" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">長押しのメニュー。投稿：自分なら 削除、ほかの人なら 通報・ブロック。入街の行：ほかの人なら ブロック </text>
+      <text x="54" y="3363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">だけ、自分なら出さない</text>
+      <text x="54" y="3384" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）</text>
     </g>
     <g id="map.chat.act.load_older">
-      <rect x="40" y="3441" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3464" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.load_older</text>
-      <text x="54" y="3485" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ chat_list.before</text>
-      <text x="54" y="3506" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">上へスクロールで前を読む</text>
+      <rect x="40" y="3420" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3443" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.load_older</text>
+      <text x="54" y="3464" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">上へスクロールで前を読む</text>
+      <text x="54" y="3485" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 前の投稿を読む（chat_list） の 前の投稿（before）</text>
     </g>
     <g id="map.chat.act.jump_latest">
-      <rect x="40" y="3542" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3565" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.jump_latest</text>
-      <text x="54" y="3586" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="3607" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">最新へ（新しい投稿があるとき）</text>
+      <rect x="40" y="3521" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3544" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.jump_latest</text>
+      <text x="54" y="3565" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">最新へ（新しい投稿があるとき）</text>
+      <text x="54" y="3586" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
     <g id="map.chat.st.empty">
-      <polygon points="52,3643 2175,3643 2187,3655 2187,3718 2175,3730 52,3730 40,3718 40,3655" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="3666" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.empty</text>
-      <text x="54" y="3687" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="3708" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">まだ会話はありません</text>
+      <polygon points="52,3622 816,3622 828,3634 828,3697 816,3709 52,3709 40,3697 40,3634" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="3645" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.empty</text>
+      <text x="54" y="3666" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">まだ会話はありません</text>
+      <text x="54" y="3687" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 前の投稿を読む（chat_list） の 投稿の一覧（messages）（0件）</text>
     </g>
     <g id="map.chat.act.input">
-      <rect x="40" y="3744" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3767" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.input</text>
-      <text x="54" y="3788" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ （元：未記入）</text>
-      <text x="54" y="3809" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入力の欄（見本 街のチャットに入力）</text>
+      <rect x="40" y="3723" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3746" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.input</text>
+      <text x="54" y="3767" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">入力の欄（見本 街のチャットに入力）</text>
+      <text x="54" y="3788" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ チャットの投稿（chat_send） の 本文（body）</text>
     </g>
     <g id="map.chat.mention_candidates">
-      <rect x="40" y="3845" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3868" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.mention_candidates</text>
-      <text x="54" y="3889" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← member_search（for: mention）</text>
-      <text x="54" y="3910" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">「@」を打つと出る候補（cmp.person_chip の並び）</text>
+      <rect x="40" y="3824" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3847" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.mention_candidates</text>
+      <text x="54" y="3868" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">「@」を打つと出る候補（cmp.person_chip の並び）</text>
+      <text x="54" y="3889" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 名前で探す（member_search）（どの画面から呼んだか（for）: メンション（mention））</text>
     </g>
     <g id="map.chat.mention_selected">
-      <rect x="40" y="3946" width="2147" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="54" y="3969" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.mention_selected</text>
-      <text x="54" y="3990" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="4011" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだメンションの相手（外す「×」付き）</text>
+      <rect x="40" y="3925" width="788" height="108" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="54" y="3948" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.mention_selected</text>
+      <text x="54" y="3969" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">選んだメンションの相手（外す「×」付き）</text>
+      <text x="54" y="3990" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ チャットの投稿（chat_send） の メンション（mentions）、← 名前で探す（member_search） の 人の見え方</text>
+      <text x="54" y="4011" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（people）</text>
     </g>
     <g id="map.chat.act.send">
-      <rect x="40" y="4047" width="2147" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <rect x="40" y="4047" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
       <text x="54" y="4070" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.act.send</text>
-      <text x="54" y="4091" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ chat_send</text>
-      <text x="54" y="4112" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信</text>
+      <text x="54" y="4091" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信</text>
+      <text x="54" y="4112" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ チャットの投稿（chat_send）</text>
     </g>
     <g id="map.chat.st.sending">
-      <polygon points="52,4148 2175,4148 2187,4160 2187,4244 2175,4256 52,4256 40,4244 40,4160" fill="#FFF2D8" stroke="#A0AABA" />
+      <polygon points="52,4148 816,4148 828,4160 828,4223 816,4235 52,4235 40,4223 40,4160" fill="#FFF2D8" stroke="#A0AABA" />
       <text x="54" y="4171" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.sending</text>
-      <text x="54" y="4192" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="4213" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信中 / 通信できません。接続を確認して、もう一度お試しください。 / 投稿</text>
-      <text x="54" y="4234" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">が制限されています（（日時）まで）。</text>
+      <text x="54" y="4192" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信中</text>
+      <text x="54" y="4213" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← チャットの投稿（chat_send）（受付）を送っている間</text>
     </g>
     <g id="map.chat.st.send_failed">
-      <polygon points="52,4270 2175,4270 2187,4282 2187,4366 2175,4378 52,4378 40,4366 40,4282" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="4293" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.send_failed</text>
-      <text x="54" y="4314" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="4335" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信中 / 通信できません。接続を確認して、もう一度お試しください。 / 投稿</text>
-      <text x="54" y="4356" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">が制限されています（（日時）まで）。</text>
+      <polygon points="52,4249 816,4249 828,4261 828,4324 816,4336 52,4336 40,4324 40,4261" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="4272" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.send_failed</text>
+      <text x="54" y="4293" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通信できません。接続を確認して、もう一度お試しください。</text>
+      <text x="54" y="4314" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 通信できない（6 §12）、← 通信できない（6 §12）</text>
     </g>
     <g id="map.chat.st.restricted">
-      <polygon points="52,4392 2175,4392 2187,4404 2187,4488 2175,4500 52,4500 40,4488 40,4404" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="4415" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.restricted</text>
-      <text x="54" y="4436" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="54" y="4457" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">送信中 / 通信できません。接続を確認して、もう一度お試しください。 / 投稿</text>
-      <text x="54" y="4478" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">が制限されています（（日時）まで）。</text>
+      <polygon points="52,4350 816,4350 828,4362 828,4446 816,4458 52,4458 40,4446 40,4362" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="4373" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.restricted</text>
+      <text x="54" y="4394" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">投稿が制限されています（（日時）まで）。</text>
+      <text x="54" y="4415" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← チャットの投稿（chat_send） が「投稿の制限中（3 の §3）（posting_restricted）」で断られたとき、← </text>
+      <text x="54" y="4436" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">アカウントの状態を取り直す（account_access） の 投稿の制限の終わりの時刻（restricted_until）</text>
     </g>
     <g id="map.chat.st.mention_limit">
-      <polygon points="52,4514 2175,4514 2187,4526 2187,4589 2175,4601 52,4601 40,4589 40,4526" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="54" y="4537" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.mention_limit</text>
-      <text x="54" y="4558" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入） 3 の 1-6</text>
-      <text x="54" y="4579" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一度にメンションできるのは（数）人までです。</text>
+      <polygon points="52,4472 816,4472 828,4484 828,4547 816,4559 52,4559 40,4547 40,4484" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="54" y="4495" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">map.chat.st.mention_limit</text>
+      <text x="54" y="4516" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">一度にメンションできるのは（数）人までです。</text>
+      <text x="54" y="4537" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 3 の 1-6</text>
     </g>
-    <text x="44" y="4693" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+    <text x="44" y="4651" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
   </g>
   <g id="link-map.map-0">
-    <path d="M 2187 248.5 C 2222 248.5, 2233 234, 2268 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 248.5 C 863 248.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.map-1">
-    <path d="M 2187 248.5 C 2222 248.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 248.5 C 863 248.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.map-2">
-    <path d="M 2187 248.5 C 2222 248.5, 2233 424, 2268 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 248.5 C 863 248.5, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.street_count-0">
-    <path d="M 2187 349.5 C 2222 349.5, 2233 519, 2268 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 349.5 C 863 349.5, 874 429, 909 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.street_count.st.unknown-0">
+    <path d="M 828 450.5 C 863 450.5, 874 429, 909 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch-0">
-    <path d="M 2187 551.5 C 2222 551.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 551.5 C 863 551.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.off-0">
-    <path d="M 2187 652.5 C 2222 652.5, 2233 614, 2268 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 652.5 C 863 652.5, 874 494, 909 494" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.off-1">
-    <path d="M 2187 652.5 C 2222 652.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 652.5 C 863 652.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.on-0">
-    <path d="M 2187 753.5 C 2222 753.5, 2233 614, 2268 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 753.5 C 863 753.5, 874 494, 909 494" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.on-1">
-    <path d="M 2187 753.5 C 2222 753.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 753.5 C 863 753.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.working-0">
-    <path d="M 2187 854.5 C 2222 854.5, 2233 614, 2268 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 854.5 C 863 854.5, 874 494, 909 494" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.entry_switch.st.working-1">
-    <path d="M 2187 854.5 C 2222 854.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 854.5 C 863 854.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.ghost_toggle-0">
+    <path d="M 828 955.5 C 863 955.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.presence_groups-0">
-    <path d="M 2187 1056.5 C 2222 1056.5, 2233 519, 2268 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1056.5 C 863 1056.5, 874 429, 909 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.pins-0">
-    <path d="M 2187 1157.5 C 2222 1157.5, 2233 709, 2268 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1157.5 C 863 1157.5, 874 559, 909 559" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.act.create_pin-0">
+    <path d="M 828 1258.5 C 863 1258.5, 874 624, 909 624" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.act.locate_me-0">
-    <path d="M 2187 1359.5 C 2222 1359.5, 2233 804, 2268 804" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 1359.5 C 863 1359.5, 874 689, 909 689" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-map.act.locate_me.st.failed-0">
+    <path d="M 828 1460.5 C 863 1460.5, 874 689, 909 689" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.toast-0">
+    <path d="M 828 1572.0 C 863 1572.0, 874 754, 909 754" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.toast-1">
+    <path d="M 828 1572.0 C 863 1572.0, 874 840, 909 840" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.toast-2">
+    <path d="M 828 1572.0 C 863 1572.0, 874 689, 909 689" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.toast-3">
+    <path d="M 828 1572.0 C 863 1572.0, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.hidden_image_notice-0">
-    <path d="M 2187 1683.5 C 2222 1683.5, 2233 899, 2268 899" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1694.0 C 863 1694.0, 874 905, 909 905" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.hidden_image_notice-1">
-    <path d="M 2187 1683.5 C 2222 1683.5, 2233 994, 2268 994" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1694.0 C 863 1694.0, 874 970, 909 970" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.hidden_image_notice-2">
-    <path d="M 2187 1683.5 C 2222 1683.5, 2233 1089, 2268 1089" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1694.0 C 863 1694.0, 874 1035, 909 1035" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.act.replace_image-0">
-    <path d="M 2187 1826.5 C 2222 1826.5, 2233 899, 2268 899" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 1816.0 C 863 1816.0, 874 905, 909 905" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.act.replace_image-1">
-    <path d="M 2187 1826.5 C 2222 1826.5, 2233 994, 2268 994" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 1816.0 C 863 1816.0, 874 970, 909 970" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.act.replace_image-2">
-    <path d="M 2187 1826.5 C 2222 1826.5, 2233 1089, 2268 1089" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 1816.0 C 863 1816.0, 874 1035, 909 1035" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.st.not_joined-0">
-    <path d="M 2187 1948.5 C 2222 1948.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 1927.5 C 863 1927.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.observing-0">
-    <path d="M 2187 2049.5 C 2222 2049.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2028.5 C 863 2028.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.ghost-0">
-    <path d="M 2187 2150.5 C 2222 2150.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2129.5 C 863 2129.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.other_device-0">
-    <path d="M 2187 2251.5 C 2222 2251.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2230.5 C 863 2230.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.offline-0">
-    <path d="M 2187 2352.5 C 2222 2352.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2331.5 C 863 2331.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.area_unpublished-0">
-    <path d="M 2187 2453.5 C 2222 2453.5, 2233 234, 2268 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2432.5 C 863 2432.5, 874 234, 909 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.area_unpublished-1">
-    <path d="M 2187 2453.5 C 2222 2453.5, 2233 329, 2268 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2432.5 C 863 2432.5, 874 299, 909 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.st.area_unpublished-2">
-    <path d="M 2187 2453.5 C 2222 2453.5, 2233 424, 2268 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2432.5 C 863 2432.5, 874 364, 909 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.author-0">
-    <path d="M 2187 2655.5 C 2222 2655.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2634.5 C 863 2634.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.level-0">
-    <path d="M 2187 2756.5 C 2222 2756.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2735.5 C 863 2735.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.level-1">
-    <path d="M 2187 2756.5 C 2222 2756.5, 2233 1279, 2268 1279" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2735.5 C 863 2735.5, 874 1165, 909 1165" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.body-0">
-    <path d="M 2187 2857.5 C 2222 2857.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2836.5 C 863 2836.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.time-0">
-    <path d="M 2187 2958.5 C 2222 2958.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 2937.5 C 863 2937.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.st.post-0">
-    <path d="M 2187 3059.5 C 2222 3059.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 3038.5 C 863 3038.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.st.arrival-0">
-    <path d="M 2187 3160.5 C 2222 3160.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 3139.5 C 863 3139.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.st.mine-0">
-    <path d="M 2187 3261.5 C 2222 3261.5, 2233 1184, 2268 1184" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 3240.5 C 863 3240.5, 874 1100, 909 1100" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.act.long_press-0">
-    <path d="M 2187 3373.0 C 2222 3373.0, 2233 1374, 2268 1374" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 3352.0 C 863 3352.0, 874 1230, 909 1230" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.chat.messages.row.act.long_press-1">
-    <path d="M 2187 3373.0 C 2222 3373.0, 2233 1469, 2268 1469" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 3352.0 C 863 3352.0, 874 1295, 909 1295" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.chat.act.load_older-0">
-    <path d="M 2187 3484.5 C 2222 3484.5, 2233 1564, 2268 1564" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 3463.5 C 863 3463.5, 874 1360, 909 1360" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.empty-0">
+    <path d="M 828 3665.5 C 863 3665.5, 874 1360, 909 1360" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.act.input-0">
+    <path d="M 828 3766.5 C 863 3766.5, 874 1425, 909 1425" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-map.chat.mention_candidates-0">
-    <path d="M 2187 3888.5 C 2222 3888.5, 2233 1659, 2268 1659" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 828 3867.5 C 863 3867.5, 874 1490, 909 1490" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.mention_selected-0">
+    <path d="M 828 3979.0 C 863 3979.0, 874 1425, 909 1425" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.mention_selected-1">
+    <path d="M 828 3979.0 C 863 3979.0, 874 1490, 909 1490" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-map.chat.act.send-0">
-    <path d="M 2187 4090.5 C 2222 4090.5, 2233 1754, 2268 1754" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 828 4090.5 C 863 4090.5, 874 1425, 909 1425" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.sending-0">
+    <path d="M 828 4191.5 C 863 4191.5, 874 1425, 909 1425" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.send_failed-0">
+    <path d="M 828 4292.5 C 863 4292.5, 874 754, 909 754" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.restricted-0">
+    <path d="M 828 4404.0 C 863 4404.0, 874 1425, 909 1425" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.restricted-1">
+    <path d="M 828 4404.0 C 863 4404.0, 874 905, 909 905" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.restricted-2">
+    <path d="M 828 4404.0 C 863 4404.0, 874 970, 909 970" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.restricted-3">
+    <path d="M 828 4404.0 C 863 4404.0, 874 1035, 909 1035" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-map.chat.st.mention_limit-0">
+    <path d="M 828 4515.5 C 863 4515.5, 874 1555, 909 1555" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="ref-8-map-0">
-    <rect x="2268" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">street_get</text>
+    <rect x="909" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: street_get　街の範囲を取る</text>
   </g>
   <g id="ref-8-map-1">
-    <rect x="2268" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">VisitCoordinator</text>
+    <rect x="909" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: VisitCoordinator　入街・ゴースト・退出・再開</text>
   </g>
   <g id="ref-8-map-2">
-    <rect x="2268" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LocationObserver</text>
+    <rect x="909" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: LocationObserver　位置の観測</text>
   </g>
   <g id="ref-8-map-3">
-    <rect x="2268" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">presence_get</text>
+    <rect x="909" y="405" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="428" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: presence_get　気配を取る</text>
   </g>
   <g id="ref-8-map-4">
-    <rect x="2268" y="590" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="613" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">visit_get</text>
+    <rect x="909" y="470" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: visit_get　今の滞在を取る</text>
   </g>
   <g id="ref-8-map-5">
-    <rect x="2268" y="685" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="708" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">pin_list</text>
+    <rect x="909" y="535" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="558" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: pin_list　PIN の一覧</text>
   </g>
   <g id="ref-8-map-6">
-    <rect x="2268" y="780" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="803" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">PhoneLocationSource / MapLocator</text>
+    <rect x="909" y="600" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="623" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面: pin_edit　PIN を作る・直す sheet</text>
   </g>
   <g id="ref-8-map-7">
-    <rect x="2268" y="875" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="898" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">account_access</text>
+    <rect x="909" y="665" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="688" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: PhoneLocationSource / MapLocator　位置の取得・現在地に戻る</text>
   </g>
   <g id="ref-8-map-8">
-    <rect x="2268" y="970" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="993" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">AccountRouter</text>
+    <rect x="909" y="730" width="640" height="66" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="753" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: HTTPTransport / StreetClient / ConnectionState　サーバーとの通信・通信</text>
+    <text x="923" y="774" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">できないとき</text>
   </g>
   <g id="ref-8-map-9">
-    <rect x="2268" y="1065" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1088" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">RealtimeClient / SignalState</text>
+    <rect x="909" y="816" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="839" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: PhonePushDevice / PushCoordinator　Push の許可・登録・通知</text>
   </g>
   <g id="ref-8-map-10">
-    <rect x="2268" y="1160" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1183" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">型: message</text>
+    <rect x="909" y="881" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="904" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: account_access　アカウントの状態を取り直す</text>
   </g>
   <g id="ref-8-map-11">
-    <rect x="2268" y="1255" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1278" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">chat_levels</text>
+    <rect x="909" y="946" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="969" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: AccountRouter　アカウントの状態を取り直す</text>
   </g>
   <g id="ref-8-map-12">
-    <rect x="2268" y="1350" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1373" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">chat_delete</text>
+    <rect x="909" y="1011" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1034" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: RealtimeClient / SignalState　変わったことの合図</text>
   </g>
   <g id="ref-8-map-13">
-    <rect x="2268" y="1445" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1468" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">block_set</text>
+    <rect x="909" y="1076" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">型: message　投稿</text>
   </g>
   <g id="ref-8-map-14">
-    <rect x="2268" y="1540" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1563" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">chat_list</text>
+    <rect x="909" y="1141" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1164" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: chat_levels　レベルの出方を今に合わせる</text>
   </g>
   <g id="ref-8-map-15">
-    <rect x="2268" y="1635" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1658" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">member_search</text>
+    <rect x="909" y="1206" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1229" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: chat_delete　自分の投稿を消す</text>
   </g>
   <g id="ref-8-map-16">
-    <rect x="2268" y="1730" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="2282" y="1753" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">chat_send</text>
+    <rect x="909" y="1271" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1294" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: block_set　ブロック・解除</text>
+  </g>
+  <g id="ref-8-map-17">
+    <rect x="909" y="1336" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1359" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: chat_list　前の投稿を読む</text>
+  </g>
+  <g id="ref-8-map-18">
+    <rect x="909" y="1401" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1424" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: chat_send　チャットの投稿</text>
+  </g>
+  <g id="ref-8-map-19">
+    <rect x="909" y="1466" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1489" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: member_search　名前で探す</text>
+  </g>
+  <g id="ref-8-map-20">
+    <rect x="909" y="1531" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="923" y="1554" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">数の決まり: 3 の 1-6</text>
   </g>
   <g id="entry">
-    <rect x="2733" y="150" width="638" height="1339" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="2753" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry</text>
+    <rect x="1604" y="150" width="820" height="1339" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="1624" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry　入街の sheet</text>
     <g id="entry.title">
-      <rect x="2749" y="205" width="606" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="2763" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.title</text>
-      <text x="2763" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="2763" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Login city（Login city）</text>
+      <rect x="1620" y="205" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="228" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.title</text>
+      <text x="1634" y="249" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">Login city（Login city）</text>
+      <text x="1634" y="270" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">画面だけ</text>
     </g>
     <g id="entry.sticker_name">
-      <rect x="2749" y="306" width="606" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="2763" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.sticker_name</text>
-      <text x="2763" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← checkin_prepare.sticker_name</text>
-      <text x="2763" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの名前（読めたあと）</text>
+      <rect x="1620" y="306" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="329" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.sticker_name</text>
+      <text x="1634" y="350" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ステッカーの名前（読めたあと）</text>
+      <text x="1634" y="371" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 入街の試みを受け付ける（checkin_prepare） の ステッカーの名前（sticker_name）</text>
     </g>
     <g id="entry.visit_count">
-      <rect x="2749" y="407" width="606" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
-      <text x="2763" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.visit_count</text>
-      <text x="2763" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← street_get.my_visit_count</text>
-      <text x="2763" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（回数）回目（N回目）</text>
+      <rect x="1620" y="407" width="788" height="87" rx="3" fill="#EAF2FA" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="430" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.visit_count</text>
+      <text x="1634" y="451" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">（回数）回目（N回目）</text>
+      <text x="1634" y="472" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 街の範囲を取る（street_get） の 入街の回数（my_visit_count）</text>
     </g>
     <g id="entry.st.reading">
-      <polygon points="2761,508 3343,508 3355,520 3355,583 3343,595 2761,595 2749,583 2749,520" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.reading</text>
-      <text x="2763" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="2763" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ログインしています…（「ログインしています…」）</text>
+      <polygon points="1632,508 2396,508 2408,520 2408,604 2396,616 1632,616 1620,604 1620,520" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="531" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.reading</text>
+      <text x="1634" y="552" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ログインしています…（「ログインしています…」）</text>
+      <text x="1634" y="573" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← NFC（NFC） を読んでいる間（6 §9-1）、入街の試みを受け付ける（checkin_prepare）・入街を確かめる（ch</text>
+      <text x="1634" y="594" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">eckin_commit） を送っている間（6 §4）</text>
     </g>
     <g id="entry.st.success">
-      <polygon points="2761,609 3343,609 3355,621 3355,684 3343,696 2761,696 2749,684 2749,621" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="632" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.success</text>
-      <text x="2763" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← （元：未記入）</text>
-      <text x="2763" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ログイン成功</text>
+      <polygon points="1632,630 2396,630 2408,642 2408,705 2396,717 1632,717 1620,705 1620,642" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="653" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.success</text>
+      <text x="1634" y="674" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">ログイン成功</text>
+      <text x="1634" y="695" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 入街が受け付けられた（6 §4）</text>
     </g>
     <g id="entry.st.nfc_failed">
-      <polygon points="2761,710 3343,710 3355,722 3355,806 3343,818 2761,818 2749,806 2749,722" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="733" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.nfc_failed</text>
-      <text x="2763" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← PhoneNFCReader</text>
-      <text x="2763" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください</text>
-      <text x="2763" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">。</text>
+      <polygon points="1632,731 2396,731 2408,743 2408,806 2396,818 1632,818 1620,806 1620,743" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="754" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.nfc_failed</text>
+      <text x="1634" y="775" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。</text>
+      <text x="1634" y="796" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6 §9</text>
     </g>
     <g id="entry.st.network_failed">
-      <polygon points="2761,832 3343,832 3355,844 3355,907 3343,919 2761,919 2749,907 2749,844" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.network_failed</text>
-      <text x="2763" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="2763" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通信できませんでした。接続を確認して、もう一度お試しください。</text>
+      <polygon points="1632,832 2396,832 2408,844 2408,907 2396,919 1632,919 1620,907 1620,844" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="855" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.network_failed</text>
+      <text x="1634" y="876" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">通信できませんでした。接続を確認して、もう一度お試しください。</text>
+      <text x="1634" y="897" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6 §4</text>
     </g>
     <g id="entry.st.location_denied">
-      <polygon points="2761,933 3343,933 3355,945 3355,1029 3343,1041 2761,1041 2749,1029 2749,945" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.location_denied</text>
-      <text x="2763" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← VisitCoordinator</text>
-      <text x="2763" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.ac</text>
-      <text x="2763" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">t.open_settings（設定を開く）</text>
+      <polygon points="1632,933 2396,933 2408,945 2408,1029 2396,1041 1632,1041 1620,1029 1620,945" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="956" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.location_denied</text>
+      <text x="1634" y="977" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く</text>
+      <text x="1634" y="998" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">）</text>
+      <text x="1634" y="1019" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← 6 §4</text>
     </g>
     <g id="entry.act.open_settings">
-      <rect x="2749" y="1055" width="606" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="2763" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.act.open_settings</text>
-      <text x="2763" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ VisitCoordinator</text>
-      <text x="2763" y="1120" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.ac</text>
-      <text x="2763" y="1141" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">t.open_settings（設定を開く）</text>
+      <rect x="1620" y="1055" width="788" height="108" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="1078" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.act.open_settings</text>
+      <text x="1634" y="1099" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く</text>
+      <text x="1634" y="1120" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">）</text>
+      <text x="1634" y="1141" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ 6 §4</text>
     </g>
     <g id="entry.st.review">
-      <polygon points="2761,1177 3343,1177 3355,1189 3355,1252 3343,1264 2761,1264 2749,1252 2749,1189" fill="#FFF2D8" stroke="#A0AABA" />
-      <text x="2763" y="1200" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.review</text>
-      <text x="2763" y="1221" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← checkin_prepare_review</text>
-      <text x="2763" y="1242" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用：審査用入口：タップして入街、entry.act.review_enter</text>
+      <polygon points="1632,1177 2396,1177 2408,1189 2408,1252 2396,1264 1632,1264 1620,1252 1620,1189" fill="#FFF2D8" stroke="#A0AABA" />
+      <text x="1634" y="1200" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.st.review</text>
+      <text x="1634" y="1221" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用：審査用入口：タップして入街、entry.act.review_enter</text>
+      <text x="1634" y="1242" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">← NFC を読んだことにする（checkin_prepare_review）</text>
     </g>
     <g id="entry.act.review_enter">
-      <rect x="2749" y="1278" width="606" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
-      <text x="2763" y="1301" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.act.review_enter</text>
-      <text x="2763" y="1322" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ checkin_prepare_review</text>
-      <text x="2763" y="1343" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用：審査用入口：タップして入街、entry.act.review_enter</text>
+      <rect x="1620" y="1278" width="788" height="87" rx="18" fill="#EEE9FB" stroke="#A0AABA" stroke-width="1" />
+      <text x="1634" y="1301" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">entry.act.review_enter</text>
+      <text x="1634" y="1322" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">審査用：審査用入口：タップして入街、entry.act.review_enter</text>
+      <text x="1634" y="1343" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">→ NFC を読んだことにする（checkin_prepare_review）</text>
     </g>
-    <text x="2753" y="1457" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
+    <text x="1624" y="1457" font-size="12" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">共通状態: st.loading / st.ready / st.empty / st.offline / st.error</text>
   </g>
   <g id="link-entry.sticker_name-0">
-    <path d="M 3355 349.5 C 3390 349.5, 3401 234, 3436 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 349.5 C 2443 349.5, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.sticker_name-1">
-    <path d="M 3355 349.5 C 3390 349.5, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 349.5 C 2443 349.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.visit_count-0">
-    <path d="M 3355 450.5 C 3390 450.5, 3401 424, 3436 424" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 450.5 C 2443 450.5, 2454 364, 2489 364" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.visit_count-1">
-    <path d="M 3355 450.5 C 3390 450.5, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 450.5 C 2443 450.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.visit_count-2">
-    <path d="M 3355 450.5 C 3390 450.5, 3401 519, 3436 519" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 450.5 C 2443 450.5, 2454 429, 2489 429" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-entry.st.reading-0">
+    <path d="M 2408 562.0 C 2443 562.0, 2454 234, 2489 234" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-entry.st.reading-1">
+    <path d="M 2408 562.0 C 2443 562.0, 2454 494, 2489 494" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-entry.st.reading-2">
+    <path d="M 2408 562.0 C 2443 562.0, 2454 559, 2489 559" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-entry.st.reading-3">
+    <path d="M 2408 562.0 C 2443 562.0, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+  </g>
+  <g id="link-entry.st.success-0">
+    <path d="M 2408 673.5 C 2443 673.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.st.nfc_failed-0">
-    <path d="M 3355 764.0 C 3390 764.0, 3401 614, 3436 614" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 774.5 C 2443 774.5, 2454 559, 2489 559" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.st.network_failed-0">
-    <path d="M 3355 875.5 C 3390 875.5, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 875.5 C 2443 875.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.st.location_denied-0">
-    <path d="M 3355 987.0 C 3390 987.0, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 987.0 C 2443 987.0, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.act.open_settings-0">
-    <path d="M 3355 1109.0 C 3390 1109.0, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 1109.0 C 2443 1109.0, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-entry.st.review-0">
-    <path d="M 3355 1220.5 C 3390 1220.5, 3401 709, 3436 709" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 1220.5 C 2443 1220.5, 2454 624, 2489 624" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.st.review-1">
-    <path d="M 3355 1220.5 C 3390 1220.5, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
+    <path d="M 2408 1220.5 C 2443 1220.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-start="url(#arrow)" />
   </g>
   <g id="link-entry.act.review_enter-0">
-    <path d="M 3355 1321.5 C 3390 1321.5, 3401 709, 3436 709" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 1321.5 C 2443 1321.5, 2454 624, 2489 624" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="link-entry.act.review_enter-1">
-    <path d="M 3355 1321.5 C 3390 1321.5, 3401 329, 3436 329" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
+    <path d="M 2408 1321.5 C 2443 1321.5, 2454 299, 2489 299" fill="none" stroke="#8794A3" stroke-width="1" marker-end="url(#arrow)" />
   </g>
   <g id="ref-8-entry-0">
-    <rect x="3436" y="210" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">checkin_prepare</text>
+    <rect x="2489" y="210" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="233" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: checkin_prepare　入街の試みを受け付ける</text>
   </g>
   <g id="ref-8-entry-1">
-    <rect x="3436" y="305" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="328" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">VisitCoordinator</text>
+    <rect x="2489" y="275" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="298" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: VisitCoordinator　入街・ゴースト・退出・再開</text>
   </g>
   <g id="ref-8-entry-2">
-    <rect x="3436" y="400" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="423" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">street_get</text>
+    <rect x="2489" y="340" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="363" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: street_get　街の範囲を取る</text>
   </g>
   <g id="ref-8-entry-3">
-    <rect x="3436" y="495" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="518" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">LocationObserver</text>
+    <rect x="2489" y="405" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="428" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: LocationObserver　位置の観測</text>
   </g>
   <g id="ref-8-entry-4">
-    <rect x="3436" y="590" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="613" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">PhoneNFCReader</text>
+    <rect x="2489" y="470" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="493" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: checkin_commit　入街を確かめる</text>
   </g>
   <g id="ref-8-entry-5">
-    <rect x="3436" y="685" width="410" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
-    <text x="3450" y="708" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">checkin_prepare_review</text>
+    <rect x="2489" y="535" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="558" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">部品: PhoneNFCReader　NFC を読む（入街）</text>
+  </g>
+  <g id="ref-8-entry-6">
+    <rect x="2489" y="600" width="640" height="45" rx="3" fill="#F1F3F5" stroke="#A0AABA" stroke-width="1" />
+    <text x="2503" y="623" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">操作: checkin_prepare_review　NFC を読んだことにする</text>
   </g>
   <g id="exit_dialog">
-    <rect x="3901" y="150" width="580" height="1102" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
-    <text x="3921" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">exit_dialog</text>
-    <text x="3921" y="205" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.confirm_dialog / txt.exit.* / txt.common.cancel</text>
+    <rect x="3184" y="150" width="820" height="300" rx="25" fill="white" stroke="#77879A" stroke-width="2" />
+    <text x="3204" y="180" font-size="20" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">exit_dialog　「出ますか？」</text>
+    <text x="3204" y="205" font-size="14" font-family="Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" fill="#243244">cmp.confirm_dialog / txt.exit.* / txt.common.cancel</text>
   </g>
 </svg>
