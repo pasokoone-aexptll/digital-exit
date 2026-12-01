@@ -21,14 +21,18 @@ struct StickerRecord: Sendable {
     }
 }
 
-@MainActor final class PhoneNFCReader: NSObject, NFCReading, @preconcurrency NFCNDEFReaderSessionDelegate {
-    private var session: NFCNDEFReaderSession?
+@MainActor final class PhoneNFCReader: NSObject, NFCReading, @preconcurrency NFCTagReaderSessionDelegate {
+    private var session: NFCTagReaderSession?
+    private var processing = false
+    private var generation = UUID()
     private var waiter: CheckedContinuation<NFCReadResult, Never>?
     func read() async -> NFCReadResult {
-        guard waiter == nil, NFCNDEFReaderSession.readingAvailable else { return .failed }
+        guard waiter == nil, NFCTagReaderSession.readingAvailable else { return .failed }
         return await withCheckedContinuation { continuation in
-            waiter = continuation
-            let reader = NFCNDEFReaderSession(delegate: self, queue: .main, invalidateAfterFirstRead: false)
+            waiter = continuation; processing = false; generation = UUID()
+            guard let reader = NFCTagReaderSession(pollingOption: .iso14443, delegate: self, queue: .main) else {
+                finish(.failed); return
+            }
             reader.alertMessage = NSLocalizedString("txt.entry.nfc_prompt", comment: "")
             session = reader; reader.begin()
         }
@@ -39,20 +43,35 @@ struct StickerRecord: Sendable {
         let reader = session; session = nil
         reader?.invalidate(); continuation?.resume(returning: result)
     }
-    func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: any Error) {
+    func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: any Error) {
         guard self.session === session else { return }
         finish(Self.result(for: error))
     }
     static func result(for error: any Error) -> NFCReadResult {
         (error as? NFCReaderError)?.code == .readerSessionInvalidationErrorUserCanceled ? .canceled : .failed
     }
-    func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
-        guard self.session === session else { return }
-        let records = messages.flatMap(\.records).map {
-            StickerRecord(wellKnown: $0.typeNameFormat == .nfcWellKnown, type: $0.type, payload: $0.payload)
+    func tagReaderSessionDidBecomeActive(_ session: NFCTagReaderSession) {}
+    func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
+        guard self.session === session, !processing else { return }
+        guard tags.count == 1, let tag = tags.first else { session.restartPolling(); return }
+        guard let connectedTag = PhoneStickerTag(tag) else { finish(.failed); return }
+        processing = true
+        let generation = self.generation
+        session.connect(to: tag) { [weak self] error in
+            Task { @MainActor in
+                guard let self, self.session != nil, self.generation == generation else { return }
+                if error != nil { self.finish(.failed); return }
+                do {
+                    let records = try await connectedTag.read()
+                    guard self.session != nil, self.generation == generation else { return }
+                    guard let id = StickerRecord.identifier(records) else { self.finish(.failed); return }
+                    self.finish(.sticker(id))
+                } catch {
+                    guard self.session != nil, self.generation == generation else { return }
+                    self.finish(.failed)
+                }
+            }
         }
-        guard messages.count == 1, let id = StickerRecord.identifier(records) else { finish(.failed); return }
-        finish(.sticker(id))
     }
 }
 

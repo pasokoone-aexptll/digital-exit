@@ -84,12 +84,12 @@ def verify_settings(data):
 
 def inspect_app(app, label):
     data = plistlib.loads(run(['codesign', '-d', '--entitlements', ':-', str(app)]))
-    if 'NDEF' not in data.get(NFC, []):
-        raise ValueError('NFC NDEF がありません。')
+    if data.get(NFC) != ['TAG']:
+        raise ValueError('NFC の能力が TAG だけではありません。')
     environment = data.get('aps-environment')
     if environment not in ('development', 'production'):
         raise ValueError('Push の能力がありません。')
-    print(f'{label}: NFC = NDEF、aps-environment = {environment}')
+    print(f'{label}: NFC = TAG、aps-environment = {environment}')
     return environment
 
 

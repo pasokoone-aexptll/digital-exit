@@ -96,8 +96,19 @@ class TestFlightTests(unittest.TestCase):
                 self.assertIn('-exportArchive', args)
                 self.assertEqual(args[args.index('-exportPath')+1], str(folder/destination))
 
+    def test_tag_entitlement(self):
+        data = plistlib.loads((ROOT/'app/Config/DigitalExit.entitlements').read_bytes())
+        self.assertEqual(data[m.NFC], ['TAG'])
+
+    def test_reject_legacy_entitlements(self):
+        for formats in ([], ['NDEF'], ['TAG', 'NDEF']):
+            with self.subTest(formats=formats), patch.object(m, 'run', return_value=plistlib.dumps(
+                    {m.NFC: formats, 'aps-environment': 'production'})):
+                with self.assertRaises(ValueError):
+                    m.inspect_app(Path('/tmp/app'), '検査')
+
     def test_entitlements_inspection(self):
-        with patch.object(m, 'run', return_value=plistlib.dumps({m.NFC: ['NDEF'], 'aps-environment': 'production'})), contextlib.redirect_stdout(io.StringIO()) as output:
+        with patch.object(m, 'run', return_value=plistlib.dumps({m.NFC: ['TAG'], 'aps-environment': 'production'})), contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(m.inspect_app(Path('/tmp/app'), '検査'), 'production')
             self.assertIn('production', output.getvalue())
         with patch.object(m, 'run', return_value=plistlib.dumps({'aps-environment': 'production'})):

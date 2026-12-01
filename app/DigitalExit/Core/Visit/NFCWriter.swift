@@ -38,9 +38,13 @@ extension StickerRecord {
     func cancel()
 }
 
-@MainActor private final class PhoneStickerTag: StickerTag {
+@MainActor final class PhoneStickerTag: StickerTag {
     let tag: any NFCNDEFTag
-    init(_ tag: any NFCNDEFTag) { self.tag = tag }
+    init?(_ tag: NFCTag) {
+        // ISO 14443 の Type 2・MIFARE ステッカーを NDEF として扱う。
+        guard case .miFare(let ndef) = tag else { return nil }
+        self.tag = ndef
+    }
     func status() async throws -> NFCNDEFStatus {
         try await withCheckedThrowingContinuation { continuation in
             tag.queryNDEFStatus { status, _, error in
@@ -78,18 +82,20 @@ extension StickerRecord {
     }
 }
 
-@MainActor final class PhoneNFCWriter: NSObject, NFCWriting, @preconcurrency NFCNDEFReaderSessionDelegate {
-    private var session: NFCNDEFReaderSession?
+@MainActor final class PhoneNFCWriter: NSObject, NFCWriting, @preconcurrency NFCTagReaderSessionDelegate {
+    private var session: NFCTagReaderSession?
     private var waiter: CheckedContinuation<Void, any Error>?
     private var identifier: String?
     private var processing = false
     private var generation = UUID()
     func write(id: String) async throws {
         guard waiter == nil else { throw ClientFailure.busy }
-        guard NFCNDEFReaderSession.readingAvailable else { throw StickerWriteFailure.failed }
+        guard NFCTagReaderSession.readingAvailable else { throw StickerWriteFailure.failed }
         try await withCheckedThrowingContinuation { continuation in
             waiter = continuation; identifier = id; processing = false; generation = UUID()
-            let reader = NFCNDEFReaderSession(delegate: self, queue: .main, invalidateAfterFirstRead: false)
+            guard let reader = NFCTagReaderSession(pollingOption: .iso14443, delegate: self, queue: .main) else {
+                finish(.failure(StickerWriteFailure.failed)); return
+            }
             reader.alertMessage = NSLocalizedString("txt.op.write_guide", comment: "")
             session = reader; reader.begin()
         }
@@ -100,17 +106,17 @@ extension StickerRecord {
         let reader = session; session = nil
         reader?.invalidate(); continuation?.resume(with: result)
     }
-    func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: any Error) {
+    func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: any Error) {
         guard self.session === session else { return }
         finish(.failure(PhoneNFCReader.result(for: error) == .canceled ? StickerWriteFailure.canceled : .failed))
     }
-    func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {}
-    func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [any NFCNDEFTag]) {
+    func tagReaderSessionDidBecomeActive(_ session: NFCTagReaderSession) {}
+    func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
         guard self.session === session, !processing, let id = identifier else { return }
         guard tags.count == 1, let tag = tags.first else { session.restartPolling(); return }
         processing = true
         let generation = self.generation
-        let connectedTag = PhoneStickerTag(tag)
+        guard let connectedTag = PhoneStickerTag(tag) else { finish(.failure(StickerWriteFailure.failed)); return }
         session.connect(to: tag) { [weak self] error in
             Task { @MainActor in
                 guard let self, self.session != nil, self.generation == generation else { return }
