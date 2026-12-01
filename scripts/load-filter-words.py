@@ -7,23 +7,38 @@ from pathlib import Path
 import subprocess
 import sys
 import shutil
+from urllib.parse import parse_qs, unquote, urlsplit
 
 DEFAULT_FILE = Path(__file__).resolve().parent.parent / 'backend/supabase/filter_words.local.txt'
 
 
 def database_sql(statement, db_url=None, on_error=None):
-    # 接続文字列は子プロセスの引数やエラーに出さない。
+    # URI はホスト側のプロセス引数やエラーに出さない。
     env = os.environ.copy()
     if db_url:
-        env['PGDATABASE'] = db_url
         env['PGOPTIONS'] = '-c log_statement=none -c log_min_error_statement=panic'
         command = ['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
-        if not shutil.which('psql'):
+        if shutil.which('psql'):
+            parsed = urlsplit(db_url)
+            values = {
+                'PGHOST': parsed.hostname,
+                'PGPORT': str(parsed.port) if parsed.port is not None else None,
+                'PGUSER': parsed.username,
+                'PGPASSWORD': parsed.password,
+                'PGDATABASE': parsed.path[1:] or None,
+            }
+            for key, value in values.items():
+                if value is not None:
+                    env[key] = unquote(value)
+            sslmode = parse_qs(parsed.query).get('sslmode')
+            if sslmode:
+                env['PGSSLMODE'] = sslmode[-1]
+        else:
             # URL は Docker の引数・環境設定（inspect）にも置かず stdin で渡す。
             command = ['docker', 'run', '--rm', '-i', 'postgres:17', 'sh', '-c',
-                       'IFS= read -r PGDATABASE; export PGDATABASE; '
+                       'IFS= read -r PGDATABASE; '
                        "export PGOPTIONS='-c log_statement=none -c log_min_error_statement=panic'; "
-                       'exec psql -X -qAt -v ON_ERROR_STOP=1']
+                       'exec psql -X -qAt -v ON_ERROR_STOP=1 -d "$PGDATABASE"']
             statement = db_url + '\n' + statement
             env.pop('PGDATABASE', None)
     else:

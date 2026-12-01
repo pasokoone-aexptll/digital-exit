@@ -176,14 +176,41 @@ class ProductionTests(unittest.TestCase):
 
     def test_docker_fallback_no_secret_args(self):
         loader = common.loader_module()
+        uri = 'postgresql://postgres:synthetic%24value@db.invalid:5432/postgres?sslmode=require'
         with patch.object(loader.shutil, 'which', return_value=None), patch.object(loader.subprocess, 'run') as run:
             run.return_value.returncode = 0
             run.return_value.stdout = '1'
-            self.assertEqual(loader.database_sql('select 1;', 'synthetic-uri'), '1')
+            self.assertEqual(loader.database_sql('select 1;', uri), '1')
             args, kwargs = run.call_args
-            self.assertNotIn('synthetic-uri', str(args))
-            self.assertNotIn('synthetic-uri', str(kwargs['env']))
-            self.assertEqual(kwargs['input'], 'synthetic-uri\nselect 1;')
+            self.assertNotIn(uri, str(args))
+            self.assertNotIn(uri, str(kwargs['env']))
+            self.assertEqual(kwargs['input'], uri+'\nselect 1;')
+            self.assertIn('exec psql -X -qAt -v ON_ERROR_STOP=1 -d "$PGDATABASE"', args[0][-1])
+
+    def test_local_psql_uri_environment(self):
+        loader = common.loader_module()
+        for sslmode in ('require', 'disable'):
+            with self.subTest(sslmode=sslmode), patch.object(loader.shutil, 'which', return_value='/usr/bin/psql'), patch.object(loader.subprocess, 'run') as run:
+                run.return_value.returncode = 0
+                run.return_value.stdout = '1'
+                uri = 'postgresql://postgres%2Etest:synthetic%24%2B%25value@db.invalid:5432/post%67res?sslmode='+sslmode
+                self.assertEqual(loader.database_sql('select 1;', uri), '1')
+                args, kwargs = run.call_args
+                self.assertEqual(args[0], ['psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1'])
+                self.assertEqual(kwargs['input'], 'select 1;')
+                expected = dict(PGHOST='db.invalid', PGPORT='5432', PGUSER='postgres.test',
+                                PGPASSWORD='synthetic$+%value', PGDATABASE='postgres', PGSSLMODE=sslmode)
+                for key, value in expected.items():
+                    self.assertEqual(kwargs['env'][key], value)
+                self.assertNotIn(uri, str(kwargs['env']))
+
+    def test_docker_uri_local_database(self):
+        loader = common.loader_module()
+        # 手元専用の既定値。既存の PGOPTIONS のログ設定が可能な管理ユーザーを使う。
+        # 本番・リモートの接続情報は読まない。
+        uri = 'postgresql://supabase_admin:postgres@host.docker.internal:56322/postgres?sslmode=disable'
+        with patch.object(loader.shutil, 'which', return_value=None):
+            self.assertEqual(loader.database_sql('select 1;', uri), '1')
 
     def test_cron_failure_rejected(self):
         result = dict(policy=1,policy_history=1,filter_words=1,invite_generation=1,invite_generation_1=1,streets=2,streets_without_area=2,maintenance_secret=1,maintenance_url=1,
