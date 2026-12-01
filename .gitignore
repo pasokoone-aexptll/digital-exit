@@ -10,3 +10,4 @@ backend/supabase/filter_words.local.txt
 
 backend/supabase/functions/.env
 backend/supabase/functions/.env.*
+app/Config/Local.xcconfig
