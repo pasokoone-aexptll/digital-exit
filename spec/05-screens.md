@@ -76,9 +76,9 @@
 | `cmp.person_chip.st.withdrawn` | 退会した人（`txt.common.withdrawn_person`） | |
 | `cmp.avatar_stack` | プロフィール写真を重ねたもの。重ねきれない人数は `+N`（何人まで重ねるかは Figma） | `pin.arrived` |
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
-| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとゴースト／通常を選ぶ | `visit_get`、`presence_mode_set` |
+| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
-| `cmp.toast` | 地図の上の帯。中は文言のキー1つ | |
+| `cmp.toast` | 地図の上の帯。中は文言のキー1つ。閉じる操作はない | |
 | `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ | |
 | `cmp.tab_bar` | 下のタブ：`tab.home`・`tab.map`・`tab.inbox`・`tab.settings`。アイコンだけで、文字は出さない（読み上げに `txt.tab.*`） | |
 | `cmp.tab_bar.inbox_badge` | お知らせのタブの印（一覧にお知らせがあるとき） | `notification_list` |
@@ -264,6 +264,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `map.map` | Apple の地図（MapKit）。街の範囲を出す | `street_get.area` |
+| `map.logo` | ロゴ（`home.logo` と同じもの） | |
 | `map.street_count` | 街の人数（紫の数字） | `presence_get.count` |
 | `map.street_count.st.unknown` | 人数が取れない（`—`） | |
 | `map.act.entry_switch` | 入街・退出の大きなスイッチ | 6 §4・§6 |
@@ -278,20 +279,22 @@
 | `map.hidden_image_notice` | 本人の画像の公開が止められたとき：`txt.icon.hidden_notice` と `map.act.replace_image`（→ `profile_edit` か `street_icon`） | `account_access.hidden_images` |
 | `map.st.not_joined` / `.st.observing` / `.st.ghost` / `.st.other_device` / `.st.offline` | 6 の状態の名前ごとの見え方（toast の文言は §4-5） | 6 |
 | `map.st.area_unpublished` | 範囲がまだない（`txt.map.area_unpublished`） | `street_get.area` が null |
+| `map.st.chat_expanded` | チャットが全画面に広がった見え方。チャットをスクロールし始めると広がる。`map.chat.act.jump_latest` を押すと、いちばん新しい投稿へ戻り、下半分に戻る。広がっている間に新しい投稿が来ても、読んでいる位置を動かさない（`map.chat.act.jump_latest` を出す） | |
+| `map.st.keyboard` | 入力の欄を押して、キーボードが出ている見え方。チャットの広がり方は今のまま（入力だけでは広げない）。入力の欄がキーボードの上に動き、タブは隠れる。キーボードを閉じると元に戻る | |
 
 **チャット（地図の下半分）**
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `map.chat.title` | `txt.chat.title` | |
-| `map.chat.messages.row.author` | `cmp.person_chip` | `message.author` |
+| `map.chat.messages.row.author` | `cmp.person_chip`（投稿の行だけ。入街の行には出さず、写真の代わりに入街のアイコンを出す。名前は `txt.chat.arrival_format` の文の中だけ） | `message.author` |
 | `map.chat.messages.row.level` | `Lv（数）`（`txt.chat.level_format`。`level_since` があるときだけ。今の時刻から計算する） | `message.level_since`、`chat_levels` |
 | `map.chat.messages.row.body` | 本文。メンションの `@名前` を目立たせる | `message.body`、`message.mentions` |
 | `map.chat.messages.row.time` | 時刻（`txt.format.time`） | `message.created_at` |
 | `map.chat.messages.row.st.post` / `.st.arrival` / `.st.mine` | 投稿 / 入街の行（`txt.chat.arrival_format`） / 自分の投稿 | `message.kind`、`message.mine` |
 | `map.chat.messages.row.act.long_press` | 長押しのメニュー。投稿：自分なら `txt.common.delete`、ほかの人なら `txt.report.report`・`txt.block.block`。入街の行：ほかの人なら `txt.block.block` だけ、自分なら出さない | `chat_delete`、`report`、`block_set` |
 | `map.chat.act.load_older` | 上へスクロールで前を読む | `chat_list.before` |
-| `map.chat.act.jump_latest` | `txt.chat.jump_latest`（新しい投稿があるとき） | |
+| `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはチャットが広がっているとき（`map.st.chat_expanded`）に出す | |
 | `map.chat.st.empty` | `txt.chat.empty` | |
 | `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`） | |
 | `map.chat.mention_candidates` | 「@」を打つと出る候補（`cmp.person_chip` の並び） | `member_search`（`for: mention`） |
@@ -702,6 +705,8 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.map.ghost_on` | ゴーストモードに切り替えました |
 | `txt.map.ghost_off` | 通常モードに切り替えました |
 | `txt.map.ghost_note` | ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。 |
+| `txt.map.mode_public` | 通常モード |
+| `txt.map.mode_ghost` | ゴーストモード |
 | `txt.map.pin_changed` | 参加中の電信PINが変更されました |
 
 ### 4-6. チャット・お知らせ・Push
@@ -710,7 +715,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | --- | --- |
 | `txt.chat.title` | 街のチャット |
 | `txt.chat.empty` | まだ会話はありません |
-| `txt.chat.input_placeholder` | 街のチャットに入力 |
+| `txt.chat.input_placeholder` | 入力… |
 | `txt.chat.send` | 送信 |
 | `txt.chat.level_format` | Lv（数） |
 | `txt.chat.arrival_format` | （名前）が街に参加 |
@@ -996,6 +1001,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `map.act.create_pin` | → 画面 `pin_edit` |
 | `map.act.locate_me.st.failed` | ← 現在地に戻るの時間切れ（6 §8） |
 | `map.toast` | ← 6 の状態の名前、← 地図の toast（5 §4-5）、← 通信できない（6 §12）、← 「PIN が変わった」の toast（6 §10）、← 現在地に戻るの結果（6 §8） |
+| `map.logo` | 画面だけ |
+| `map.st.chat_expanded` | 画面だけ |
+| `map.st.keyboard` | 画面だけ |
 | `map.chat.title` | 画面だけ |
 | `map.chat.act.jump_latest` | 画面だけ |
 | `map.chat.st.empty` | ← `chat_list.messages`（0件） |
