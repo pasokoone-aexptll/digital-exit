@@ -187,7 +187,7 @@ flowchart LR
 flowchart LR
   subgraph screen_account["account　アカウント（メールアドレスの変更、ログアウト、退会）"]
   n_0e85cd5f62a9bb2c["account.email<br>今のメールアドレス"]
-  n_d3f60e4fab6b2cfa["account.act.change_email<br>メールアドレスを変更 → 新しいメールアドレスの欄 → 両方のコード"]
+  n_d3f60e4fab6b2cfa["account.act.change_email<br>メールアドレスを変更 → 新しいメールアドレスの欄 → 今のメールアドレスに届いたコードの画面 → 新しいメールアドレスに届いたコードの画面（コードは1つずつ、別の画面で入れる。画面は横へ移って進む）"]
   n_a5d5862aa8914d98["account.change.act.new_email<br>新しいメールアドレス"]
   n_a723d4acdaedcba3["account.change.act.code_current<br>今のメールアドレスに届いたコード"]
   n_d647285e41c12834["account.change.act.code_new<br>新しいメールアドレスに届いたコード"]
@@ -256,7 +256,7 @@ flowchart LR
   subgraph screen_report["report　通報の sheet"]
   n_e50ba648c27e9509["report.title<br>通報する理由"]
   n_20740a166680f87b["report.target<br>通報するもの（投稿の本文・PIN の本文・画像）"]
-  n_71d2adc6410ca358["report.act.target_image<br>プロフィールから開いたときはプロフィール写真（通報するプロフィール画像）。presence_sheet から開いたときは選んだ街のアイコン（通報する街のアイコン）"]
+  n_71d2adc6410ca358["report.act.target_image<br>プロフィールから開いたときはプロフィール写真（通報するプロフィール画像）。地図の気配のアイコンから開いたときは選んだ街のアイコン（通報する街のアイコン）"]
   n_d75c04a2fe7933fe["report.act.reason.spam<br>スパム"]
   n_d044b3a8a671f0bc["report.act.reason.harassment<br>嫌がらせ"]
   n_cb51ecd94762e6a6["report.act.reason.other<br>その他"]

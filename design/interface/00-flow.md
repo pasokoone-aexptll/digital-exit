@@ -27,7 +27,6 @@ flowchart TB
   n_2ee4b3b58408ee7d{{"exit_dialog<br>「出ますか？」"}}
   n_64f46a7526a186d2{{"pin<br>PIN の sheet"}}
   n_0db4657ae7c9adf8{{"pin_joined<br>参加確定の sheet"}}
-  n_60688faa86b660e9{{"presence_sheet<br>気配のまとまりのアイコンの一覧（通報の入口）"}}
   n_0c446de7c28ee8c2{{"pin_edit<br>PIN を作る・直す sheet"}}
   n_32972c52c180b8c9{{"pin_place<br>PIN の場所を選ぶ"}}
   n_caadbcffec903811{{"inbox<br>お知らせの一覧（タブ3）"}}
@@ -117,8 +116,6 @@ flowchart TB
   n_a0f6d28df823b3d0["地図の印、Home の行、お知らせ"]
   n_a0f6d28df823b3d0 -->|"spec/05 §2 の入口・条件"| n_64f46a7526a186d2
   n_64f46a7526a186d2 -->|"spec/05 §2：pin.act.main（join が成功したとき）"| n_0db4657ae7c9adf8
-  n_a717bc1ddbdfedfa["cmp.presence_group"]
-  n_a717bc1ddbdfedfa -->|"spec/05 §2 の入口・条件"| n_60688faa86b660e9
   n_60be9861750facbf -->|"spec/05 §2：map.act.create_pin、home.act.create_pin、pin.act.main.st.edit"| n_0c446de7c28ee8c2
   n_4ea140588150773c -->|"spec/05 §2：map.act.create_pin、home.act.create_pin、pin.act.main.st.edit"| n_0c446de7c28ee8c2
   n_64f46a7526a186d2 -->|"spec/05 §2：map.act.create_pin、home.act.create_pin、pin.act.main.st.edit"| n_0c446de7c28ee8c2
@@ -134,8 +131,8 @@ flowchart TB
   n_12423e0482f3e81c -->|"spec/05 §2：account、consent"| n_c26f22db83dc51ce
   n_adff47b404972c62["cmp.person_chip"]
   n_adff47b404972c62 -->|"spec/05 §2 の入口・条件"| n_38a81e87e79631e6
-  n_38a81e87e79631e6 -->|"spec/05 §2：person、pin、チャットの長押し"| n_845e91831319e89c
-  n_64f46a7526a186d2 -->|"spec/05 §2：person、pin、チャットの長押し"| n_845e91831319e89c
+  n_38a81e87e79631e6 -->|"spec/05 §2：person、pin、チャットの長押し、地図で広げた気配のアイコンの長押し"| n_845e91831319e89c
+  n_64f46a7526a186d2 -->|"spec/05 §2：person、pin、チャットの長押し、地図で広げた気配のアイコンの長押し"| n_845e91831319e89c
   n_c614281386cda888{{"cmp"}}
   n_c614281386cda888 -->|"cmp.tab_bar / 画面 home"| n_4ea140588150773c
   n_c614281386cda888 -->|"cmp.tab_bar / 画面 map"| n_60be9861750facbf
@@ -157,17 +154,17 @@ flowchart TB
   n_4ea140588150773c -->|"home.act.create_pin / 画面 map"| n_60be9861750facbf
   n_4ea140588150773c -->|"home.act.create_pin / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_4ea140588150773c -->|"home.pins.row.act.locate / 画面 map（選んだ PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
+  n_4ea140588150773c -->|"home.pins.row.act.open / 画面 map（選んだ PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
   n_4ea140588150773c -->|"home.pins.row.act.open / 画面 PIN（pin）"| n_64f46a7526a186d2
   n_4ea140588150773c -->|"home.invite_banner.act.open / 画面 invite"| n_5014f9af3a684fdd
+  n_60be9861750facbf -->|"map.presence_icons.row.act.report / 画面 通報の sheet（report）"| n_845e91831319e89c
+  n_60be9861750facbf -->|"map.presence_icons.row.act.report / 通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_d9d99aba9e7d5b10
   n_60be9861750facbf -->|"map.act.create_pin / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_60be9861750facbf -->|"map.hidden_image_notice / 押すと プロフィールを直す"| n_aec53280c4c1a902
   n_60be9861750facbf -->|"map.act.replace_image / 押すと プロフィールを直す"| n_aec53280c4c1a902
   n_60be9861750facbf -->|"map.chat.messages.row.act.long_press / 自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_845e91831319e89c
   n_64f46a7526a186d2 -->|"pin.act.more / 画面 通報の sheet（report）"| n_845e91831319e89c
-  n_64f46a7526a186d2 -->|"pin.act.show_on_map / 画面 map（対象の PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
   n_0db4657ae7c9adf8 -->|"pin_joined.act.close / 画面 PIN（pin）"| n_64f46a7526a186d2
-  n_60688faa86b660e9 -->|"presence_sheet.icons.row.act.report / 画面 通報の sheet（report）"| n_845e91831319e89c
-  n_60688faa86b660e9 -->|"presence_sheet.icons.row.act.report / 通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_d9d99aba9e7d5b10
   n_0c446de7c28ee8c2 -->|"pin_edit.act.place / 画面 pin_place"| n_32972c52c180b8c9
   n_32972c52c180b8c9 -->|"pin_place.act.done / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_32972c52c180b8c9 -->|"pin_place.act.back / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2

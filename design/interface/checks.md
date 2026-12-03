@@ -20,7 +20,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 
 | ファイル | 図 | ノード | 線 |
 | --- | --- | --- | --- |
-| 00-flow.md | 画面の流れ | 69 | 118 |
+| 00-flow.md | 画面の流れ | 67 | 117 |
 | 01-contract.md | spec/04 §0　共通の決まり | 5 | 0 |
 | 01-contract.md | spec/04 §2　時刻・アカウント・同意 | 6 | 0 |
 | 01-contract.md | spec/04 §3　プロフィール・街のアイコン | 7 | 0 |
@@ -37,7 +37,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 01-contract.md | spec/04 §11　Storage | 6 | 0 |
 | 01-contract.md | spec/04 §13　Realtime | 9 | 0 |
 | 02-app-core.md | Core の直接呼び出し | 41 | 27 |
-| 10-common.md | cmp　共通の部品 | 41 | 35 |
+| 10-common.md | cmp　共通の部品 | 42 | 36 |
 | 11-launch.md | launch　起動の演出 | 5 | 2 |
 | 11-launch.md | welcome　ようこそ（作成／ログインを選ぶ） | 4 | 2 |
 | 11-launch.md | welcome_done　「○○さん 利用を始めましょう！」 | 7 | 3 |
@@ -53,15 +53,14 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 15-setup_name.md | setup_avatar　プロフィール写真 | 17 | 11 |
 | 15-setup_name.md | setup_icon　街のアイコンの画像 | 13 | 13 |
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
-| 17-home.md | home　Home（タブ1） | 31 | 21 |
-| 18-map.md | map　地図（タブ2）とチャット | 68 | 57 |
+| 17-home.md | home　Home（タブ1） | 32 | 23 |
+| 18-map.md | map　地図（タブ2）とチャット | 73 | 66 |
 | 18-map.md | entry　入街の sheet | 19 | 13 |
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
-| 19-pin.md | pin　PIN の sheet | 28 | 37 |
+| 19-pin.md | pin　PIN の sheet | 27 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |
-| 19-pin.md | presence_sheet　気配のまとまりのアイコンの一覧（通報の入口） | 7 | 9 |
-| 19-pin.md | pin_edit　PIN を作る・直す sheet | 35 | 46 |
-| 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 7 |
+| 19-pin.md | pin_edit　PIN を作る・直す sheet | 34 | 44 |
+| 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 8 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
 | 20-inbox.md | inbox_detail　お知らせの詳細 | 8 | 10 |
 | 21-settings.md | settings　設定（タブ4） | 22 | 12 |

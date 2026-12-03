@@ -78,8 +78,9 @@
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
 | `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
-| `cmp.toast` | 地図の上の帯。中は文言のキー1つ。閉じる操作はない | |
-| `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ | |
+| `cmp.toast` | 画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない | |
+| `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
+| `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す | |
 | `cmp.tab_bar` | 下のタブ：`tab.home`・`tab.map`・`tab.inbox`・`tab.settings`。アイコンだけで、文字は出さない（読み上げに `txt.tab.*`） | |
 | `cmp.tab_bar.inbox_badge` | お知らせのタブの印（一覧にお知らせがあるとき） | `notification_list` |
 | `cmp.pin_marker` | 地図の上の PIN の印 | `pin` |
@@ -88,7 +89,7 @@
 | `cmp.pin_marker.bubble` | 本文の吹き出し | `pin.body` |
 | `cmp.pin_marker.header` | ホストの名前・現地の人数/定員（募集モードのとき） | `pin.host`、`pin.counts`、`pin.capacity` |
 | `cmp.pin_marker.arrived` | 現地の人のプロフィール写真（`cmp.avatar_stack`） | `pin.arrived` |
-| `cmp.presence_group` | 気配のまとまり。押すと `presence_sheet`（アイコンが並び、選んで通報できる） | `presence_get.groups` |
+| `cmp.presence_group` | 気配のまとまり。押すと、地図の上でそのまとまりのアイコンが広がって並ぶ（`map.st.presence_expanded`） | `presence_get.groups` |
 | `cmp.presence_group.label` | `txt.map.presence_label`（N人の気配） | members の数 |
 | `cmp.presence_group.icons` | 街のアイコンを重ねたもの | members の icon |
 | `cmp.presence_group.opacity` | 濃さ（3 の 1-4） | expires_at |
@@ -118,7 +119,6 @@
 | `exit_dialog` | 「出ますか？」 | `map.act.entry_switch`（入っているとき） |
 | `pin` | PIN の sheet | 地図の印、Home の行、お知らせ |
 | `pin_joined` | 参加確定の sheet | `pin.act.main`（`join` が成功したとき） |
-| `presence_sheet` | 気配のまとまりのアイコンの一覧（通報の入口） | `cmp.presence_group` |
 | `pin_edit` | PIN を作る・直す sheet | `map.act.create_pin`、`home.act.create_pin`、`pin.act.main.st.edit` |
 | `pin_place` | PIN の場所を選ぶ | `pin_edit.act.place` |
 | `inbox` | お知らせの一覧（タブ3） | |
@@ -131,7 +131,7 @@
 | `account` | アカウント（メールアドレスの変更、ログアウト、退会） | `settings` |
 | `withdraw` | 退会の確かめ | `account`、`consent` |
 | `person` | ほかの人のプロフィールの sheet | `cmp.person_chip` |
-| `report` | 通報の sheet | `person`、`pin`、チャットの長押し |
+| `report` | 通報の sheet | `person`、`pin`、チャットの長押し、地図で広げた気配のアイコンの長押し |
 | `op_*` | 運営の画面（§3-12） | `settings`（運営の人だけ） |
 
 ---
@@ -245,17 +245,18 @@
 | `home.ghost_toggle` | `cmp.ghost_toggle` | |
 | `home.act.create_pin` | 「＋」→ 地図へ移って `pin_edit` | |
 | `home.section.mine` / `.recruiting` / `.plain` / `.joined` | 区分の見出し `txt.home.section_mine` / `_recruiting` / `_plain` / `_joined` | 2. 要件 8-1 |
-| `home.section.*.st.empty` | その区分が0件（`txt.home.section_empty`） | |
+| `home.section.*.st.empty` | その区分が0件：見出しごと出さない | |
 | `home.pins.row.host` | `cmp.person_chip` | `pin.host` |
 | `home.pins.row.counts` | 現地の人数/定員（`txt.pin.count_format`） | `pin.counts`、`pin.capacity` |
 | `home.pins.row.body` | 本文 | `pin.body` |
 | `home.pins.row.arrived` | `cmp.avatar_stack` | `pin.arrived` |
 | `home.pins.row.my_state` | 参加予定 / 現地（`txt.pin.state_planned` / `_arrived`。参加中の区分だけ） | `pin.my_state` |
 | `home.pins.row.act.locate` | `txt.home.locate`（地図でその PIN へ） | |
-| `home.pins.row.act.open` | 行を押す → `pin` | |
+| `home.pins.row.act.open` | 行を押す → 地図へ移り、その PIN の場所へ地図を動かして、`pin` を開く | |
 | `home.invite_banner` | `txt.home.invite_banner`、`home.invite_banner.remaining`（`txt.home.invite_remaining`） | `invite_list.remaining` |
 | `home.invite_banner.act.open` | → `invite` | |
 | `home.st.empty` | PIN が1つもない（`txt.home.empty`） | |
+| `home.st.error` | 取れなかったとき：`cmp.toast`（`txt.common.failed`）と `cmp.toast.act.retry` | `pin_list` |
 
 ### 3-8. `map`・`entry`・`exit_dialog`
 
@@ -263,7 +264,7 @@
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `map.map` | Apple の地図（MapKit）。街の範囲を出す | `street_get.area` |
+| `map.map` | Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す | `street_get.area`、`street_get.stickers` |
 | `map.logo` | ロゴ（`home.logo` と同じもの） | |
 | `map.street_count` | 街の人数（紫の数字） | `presence_get.count` |
 | `map.street_count.st.unknown` | 人数が取れない（`—`） | |
@@ -271,6 +272,9 @@
 | `map.act.entry_switch.st.off` / `.st.on` / `.st.working` | 入っていない / 入っている / 入街・退出の途中 | `visit_get` |
 | `map.ghost_toggle` | `cmp.ghost_toggle` | |
 | `map.presence_groups` | `cmp.presence_group` の並び | `presence_get` |
+| `map.st.presence_expanded` | 気配のまとまりを押した見え方。そのまとまりの街のアイコン（`map.presence_icons.row`）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる | |
+| `map.presence_icons.row` | 広げた街のアイコン1つ（誰の画像かは出さない） | `members` の `icon_*` |
+| `map.presence_icons.row.act.report` | アイコンを長押しすると出る `txt.report.report` → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
 | `map.pins` | `cmp.pin_marker` の並び | `pin_list` |
 | `map.act.create_pin` | 右の「＋」→ `pin_edit` | |
 | `map.act.locate_me` | 右の矢印（現在地に戻る） | 6 §8 |
@@ -342,7 +346,7 @@
 | `pin.act.main.st.none` | 募集モードでない PIN でホストでない（ボタンなし） | |
 | `pin.act.main.st.working` | 送っている | |
 | `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき） | |
-| `pin.act.show_on_map` | `txt.pin.show_on_map`（Home・お知らせから開いたとき） | |
+| `pin.act.recruit_switch` | 募集モードのスイッチ（`txt.pin.recruit_label`。ホストのときだけ） | `pin_edit` |
 | `pin.st.gone` | `txt.pin.gone`（時間切れ・消えた） | `not_found` |
 | `pin.st.error` | 誤りの文言（§4-2） | |
 
@@ -356,14 +360,6 @@
 | `pin_joined.check` | 確定の印 | |
 | `pin_joined.act.close` | `txt.common.close` → `pin` に戻る | |
 | `pin_joined.st.unknown` | 参加しているか確かめられない：`txt.pin.joined_unknown` | `pin_get` の `my_state` |
-
-**気配のアイコン（`presence_sheet`）**
-
-| キー | 中身 | 元 |
-| --- | --- | --- |
-| `presence_sheet.label` | `txt.map.presence_label` | |
-| `presence_sheet.icons.row` | 街のアイコン1つ（誰の画像かは出さない） | `members` の `icon_*` |
-| `presence_sheet.icons.row.act.report` | `txt.report.report` → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
 
 **作る・直す（`pin_edit`）**
 
@@ -379,23 +375,22 @@
 | `pin_edit.act.recruit_switch` | `txt.pin.recruit_label` | |
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員 | 3 の 1-5 |
-| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place` | |
-| `pin_edit.place_preview` | 選んだ場所の小さな地図 | |
+| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save` | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close` | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
-| `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言 | 4 の誤りの語 |
+| `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言を `cmp.toast` で出す | 4 の誤りの語 |
 
 **場所を選ぶ（`pin_place`）**
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `pin_place.guide` | `txt.pin.place_guide` | |
-| `pin_place.map` | 地図と街の範囲と、PIN の印。印をドラッグして置く（初めは地図の中央）。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area` |
-| `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside`（決められない） | 3 の 2-5 |
+| `pin_place.map` | 地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
+| `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
 | `pin_place.act.done` | `txt.common.done` | |
 | `pin_place.act.back` | `txt.common.back` | |
 
@@ -413,7 +408,7 @@
 | `inbox.act.enable_push` | `txt.inbox.enable_push`（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く | 6 §10 |
 | `inbox_detail.text` | 種類ごとの文（§4-6） | |
 | `inbox_detail.pin_body` | PIN の本文（消えていれば `txt.pin.deleted_body`） | `pin_body` |
-| `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
+| `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く。PIN は `home.pins.row.act.open` と同じく、地図へ移って PIN の場所で `pin` を開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
 | `inbox_detail.act.ack` | `txt.inbox.ack`（了解しました） | `notification_ack` |
 
 ### 3-11. `settings` と、その下の画面
@@ -475,7 +470,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `account.email` | 今のメールアドレス | Auth のユーザー |
-| `account.act.change_email` | `txt.account.change_email` → 新しいメールアドレスの欄 → 両方のコード | Auth |
+| `account.act.change_email` | `txt.account.change_email` → 新しいメールアドレスの欄 → 今のメールアドレスに届いたコードの画面 → 新しいメールアドレスに届いたコードの画面（コードは1つずつ、別の画面で入れる。画面は横へ移って進む） | Auth |
 | `account.change.act.new_email` / `.act.code_current` / `.act.code_new` / `.act.submit` | `txt.account.new_email_label` / `txt.account.code_current_label` / `txt.account.code_new_label` / `txt.common.next` | |
 | `account.change.act.cancel` | `txt.common.cancel`（変更をやめる。画面を閉じるだけで、サーバーには何も送らない。両方のコードがそろわない限り、今のメールアドレスのまま。残ったコードは期限で使えなくなる） | |
 | `account.change.st.pending` | 前に始めた変更が途中のとき、`account` を開くと出す：`txt.account.change_pending`（続けるか、やめるか） | Auth のユーザーの変更待ちのメール |
@@ -498,7 +493,7 @@
 | --- | --- | --- |
 | `report.title` | `txt.report.title` | |
 | `report.target` | 通報するもの（投稿の本文・PIN の本文・画像） | |
-| `report.act.target_image` | プロフィールから開いたときはプロフィール写真（`txt.report.target_avatar`）。`presence_sheet` から開いたときは選んだ街のアイコン（`txt.report.target_street_icon`） | `target_kind`、`version` |
+| `report.act.target_image` | プロフィールから開いたときはプロフィール写真（`txt.report.target_avatar`）。地図の気配のアイコンから開いたときは選んだ街のアイコン（`txt.report.target_street_icon`） | `target_kind`、`version` |
 | `report.act.reason.spam` / `.harassment` / `.other` | `txt.report.reason_spam` / `_harassment` / `_other` | |
 | `report.act.description` | 説明の欄（見本 `txt.report.description_placeholder`） | 3 の 1-8 |
 | `report.privacy_note` | `txt.report.privacy_note` | |
@@ -557,7 +552,7 @@
 | `txt.format.date` | 年-月-日（例 2026-12-01） |
 | `txt.format.datetime` | 月/日 時:分（例 12/1 09:05）。年が今と違うときは 年/月/日 時:分 |
 | `txt.format.remaining` | 1時間以上：（時間）時間（分）分。1分以上：（分）分。1分未満：1分未満。分は切り捨て |
-| `txt.tab.home` / `txt.tab.map` / `txt.tab.inbox` / `txt.tab.settings` | Home / Map / お知らせ / Settings（読み上げだけ） |
+| `txt.tab.home` / `txt.tab.map` / `txt.tab.inbox` / `txt.tab.settings` | Home / Map / 通知 / Settings（読み上げだけ） |
 
 ### 4-2. 誤りの語ごとの文
 
@@ -722,7 +717,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.chat.arrival_format` | （名前）が街に参加 |
 | `txt.chat.jump_latest` | 最新へ |
 | `txt.chat.mention_limit` | 一度にメンションできるのは（数）人までです。 |
-| `txt.inbox.title` | お知らせ |
+| `txt.inbox.title` | 通知 |
 | `txt.inbox.today` | Today |
 | `txt.inbox.empty` | まだ何もありません |
 | `txt.inbox.enable_push` | プッシュ通知を有効にする |
@@ -753,7 +748,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.home.section_recruiting` | 募集中 |
 | `txt.home.section_plain` | 電信PIN |
 | `txt.home.section_joined` | 参加中 |
-| `txt.home.section_empty` | ありません |
 | `txt.home.empty` | PINがまだありません |
 | `txt.home.locate` | 位置を確認する |
 | `txt.home.invite_banner` | 招待QRで友達を招待しよう！ |
@@ -774,7 +768,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.pin.cancel` | 取り消し |
 | `txt.pin.leave` | 現地を離れる |
 | `txt.pin.edit` | 編集 |
-| `txt.pin.show_on_map` | マップで見る |
 | `txt.pin.gone` | この電信PINは終了したか、表示できなくなりました。 |
 | `txt.pin.deleted_body` | 削除されました |
 | `txt.pin.create_title` | 電信PINを作成 |
@@ -919,6 +912,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `cmp.presence_group.label` | ← `presence_get.groups.members`（人数） |
 | `cmp.presence_group.icons` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
 | `cmp.presence_group.opacity` | ← `presence_get.groups.members.expires_at`、← 3 の 1-4（濃さ） |
+| `cmp.toast.act.retry` | → `pin_list`（Home の取り直し） |
 | `launch.st.playing` | 画面だけ |
 | `launch.st.done` | 画面だけ |
 | `welcome.title` | 画面だけ |
@@ -994,7 +988,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `home.section.plain.st.empty` | ← `pin_list.pins`（`my_state` ≠ host かつ recruiting = false の項目が0件） |
 | `home.section.joined.st.empty` | ← `pin_list.pins`（`my_state` = planned または arrived の項目が0件） |
 | `home.pins.row.act.locate` | → 画面 `map`（選んだ PIN の place へ） |
-| `home.pins.row.act.open` | → 画面 `pin` |
+| `home.pins.row.act.open` | → 画面 `map`（選んだ PIN の place へ）、→ 画面 `pin` |
 | `home.invite_banner.act.open` | → 画面 `invite` |
 | `home.st.empty` | ← `pin_list.pins`（0件） |
 | `map.street_count.st.unknown` | ← `presence_get.count`（取得できないとき） |
@@ -1027,16 +1021,15 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin.act.main.st.none` | ← `pin_get.recruiting`（false）、← `pin_get.my_state`（host 以外） |
 | `pin.act.main.st.working` | ← `pin_attend`（受付）を送っている間 |
 | `pin.act.more` | → 画面 `report`、→ `block_set`（ブロックの確認後） |
-| `pin.act.show_on_map` | → 画面 `map`（対象の PIN の place へ） |
 | `pin.st.gone` | ← `pin_get` の誤り `not_found`、← `pin_attend` の誤り `not_found` |
 | `pin.st.error` | ← `pin_get`・`pin_attend` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
 | `pin_joined.title` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.message` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.check` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.act.close` | → 画面 `pin` |
-| `presence_sheet.label` | ← `presence_get.groups.members`（選んだまとまりの人数） |
-| `presence_sheet.icons.row` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
-| `presence_sheet.icons.row.act.report` | → 画面 `report`、→ `report_create.target_kind` = `street_icon`、→ `report_create.target_id`（`icon_id`）、→ `report_create.version`（`presence_get.groups.members.icon_version`） |
+| `map.st.presence_expanded` | 画面だけ |
+| `map.presence_icons.row` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
+| `map.presence_icons.row.act.report` | → 画面 `report`、→ `report_create.target_kind` = `street_icon`、→ `report_create.target_id`（`icon_id`）、→ `report_create.version`（`presence_get.groups.members.icon_version`） |
 | `pin_edit.title` | 画面だけ |
 | `pin_edit.act.body` | → `pin_create.body`、→ `pin_edit.body` |
 | `pin_edit.act.duration_switch` | → `pin_create.duration_min`、← 3 の 1-5（切の値・入れたときの初期値） |
@@ -1050,7 +1043,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin_edit.act.capacity_plus` | → `pin_create.capacity`、→ `pin_edit.capacity`、← 3 の 1-5（定員の範囲） |
 | `pin_edit.capacity_value` | → `pin_create.capacity`、→ `pin_edit.capacity` |
 | `pin_edit.act.place` | → 画面 `pin_place` |
-| `pin_edit.place_preview` | → `pin_create.place`、→ `pin_edit.place` |
 | `pin_edit.act.close` | 画面だけ |
 | `pin_edit.limits_note` | ← 3 の 1-5（1日の作成数・同時の数・募集の数） |
 | `pin_edit.st.saving` | ← `pin_create`・`pin_edit`（受付）を送っている間 |

@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   subgraph screen_map["map　地図（タブ2）とチャット"]
-  n_f9a2e0c6a276f80c["map.map<br>Apple の地図（MapKit）。街の範囲を出す"]
+  n_f9a2e0c6a276f80c["map.map<br>Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す"]
   n_da53673ca1979ef1["map.logo<br>ロゴ（home.logo と同じもの）"]
   n_317ecf56c490ba72["map.street_count<br>街の人数（紫の数字）"]
   n_29a7d3ea60703af4["map.street_count.st.unknown<br>人数が取れない（—）"]
@@ -19,6 +19,9 @@ flowchart LR
   n_4b7c60eb2edb8fbf["map.act.entry_switch.st.working<br>入街・退出の途中"]
   n_c19cf92f0af0a287["map.ghost_toggle<br>cmp.ghost_toggle"]
   n_8506ed8d70ad717f["map.presence_groups<br>cmp.presence_group の並び"]
+  n_89b85a57e2df22e9["map.st.presence_expanded<br>気配のまとまりを押した見え方。そのまとまりの街のアイコン（map.presence_icons.row）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる"]
+  n_775a7e738dbaac0f["map.presence_icons.row<br>気配のまとまりを押した見え方。そのまとまりの街のアイコン（map.presence_icons.row）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる"]
+  n_700a99a4816a76c3["map.presence_icons.row.act.report<br>アイコンを長押しすると出る 通報 → report（街のアイコンの通報）。既定の画像（txt.report.icon_id が null）には出さない"]
   n_e415e57182729d80["map.pins<br>cmp.pin_marker の並び"]
   n_f643cc6c1a7fa5c1["map.act.create_pin<br>右の「＋」→ pin_edit"]
   n_4bb4e8417ddca613["map.act.locate_me<br>右の矢印（現在地に戻る）"]
@@ -56,7 +59,8 @@ flowchart LR
   n_b805d8587dc60e36["map.chat.st.mention_limit<br>一度にメンションできるのは（数）人までです。"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
-  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）"| n_f9a2e0c6a276f80c
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_f9a2e0c6a276f80c
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_f9a2e0c6a276f80c
   n_1ef94ef707f6bc88("presence_get<br>気配を取る")
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 街の人数（count）"| n_317ecf56c490ba72
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 街の人数（count）（取得できないとき）"| n_29a7d3ea60703af4
@@ -72,6 +76,17 @@ flowchart LR
   n_69f3ed71df193f12 -->|"6 の状態の名前"| n_c19cf92f0af0a287
   n_c19cf92f0af0a287 -->|"ゴーストの切り替え（6 §6-1）"| n_f9f4ebba1d02c418
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get）"| n_8506ed8d70ad717f
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の場所（icon_path）"| n_775a7e738dbaac0f
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version）"| n_775a7e738dbaac0f
+  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
+  n_700a99a4816a76c3 -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
+  n_60e08acfe2d53af5("report_create<br>通報する")
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_60e08acfe2d53af5
+  n_a871ee8edcf58bd4{{"street_icon<br>街のアイコン"}}
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_a871ee8edcf58bd4
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の ID（target_id）（画像の ID（icon_id））"| n_60e08acfe2d53af5
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_60e08acfe2d53af5
+  n_1ef94ef707f6bc88 -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_700a99a4816a76c3
   n_a93736d32fd5d150("pin_list<br>PIN の一覧")
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list）"| n_e415e57182729d80
   n_947e510f439467dd{{"pin_edit<br>PIN を作る・直す sheet"}}
@@ -115,7 +130,6 @@ flowchart LR
   n_bc52224df8e09484 -->|"投稿（message） の 種類（kind）、投稿（message） の 自分の投稿（mine）"| n_5a689802c132527c
   n_828f0955d0b1da02("chat_delete<br>自分の投稿を消す")
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_828f0955d0b1da02
-  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_3206795a59da5a2f
   n_75abaf8088aab360("block_set<br>ブロック・解除")
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_75abaf8088aab360

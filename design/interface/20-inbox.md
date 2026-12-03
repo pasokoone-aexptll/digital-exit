@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   subgraph screen_inbox["inbox　お知らせの一覧（タブ3）"]
-  n_88a91c7a7e372c38["inbox.title<br>お知らせ"]
+  n_88a91c7a7e372c38["inbox.title<br>通知"]
   n_478cc719145c23ce["inbox.day_heading<br>日付の見出し（今日は Today、ほかは txt.inbox.月/日）"]
   n_6cc91f9f77f96213["inbox.items.row.icon<br>種類の印、または人のプロフィール写真"]
   n_183d7cbe65c258dd["inbox.items.row.text<br>種類ごとの文（§4-6）"]
@@ -40,7 +40,7 @@ flowchart LR
   subgraph screen_inbox_detail["inbox_detail　お知らせの詳細"]
   n_7f9277cc1b5c3285["inbox_detail.text<br>種類ごとの文（§4-6）"]
   n_c4640e33e35acfde["inbox_detail.pin_body<br>PIN の本文（消えていれば 削除されました）"]
-  n_744c0e111d7dd23c["inbox_detail.act.open_target<br>開く（PIN・チャットを開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない"]
+  n_744c0e111d7dd23c["inbox_detail.act.open_target<br>開く（PIN・チャットを開く。PIN は home.pins.row.act.open と同じく、地図へ移って PIN の場所で pin を開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない"]
   n_37c688fa925a52de["inbox_detail.act.ack<br>了解しました（了解しました）"]
   end
   n_b170ac970d26399a("notification_list<br>お知らせの一覧")
