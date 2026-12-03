@@ -55,7 +55,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
 | 17-home.md | home　Home（タブ1） | 31 | 21 |
 | 18-map.md | map　地図（タブ2）とチャット | 68 | 57 |
-| 18-map.md | entry　入街の sheet | 18 | 13 |
+| 18-map.md | entry　入街の sheet | 19 | 13 |
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
 | 19-pin.md | pin　PIN の sheet | 28 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |

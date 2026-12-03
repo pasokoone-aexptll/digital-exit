@@ -145,6 +145,7 @@ flowchart LR
   n_39826505764bdec4["entry.title<br>Login city（Login city）"]
   n_5b6b397e9f055bc7["entry.sticker_name<br>ステッカーの名前（読めたあと）"]
   n_44bb6c832ad59e72["entry.visit_count<br>（回数）回目（N回目）"]
+  n_7dd3260f6cc41588["entry.act.close<br>右上の「×」。押したときの扱い（読み取りや入街の途中なら取り消すか）は、まだ決まっていない（results/P-27a.md の D07）。決まるまで、閉じる以外のことをしない"]
   n_f10f57ec5220b4a5["entry.st.reading<br>ログインしています…（「ログインしています…」）"]
   n_69c9b635207ef05f["entry.st.success<br>ログイン成功"]
   n_0e4a1cd4b395365a["entry.st.nfc_failed<br>NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。"]

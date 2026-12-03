@@ -310,6 +310,7 @@
 | `entry.title` | `txt.entry.title`（Login city） | |
 | `entry.sticker_name` | ステッカーの名前（読めたあと） | `checkin_prepare.sticker_name` |
 | `entry.visit_count` | `txt.entry.count_format`（N回目） | `street_get.my_visit_count` |
+| `entry.act.close` | 右上の「×」。押したときの扱い（読み取りや入街の途中なら取り消すか）は、まだ決まっていない（`results/P-27a.md` の D07）。決まるまで、閉じる以外のことをしない | |
 | `entry.st.reading` | `txt.entry.reading`（「ログインしています…」） | |
 | `entry.st.success` | `txt.entry.success` | |
 | `entry.st.nfc_failed` | `txt.entry.nfc_failed` | 6 §9 |
@@ -1014,6 +1015,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `map.chat.st.restricted` | ← `chat_send` の誤り `posting_restricted`、← `account_access.restricted_until` |
 | `map.chat.st.mention_limit` | ← 3 の 1-6（メンション人数の上限） |
 | `entry.title` | 画面だけ |
+| `entry.act.close` | 画面だけ |
 | `entry.st.reading` | ← NFC を読んでいる間（6 §9-1）、`checkin_prepare`・`checkin_commit` を送っている間（6 §4） |
 | `entry.st.success` | ← 入街が受け付けられた（6 §4） |
 | `pin.counts` | ← `pin_get.counts.arrived`、← `pin_get.capacity` |
