@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('cmp.', 'tab.')
+SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,6 +18,7 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
+        expected.update({'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'OptionalIdentifier\(identifier:.*?"([^"]+)"', self.source))
@@ -51,8 +52,16 @@ class AppInterfaceTests(unittest.TestCase):
                         index=[0]
                         def replace(m):
                             n=index[0];index[0]+=1;return '{'+str(n)+'}'
-                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数)）',replace,cells[i+1]))
+                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒)）',replace,cells[i+1]))
             self.assertIn(value,candidates,key)
+
+    def test_auth_action_accessibility_labels(self):
+        screens = (SOURCES/'AuthScreens.swift').read_text()
+        # 共通ボタンのラベルは文言キーから。アイコン・文字だけの操作にも個別に付ける。
+        self.assertIn('.accessibilityLabel(copy.text)', screens)
+        for key in ['txt.common.back', 'txt.auth.review_entry', 'txt.auth.change_email']:
+            self.assertIn('.accessibilityLabel(Copy("'+key+'").text)', screens)
+        self.assertIn('.accessibilityIdentifier("auth_code.act.code")', screens)
 
     def test_components_do_not_fetch_or_navigate(self):
         source=(SOURCES/'Components.swift').read_text()
