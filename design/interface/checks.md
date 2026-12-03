@@ -53,13 +53,13 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 15-setup_name.md | setup_avatar　プロフィール写真 | 17 | 11 |
 | 15-setup_name.md | setup_icon　街のアイコンの画像 | 13 | 13 |
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
-| 17-home.md | home　Home（タブ1） | 32 | 23 |
+| 17-home.md | home　Home（タブ1） | 33 | 25 |
 | 18-map.md | map　地図（タブ2）とチャット | 73 | 66 |
 | 18-map.md | entry　入街の sheet | 19 | 13 |
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
-| 19-pin.md | pin　PIN の sheet | 28 | 37 |
+| 19-pin.md | pin　PIN の sheet | 30 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |
-| 19-pin.md | pin_edit　PIN を作る・直す sheet | 34 | 44 |
+| 19-pin.md | pin_edit　PIN を作る・直す sheet | 38 | 44 |
 | 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 8 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
 | 20-inbox.md | inbox_detail　お知らせの詳細 | 10 | 12 |

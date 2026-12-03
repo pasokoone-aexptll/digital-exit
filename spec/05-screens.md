@@ -244,6 +244,7 @@
 | `home.logo` | ロゴ | |
 | `home.ghost_toggle` | `cmp.ghost_toggle` | |
 | `home.act.create_pin` | 「＋」→ 地図へ移って `pin_edit` | |
+| `home.act.refresh` | 一覧を下へ引いて取り直す（取れていた内容は出したまま） | `pin_list`、`invite_list` |
 | `home.section.mine` / `.recruiting` / `.plain` / `.joined` | 区分の見出し `txt.home.section_mine` / `_recruiting` / `_plain` / `_joined` | 2. 要件 8-1 |
 | `home.section.*.st.empty` | その区分が0件：見出しごと出さない | |
 | `home.pins.row.host` | `cmp.person_chip` | `pin.host` |
@@ -347,9 +348,11 @@
 | `pin.act.main.st.working` | 送っている | |
 | `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき） | |
 | `pin.act.close` | 右上の「×」（読み上げに `txt.common.close`）。sheet を閉じる | |
+| `pin.act.expand` | 上端のつまみ。上へ引くと sheet が広がり（`pin.st.expanded`）、下へ引くと戻る | |
 | `pin.act.recruit_switch` | 募集モードのスイッチ（`txt.pin.recruit_label`。ホストのときだけ） | `pin_edit` |
 | `pin.st.gone` | `txt.pin.gone`（時間切れ・消えた） | `not_found` |
 | `pin.st.error` | 誤りの文言（§4-2） | |
+| `pin.st.expanded` | sheet が広がった見え方。名簿（`pin.arrived_list`・`pin.planned_list`）をスクロールして読める | |
 
 **参加確定（`pin_joined`）**
 
@@ -372,18 +375,22 @@
 | `pin_edit.act.body` | 本文の欄（見本 `txt.pin.body_placeholder`） | |
 | `pin_edit.act.duration_switch` | 表示時間のスイッチ（`txt.pin.duration_label`） | |
 | `pin_edit.act.duration_minus` / `.act.duration_plus` / `.duration_value` | −／＋と、選んだ表示時間（`txt.pin.duration_*`） | 3 の 1-5 |
+| `pin_edit.act.duration_expand` | 選んだ表示時間を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.duration_fixed` | 直すとき：表示時間は変えられない（`txt.pin.duration_fixed`） | |
 | `pin_edit.act.recruit_switch` | `txt.pin.recruit_label` | |
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員 | 3 の 1-5 |
+| `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save` | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close` | |
+| `pin_edit.act.expand` | 上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
 | `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言を `cmp.toast` で出す | 4 の誤りの語 |
+| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方 | |
 
 **場所を選ぶ（`pin_place`）**
 
@@ -988,6 +995,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `home.logo` | 画面だけ |
 | `home.ghost_toggle` | ← ゴーストの選び（6 §6-1）、← 6 の状態の名前、→ ゴーストの切り替え（6 §6-1） |
 | `home.act.create_pin` | → 画面 `map`、→ 画面 `pin_edit` |
+| `home.act.refresh` | → `pin_list`、→ `invite_list`（Home の取り直し） |
 | `home.section.mine` | 画面だけ |
 | `home.section.recruiting` | 画面だけ |
 | `home.section.plain` | 画面だけ |
@@ -1031,6 +1039,8 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin.act.main.st.working` | ← `pin_attend`（受付）を送っている間 |
 | `pin.act.more` | → 画面 `report`、→ `block_set`（ブロックの確認後） |
 | `pin.act.close` | 画面だけ |
+| `pin.act.expand` | 画面だけ |
+| `pin.st.expanded` | 画面だけ |
 | `pin.st.gone` | ← `pin_get` の誤り `not_found`、← `pin_attend` の誤り `not_found` |
 | `pin.st.error` | ← `pin_get`・`pin_attend` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
 | `pin_joined.title` | ← `pin_attend.my_state`（join 成功後） |
@@ -1054,6 +1064,10 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin_edit.capacity_value` | → `pin_create.capacity`、→ `pin_edit.capacity` |
 | `pin_edit.act.place` | → 画面 `pin_place` |
 | `pin_edit.act.close` | 画面だけ |
+| `pin_edit.act.expand` | 画面だけ |
+| `pin_edit.act.duration_expand` | 画面だけ |
+| `pin_edit.act.capacity_expand` | 画面だけ |
+| `pin_edit.st.expanded` | 画面だけ |
 | `pin_edit.limits_note` | ← 3 の 1-5（1日の作成数・同時の数・募集の数） |
 | `pin_edit.st.saving` | ← `pin_create`・`pin_edit`（受付）を送っている間 |
 | `pin_edit.st.restricted` | ← `pin_create` の誤り `posting_restricted`、← `pin_edit` の誤り `posting_restricted`、← `account_access.restricted_until` |
@@ -1148,3 +1162,118 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `op_home.act.filter` | → 画面 `op_filter` |
 | `op_place.act.done` | → `sticker_create.place`（新規）、→ `op_sticker_move.place`（移設）、→ 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
 | `op_place.act.back` | → 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
+
+## 6. Figma の対応
+
+- Figma のファイル：オーナーの「電信出口」（ファイルキー `RPfItvzY0j8AO2Vg2IMdPa`）のページ「UI 案（Codex）」。原本のページ「(触るな)完成イメージ非コンポーネント化シリーズ」は、見た目の手本で、キーは付いていない。
+- §0-2 の決まりで照らし合わせ、§1・§3 のキー（415）がすべて1回ずつあり、項目表にないキーのレイヤーがないことを確かめた（2026-12-04、`results/P-27a.md`）。
+- 「仮 / …」の名前のフレームは、操作の途中の見た目の見本（確かめの dialog、メールアドレスの変更の段階、PIN の場所を選ぶ途中、PIN を直すときなど）。キーはない。
+- `<画面> / st.error` のフレームは、§0-3 のどの画面にもある状態の見本。
+
+### 6-1. 画面と、画面まるごとの状態
+
+| 画面 | フレーム | 状態のフレーム |
+| --- | --- | --- |
+| `launch` | [launch](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-908) | [st.playing](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-896)、[st.done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-907)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-918) |
+| `welcome` | [welcome](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-925) |  |
+| `welcome_done` | [welcome_done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-950) |  |
+| `auth_email` | [auth_email](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-974) | [st.sending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-931) |
+| `auth_code` | [auth_code](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-999) | [st.verifying](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-950)、[st.registered_notice](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-973) |
+| `review_login` | [review_login](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-1030) |  |
+| `consent` | [consent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-896) | [st.saving](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=248-21347) |
+| `withdraw` | [withdraw](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-948) | [st.working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1063) |
+| `invite_scan` | [invite_scan](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-971) | [st.camera_denied](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1082)、[st.not_invite](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1104) |
+| `invite_checking` | [invite_checking](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-999) | [st.accepted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1126)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1141) |
+| `setup_name` | [setup_name](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1156) | [st.taken](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1263)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1282) |
+| `setup_avatar` | [setup_avatar](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1179) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1301)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1328) |
+| `setup_icon` | [setup_icon](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1212) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1355)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1383) |
+| `blocked_access` | [blocked_access](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1246) | [st.suspended](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1411)、[st.withdrawn](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1424) |
+| `home` | [home](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-896) | [st.empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-982)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1435) |
+| `map` | [map](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1073) | [st.not_joined](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1219)、[st.observing](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1269)、[st.ghost](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1319)、[st.other_device](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1369)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1419)、[st.area_unpublished](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1509)、[st.chat_expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1322)、[st.keyboard](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1411)、[st.presence_expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=193-21228) |
+| `exit_dialog` | [exit_dialog](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1824) |  |
+| `entry` | [entry](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-26754) | [st.reading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1846)、[st.success](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1871)、[st.nfc_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1896)、[st.network_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1921)、[st.location_denied](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1946)、[st.review](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1971) |
+| `pin` | [pin](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1207) | [st.gone](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1334)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1368)、[st.expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1529) |
+| `pin_joined` | [pin_joined](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1275) | [st.unknown](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1414) |
+| `pin_edit` | [pin_edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1461) | [st.area_unpublished](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1562)、[st.saving](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1617)、[st.restricted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1672)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1727)、[st.daily_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1782)、[st.active_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1837)、[st.recruit_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1892)、[st.version_conflict](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1947)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2002)、[st.expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1576) |
+| `pin_place` | [pin_place](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1536) | [st.outside](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2057) |
+| `inbox` | [inbox](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2073) | [st.empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2142)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1483) |
+| `inbox_detail` | [inbox_detail](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2118) |  |
+| `settings` | [settings](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2179) |  |
+| `profile_edit` | [profile_edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2238) | [st.saved](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2300)、[st.taken](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2321)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2342)、[st.upload_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2363) |
+| `street_icon` | [street_icon](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2267) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2384)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2411) |
+| `invite` | [invite](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2438) | [st.no_current](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1294)、[st.limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1430)、[st.paused](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1566)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1511) |
+| `blocks` | [blocks](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2586) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1651) |
+| `account` | [account](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2625) |  |
+| `person` | [person](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1734) | [st.gone](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1793) |
+| `report` | [report](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1759) | [st.sent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1812)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1840)、[st.rate_limited](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1868) |
+| `op_home` | [op_home](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1896) |  |
+| `op_members` | [op_members](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1924) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1678) |
+| `op_member` | [op_member](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1943) |  |
+| `op_reports` | [op_reports](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1969) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1699) |
+| `op_report` | [op_report](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1988) |  |
+| `op_invites` | [op_invites](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2021) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1720) |
+| `op_stickers` | [op_stickers](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2042) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1741) |
+| `op_sticker_new` | [op_sticker_new](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2077) |  |
+| `op_place` | [op_place](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2101) |  |
+| `op_sticker` | [op_sticker](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2121) | [st.registered](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2157)、[st.verified_locked](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2181)、[st.installed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2205)、[st.published](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2229)、[st.suspended](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2253)、[st.replaced](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2277) |
+| `op_filter` | [op_filter](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2301) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1772) |
+| `op_policy` | [op_policy](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2326) |  |
+
+### 6-2. 部品の状態（コンポーネントのバリアント `state`）
+
+| 状態のキー | バリアント |
+| --- | --- |
+| `cmp.person_chip.st.withdrawn` | [state=withdrawn](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-901) |
+| `cmp.ghost_toggle.st.public` | [state=public](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-922) |
+| `cmp.ghost_toggle.st.ghost` | [state=ghost](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-925) |
+| `cmp.ghost_toggle.st.switching` | [state=switching](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-928) |
+| `cmp.pin_marker.st.plain` | [state=plain](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-950) |
+| `cmp.pin_marker.st.recruiting` | [state=recruiting](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-957) |
+| `consent.age.st.under13` | [state=under13](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1060) |
+| `home.section.mine.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1056) |
+| `home.section.recruiting.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1059) |
+| `home.section.plain.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1062) |
+| `home.section.joined.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1065) |
+| `map.street_count.st.unknown` | [state=unknown](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1559) |
+| `map.act.entry_switch.st.off` | [state=off](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1562) |
+| `map.act.entry_switch.st.on` | [state=on](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1564) |
+| `map.act.entry_switch.st.working` | [state=working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1566) |
+| `map.act.locate_me.st.failed` | [state=failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1569) |
+| `map.chat.messages.row.st.post` | [state=post](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1572) |
+| `map.chat.messages.row.st.arrival` | [state=arrival](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1574) |
+| `map.chat.messages.row.st.mine` | [state=mine](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1576) |
+| `map.chat.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1579) |
+| `map.chat.st.sending` | [state=sending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1581) |
+| `map.chat.st.send_failed` | [state=send_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1583) |
+| `map.chat.st.restricted` | [state=restricted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1585) |
+| `map.chat.st.mention_limit` | [state=mention_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1587) |
+| `pin.act.main.st.join` | [state=join](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1400) |
+| `pin.act.main.st.full` | [state=full](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1402) |
+| `pin.act.main.st.arrive` | [state=arrive](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1404) |
+| `pin.act.main.st.leave` | [state=leave](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1406) |
+| `pin.act.main.st.edit` | [state=edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1408) |
+| `pin.act.main.st.none` | [state=none](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1410) |
+| `pin.act.main.st.working` | [state=working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1411) |
+| `invite.history.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1702) |
+| `blocks.results.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1705) |
+| `blocks.list.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1708) |
+| `account.change.st.pending` | [state=pending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1711) |
+| `account.change.st.sent` | [state=sent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1713) |
+| `account.change.st.one_left` | [state=one_left](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1715) |
+| `account.change.st.done` | [state=done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1717) |
+| `account.change.st.failed` | [state=failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1719) |
+
+- 入街の sheet の状態（`entry.st.*`）は、6-1 のフレームと、部品「部品 / 入街sheet」のバリアントの両方にある。
+
+### 6-3. 素材の置き場所
+
+| 素材 | 置き場所 |
+| --- | --- |
+| 共通の部品（`cmp.*`） | 同じページの、名前が `cmp.` で始まるコンポーネント |
+| タブのアイコン | [cmp.tab_bar](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4223)（見た目 × 選択） |
+| アプリのロゴ | [部品 / Home / ロゴ](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4119) |
+| 招待QR の中央のロゴ | [部品 / お知らせ設定 / 中央ロゴ付きQR](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=110-10633) |
+| 入街ステッカーポイント（地図のステッカーの印） | [入街ステッカーポイント](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-27351)（オーナーの素材。地図の部品の中で使う） |
+| 既定の街のアイコン | 仮：[部品 / お知らせ設定 / 街のアイコン](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=112-11534)（オーナーの素材を待つ） |
+| 起動の演出 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
+| 審査の見本の画像 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |

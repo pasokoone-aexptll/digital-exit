@@ -12,6 +12,7 @@ flowchart LR
   n_2d1870346872c681["home.logo<br>ロゴ"]
   n_4412886ddffa4dc9["home.ghost_toggle<br>cmp.ghost_toggle"]
   n_e0bc08be3ea3fbe9["home.act.create_pin<br>「＋」→ 地図へ移って pin_edit"]
+  n_570d36d497d16be6["home.act.refresh<br>一覧を下へ引いて取り直す（取れていた内容は出したまま）"]
   n_fe820cc07145b48b["home.section.mine<br>区分の見出し 自分が作ったPIN"]
   n_149cc29798b0c438["home.section.recruiting<br>募集中"]
   n_b50997d9945b7fec["home.section.plain<br>電信PIN"]
@@ -43,6 +44,9 @@ flowchart LR
   n_947e510f439467dd{{"pin_edit<br>PIN を作る・直す sheet"}}
   n_e0bc08be3ea3fbe9 -->|"画面 PIN を直す（pin_edit）"| n_947e510f439467dd
   n_a93736d32fd5d150("pin_list<br>PIN の一覧")
+  n_570d36d497d16be6 -->|"PIN の一覧（pin_list）"| n_a93736d32fd5d150
+  n_dd95acbdab20d251("invite_list<br>招待の履歴")
+  n_570d36d497d16be6 -->|"招待の履歴（invite_list）（Home（Home） の取り直し）"| n_dd95acbdab20d251
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list） の PIN の一覧（pins）（参加の状態（my_state） = ホスト（host） の項目が0件）"| n_693e08bc0150a996
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list） の PIN の一覧（pins）（参加の状態（my_state） = 参加していない（none） かつ 募集モード（recruiting） = 真（true） の項目が0件）"| n_be4b8963136f6cc1
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list） の PIN の一覧（pins）（参加の状態（my_state） ≠ ホスト（host） かつ 募集モード（recruiting） = 偽（false） の項目が0件）"| n_2ba4a330758b09a5
@@ -58,7 +62,6 @@ flowchart LR
   n_7daa64eb4ae7eec7 -->|"画面 map（選んだ PIN（PIN） の 場所（place） へ）"| n_ae7fe6ce09f87204
   n_093d780581856392{{"pin<br>PIN の sheet"}}
   n_7daa64eb4ae7eec7 -->|"画面 PIN（pin）"| n_093d780581856392
-  n_dd95acbdab20d251("invite_list<br>招待の履歴")
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 残りの数（remaining）"| n_c6113e2f52163b21
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 残りの数（remaining）"| n_ef8ba9d0761cbb3f
   n_d24ccb179aece673{{"invite<br>招待QR"}}
