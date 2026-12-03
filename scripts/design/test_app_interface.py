@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""実装済み範囲を正本と照合。画面追加時は SCOPES とソースの範囲を広げる。"""
+from pathlib import Path
+import re
+import unittest
+from interface_map import read_model, ROOT
+
+SCOPES = ('cmp.', 'tab.')
+SOURCES = ROOT / 'app/DigitalExit/UI'
+
+class AppInterfaceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = read_model()
+        cls.source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift'))
+        cls.strings = dict(re.findall(r'^"([^"]+)" = "(.*)";', (ROOT/'app/DigitalExit/ja.lproj/Localizable.strings').read_text(), re.M))
+
+    def test_implemented_identifiers_equal_spec_scope(self):
+        expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
+        # tab キーは共通部品の中身の列にある。
+        expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
+        actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
+        actual.update(re.findall(r'OptionalIdentifier\(identifier:.*?"([^"]+)"', self.source))
+        for enum in ['MemberTab', 'GhostAppearance']:
+            body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
+            actual.update(re.findall(r'"([^"]+)"', body))
+        self.assertEqual(expected, actual)
+        # 固定の識別子と、型から渡す識別子の双方を調べる。
+        literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
+        self.assertTrue(set(literal_ids) <= expected)
+        for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
+            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey'})
+
+    def test_copy_keys_exist_and_no_inline_japanese(self):
+        keys = set(re.findall(r'"(txt\.[a-z_.]+)"', self.source))
+        self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
+        for text in re.findall(r'"((?:[^"\\]|\\.)*)"', self.source):
+            self.assertFalse(re.search(r'[ぁ-んァ-ヶ一-龠]', text), text)
+
+    def test_localized_words_equal_canonical_table(self):
+        text=(ROOT/'spec/05-screens.md').read_text()
+        for key,value in self.strings.items():
+            if key.startswith('txt.tab.'): continue
+            rows=[line for line in text.splitlines() if '`'+key+'`' in line]
+            self.assertTrue(rows, key)
+            candidates=[]
+            for line in rows:
+                cells=[c.strip() for c in line.strip('|').split('|')]
+                for i,c in enumerate(cells[:-1]):
+                    if c=='`'+key+'`':
+                        index=[0]
+                        def replace(m):
+                            n=index[0];index[0]+=1;return '{'+str(n)+'}'
+                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数)）',replace,cells[i+1]))
+            self.assertIn(value,candidates,key)
+
+    def test_components_do_not_fetch_or_navigate(self):
+        source=(SOURCES/'Components.swift').read_text()
+        for forbidden in ['URLSession','StreetClient','NavigationLink','AccountRouter','AsyncImage']:
+            self.assertNotIn(forbidden,source)
+
+if __name__=='__main__': unittest.main()

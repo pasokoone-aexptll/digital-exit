@@ -10,7 +10,12 @@ struct DigitalExitApp: App {
 
     var body: some Scene {
         WindowGroup {
+#if DEBUG
+            if let sample = ComponentSamples.requested { ComponentSamples(sample: sample) }
+            else { TempRootView() }
+#else
             TempRootView()
+#endif
         }
     }
 }
