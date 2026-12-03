@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.')
+SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,10 +18,10 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access'})
+        expected.update({'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
-        actual.update(re.findall(r'OptionalIdentifier\(identifier:.*?"([^"]+)"', self.source))
+        actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
         for enum in ['MemberTab', 'GhostAppearance']:
             body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
             actual.update(re.findall(r'"([^"]+)"', body))
@@ -33,7 +33,7 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey'})
 
     def test_copy_keys_exist_and_no_inline_japanese(self):
-        keys = set(re.findall(r'"(txt\.[a-z_.]+)"', self.source))
+        keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         for text in re.findall(r'"((?:[^"\\]|\\.)*)"', self.source):
             self.assertFalse(re.search(r'[ぁ-んァ-ヶ一-龠]', text), text)
@@ -42,6 +42,14 @@ class AppInterfaceTests(unittest.TestCase):
         text=(ROOT/'spec/05-screens.md').read_text()
         for key,value in self.strings.items():
             if key.startswith('txt.tab.'): continue
+            grouped = {
+                'txt.consent.age_under13': '13 歳未満', 'txt.consent.age_13_17': '13 ～ 17 歳',
+                'txt.consent.age_18_plus': '18 歳以上', 'txt.consent.read_terms': '利用規約を読む',
+                'txt.consent.read_privacy': 'プライバシーポリシーを読む'}
+            if key in grouped:
+                self.assertEqual(value, grouped[key])
+                self.assertIn(grouped[key], text)
+                continue
             rows=[line for line in text.splitlines() if '`'+key+'`' in line]
             self.assertTrue(rows, key)
             candidates=[]
@@ -52,7 +60,7 @@ class AppInterfaceTests(unittest.TestCase):
                         index=[0]
                         def replace(m):
                             n=index[0];index[0]+=1;return '{'+str(n)+'}'
-                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒)）',replace,cells[i+1]))
+                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒|名前|最小|最大)）',replace,cells[i+1]))
             self.assertIn(value,candidates,key)
 
     def test_auth_action_accessibility_labels(self):
@@ -62,6 +70,18 @@ class AppInterfaceTests(unittest.TestCase):
         for key in ['txt.common.back', 'txt.auth.review_entry', 'txt.auth.change_email']:
             self.assertIn('.accessibilityLabel(Copy("'+key+'").text)', screens)
         self.assertIn('.accessibilityIdentifier("auth_code.act.code")', screens)
+
+    def test_onboarding_actions_have_copy_labels_and_native_crop(self):
+        screens = (SOURCES/'OnboardingScreens.swift').read_text()
+        for key in ['txt.profile.name_placeholder', 'txt.profile.pick_photo', 'txt.consent.agree_label', 'txt.consent.guardian']:
+            self.assertIn('.accessibilityLabel(Copy("'+key+'").text)', screens)
+        self.assertIn('.accessibilityLabel(copy.text)', screens)
+        picker = (SOURCES/'OnboardingPhoto.swift').read_text()
+        self.assertIn('picker.allowsEditing = true', picker)
+        self.assertIn('info[.editedImage]', picker)
+        self.assertNotIn('info[.originalImage]', picker)
+        self.assertFalse((ROOT/'app/DigitalExit/Temp').exists())
+        self.assertFalse((ROOT/'app/DigitalExitTests/Core/P22TempTests.swift').exists())
 
     def test_components_do_not_fetch_or_navigate(self):
         source=(SOURCES/'Components.swift').read_text()

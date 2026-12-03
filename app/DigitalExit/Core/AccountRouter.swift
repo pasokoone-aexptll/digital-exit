@@ -110,6 +110,10 @@ struct AccountAccess: Sendable, Equatable {
             }
         }
     }
+    func finishWelcome() {
+        guard destination == .welcome_done, account?.status == .active else { return }
+        move(.home)
+    }
     private func reset(generation: UUID) {
         identityChanged?()
         self.generation = generation; requestID = UUID(); account = nil; stateKey = nil
