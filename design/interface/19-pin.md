@@ -124,9 +124,9 @@ flowchart LR
   n_288ff02081afff82["pin_edit.capacity_value<br>定員"]
   n_a7fdf8878346fade["pin_edit.act.capacity_expand<br>選んだ定員を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
   n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
-  n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存"]
+  n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存。成功したら、その PIN の pin を開く"]
   n_9564847c33d9325d["pin_edit.act.delete<br>電信PINを削除（直すときだけ）→ cmp.confirm_dialog（電信PINを削除しますか？参加者に通知されます。）"]
-  n_b908c97aedba5529["pin_edit.act.close<br>閉じる"]
+  n_b908c97aedba5529["pin_edit.act.close<br>閉じる。保存していない変更は、確かめずに捨てる"]
   n_53a014dbd5f4580b["pin_edit.act.expand<br>上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る"]
   n_29903f05ae936c38["pin_edit.limits_note<br>1日（数）個まで・同時に（数）個まで（募集は1つまで）"]
   n_737ef48775e5039f["pin_edit.st.area_unpublished<br>街の範囲がまだないとき：この街の範囲はまだ準備中です。（場所を選べず、作れない）"]
@@ -201,8 +201,8 @@ flowchart LR
   n_9e76060733b8d1c8["pin_place.guide<br>ピンをドラッグして場所を調整"]
   n_10bca5157325aa7f["pin_place.map<br>地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
   n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください を cmp.toast で出す（決められない）"]
-  n_64a0288a2207165d["pin_place.act.done<br>完了"]
-  n_5fbf572eece9e310["pin_place.act.back<br>戻る"]
+  n_64a0288a2207165d["pin_place.act.done<br>完了。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
+  n_5fbf572eece9e310["pin_place.act.back<br>戻る。選びかけの場所だけを捨て、入る前の下書きのまま pin_edit に戻る"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
   n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_10bca5157325aa7f

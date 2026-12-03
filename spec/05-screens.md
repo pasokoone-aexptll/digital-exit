@@ -382,9 +382,9 @@
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員 | 3 の 1-5 |
 | `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
-| `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save` | `pin_create`、`pin_edit` |
+| `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
-| `pin_edit.act.close` | `txt.common.close` | |
+| `pin_edit.act.close` | `txt.common.close`。保存していない変更は、確かめずに捨てる | |
 | `pin_edit.act.expand` | 上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
@@ -399,8 +399,8 @@
 | `pin_place.guide` | `txt.pin.place_guide` | |
 | `pin_place.map` | 地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
 | `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
-| `pin_place.act.done` | `txt.common.done` | |
-| `pin_place.act.back` | `txt.common.back` | |
+| `pin_place.act.done` | `txt.common.done`。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
+| `pin_place.act.back` | `txt.common.back`。選びかけの場所だけを捨て、入る前の下書きのまま `pin_edit` に戻る | |
 
 ### 3-10. `inbox`・`inbox_detail`
 
