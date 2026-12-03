@@ -224,3 +224,26 @@
 "txt.icon.hidden_notice" = "あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。";
 "txt.icon.replace" = "画像を差し替える";
 "txt.report.report" = "通報";
+
+"txt.format.time" = "時:分（24時間、2桁。例 09:05）";
+
+"txt.format.date" = "年-月-日（例 2026-12-01）";
+
+"txt.format.datetime" = "月/日 時:分（例 12/1 09:05）。年が今と違うときは 年/月/日 時:分";
+
+
+"txt.chat.title" = "街のチャット";
+
+"txt.chat.empty" = "まだ会話はありません";
+
+"txt.chat.input_placeholder" = "入力…";
+
+"txt.chat.send" = "送信";
+
+"txt.chat.level_format" = "Lv{0}";
+
+"txt.chat.arrival_format" = "{0}が街に参加";
+
+"txt.chat.jump_latest" = "最新へ";
+
+"txt.chat.mention_limit" = "一度にメンションできるのは{0}人までです。";

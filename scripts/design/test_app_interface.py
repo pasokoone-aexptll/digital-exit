@@ -18,7 +18,6 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected = {key for key in expected if not key.startswith('map.chat.') and key not in {'map.st.chat_expanded', 'map.st.keyboard'}}
         expected.update({'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
@@ -37,10 +36,11 @@ class AppInterfaceTests(unittest.TestCase):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         # Debug のサーバーデータ見本は固定文言ではない。ファイル全体の Debug ガードも確認する。
-        samples = SOURCES / 'MapSamples.swift'
-        self.assertTrue(samples.read_text().startswith('#if DEBUG\n'))
-        self.assertTrue(samples.read_text().rstrip().endswith('#endif'))
-        production_source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift') if p != samples)
+        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift']
+        for sample in samples:
+            self.assertTrue(sample.read_text().startswith('#if DEBUG\n'))
+            self.assertTrue(sample.read_text().rstrip().endswith('#endif'))
+        production_source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift') if p not in samples)
         for text in re.findall(r'"((?:[^"\\]|\\.)*)"', production_source):
             self.assertFalse(re.search(r'[ぁ-んァ-ヶ一-龠]', text), text)
 

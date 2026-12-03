@@ -7,7 +7,7 @@ struct TabContainer: View {
     var body: some View {
         Group {
             if selection == .map, let session {
-                LiveMapScreen(session: session, selection: $selection, hasNotifications: hasNotifications).ignoresSafeArea()
+                LiveMapScreen(session: session, selection: $selection, hasNotifications: hasNotifications).ignoresSafeArea(.container)
             } else {
                 VStack(spacing: 0) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
