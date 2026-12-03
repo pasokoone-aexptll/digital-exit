@@ -26,7 +26,10 @@ flowchart LR
   n_c196a8182da2b6af["pin.act.main.st.none<br>募集モードでない PIN でホストでない（ボタンなし）"]
   n_f3547d9a54aacb36["pin.act.main.st.working<br>送っている"]
   n_ace053874f3f9ccd["pin.act.more<br>その他：通報、ブロック（ホストでないとき）"]
-  n_b0be62dc698d3667["pin.act.show_on_map<br>マップで見る（Home・お知らせから開いたとき）"]
+  n_fdf07bd9bf52466c["pin.act.close<br>右上の「×」（読み上げに 閉じる）。sheet を閉じる"]
+  n_6e18be708a815360["pin.act.expand<br>上端のつまみ。上へ引くと sheet が広がり（pin.st.expanded）、下へ引くと戻る"]
+  n_9fa7247b49ff1264["pin.st.expanded<br>上端のつまみ。上へ引くと sheet が広がり（pin.st.expanded）、下へ引くと戻る"]
+  n_7229f849c0128051["pin.act.recruit_switch<br>募集モードのスイッチ（募集モード。ホストのときだけ）"]
   n_1f73a40f42991b8d["pin.st.gone<br>この電信PINは終了したか、表示できなくなりました。（時間切れ・消えた）"]
   n_564dfa5ca43bc10b["pin.st.error<br>誤りの文言（§4-2）"]
   end
@@ -67,8 +70,7 @@ flowchart LR
   n_ace053874f3f9ccd -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
   n_75abaf8088aab360("block_set<br>ブロック・解除")
   n_ace053874f3f9ccd -->|"ブロック・解除（block_set）（ブロックの確認後）"| n_75abaf8088aab360
-  n_ae7fe6ce09f87204{{"map<br>地図（タブ2）とチャット"}}
-  n_b0be62dc698d3667 -->|"画面 map（対象の PIN（PIN） の 場所（place） へ）"| n_ae7fe6ce09f87204
+  n_7229f849c0128051 -->|"PIN を直す（pin_edit）"| n_fe9b12413bfcb637
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の誤り ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_1f73a40f42991b8d
   n_af54b08ca6db89d4 -->|"PIN に参加する（pin_attend） の誤り ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_1f73a40f42991b8d
   n_7116777787e0dff6 -->|"PIN を取る（pin_get）・PIN に参加する（pin_attend） の誤りの語（4 の 0-3）"| n_564dfa5ca43bc10b
@@ -101,30 +103,6 @@ flowchart LR
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の 参加の状態（my_state）"| n_e7df6d82a79ca1a1
 ```
 
-## presence_sheet　気配のまとまりのアイコンの一覧（通報の入口）
-
-```mermaid
-flowchart LR
-  subgraph screen_presence_sheet["presence_sheet　気配のまとまりのアイコンの一覧（通報の入口）"]
-  n_b8ffcaa7e68adbe8["presence_sheet.label<br>ここに（人数）人の気配"]
-  n_094b1b4fa626857c["presence_sheet.icons.row<br>街のアイコン1つ（誰の画像かは出さない）"]
-  n_eeba61428f6d16fa["presence_sheet.icons.row.act.report<br>通報 → report（街のアイコンの通報）。既定の画像（txt.report.icon_id が null）には出さない"]
-  end
-  n_1ef94ef707f6bc88("presence_get<br>気配を取る")
-  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members）（選んだまとまりの人数）"| n_b8ffcaa7e68adbe8
-  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の場所（icon_path）"| n_094b1b4fa626857c
-  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version）"| n_094b1b4fa626857c
-  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
-  n_eeba61428f6d16fa -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
-  n_60e08acfe2d53af5("report_create<br>通報する")
-  n_eeba61428f6d16fa -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_60e08acfe2d53af5
-  n_a871ee8edcf58bd4{{"street_icon<br>街のアイコン"}}
-  n_eeba61428f6d16fa -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_a871ee8edcf58bd4
-  n_eeba61428f6d16fa -->|"通報する（report_create） の 対象の ID（target_id）（画像の ID（icon_id））"| n_60e08acfe2d53af5
-  n_eeba61428f6d16fa -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_60e08acfe2d53af5
-  n_1ef94ef707f6bc88 -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_eeba61428f6d16fa
-```
-
 ## pin_edit　PIN を作る・直す sheet
 
 ```mermaid
@@ -136,27 +114,30 @@ flowchart LR
   n_b206423d9ef78e56["pin_edit.act.duration_minus<br>−／＋と、選んだ表示時間（txt.pin.duration_*）"]
   n_aee6e39301775697["pin_edit.act.duration_plus<br>−／＋と、選んだ表示時間（txt.pin.duration_*）"]
   n_527a9fa8431e3007["pin_edit.duration_value<br>−／＋と、選んだ表示時間（txt.pin.duration_*）"]
+  n_1fa07bc882329035["pin_edit.act.duration_expand<br>選んだ表示時間を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
+  n_4bd1f89d9a7b1405["pin_edit.st.expanded<br>選んだ表示時間を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
   n_f2bb1108dc09c64e["pin_edit.duration_fixed<br>直すとき：表示時間は変えられない（表示時間は作成後に変更できません）"]
   n_206fbe5b0c575d51["pin_edit.act.recruit_switch<br>募集モード"]
   n_aa048281b5d282bb["pin_edit.act.capacity_switch<br>最大募集人数を設定（募集モードのときだけ出す）"]
   n_4627b7e43b4baf0a["pin_edit.act.capacity_minus<br>定員"]
   n_bccdc922c848c371["pin_edit.act.capacity_plus<br>定員"]
   n_288ff02081afff82["pin_edit.capacity_value<br>定員"]
-  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place"]
-  n_f53749dd04b9b0e8["pin_edit.place_preview<br>選んだ場所の小さな地図"]
+  n_a7fdf8878346fade["pin_edit.act.capacity_expand<br>選んだ定員を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
+  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
   n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存"]
   n_9564847c33d9325d["pin_edit.act.delete<br>電信PINを削除（直すときだけ）→ cmp.confirm_dialog（電信PINを削除しますか？参加者に通知されます。）"]
   n_b908c97aedba5529["pin_edit.act.close<br>閉じる"]
+  n_53a014dbd5f4580b["pin_edit.act.expand<br>上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る"]
   n_29903f05ae936c38["pin_edit.limits_note<br>1日（数）個まで・同時に（数）個まで（募集は1つまで）"]
   n_737ef48775e5039f["pin_edit.st.area_unpublished<br>街の範囲がまだないとき：この街の範囲はまだ準備中です。（場所を選べず、作れない）"]
   n_5ac7b09e92fc73c8["pin_edit.st.saving<br>送信中"]
   n_8fd05a61f3f32610["pin_edit.st.restricted<br>投稿が制限されています（（日時）まで）。"]
   n_4a44e0de2961c7c1["pin_edit.st.offline<br>通信できません。接続を確認して、もう一度お試しください。"]
-  n_8847e6d26a101d26["pin_edit.st.daily_limit<br>§4-2 の文言"]
-  n_4db586af90c4ed7d["pin_edit.st.active_limit<br>§4-2 の文言"]
-  n_e98dcc451f921d9e["pin_edit.st.recruit_limit<br>§4-2 の文言"]
-  n_c2b2e96dc8d816e0["pin_edit.st.version_conflict<br>§4-2 の文言"]
-  n_7d53555a45eb06b0["pin_edit.st.invalid<br>§4-2 の文言"]
+  n_8847e6d26a101d26["pin_edit.st.daily_limit<br>§4-2 の文言を cmp.toast で出す"]
+  n_4db586af90c4ed7d["pin_edit.st.active_limit<br>§4-2 の文言を cmp.toast で出す"]
+  n_e98dcc451f921d9e["pin_edit.st.recruit_limit<br>§4-2 の文言を cmp.toast で出す"]
+  n_c2b2e96dc8d816e0["pin_edit.st.version_conflict<br>§4-2 の文言を cmp.toast で出す"]
+  n_7d53555a45eb06b0["pin_edit.st.invalid<br>§4-2 の文言を cmp.toast で出す"]
   end
   n_0109dda17b22ed66("pin_create<br>PIN を作る")
   n_3451f71cb59963a7 -->|"PIN を作る（pin_create） の 本文（body）"| n_0109dda17b22ed66
@@ -186,8 +167,6 @@ flowchart LR
   n_288ff02081afff82 -->|"PIN を直す（pin_edit） の 定員（capacity）"| n_fe9b12413bfcb637
   n_7a2749cd28e5e69d{{"pin_place<br>PIN の場所を選ぶ"}}
   n_0fa6206d2763a0c4 -->|"画面 pin_place"| n_7a2749cd28e5e69d
-  n_f53749dd04b9b0e8 -->|"PIN を作る（pin_create） の 場所（place）"| n_0109dda17b22ed66
-  n_f53749dd04b9b0e8 -->|"PIN を直す（pin_edit） の 場所（place）"| n_fe9b12413bfcb637
   n_2121d68b46abc077 -->|"PIN を作る（pin_create）、PIN を直す（pin_edit）"| n_0109dda17b22ed66
   n_2121d68b46abc077 -->|"PIN を作る（pin_create）、PIN を直す（pin_edit）"| n_fe9b12413bfcb637
   n_f8e879d21608e4ad("pin_delete<br>PIN を消す")
@@ -220,13 +199,14 @@ flowchart LR
 flowchart LR
   subgraph screen_pin_place["pin_place　PIN の場所を選ぶ"]
   n_9e76060733b8d1c8["pin_place.guide<br>ピンをドラッグして場所を調整"]
-  n_10bca5157325aa7f["pin_place.map<br>地図と街の範囲と、PIN の印。印をドラッグして置く（初めは地図の中央）。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
-  n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください（決められない）"]
+  n_10bca5157325aa7f["pin_place.map<br>地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
+  n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください を cmp.toast で出す（決められない）"]
   n_64a0288a2207165d["pin_place.act.done<br>完了"]
   n_5fbf572eece9e310["pin_place.act.back<br>戻る"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
-  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）"| n_10bca5157325aa7f
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_10bca5157325aa7f
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_10bca5157325aa7f
   n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）（選んだ場所が範囲外）"| n_7ca527fa075b4249
   n_d3e2f15bd351453d["3 の 2-5<br>数の決まり"]
   n_d3e2f15bd351453d -->|"3 の 2-5（場所の条件）"| n_7ca527fa075b4249

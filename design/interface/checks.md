@@ -20,7 +20,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 
 | ファイル | 図 | ノード | 線 |
 | --- | --- | --- | --- |
-| 00-flow.md | 画面の流れ | 69 | 118 |
+| 00-flow.md | 画面の流れ | 67 | 134 |
 | 01-contract.md | spec/04 §0　共通の決まり | 5 | 0 |
 | 01-contract.md | spec/04 §2　時刻・アカウント・同意 | 6 | 0 |
 | 01-contract.md | spec/04 §3　プロフィール・街のアイコン | 7 | 0 |
@@ -37,7 +37,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 01-contract.md | spec/04 §11　Storage | 6 | 0 |
 | 01-contract.md | spec/04 §13　Realtime | 9 | 0 |
 | 02-app-core.md | Core の直接呼び出し | 41 | 27 |
-| 10-common.md | cmp　共通の部品 | 41 | 35 |
+| 10-common.md | cmp　共通の部品 | 42 | 36 |
 | 11-launch.md | launch　起動の演出 | 5 | 2 |
 | 11-launch.md | welcome　ようこそ（作成／ログインを選ぶ） | 4 | 2 |
 | 11-launch.md | welcome_done　「○○さん 利用を始めましょう！」 | 7 | 3 |
@@ -53,26 +53,25 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 15-setup_name.md | setup_avatar　プロフィール写真 | 17 | 11 |
 | 15-setup_name.md | setup_icon　街のアイコンの画像 | 13 | 13 |
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
-| 17-home.md | home　Home（タブ1） | 31 | 21 |
-| 18-map.md | map　地図（タブ2）とチャット | 65 | 57 |
-| 18-map.md | entry　入街の sheet | 18 | 13 |
+| 17-home.md | home　Home（タブ1） | 33 | 25 |
+| 18-map.md | map　地図（タブ2）とチャット | 73 | 66 |
+| 18-map.md | entry　入街の sheet | 19 | 13 |
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
-| 19-pin.md | pin　PIN の sheet | 28 | 37 |
+| 19-pin.md | pin　PIN の sheet | 30 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |
-| 19-pin.md | presence_sheet　気配のまとまりのアイコンの一覧（通報の入口） | 7 | 9 |
-| 19-pin.md | pin_edit　PIN を作る・直す sheet | 35 | 46 |
-| 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 7 |
+| 19-pin.md | pin_edit　PIN を作る・直す sheet | 38 | 44 |
+| 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 8 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
-| 20-inbox.md | inbox_detail　お知らせの詳細 | 8 | 10 |
+| 20-inbox.md | inbox_detail　お知らせの詳細 | 10 | 12 |
 | 21-settings.md | settings　設定（タブ4） | 22 | 12 |
-| 21-settings.md | profile_edit　プロフィールを直す | 14 | 14 |
-| 21-settings.md | street_icon　街のアイコン | 10 | 10 |
-| 21-settings.md | invite　招待QR | 18 | 17 |
-| 21-settings.md | blocks　ブロック | 11 | 9 |
-| 21-settings.md | account　アカウント（メールアドレスの変更、ログアウト、退会） | 18 | 15 |
+| 21-settings.md | profile_edit　プロフィールを直す | 16 | 23 |
+| 21-settings.md | street_icon　街のアイコン | 12 | 11 |
+| 21-settings.md | invite　招待QR | 21 | 19 |
+| 21-settings.md | blocks　ブロック | 13 | 10 |
+| 21-settings.md | account　アカウント（メールアドレスの変更、ログアウト、退会） | 20 | 16 |
 | 21-settings.md | person　ほかの人のプロフィールの sheet | 9 | 10 |
 | 21-settings.md | report　通報の sheet | 20 | 18 |
-| 22-op_home.md | op_home　運営の画面（§3-12） | 10 | 5 |
+| 22-op_home.md | op_home　運営の画面（§3-12） | 12 | 6 |
 | 22-op_home.md | op_members　運営の画面（§3-12） | 3 | 2 |
 | 22-op_home.md | op_member　運営の画面（§3-12） | 7 | 12 |
 | 22-op_home.md | op_reports　運営の画面（§3-12） | 3 | 2 |

@@ -13,12 +13,13 @@ flowchart LR
   n_bf60eef8091e50cb["cmp.person_chip.st.withdrawn<br>退会した人（退会した人）"]
   n_833e6b112f666c00["cmp.avatar_stack<br>プロフィール写真を重ねたもの。重ねきれない人数は +N（何人まで重ねるかは Figma）"]
   n_4aa7f7622ac65709["cmp.avatar_stack.more<br>重ねきれない人数（+N）"]
-  n_067b378c79b496a1["cmp.ghost_toggle<br>上の段の「緑の点と ▾」。押すとゴースト／通常を選ぶ"]
+  n_067b378c79b496a1["cmp.ghost_toggle<br>上の段の「緑の点と ▾」。押すとメニューが開き、説明（ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。）と、選ぶもの（通常モード・ゴーストモード。今の方に印）が出る。選ぶとゴースト／通常が切り替わる"]
   n_e6553c9f446fa291["cmp.ghost_toggle.st.public<br>通常"]
   n_f2e52cc73c7e32e8["cmp.ghost_toggle.st.ghost<br>ゴースト"]
   n_0f1d4c10ff60420e["cmp.ghost_toggle.st.switching<br>切り替えの途中"]
-  n_cae38faa0f13e14c["cmp.toast<br>地図の上の帯。中は文言のキー1つ"]
-  n_3f8aa3772024a090["cmp.confirm_dialog<br>「〜しますか？」の dialog。題・説明・はい・いいえ"]
+  n_cae38faa0f13e14c["cmp.toast<br>画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない"]
+  n_9fa4338673941fde["cmp.toast.act.retry<br>取り直せる知らせのときだけ、帯の右に出す再読み込みのボタン（アイコンだけ。読み上げに もう一度）。押すと、その画面の取り直しをする"]
+  n_3f8aa3772024a090["cmp.confirm_dialog<br>「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す"]
   n_5589cc52e3ce4004["cmp.tab_bar<br>下のタブ：tab.home・tab.map・tab.inbox・tab.settings。アイコンだけで、文字は出さない（読み上げに txt.tab.*）"]
   n_1e0883fb2cdb2538["cmp.tab_bar.inbox_badge<br>お知らせのタブの印（一覧にお知らせがあるとき）"]
   n_7ee43ac683e29bb9["cmp.pin_marker<br>地図の上の PIN の印"]
@@ -28,7 +29,7 @@ flowchart LR
   n_4907836ee183a5a5["cmp.pin_marker.bubble<br>本文の吹き出し"]
   n_54037e7305587725["cmp.pin_marker.header<br>ホストの名前・現地の人数/定員（募集モードのとき）"]
   n_3fb4c0897f081622["cmp.pin_marker.arrived<br>現地の人のプロフィール写真（cmp.avatar_stack）"]
-  n_d7cbfd3b24023fa9["cmp.presence_group<br>気配のまとまり。押すと presence_sheet（アイコンが並び、選んで通報できる）"]
+  n_d7cbfd3b24023fa9["cmp.presence_group<br>気配のまとまり。押すと、地図の上でそのまとまりのアイコンが広がって並ぶ（map.st.presence_expanded）"]
   n_c0eae8d7e6637304["cmp.presence_group.label<br>ここに（人数）人の気配（N人の気配）"]
   n_cf5f18d7bc52a59d["cmp.presence_group.icons<br>街のアイコンを重ねたもの"]
   n_14410bf3ebdd6b03["cmp.presence_group.opacity<br>濃さ（3 の 1-4）"]
@@ -59,6 +60,7 @@ flowchart LR
   n_0cad2b1cd5b96533 -->|"通信できない（6 §12）"| n_cae38faa0f13e14c
   n_862f704e2a064057[["6 §10<br>Push<br>PhonePushDevice / PushCoordinator"]]
   n_862f704e2a064057 -->|"「PIN（PIN） が変わった」の 地図の上の帯（toast）（6 §10）"| n_cae38faa0f13e14c
+  n_9fa4338673941fde -->|"PIN の一覧（pin_list）（Home（Home） の取り直し）"| n_a93736d32fd5d150
   n_1494ae6773d99f2e{{"home<br>Home（タブ1）"}}
   n_5589cc52e3ce4004 -->|"画面 home"| n_1494ae6773d99f2e
   n_ae7fe6ce09f87204{{"map<br>地図（タブ2）とチャット"}}

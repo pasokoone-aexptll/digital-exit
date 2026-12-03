@@ -96,7 +96,7 @@ class InterfaceMapTests(unittest.TestCase):
         self.assertIn('D',[f[0] for f in self.findings('→ `push_registration.action` = register','blocked_access.sample')])
         self.assertEqual(self.findings('→ `push_registration.action` = remove','blocked_access.sample'),[])
         self.assertEqual(self.model['audiences']['person'],{'active'})
-        self.assertEqual(self.model['audiences']['presence_sheet'],{'active'})
+        self.assertEqual(self.model['audiences']['report'],{'active'})
 
     def test_E_unknown_screen(self):
         self.assertEqual(self.findings('→ 画面 `map`'),[])

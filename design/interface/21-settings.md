@@ -51,35 +51,46 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_profile_edit["profile_edit　プロフィールを直す"]
-  n_30058ba98bda4299["profile_edit.avatar<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_21a014ada693414b["profile_edit.act.pick<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_50dd1293b9f753cc["profile_edit.act.name<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_635e0cc9dc1e6267["profile_edit.act.save<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_ceafff331a93237e["profile_edit.st.saved<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_18e78375b522664c["profile_edit.st.taken<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_708f5b7c0a944e44["profile_edit.st.invalid<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
-  n_91d3494c5e726649["profile_edit.st.upload_failed<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed。"]
+  n_30058ba98bda4299["profile_edit.avatar<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_21a014ada693414b["profile_edit.act.pick<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_50dd1293b9f753cc["profile_edit.act.name<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_635e0cc9dc1e6267["profile_edit.act.save<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_ceafff331a93237e["profile_edit.st.saved<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_18e78375b522664c["profile_edit.st.taken<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_708f5b7c0a944e44["profile_edit.st.invalid<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_91d3494c5e726649["profile_edit.st.upload_failed<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_3ab0b3b2149684e1["profile_edit.act.back<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
   end
   n_b582f9f6fe975427("profile_get<br>プロフィール")
   n_b582f9f6fe975427 -->|"プロフィール（profile_get） の プロフィール写真の場所（avatar_path）"| n_30058ba98bda4299
   n_b582f9f6fe975427 -->|"プロフィール（profile_get） の プロフィール写真の版（avatar_version）"| n_30058ba98bda4299
+  n_5f5e6ebb55169502{{"settings<br>設定（タブ4）"}}
+  n_30058ba98bda4299 -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_d2361fb7d9e25abe["端末だけ（写真を選んで正方形に切り抜く。2 の 1-5）<br>端末だけ"]
   n_21a014ada693414b -->|"端末だけ（写真を選んで正方形に切り抜く。2 の 1-5）"| n_d2361fb7d9e25abe
+  n_21a014ada693414b -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_edd9d37a856f35ef("profile_save<br>名前を直す")
   n_50dd1293b9f753cc -->|"名前を直す（profile_save） の 名前（name）"| n_edd9d37a856f35ef
+  n_50dd1293b9f753cc -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_635e0cc9dc1e6267 -->|"名前を直す（profile_save）"| n_edd9d37a856f35ef
   n_0dc220d13364d7a5("Storage<br>画像")
   n_635e0cc9dc1e6267 -->|"プロフィール写真を直す（profile_avatar_set）（写真を変更したときは 画像（Storage） への送信後）"| n_0dc220d13364d7a5
   n_fb66cf22c8bd2410("profile_avatar_set<br>プロフィール写真を直す")
   n_635e0cc9dc1e6267 -->|"プロフィール写真を直す（profile_avatar_set）（写真を変更したときは 画像（Storage） への送信後）"| n_fb66cf22c8bd2410
+  n_635e0cc9dc1e6267 -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_edd9d37a856f35ef -->|"名前を直す（profile_save） の 名前（name）"| n_ceafff331a93237e
   n_fb66cf22c8bd2410 -->|"プロフィール写真を直す（profile_avatar_set） の プロフィール写真の場所（avatar_path）（必要な保存がすべて成功したとき）"| n_ceafff331a93237e
+  n_ceafff331a93237e -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_edd9d37a856f35ef -->|"名前を直す（profile_save） の誤り 名前がほかの人と同じ（3 の 1-1）（name_taken）"| n_18e78375b522664c
+  n_18e78375b522664c -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_edd9d37a856f35ef -->|"名前を直す（profile_save） の誤り 入力の形・値が違う（invalid_input）"| n_708f5b7c0a944e44
   n_c98146e267b25b54["3 の 1-1<br>数の決まり"]
   n_c98146e267b25b54 -->|"3 の 1-1（名前の文字数）"| n_708f5b7c0a944e44
+  n_708f5b7c0a944e44 -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
   n_0dc220d13364d7a5 -->|"画像（Storage） へ送れなかった（4 §11）、プロフィール写真を直す（profile_avatar_set） の誤りの語"| n_91d3494c5e726649
   n_fb66cf22c8bd2410 -->|"画像（Storage） へ送れなかった（4 §11）、プロフィール写真を直す（profile_avatar_set） の誤りの語"| n_91d3494c5e726649
+  n_91d3494c5e726649 -->|"押すと 設定（タブ4）"| n_5f5e6ebb55169502
+  n_3ab0b3b2149684e1 -->|"画面 settings"| n_5f5e6ebb55169502
 ```
 
 ## street_icon　街のアイコン
@@ -91,6 +102,7 @@ flowchart LR
   n_811cc828e1a26f04["street_icon.mine<br>自分が出した画像"]
   n_aa0aa3766d234c54["street_icon.note<br>匿名性を守るため、地図上の気配に表示されるアイコンはPoolの中からランダムに選ばれます"]
   n_bb6028c9c4c1b674["street_icon.act.replace<br>画像を差し替える"]
+  n_8ed1938f696245f8["street_icon.act.back<br>左上の「‹」（読み上げに 戻る）→ settings"]
   n_e166bf19178a1810["street_icon.st.uploading<br>送っている間"]
   n_a17d9457f5492cfd["street_icon.st.failed<br>失敗した"]
   end
@@ -102,6 +114,8 @@ flowchart LR
   n_bb6028c9c4c1b674 -->|"画像の送り先（street_icon_prepare）、画像を公開する（street_icon_publish）"| n_21c0eaacd12bb356
   n_7985c5c922841144("street_icon_publish<br>画像を公開する")
   n_bb6028c9c4c1b674 -->|"画像の送り先（street_icon_prepare）、画像を公開する（street_icon_publish）"| n_7985c5c922841144
+  n_5f5e6ebb55169502{{"settings<br>設定（タブ4）"}}
+  n_8ed1938f696245f8 -->|"画面 settings"| n_5f5e6ebb55169502
   n_0dc220d13364d7a5("Storage<br>画像")
   n_0dc220d13364d7a5 -->|"画像の送り先（street_icon_prepare）・画像（Storage）（4 §11）・画像を公開する（street_icon_publish） を送っている間"| n_e166bf19178a1810
   n_21c0eaacd12bb356 -->|"画像の送り先（street_icon_prepare）・画像（Storage）（4 §11）・画像を公開する（street_icon_publish） を送っている間"| n_e166bf19178a1810
@@ -119,6 +133,7 @@ flowchart LR
   n_dc2c3f38c4a85b94["invite.expires<br>期限 （年-月-日）（年-月-日（例 2026-12-01））"]
   n_5870835407a74804["invite.remaining<br>残り（数）招待（残りN）"]
   n_60f972180a8b2712["invite.act.reissue<br>招待を再発行"]
+  n_ec8c469a9de50347["invite.act.back<br>左上の「‹」（読み上げに 戻る）→ 開いた元（settings か home）"]
   n_b0152fc2a965ee58["invite.st.no_current<br>使える招待がない：invite.act.issue（招待QRを発行）"]
   n_85bc37de7c686c31["invite.act.issue<br>使える招待がない：invite.act.issue（招待QRを発行）"]
   n_4357f820ce60389f["invite.st.limit<br>招待は（日数）日間に（数）件までです。"]
@@ -136,6 +151,10 @@ flowchart LR
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 残りの数（remaining）"| n_5870835407a74804
   n_5e6ec8c95266bb12("invite_create<br>招待を出す・再発行する")
   n_60f972180a8b2712 -->|"招待を出す・再発行する（invite_create）"| n_5e6ec8c95266bb12
+  n_5f5e6ebb55169502{{"settings<br>設定（タブ4）"}}
+  n_ec8c469a9de50347 -->|"画面 settings"| n_5f5e6ebb55169502
+  n_1494ae6773d99f2e{{"home<br>Home（タブ1）"}}
+  n_ec8c469a9de50347 -->|"画面 home"| n_1494ae6773d99f2e
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 使える招待のうち最後に出したもの（current）（なし（null））"| n_b0152fc2a965ee58
   n_85bc37de7c686c31 -->|"招待を出す・再発行する（invite_create）（受付）"| n_5e6ec8c95266bb12
   n_5e6ec8c95266bb12 -->|"招待を出す・再発行する（invite_create） の誤り 招待の1週間の数（3 の 1-2）（invite_limit）"| n_4357f820ce60389f
@@ -159,6 +178,7 @@ flowchart LR
 flowchart LR
   subgraph screen_blocks["blocks　ブロック"]
   n_f92345b4d14302d7["blocks.note<br>ブロックすると、お互いのチャット・入街の行・PINが表示されなくなります。街の人数や匿名の気配は変わりません。"]
+  n_6bf26d1cc1727643["blocks.act.back<br>左上の「‹」（読み上げに 戻る）→ settings"]
   n_f4e8f6b530ef1a46["blocks.act.search<br>名前の欄（見本 ブロックするユーザー名を入力）"]
   n_10d525023315e66a["blocks.results.row<br>cmp.person_chip と blocks.results.row.act.block（ブロック）"]
   n_e990c25d3629218e["blocks.results.row.act.block<br>cmp.person_chip と blocks.results.row.act.block（ブロック）"]
@@ -167,6 +187,8 @@ flowchart LR
   n_4c73e24d1b9d6c88["blocks.list.row.act.unblock<br>cmp.person_chip と blocks.list.row.act.unblock（解除）"]
   n_22f9781a9859a52b["blocks.list.st.empty<br>ブロックしている人はいません"]
   end
+  n_5f5e6ebb55169502{{"settings<br>設定（タブ4）"}}
+  n_6bf26d1cc1727643 -->|"画面 settings"| n_5f5e6ebb55169502
   n_33cd443b89d89a19("member_search<br>名前で探す")
   n_f4e8f6b530ef1a46 -->|"名前で探す（member_search）（どの画面から呼んだか（for）: ブロック（block））"| n_33cd443b89d89a19
   n_75abaf8088aab360("block_set<br>ブロック・解除")
@@ -187,7 +209,7 @@ flowchart LR
 flowchart LR
   subgraph screen_account["account　アカウント（メールアドレスの変更、ログアウト、退会）"]
   n_0e85cd5f62a9bb2c["account.email<br>今のメールアドレス"]
-  n_d3f60e4fab6b2cfa["account.act.change_email<br>メールアドレスを変更 → 新しいメールアドレスの欄 → 両方のコード"]
+  n_d3f60e4fab6b2cfa["account.act.change_email<br>メールアドレスを変更 → 新しいメールアドレスの欄 → 今のメールアドレスに届いたコードの画面 → 新しいメールアドレスに届いたコードの画面（コードは1つずつ、別の画面で入れる。画面は横へ移って進む）"]
   n_a5d5862aa8914d98["account.change.act.new_email<br>新しいメールアドレス"]
   n_a723d4acdaedcba3["account.change.act.code_current<br>今のメールアドレスに届いたコード"]
   n_d647285e41c12834["account.change.act.code_new<br>新しいメールアドレスに届いたコード"]
@@ -200,6 +222,7 @@ flowchart LR
   n_8952d466edd8e909["account.change.st.failed<br>誤りの文言"]
   n_27ed6c6ce5356a07["account.act.logout<br>ログアウト"]
   n_53f0279e699cb125["account.act.delete<br>アカウントを削除 → withdraw"]
+  n_c79b7256e7a150cf["account.act.back<br>左上の「‹」（読み上げに 戻る）→ settings"]
   end
   n_ecaac44a9cd2424a("Auth<br>ログイン・メール")
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） のユーザー"| n_0e85cd5f62a9bb2c
@@ -220,6 +243,8 @@ flowchart LR
   n_27ed6c6ce5356a07 -->|"ログアウト（6 §1）"| n_5aca27e6c0ceb7ad
   n_2ff69d5af427cf89{{"withdraw<br>退会の確かめ"}}
   n_53f0279e699cb125 -->|"画面 退会の確かめ（withdraw）"| n_2ff69d5af427cf89
+  n_5f5e6ebb55169502{{"settings<br>設定（タブ4）"}}
+  n_c79b7256e7a150cf -->|"画面 settings"| n_5f5e6ebb55169502
 ```
 
 ## person　ほかの人のプロフィールの sheet
@@ -256,7 +281,7 @@ flowchart LR
   subgraph screen_report["report　通報の sheet"]
   n_e50ba648c27e9509["report.title<br>通報する理由"]
   n_20740a166680f87b["report.target<br>通報するもの（投稿の本文・PIN の本文・画像）"]
-  n_71d2adc6410ca358["report.act.target_image<br>プロフィールから開いたときはプロフィール写真（通報するプロフィール画像）。presence_sheet から開いたときは選んだ街のアイコン（通報する街のアイコン）"]
+  n_71d2adc6410ca358["report.act.target_image<br>プロフィールから開いたときはプロフィール写真（通報するプロフィール画像）。地図の気配のアイコンから開いたときは選んだ街のアイコン（通報する街のアイコン）"]
   n_d75c04a2fe7933fe["report.act.reason.spam<br>スパム"]
   n_d044b3a8a671f0bc["report.act.reason.harassment<br>嫌がらせ"]
   n_cb51ecd94762e6a6["report.act.reason.other<br>その他"]

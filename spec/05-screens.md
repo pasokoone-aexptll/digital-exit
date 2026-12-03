@@ -76,10 +76,11 @@
 | `cmp.person_chip.st.withdrawn` | 退会した人（`txt.common.withdrawn_person`） | |
 | `cmp.avatar_stack` | プロフィール写真を重ねたもの。重ねきれない人数は `+N`（何人まで重ねるかは Figma） | `pin.arrived` |
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
-| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとゴースト／通常を選ぶ | `visit_get`、`presence_mode_set` |
+| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
-| `cmp.toast` | 地図の上の帯。中は文言のキー1つ | |
-| `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ | |
+| `cmp.toast` | 画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない | |
+| `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
+| `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す | |
 | `cmp.tab_bar` | 下のタブ：`tab.home`・`tab.map`・`tab.inbox`・`tab.settings`。アイコンだけで、文字は出さない（読み上げに `txt.tab.*`） | |
 | `cmp.tab_bar.inbox_badge` | お知らせのタブの印（一覧にお知らせがあるとき） | `notification_list` |
 | `cmp.pin_marker` | 地図の上の PIN の印 | `pin` |
@@ -88,7 +89,7 @@
 | `cmp.pin_marker.bubble` | 本文の吹き出し | `pin.body` |
 | `cmp.pin_marker.header` | ホストの名前・現地の人数/定員（募集モードのとき） | `pin.host`、`pin.counts`、`pin.capacity` |
 | `cmp.pin_marker.arrived` | 現地の人のプロフィール写真（`cmp.avatar_stack`） | `pin.arrived` |
-| `cmp.presence_group` | 気配のまとまり。押すと `presence_sheet`（アイコンが並び、選んで通報できる） | `presence_get.groups` |
+| `cmp.presence_group` | 気配のまとまり。押すと、地図の上でそのまとまりのアイコンが広がって並ぶ（`map.st.presence_expanded`） | `presence_get.groups` |
 | `cmp.presence_group.label` | `txt.map.presence_label`（N人の気配） | members の数 |
 | `cmp.presence_group.icons` | 街のアイコンを重ねたもの | members の icon |
 | `cmp.presence_group.opacity` | 濃さ（3 の 1-4） | expires_at |
@@ -118,7 +119,6 @@
 | `exit_dialog` | 「出ますか？」 | `map.act.entry_switch`（入っているとき） |
 | `pin` | PIN の sheet | 地図の印、Home の行、お知らせ |
 | `pin_joined` | 参加確定の sheet | `pin.act.main`（`join` が成功したとき） |
-| `presence_sheet` | 気配のまとまりのアイコンの一覧（通報の入口） | `cmp.presence_group` |
 | `pin_edit` | PIN を作る・直す sheet | `map.act.create_pin`、`home.act.create_pin`、`pin.act.main.st.edit` |
 | `pin_place` | PIN の場所を選ぶ | `pin_edit.act.place` |
 | `inbox` | お知らせの一覧（タブ3） | |
@@ -131,7 +131,7 @@
 | `account` | アカウント（メールアドレスの変更、ログアウト、退会） | `settings` |
 | `withdraw` | 退会の確かめ | `account`、`consent` |
 | `person` | ほかの人のプロフィールの sheet | `cmp.person_chip` |
-| `report` | 通報の sheet | `person`、`pin`、チャットの長押し |
+| `report` | 通報の sheet | `person`、`pin`、チャットの長押し、地図で広げた気配のアイコンの長押し |
 | `op_*` | 運営の画面（§3-12） | `settings`（運営の人だけ） |
 
 ---
@@ -244,18 +244,20 @@
 | `home.logo` | ロゴ | |
 | `home.ghost_toggle` | `cmp.ghost_toggle` | |
 | `home.act.create_pin` | 「＋」→ 地図へ移って `pin_edit` | |
+| `home.act.refresh` | 一覧を下へ引いて取り直す（取れていた内容は出したまま） | `pin_list`、`invite_list` |
 | `home.section.mine` / `.recruiting` / `.plain` / `.joined` | 区分の見出し `txt.home.section_mine` / `_recruiting` / `_plain` / `_joined` | 2. 要件 8-1 |
-| `home.section.*.st.empty` | その区分が0件（`txt.home.section_empty`） | |
+| `home.section.*.st.empty` | その区分が0件：見出しごと出さない | |
 | `home.pins.row.host` | `cmp.person_chip` | `pin.host` |
 | `home.pins.row.counts` | 現地の人数/定員（`txt.pin.count_format`） | `pin.counts`、`pin.capacity` |
 | `home.pins.row.body` | 本文 | `pin.body` |
 | `home.pins.row.arrived` | `cmp.avatar_stack` | `pin.arrived` |
 | `home.pins.row.my_state` | 参加予定 / 現地（`txt.pin.state_planned` / `_arrived`。参加中の区分だけ） | `pin.my_state` |
 | `home.pins.row.act.locate` | `txt.home.locate`（地図でその PIN へ） | |
-| `home.pins.row.act.open` | 行を押す → `pin` | |
+| `home.pins.row.act.open` | 行を押す → 地図へ移り、その PIN の場所へ地図を動かして、`pin` を開く | |
 | `home.invite_banner` | `txt.home.invite_banner`、`home.invite_banner.remaining`（`txt.home.invite_remaining`） | `invite_list.remaining` |
 | `home.invite_banner.act.open` | → `invite` | |
 | `home.st.empty` | PIN が1つもない（`txt.home.empty`） | |
+| `home.st.error` | 取れなかったとき：`cmp.toast`（`txt.common.failed`）と `cmp.toast.act.retry` | `pin_list` |
 
 ### 3-8. `map`・`entry`・`exit_dialog`
 
@@ -263,13 +265,17 @@
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `map.map` | Apple の地図（MapKit）。街の範囲を出す | `street_get.area` |
+| `map.map` | Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す | `street_get.area`、`street_get.stickers` |
+| `map.logo` | ロゴ（`home.logo` と同じもの） | |
 | `map.street_count` | 街の人数（紫の数字） | `presence_get.count` |
 | `map.street_count.st.unknown` | 人数が取れない（`—`） | |
 | `map.act.entry_switch` | 入街・退出の大きなスイッチ | 6 §4・§6 |
 | `map.act.entry_switch.st.off` / `.st.on` / `.st.working` | 入っていない / 入っている / 入街・退出の途中 | `visit_get` |
 | `map.ghost_toggle` | `cmp.ghost_toggle` | |
 | `map.presence_groups` | `cmp.presence_group` の並び | `presence_get` |
+| `map.st.presence_expanded` | 気配のまとまりを押した見え方。そのまとまりの街のアイコン（`map.presence_icons.row`）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる | |
+| `map.presence_icons.row` | 広げた街のアイコン1つ（誰の画像かは出さない） | `members` の `icon_*` |
+| `map.presence_icons.row.act.report` | アイコンを長押しすると出る `txt.report.report` → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
 | `map.pins` | `cmp.pin_marker` の並び | `pin_list` |
 | `map.act.create_pin` | 右の「＋」→ `pin_edit` | |
 | `map.act.locate_me` | 右の矢印（現在地に戻る） | 6 §8 |
@@ -278,20 +284,22 @@
 | `map.hidden_image_notice` | 本人の画像の公開が止められたとき：`txt.icon.hidden_notice` と `map.act.replace_image`（→ `profile_edit` か `street_icon`） | `account_access.hidden_images` |
 | `map.st.not_joined` / `.st.observing` / `.st.ghost` / `.st.other_device` / `.st.offline` | 6 の状態の名前ごとの見え方（toast の文言は §4-5） | 6 |
 | `map.st.area_unpublished` | 範囲がまだない（`txt.map.area_unpublished`） | `street_get.area` が null |
+| `map.st.chat_expanded` | チャットが全画面に広がった見え方。チャットをスクロールし始めると広がる。`map.chat.act.jump_latest` を押すと、いちばん新しい投稿へ戻り、下半分に戻る。広がっている間に新しい投稿が来ても、読んでいる位置を動かさない（`map.chat.act.jump_latest` を出す） | |
+| `map.st.keyboard` | 入力の欄を押して、キーボードが出ている見え方。チャットの広がり方は今のまま（入力だけでは広げない）。入力の欄がキーボードの上に動き、タブは隠れる。キーボードを閉じると元に戻る | |
 
 **チャット（地図の下半分）**
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `map.chat.title` | `txt.chat.title` | |
-| `map.chat.messages.row.author` | `cmp.person_chip` | `message.author` |
+| `map.chat.messages.row.author` | `cmp.person_chip`（投稿の行だけ。入街の行には出さず、写真の代わりに入街のアイコンを出す。名前は `txt.chat.arrival_format` の文の中だけ） | `message.author` |
 | `map.chat.messages.row.level` | `Lv（数）`（`txt.chat.level_format`。`level_since` があるときだけ。今の時刻から計算する） | `message.level_since`、`chat_levels` |
 | `map.chat.messages.row.body` | 本文。メンションの `@名前` を目立たせる | `message.body`、`message.mentions` |
 | `map.chat.messages.row.time` | 時刻（`txt.format.time`） | `message.created_at` |
 | `map.chat.messages.row.st.post` / `.st.arrival` / `.st.mine` | 投稿 / 入街の行（`txt.chat.arrival_format`） / 自分の投稿 | `message.kind`、`message.mine` |
 | `map.chat.messages.row.act.long_press` | 長押しのメニュー。投稿：自分なら `txt.common.delete`、ほかの人なら `txt.report.report`・`txt.block.block`。入街の行：ほかの人なら `txt.block.block` だけ、自分なら出さない | `chat_delete`、`report`、`block_set` |
 | `map.chat.act.load_older` | 上へスクロールで前を読む | `chat_list.before` |
-| `map.chat.act.jump_latest` | `txt.chat.jump_latest`（新しい投稿があるとき） | |
+| `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはチャットが広がっているとき（`map.st.chat_expanded`）に出す | |
 | `map.chat.st.empty` | `txt.chat.empty` | |
 | `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`） | |
 | `map.chat.mention_candidates` | 「@」を打つと出る候補（`cmp.person_chip` の並び） | `member_search`（`for: mention`） |
@@ -307,6 +315,7 @@
 | `entry.title` | `txt.entry.title`（Login city） | |
 | `entry.sticker_name` | ステッカーの名前（読めたあと） | `checkin_prepare.sticker_name` |
 | `entry.visit_count` | `txt.entry.count_format`（N回目） | `street_get.my_visit_count` |
+| `entry.act.close` | 右上の「×」。押したときの扱い（読み取りや入街の途中なら取り消すか）は、まだ決まっていない（`results/P-27a.md` の D07）。決まるまで、閉じる以外のことをしない | |
 | `entry.st.reading` | `txt.entry.reading`（「ログインしています…」） | |
 | `entry.st.success` | `txt.entry.success` | |
 | `entry.st.nfc_failed` | `txt.entry.nfc_failed` | 6 §9 |
@@ -338,9 +347,12 @@
 | `pin.act.main.st.none` | 募集モードでない PIN でホストでない（ボタンなし） | |
 | `pin.act.main.st.working` | 送っている | |
 | `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき） | |
-| `pin.act.show_on_map` | `txt.pin.show_on_map`（Home・お知らせから開いたとき） | |
+| `pin.act.close` | 右上の「×」（読み上げに `txt.common.close`）。sheet を閉じる | |
+| `pin.act.expand` | 上端のつまみ。上へ引くと sheet が広がり（`pin.st.expanded`）、下へ引くと戻る | |
+| `pin.act.recruit_switch` | 募集モードのスイッチ（`txt.pin.recruit_label`。ホストのときだけ） | `pin_edit` |
 | `pin.st.gone` | `txt.pin.gone`（時間切れ・消えた） | `not_found` |
 | `pin.st.error` | 誤りの文言（§4-2） | |
+| `pin.st.expanded` | sheet が広がった見え方。名簿（`pin.arrived_list`・`pin.planned_list`）をスクロールして読める | |
 
 **参加確定（`pin_joined`）**
 
@@ -353,14 +365,6 @@
 | `pin_joined.act.close` | `txt.common.close` → `pin` に戻る | |
 | `pin_joined.st.unknown` | 参加しているか確かめられない：`txt.pin.joined_unknown` | `pin_get` の `my_state` |
 
-**気配のアイコン（`presence_sheet`）**
-
-| キー | 中身 | 元 |
-| --- | --- | --- |
-| `presence_sheet.label` | `txt.map.presence_label` | |
-| `presence_sheet.icons.row` | 街のアイコン1つ（誰の画像かは出さない） | `members` の `icon_*` |
-| `presence_sheet.icons.row.act.report` | `txt.report.report` → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
-
 **作る・直す（`pin_edit`）**
 
 作るときの初めの値：本文は空、表示時間のスイッチは切（24時間）、スイッチを入れたときの表示時間は 3 の 1-5、募集モードは切、定員のスイッチは切、定員のスイッチを入れたときの定員は 3 の 1-5、場所はなし。直すときは、今の PIN の値。
@@ -371,27 +375,30 @@
 | `pin_edit.act.body` | 本文の欄（見本 `txt.pin.body_placeholder`） | |
 | `pin_edit.act.duration_switch` | 表示時間のスイッチ（`txt.pin.duration_label`） | |
 | `pin_edit.act.duration_minus` / `.act.duration_plus` / `.duration_value` | −／＋と、選んだ表示時間（`txt.pin.duration_*`） | 3 の 1-5 |
+| `pin_edit.act.duration_expand` | 選んだ表示時間を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.duration_fixed` | 直すとき：表示時間は変えられない（`txt.pin.duration_fixed`） | |
 | `pin_edit.act.recruit_switch` | `txt.pin.recruit_label` | |
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員 | 3 の 1-5 |
-| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place` | |
-| `pin_edit.place_preview` | 選んだ場所の小さな地図 | |
+| `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
+| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save` | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close` | |
+| `pin_edit.act.expand` | 上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
-| `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言 | 4 の誤りの語 |
+| `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言を `cmp.toast` で出す | 4 の誤りの語 |
+| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方 | |
 
 **場所を選ぶ（`pin_place`）**
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `pin_place.guide` | `txt.pin.place_guide` | |
-| `pin_place.map` | 地図と街の範囲と、PIN の印。印をドラッグして置く（初めは地図の中央）。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area` |
-| `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside`（決められない） | 3 の 2-5 |
+| `pin_place.map` | 地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
+| `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
 | `pin_place.act.done` | `txt.common.done` | |
 | `pin_place.act.back` | `txt.common.back` | |
 
@@ -409,8 +416,9 @@
 | `inbox.act.enable_push` | `txt.inbox.enable_push`（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く | 6 §10 |
 | `inbox_detail.text` | 種類ごとの文（§4-6） | |
 | `inbox_detail.pin_body` | PIN の本文（消えていれば `txt.pin.deleted_body`） | `pin_body` |
-| `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
+| `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く。PIN は `home.pins.row.act.open` と同じく、地図へ移って PIN の場所で `pin` を開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
 | `inbox_detail.act.ack` | `txt.inbox.ack`（了解しました） | `notification_ack` |
+| `inbox_detail.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `inbox`。了解にはしない | |
 
 ### 3-11. `settings` と、その下の画面
 
@@ -428,7 +436,7 @@
 | `settings.act.operator` | `txt.settings.operator`（運営の人だけ）→ `op_home` | `account_access.operator` |
 | `settings.act.logout` | `txt.common.logout` → `cmp.confirm_dialog`（`txt.settings.logout_confirm`） | 6 §1 |
 
-**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`。
+**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`、`profile_edit.act.back`（左上の「‹」、読み上げに `txt.common.back` → `settings`）。
 
 **`street_icon`**
 
@@ -438,6 +446,7 @@
 | `street_icon.mine` | 自分が出した画像 | `contribution_path` |
 | `street_icon.note` | `txt.icon.pool_note` | |
 | `street_icon.act.replace` | `txt.icon.replace` | `street_icon_prepare`、`street_icon_publish` |
+| `street_icon.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 | `street_icon.st.uploading` / `.st.failed` | | |
 
 **`invite`**
@@ -448,6 +457,7 @@
 | `invite.expires` | `txt.invite.expires_format`（`txt.format.date`） | `current.expires_at` |
 | `invite.remaining` | `txt.invite.remaining_format`（残りN） | `remaining` |
 | `invite.act.reissue` | `txt.invite.reissue` | `invite_create` |
+| `invite.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ 開いた元（`settings` か `home`） | |
 | `invite.st.no_current` | 使える招待がない：`invite.act.issue`（`txt.invite.issue`） | |
 | `invite.st.limit` / `.st.paused` | `txt.invite.limit` / `txt.invite.paused` | `invite_limit` / `invite_paused` |
 | `invite.history.row.date` / `.row.state` / `.row.recipient` | 出した日 / 状態（`txt.invite.state_*`） / 使った人（`cmp.person_chip`） | `history` |
@@ -460,6 +470,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `blocks.note` | `txt.block.note` | |
+| `blocks.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 | `blocks.act.search` | 名前の欄（見本 `txt.block.search_placeholder`） | `member_search`（`for: block`） |
 | `blocks.results.row` | `cmp.person_chip` と `blocks.results.row.act.block`（`txt.block.block`） | `block_set` |
 | `blocks.results.st.empty` | `txt.block.not_found` | |
@@ -471,13 +482,14 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `account.email` | 今のメールアドレス | Auth のユーザー |
-| `account.act.change_email` | `txt.account.change_email` → 新しいメールアドレスの欄 → 両方のコード | Auth |
+| `account.act.change_email` | `txt.account.change_email` → 新しいメールアドレスの欄 → 今のメールアドレスに届いたコードの画面 → 新しいメールアドレスに届いたコードの画面（コードは1つずつ、別の画面で入れる。画面は横へ移って進む） | Auth |
 | `account.change.act.new_email` / `.act.code_current` / `.act.code_new` / `.act.submit` | `txt.account.new_email_label` / `txt.account.code_current_label` / `txt.account.code_new_label` / `txt.common.next` | |
 | `account.change.act.cancel` | `txt.common.cancel`（変更をやめる。画面を閉じるだけで、サーバーには何も送らない。両方のコードがそろわない限り、今のメールアドレスのまま。残ったコードは期限で使えなくなる） | |
 | `account.change.st.pending` | 前に始めた変更が途中のとき、`account` を開くと出す：`txt.account.change_pending`（続けるか、やめるか） | Auth のユーザーの変更待ちのメール |
 | `account.change.st.sent` / `.st.one_left` / `.st.done` / `.st.failed` | `txt.account.codes_sent` / `txt.account.one_left` / `txt.account.changed` / 誤りの文言 | |
 | `account.act.logout` | `txt.common.logout` | |
 | `account.act.delete` | `txt.account.delete` → `withdraw` | |
+| `account.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 
 **`person`**
 
@@ -494,7 +506,7 @@
 | --- | --- | --- |
 | `report.title` | `txt.report.title` | |
 | `report.target` | 通報するもの（投稿の本文・PIN の本文・画像） | |
-| `report.act.target_image` | プロフィールから開いたときはプロフィール写真（`txt.report.target_avatar`）。`presence_sheet` から開いたときは選んだ街のアイコン（`txt.report.target_street_icon`） | `target_kind`、`version` |
+| `report.act.target_image` | プロフィールから開いたときはプロフィール写真（`txt.report.target_avatar`）。地図の気配のアイコンから開いたときは選んだ街のアイコン（`txt.report.target_street_icon`） | `target_kind`、`version` |
 | `report.act.reason.spam` / `.harassment` / `.other` | `txt.report.reason_spam` / `_harassment` / `_other` | |
 | `report.act.description` | 説明の欄（見本 `txt.report.description_placeholder`） | 3 の 1-8 |
 | `report.privacy_note` | `txt.report.privacy_note` | |
@@ -507,7 +519,7 @@
 
 | 画面のキー | 出すもの・押せるもの | 元 |
 | --- | --- | --- |
-| `op_home` | `op_home.act.members`・`.act.reports`・`.act.invites`・`.act.stickers`・`.act.policy`（それぞれの画面へ） | |
+| `op_home` | `op_home.act.members`（`txt.op.home_members`）・`.act.reports`（`txt.op.home_reports`）・`.act.invites`・`.act.stickers`（`txt.op.home_stickers`）・`.act.policy`・`.act.filter`（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す） | |
 | `op_members` | `op_members.act.search`、`op_members.list.row`（`cmp.person_chip`、状態、制限の終わり、招待の数） | `op_members` |
 | `op_member` | `op_member.act.suspend`（停止・解除）、`.act.restrict`（終わりの日時を選ぶ・解除）、`.act.invite_policy`（数・止める）、各操作の `op_member.act.reason`（理由の欄） | `op_member_*`、`op_invite_policy` |
 | `op_reports` | `op_reports.act.filter`（片付いていない・片付いた）、`op_reports.list.row`（対象の種類、理由、時刻） | `op_reports` |
@@ -553,7 +565,7 @@
 | `txt.format.date` | 年-月-日（例 2026-12-01） |
 | `txt.format.datetime` | 月/日 時:分（例 12/1 09:05）。年が今と違うときは 年/月/日 時:分 |
 | `txt.format.remaining` | 1時間以上：（時間）時間（分）分。1分以上：（分）分。1分未満：1分未満。分は切り捨て |
-| `txt.tab.home` / `txt.tab.map` / `txt.tab.inbox` / `txt.tab.settings` | Home / Map / お知らせ / Settings（読み上げだけ） |
+| `txt.tab.home` / `txt.tab.map` / `txt.tab.inbox` / `txt.tab.settings` | Home / Map / 通知 / Settings（読み上げだけ） |
 
 ### 4-2. 誤りの語ごとの文
 
@@ -702,6 +714,8 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.map.ghost_on` | ゴーストモードに切り替えました |
 | `txt.map.ghost_off` | 通常モードに切り替えました |
 | `txt.map.ghost_note` | ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。 |
+| `txt.map.mode_public` | 通常モード |
+| `txt.map.mode_ghost` | ゴーストモード |
 | `txt.map.pin_changed` | 参加中の電信PINが変更されました |
 
 ### 4-6. チャット・お知らせ・Push
@@ -710,13 +724,13 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | --- | --- |
 | `txt.chat.title` | 街のチャット |
 | `txt.chat.empty` | まだ会話はありません |
-| `txt.chat.input_placeholder` | 街のチャットに入力 |
+| `txt.chat.input_placeholder` | 入力… |
 | `txt.chat.send` | 送信 |
 | `txt.chat.level_format` | Lv（数） |
 | `txt.chat.arrival_format` | （名前）が街に参加 |
 | `txt.chat.jump_latest` | 最新へ |
 | `txt.chat.mention_limit` | 一度にメンションできるのは（数）人までです。 |
-| `txt.inbox.title` | お知らせ |
+| `txt.inbox.title` | 通知 |
 | `txt.inbox.today` | Today |
 | `txt.inbox.empty` | まだ何もありません |
 | `txt.inbox.enable_push` | プッシュ通知を有効にする |
@@ -747,7 +761,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.home.section_recruiting` | 募集中 |
 | `txt.home.section_plain` | 電信PIN |
 | `txt.home.section_joined` | 参加中 |
-| `txt.home.section_empty` | ありません |
 | `txt.home.empty` | PINがまだありません |
 | `txt.home.locate` | 位置を確認する |
 | `txt.home.invite_banner` | 招待QRで友達を招待しよう！ |
@@ -768,7 +781,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.pin.cancel` | 取り消し |
 | `txt.pin.leave` | 現地を離れる |
 | `txt.pin.edit` | 編集 |
-| `txt.pin.show_on_map` | マップで見る |
 | `txt.pin.gone` | この電信PINは終了したか、表示できなくなりました。 |
 | `txt.pin.deleted_body` | 削除されました |
 | `txt.pin.create_title` | 電信PINを作成 |
@@ -862,6 +874,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | キー | 文 |
 | --- | --- |
 | `txt.op.reason_placeholder` | 理由（必須） |
+| `txt.op.home_members` | 参加者・招待枠・利用停止 |
+| `txt.op.home_reports` | 通報対応 |
+| `txt.op.home_stickers` | ステッカー管理 |
 | `txt.op.suspend_confirm` | 利用を停止しますか？ |
 | `txt.op.unsuspend_confirm` | 利用停止を解除しますか？ |
 | `txt.op.sticker_suspend_confirm` | このステッカーを停止しますか？ |
@@ -913,6 +928,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `cmp.presence_group.label` | ← `presence_get.groups.members`（人数） |
 | `cmp.presence_group.icons` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
 | `cmp.presence_group.opacity` | ← `presence_get.groups.members.expires_at`、← 3 の 1-4（濃さ） |
+| `cmp.toast.act.retry` | → `pin_list`（Home の取り直し） |
 | `launch.st.playing` | 画面だけ |
 | `launch.st.done` | 画面だけ |
 | `welcome.title` | 画面だけ |
@@ -979,6 +995,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `home.logo` | 画面だけ |
 | `home.ghost_toggle` | ← ゴーストの選び（6 §6-1）、← 6 の状態の名前、→ ゴーストの切り替え（6 §6-1） |
 | `home.act.create_pin` | → 画面 `map`、→ 画面 `pin_edit` |
+| `home.act.refresh` | → `pin_list`、→ `invite_list`（Home の取り直し） |
 | `home.section.mine` | 画面だけ |
 | `home.section.recruiting` | 画面だけ |
 | `home.section.plain` | 画面だけ |
@@ -988,7 +1005,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `home.section.plain.st.empty` | ← `pin_list.pins`（`my_state` ≠ host かつ recruiting = false の項目が0件） |
 | `home.section.joined.st.empty` | ← `pin_list.pins`（`my_state` = planned または arrived の項目が0件） |
 | `home.pins.row.act.locate` | → 画面 `map`（選んだ PIN の place へ） |
-| `home.pins.row.act.open` | → 画面 `pin` |
+| `home.pins.row.act.open` | → 画面 `map`（選んだ PIN の place へ）、→ 画面 `pin` |
 | `home.invite_banner.act.open` | → 画面 `invite` |
 | `home.st.empty` | ← `pin_list.pins`（0件） |
 | `map.street_count.st.unknown` | ← `presence_get.count`（取得できないとき） |
@@ -996,6 +1013,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `map.act.create_pin` | → 画面 `pin_edit` |
 | `map.act.locate_me.st.failed` | ← 現在地に戻るの時間切れ（6 §8） |
 | `map.toast` | ← 6 の状態の名前、← 地図の toast（5 §4-5）、← 通信できない（6 §12）、← 「PIN が変わった」の toast（6 §10）、← 現在地に戻るの結果（6 §8） |
+| `map.logo` | 画面だけ |
+| `map.st.chat_expanded` | 画面だけ |
+| `map.st.keyboard` | 画面だけ |
 | `map.chat.title` | 画面だけ |
 | `map.chat.act.jump_latest` | 画面だけ |
 | `map.chat.st.empty` | ← `chat_list.messages`（0件） |
@@ -1006,6 +1026,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `map.chat.st.restricted` | ← `chat_send` の誤り `posting_restricted`、← `account_access.restricted_until` |
 | `map.chat.st.mention_limit` | ← 3 の 1-6（メンション人数の上限） |
 | `entry.title` | 画面だけ |
+| `entry.act.close` | 画面だけ |
 | `entry.st.reading` | ← NFC を読んでいる間（6 §9-1）、`checkin_prepare`・`checkin_commit` を送っている間（6 §4） |
 | `entry.st.success` | ← 入街が受け付けられた（6 §4） |
 | `pin.counts` | ← `pin_get.counts.arrived`、← `pin_get.capacity` |
@@ -1017,16 +1038,18 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin.act.main.st.none` | ← `pin_get.recruiting`（false）、← `pin_get.my_state`（host 以外） |
 | `pin.act.main.st.working` | ← `pin_attend`（受付）を送っている間 |
 | `pin.act.more` | → 画面 `report`、→ `block_set`（ブロックの確認後） |
-| `pin.act.show_on_map` | → 画面 `map`（対象の PIN の place へ） |
+| `pin.act.close` | 画面だけ |
+| `pin.act.expand` | 画面だけ |
+| `pin.st.expanded` | 画面だけ |
 | `pin.st.gone` | ← `pin_get` の誤り `not_found`、← `pin_attend` の誤り `not_found` |
 | `pin.st.error` | ← `pin_get`・`pin_attend` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
 | `pin_joined.title` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.message` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.check` | ← `pin_attend.my_state`（join 成功後） |
 | `pin_joined.act.close` | → 画面 `pin` |
-| `presence_sheet.label` | ← `presence_get.groups.members`（選んだまとまりの人数） |
-| `presence_sheet.icons.row` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
-| `presence_sheet.icons.row.act.report` | → 画面 `report`、→ `report_create.target_kind` = `street_icon`、→ `report_create.target_id`（`icon_id`）、→ `report_create.version`（`presence_get.groups.members.icon_version`） |
+| `map.st.presence_expanded` | 画面だけ |
+| `map.presence_icons.row` | ← `presence_get.groups.members.icon_path`、← `presence_get.groups.members.icon_version` |
+| `map.presence_icons.row.act.report` | → 画面 `report`、→ `report_create.target_kind` = `street_icon`、→ `report_create.target_id`（`icon_id`）、→ `report_create.version`（`presence_get.groups.members.icon_version`） |
 | `pin_edit.title` | 画面だけ |
 | `pin_edit.act.body` | → `pin_create.body`、→ `pin_edit.body` |
 | `pin_edit.act.duration_switch` | → `pin_create.duration_min`、← 3 の 1-5（切の値・入れたときの初期値） |
@@ -1040,8 +1063,11 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin_edit.act.capacity_plus` | → `pin_create.capacity`、→ `pin_edit.capacity`、← 3 の 1-5（定員の範囲） |
 | `pin_edit.capacity_value` | → `pin_create.capacity`、→ `pin_edit.capacity` |
 | `pin_edit.act.place` | → 画面 `pin_place` |
-| `pin_edit.place_preview` | → `pin_create.place`、→ `pin_edit.place` |
 | `pin_edit.act.close` | 画面だけ |
+| `pin_edit.act.expand` | 画面だけ |
+| `pin_edit.act.duration_expand` | 画面だけ |
+| `pin_edit.act.capacity_expand` | 画面だけ |
+| `pin_edit.st.expanded` | 画面だけ |
 | `pin_edit.limits_note` | ← 3 の 1-5（1日の作成数・同時の数・募集の数） |
 | `pin_edit.st.saving` | ← `pin_create`・`pin_edit`（受付）を送っている間 |
 | `pin_edit.st.restricted` | ← `pin_create` の誤り `posting_restricted`、← `pin_edit` の誤り `posting_restricted`、← `account_access.restricted_until` |
@@ -1064,8 +1090,14 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `inbox.st.empty` | ← `notification_list.items`（0件） |
 | `inbox_detail.text` | ← `notification_list.items.kind`、← `notification_list.items.actor`、← `notification_list.items.pin_body` |
 | `inbox_detail.pin_body` | ← `notification_list.items.pin_body`（null のとき削除済みの文） |
-| `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
+| `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `map`（PIN の place へ）、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
+| `inbox_detail.act.back` | → 画面 `inbox` |
 | `settings.act.profile` | → 画面 `profile_edit` |
+| `profile_edit.act.back` | → 画面 `settings` |
+| `street_icon.act.back` | → 画面 `settings` |
+| `invite.act.back` | → 画面 `settings`、→ 画面 `home` |
+| `blocks.act.back` | → 画面 `settings` |
+| `account.act.back` | → 画面 `settings` |
 | `settings.act.street_icon` | → 画面 `street_icon` |
 | `settings.act.invite` | → 画面 `invite` |
 | `settings.act.blocks` | → 画面 `blocks` |
@@ -1127,5 +1159,121 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `op_home.act.invites` | → 画面 `op_invites` |
 | `op_home.act.stickers` | → 画面 `op_stickers` |
 | `op_home.act.policy` | → 画面 `op_policy` |
+| `op_home.act.filter` | → 画面 `op_filter` |
 | `op_place.act.done` | → `sticker_create.place`（新規）、→ `op_sticker_move.place`（移設）、→ 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
 | `op_place.act.back` | → 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
+
+## 6. Figma の対応
+
+- Figma のファイル：オーナーの「電信出口」（ファイルキー `RPfItvzY0j8AO2Vg2IMdPa`）のページ「UI 案（Codex）」。原本のページ「(触るな)完成イメージ非コンポーネント化シリーズ」は、見た目の手本で、キーは付いていない。
+- §0-2 の決まりで照らし合わせ、§1・§3 のキー（415）がすべて1回ずつあり、項目表にないキーのレイヤーがないことを確かめた（2026-12-04、`results/P-27a.md`）。
+- 「仮 / …」の名前のフレームは、操作の途中の見た目の見本（確かめの dialog、メールアドレスの変更の段階、PIN の場所を選ぶ途中、PIN を直すときなど）。キーはない。
+- `<画面> / st.error` のフレームは、§0-3 のどの画面にもある状態の見本。
+
+### 6-1. 画面と、画面まるごとの状態
+
+| 画面 | フレーム | 状態のフレーム |
+| --- | --- | --- |
+| `launch` | [launch](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-908) | [st.playing](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-896)、[st.done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-907)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-918) |
+| `welcome` | [welcome](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-925) |  |
+| `welcome_done` | [welcome_done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-950) |  |
+| `auth_email` | [auth_email](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-974) | [st.sending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-931) |
+| `auth_code` | [auth_code](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-999) | [st.verifying](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-950)、[st.registered_notice](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=16-973) |
+| `review_login` | [review_login](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=15-1030) |  |
+| `consent` | [consent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-896) | [st.saving](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=248-21347) |
+| `withdraw` | [withdraw](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-948) | [st.working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1063) |
+| `invite_scan` | [invite_scan](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-971) | [st.camera_denied](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1082)、[st.not_invite](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1104) |
+| `invite_checking` | [invite_checking](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-999) | [st.accepted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1126)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1141) |
+| `setup_name` | [setup_name](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1156) | [st.taken](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1263)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1282) |
+| `setup_avatar` | [setup_avatar](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1179) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1301)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1328) |
+| `setup_icon` | [setup_icon](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1212) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1355)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1383) |
+| `blocked_access` | [blocked_access](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1246) | [st.suspended](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1411)、[st.withdrawn](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1424) |
+| `home` | [home](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-896) | [st.empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-982)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1435) |
+| `map` | [map](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1073) | [st.not_joined](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1219)、[st.observing](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1269)、[st.ghost](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1319)、[st.other_device](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1369)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1419)、[st.area_unpublished](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1509)、[st.chat_expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1322)、[st.keyboard](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1411)、[st.presence_expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=193-21228) |
+| `exit_dialog` | [exit_dialog](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1824) |  |
+| `entry` | [entry](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-26754) | [st.reading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1846)、[st.success](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1871)、[st.nfc_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1896)、[st.network_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1921)、[st.location_denied](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1946)、[st.review](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1971) |
+| `pin` | [pin](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1207) | [st.gone](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1334)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1368)、[st.expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1529) |
+| `pin_joined` | [pin_joined](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1275) | [st.unknown](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1414) |
+| `pin_edit` | [pin_edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1461) | [st.area_unpublished](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1562)、[st.saving](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1617)、[st.restricted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1672)、[st.offline](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1727)、[st.daily_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1782)、[st.active_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1837)、[st.recruit_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1892)、[st.version_conflict](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1947)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2002)、[st.expanded](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=23-1576) |
+| `pin_place` | [pin_place](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1536) | [st.outside](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2057) |
+| `inbox` | [inbox](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2073) | [st.empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2142)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1483) |
+| `inbox_detail` | [inbox_detail](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2118) |  |
+| `settings` | [settings](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2179) |  |
+| `profile_edit` | [profile_edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2238) | [st.saved](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2300)、[st.taken](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2321)、[st.invalid](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2342)、[st.upload_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2363) |
+| `street_icon` | [street_icon](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2267) | [st.uploading](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2384)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2411) |
+| `invite` | [invite](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2438) | [st.no_current](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1294)、[st.limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1430)、[st.paused](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1566)、[st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1511) |
+| `blocks` | [blocks](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2586) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1651) |
+| `account` | [account](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-2625) |  |
+| `person` | [person](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1734) | [st.gone](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1793) |
+| `report` | [report](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1759) | [st.sent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1812)、[st.failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1840)、[st.rate_limited](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1868) |
+| `op_home` | [op_home](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1896) |  |
+| `op_members` | [op_members](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1924) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1678) |
+| `op_member` | [op_member](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1943) |  |
+| `op_reports` | [op_reports](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1969) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1699) |
+| `op_report` | [op_report](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1988) |  |
+| `op_invites` | [op_invites](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2021) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1720) |
+| `op_stickers` | [op_stickers](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2042) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1741) |
+| `op_sticker_new` | [op_sticker_new](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2077) |  |
+| `op_place` | [op_place](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2101) |  |
+| `op_sticker` | [op_sticker](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2121) | [st.registered](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2157)、[st.verified_locked](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2181)、[st.installed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2205)、[st.published](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2229)、[st.suspended](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2253)、[st.replaced](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2277) |
+| `op_filter` | [op_filter](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2301) | [st.error](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=24-1772) |
+| `op_policy` | [op_policy](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-2326) |  |
+
+### 6-2. 部品の状態（コンポーネントのバリアント `state`）
+
+| 状態のキー | バリアント |
+| --- | --- |
+| `cmp.person_chip.st.withdrawn` | [state=withdrawn](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-901) |
+| `cmp.ghost_toggle.st.public` | [state=public](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-922) |
+| `cmp.ghost_toggle.st.ghost` | [state=ghost](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-925) |
+| `cmp.ghost_toggle.st.switching` | [state=switching](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-928) |
+| `cmp.pin_marker.st.plain` | [state=plain](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-950) |
+| `cmp.pin_marker.st.recruiting` | [state=recruiting](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=14-957) |
+| `consent.age.st.under13` | [state=under13](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=17-1060) |
+| `home.section.mine.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1056) |
+| `home.section.recruiting.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1059) |
+| `home.section.plain.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1062) |
+| `home.section.joined.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1065) |
+| `map.street_count.st.unknown` | [state=unknown](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1559) |
+| `map.act.entry_switch.st.off` | [state=off](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1562) |
+| `map.act.entry_switch.st.on` | [state=on](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1564) |
+| `map.act.entry_switch.st.working` | [state=working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1566) |
+| `map.act.locate_me.st.failed` | [state=failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1569) |
+| `map.chat.messages.row.st.post` | [state=post](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1572) |
+| `map.chat.messages.row.st.arrival` | [state=arrival](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1574) |
+| `map.chat.messages.row.st.mine` | [state=mine](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1576) |
+| `map.chat.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1579) |
+| `map.chat.st.sending` | [state=sending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1581) |
+| `map.chat.st.send_failed` | [state=send_failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1583) |
+| `map.chat.st.restricted` | [state=restricted](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1585) |
+| `map.chat.st.mention_limit` | [state=mention_limit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=18-1587) |
+| `pin.act.main.st.join` | [state=join](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1400) |
+| `pin.act.main.st.full` | [state=full](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1402) |
+| `pin.act.main.st.arrive` | [state=arrive](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1404) |
+| `pin.act.main.st.leave` | [state=leave](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1406) |
+| `pin.act.main.st.edit` | [state=edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1408) |
+| `pin.act.main.st.none` | [state=none](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1410) |
+| `pin.act.main.st.working` | [state=working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1411) |
+| `invite.history.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1702) |
+| `blocks.results.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1705) |
+| `blocks.list.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1708) |
+| `account.change.st.pending` | [state=pending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1711) |
+| `account.change.st.sent` | [state=sent](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1713) |
+| `account.change.st.one_left` | [state=one_left](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1715) |
+| `account.change.st.done` | [state=done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1717) |
+| `account.change.st.failed` | [state=failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1719) |
+
+- 入街の sheet の状態（`entry.st.*`）は、6-1 のフレームと、部品「部品 / 入街sheet」のバリアントの両方にある。
+
+### 6-3. 素材の置き場所
+
+| 素材 | 置き場所 |
+| --- | --- |
+| 共通の部品（`cmp.*`） | 同じページの、名前が `cmp.` で始まるコンポーネント |
+| タブのアイコン | [cmp.tab_bar](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4223)（見た目 × 選択） |
+| アプリのロゴ | [部品 / Home / ロゴ](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4119) |
+| 招待QR の中央のロゴ | [部品 / お知らせ設定 / 中央ロゴ付きQR](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=110-10633) |
+| 入街ステッカーポイント（地図のステッカーの印） | [入街ステッカーポイント](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-27351)（オーナーの素材。地図の部品の中で使う） |
+| 既定の街のアイコン | 仮：[部品 / お知らせ設定 / 街のアイコン](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=112-11534)（オーナーの素材を待つ） |
+| 起動の演出 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
+| 審査の見本の画像 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |

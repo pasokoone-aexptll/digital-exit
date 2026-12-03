@@ -9,7 +9,8 @@
 ```mermaid
 flowchart LR
   subgraph screen_map["map　地図（タブ2）とチャット"]
-  n_f9a2e0c6a276f80c["map.map<br>Apple の地図（MapKit）。街の範囲を出す"]
+  n_f9a2e0c6a276f80c["map.map<br>Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す"]
+  n_da53673ca1979ef1["map.logo<br>ロゴ（home.logo と同じもの）"]
   n_317ecf56c490ba72["map.street_count<br>街の人数（紫の数字）"]
   n_29a7d3ea60703af4["map.street_count.st.unknown<br>人数が取れない（—）"]
   n_aa59e536467f6c02["map.act.entry_switch<br>入街・退出の大きなスイッチ"]
@@ -18,6 +19,9 @@ flowchart LR
   n_4b7c60eb2edb8fbf["map.act.entry_switch.st.working<br>入街・退出の途中"]
   n_c19cf92f0af0a287["map.ghost_toggle<br>cmp.ghost_toggle"]
   n_8506ed8d70ad717f["map.presence_groups<br>cmp.presence_group の並び"]
+  n_89b85a57e2df22e9["map.st.presence_expanded<br>気配のまとまりを押した見え方。そのまとまりの街のアイコン（map.presence_icons.row）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる"]
+  n_775a7e738dbaac0f["map.presence_icons.row<br>気配のまとまりを押した見え方。そのまとまりの街のアイコン（map.presence_icons.row）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる"]
+  n_700a99a4816a76c3["map.presence_icons.row.act.report<br>アイコンを長押しすると出る 通報 → report（街のアイコンの通報）。既定の画像（txt.report.icon_id が null）には出さない"]
   n_e415e57182729d80["map.pins<br>cmp.pin_marker の並び"]
   n_f643cc6c1a7fa5c1["map.act.create_pin<br>右の「＋」→ pin_edit"]
   n_4bb4e8417ddca613["map.act.locate_me<br>右の矢印（現在地に戻る）"]
@@ -31,8 +35,11 @@ flowchart LR
   n_7534849d8151312e["map.st.other_device<br>6 の状態の名前ごとの見え方（toast の文言は §4-5）"]
   n_051f0a60baa16bf5["map.st.offline<br>6 の状態の名前ごとの見え方（toast の文言は §4-5）"]
   n_75cc3030e646aa63["map.st.area_unpublished<br>範囲がまだない（この街の範囲はまだ準備中です。）"]
+  n_2488fedbf0e759ee["map.st.chat_expanded<br>チャットが全画面に広がった見え方。チャットをスクロールし始めると広がる。map.chat.act.jump_latest を押すと、いちばん新しい投稿へ戻り、下半分に戻る。広がっている間に新しい投稿が来ても、読んでいる位置を動かさない（map.chat.act.jump_latest を出す）"]
+  n_134df53aa6074232["map.chat.act.jump_latest<br>チャットが全画面に広がった見え方。チャットをスクロールし始めると広がる。map.chat.act.jump_latest を押すと、いちばん新しい投稿へ戻り、下半分に戻る。広がっている間に新しい投稿が来ても、読んでいる位置を動かさない（map.chat.act.jump_latest を出す）"]
+  n_4964bbd0d6b32d62["map.st.keyboard<br>入力の欄を押して、キーボードが出ている見え方。チャットの広がり方は今のまま（入力だけでは広げない）。入力の欄がキーボードの上に動き、タブは隠れる。キーボードを閉じると元に戻る"]
   n_1e8f3c4d8531f49f["map.chat.title<br>街のチャット"]
-  n_c1e9b2a0f6f0763d["map.chat.messages.row.author<br>cmp.person_chip"]
+  n_c1e9b2a0f6f0763d["map.chat.messages.row.author<br>cmp.person_chip（投稿の行だけ。入街の行には出さず、写真の代わりに入街のアイコンを出す。名前は （名前）が街に参加 の文の中だけ）"]
   n_f53b11c5c271bd31["map.chat.messages.row.level<br>Lv（数）（Lv（数）。level_since があるときだけ。今の時刻から計算する）"]
   n_2752fbd24cf325df["map.chat.messages.row.body<br>本文。メンションの @名前 を目立たせる"]
   n_0f73f10a444b8825["map.chat.messages.row.time<br>時刻（時:分（24時間、2桁。例 09:05））"]
@@ -41,9 +48,8 @@ flowchart LR
   n_5a689802c132527c["map.chat.messages.row.st.mine<br>自分の投稿"]
   n_31510fa638ffe9b5["map.chat.messages.row.act.long_press<br>長押しのメニュー。投稿：自分なら 削除、ほかの人なら 通報・ブロック。入街の行：ほかの人なら ブロック だけ、自分なら出さない"]
   n_24b5ec5361fc5ba0["map.chat.act.load_older<br>上へスクロールで前を読む"]
-  n_134df53aa6074232["map.chat.act.jump_latest<br>最新へ（新しい投稿があるとき）"]
   n_934d081019054cc7["map.chat.st.empty<br>まだ会話はありません"]
-  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 街のチャットに入力）"]
+  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 入力…）"]
   n_7dfcaa922f8d683c["map.chat.mention_candidates<br>「@」を打つと出る候補（cmp.person_chip の並び）"]
   n_560e34e055fa50a8["map.chat.mention_selected<br>選んだメンションの相手（外す「×」付き）"]
   n_f22dc301035f7d76["map.chat.act.send<br>送信"]
@@ -53,7 +59,8 @@ flowchart LR
   n_b805d8587dc60e36["map.chat.st.mention_limit<br>一度にメンションできるのは（数）人までです。"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
-  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）"| n_f9a2e0c6a276f80c
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_f9a2e0c6a276f80c
+  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_f9a2e0c6a276f80c
   n_1ef94ef707f6bc88("presence_get<br>気配を取る")
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 街の人数（count）"| n_317ecf56c490ba72
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 街の人数（count）（取得できないとき）"| n_29a7d3ea60703af4
@@ -69,6 +76,17 @@ flowchart LR
   n_69f3ed71df193f12 -->|"6 の状態の名前"| n_c19cf92f0af0a287
   n_c19cf92f0af0a287 -->|"ゴーストの切り替え（6 §6-1）"| n_f9f4ebba1d02c418
   n_1ef94ef707f6bc88 -->|"気配を取る（presence_get）"| n_8506ed8d70ad717f
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の場所（icon_path）"| n_775a7e738dbaac0f
+  n_1ef94ef707f6bc88 -->|"気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version）"| n_775a7e738dbaac0f
+  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
+  n_700a99a4816a76c3 -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
+  n_60e08acfe2d53af5("report_create<br>通報する")
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_60e08acfe2d53af5
+  n_a871ee8edcf58bd4{{"street_icon<br>街のアイコン"}}
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の種類（target_kind） = 街のアイコン（street_icon）"| n_a871ee8edcf58bd4
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 対象の ID（target_id）（画像の ID（icon_id））"| n_60e08acfe2d53af5
+  n_700a99a4816a76c3 -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_60e08acfe2d53af5
+  n_1ef94ef707f6bc88 -->|"通報する（report_create） の 版（version）（気配を取る（presence_get） の 気配のまとまり（groups） の 人（members） の 街のアイコンの画像の版（icon_version））"| n_700a99a4816a76c3
   n_a93736d32fd5d150("pin_list<br>PIN の一覧")
   n_a93736d32fd5d150 -->|"PIN の一覧（pin_list）"| n_e415e57182729d80
   n_947e510f439467dd{{"pin_edit<br>PIN を作る・直す sheet"}}
@@ -112,7 +130,6 @@ flowchart LR
   n_bc52224df8e09484 -->|"投稿（message） の 種類（kind）、投稿（message） の 自分の投稿（mine）"| n_5a689802c132527c
   n_828f0955d0b1da02("chat_delete<br>自分の投稿を消す")
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_828f0955d0b1da02
-  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_3206795a59da5a2f
   n_75abaf8088aab360("block_set<br>ブロック・解除")
   n_31510fa638ffe9b5 -->|"自分の投稿を消す（chat_delete）、通報の sheet（report）、ブロック・解除（block_set）"| n_75abaf8088aab360
@@ -142,6 +159,7 @@ flowchart LR
   n_39826505764bdec4["entry.title<br>Login city（Login city）"]
   n_5b6b397e9f055bc7["entry.sticker_name<br>ステッカーの名前（読めたあと）"]
   n_44bb6c832ad59e72["entry.visit_count<br>（回数）回目（N回目）"]
+  n_7dd3260f6cc41588["entry.act.close<br>右上の「×」。押したときの扱い（読み取りや入街の途中なら取り消すか）は、まだ決まっていない（results/P-27a.md の D07）。決まるまで、閉じる以外のことをしない"]
   n_f10f57ec5220b4a5["entry.st.reading<br>ログインしています…（「ログインしています…」）"]
   n_69c9b635207ef05f["entry.st.success<br>ログイン成功"]
   n_0e4a1cd4b395365a["entry.st.nfc_failed<br>NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。"]

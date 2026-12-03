@@ -9,11 +9,12 @@
 ```mermaid
 flowchart LR
   subgraph screen_op_home["op_home　運営の画面（§3-12）"]
-  n_029e14fed6e11853["op_home.act.members<br>op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.policy（それぞれの画面へ）"]
-  n_d1c8b6e6cac181ba["op_home.act.reports<br>op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.policy（それぞれの画面へ）"]
-  n_b8e5f7dd1b01af56["op_home.act.invites<br>op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.policy（それぞれの画面へ）"]
-  n_12052d71ccead9e9["op_home.act.stickers<br>op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.policy（それぞれの画面へ）"]
-  n_c2aba68928c3228e["op_home.act.policy<br>op_home.act.members・.act.reports・.act.invites・.act.stickers・.act.policy（それぞれの画面へ）"]
+  n_029e14fed6e11853["op_home.act.members<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
+  n_d1c8b6e6cac181ba["op_home.act.reports<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
+  n_b8e5f7dd1b01af56["op_home.act.invites<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
+  n_12052d71ccead9e9["op_home.act.stickers<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
+  n_c2aba68928c3228e["op_home.act.policy<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
+  n_6a86ce2f8439e016["op_home.act.filter<br>op_home.act.members（参加者・招待枠・利用停止）・.act.reports（通報対応）・.act.invites・.act.stickers（ステッカー管理）・.act.policy・.act.filter（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す）"]
   end
   n_3e874be884f5587f{{"op_members<br>運営の画面（§3-12）"}}
   n_029e14fed6e11853 -->|"画面 会員の一覧（op_members）"| n_3e874be884f5587f
@@ -25,6 +26,8 @@ flowchart LR
   n_12052d71ccead9e9 -->|"画面 ステッカーの一覧（op_stickers）"| n_f5994329d4c419ba
   n_f57ada420110e0a0{{"op_policy<br>運営の画面（§3-12）"}}
   n_c2aba68928c3228e -->|"画面 op_policy"| n_f57ada420110e0a0
+  n_b7ab4695825b1ca5{{"op_filter<br>運営の画面（§3-12）"}}
+  n_6a86ce2f8439e016 -->|"画面 op_filter"| n_b7ab4695825b1ca5
 ```
 
 ## op_members　運営の画面（§3-12）
