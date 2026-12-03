@@ -42,7 +42,14 @@ extension JSONValue {
 #if DEBUG
     var sampleState: VisitLocationState?
     var sampleJoined: Bool?
+    var sampleStickerName: String?
 #endif
+    var stickerName: String? {
+#if DEBUG
+        if let sampleStickerName { return sampleStickerName }
+#endif
+        return visit?.stickerName
+    }
     var displayState: VisitLocationState {
 #if DEBUG
         if let sampleState { return sampleState }

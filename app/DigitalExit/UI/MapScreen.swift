@@ -12,6 +12,8 @@ struct MapScreen: View {
     var externalToast: String?
     var offline = false
     var bottomBar: AnyView?
+    @State private var boundaryCoordinates: [CLLocationCoordinate2D] = []
+    @State private var boundaryHighlight: [CLLocationCoordinate2D] = []
     @State private var camera: MapCameraPosition = .automatic
     @Environment(\.openURL) private var openURL
 
@@ -100,55 +102,74 @@ struct MapScreen: View {
         }
     }
     private var map: some View {
-        Map(position: $camera) {
-            if let area = model.street?["area"].list.compactMap(\.coordinate), !area.isEmpty {
-                MapPolygon(coordinates: area.map(\.mapCoordinate)).foregroundStyle(.clear).stroke(.white.opacity(0.38), lineWidth: 3)
-            }
-            ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
-                if let coordinate = sticker.coordinate {
-                    Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
-                        Image("map-sticker").resizable().scaledToFit().frame(width: 28, height: 38)
+        MapReader { proxy in
+            Map(position: $camera) {
+                if let area = model.street?["area"].list.compactMap(\.coordinate), !area.isEmpty {
+                    MapPolygon(coordinates: area.map(\.mapCoordinate)).foregroundStyle(.clear)
+                    if boundaryCoordinates.count >= 2 {
+                        MapPolyline(coordinates: boundaryCoordinates)
+                            .stroke(Color(white: StreetBoundaryStyle.outerGray).opacity(StreetBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.outerWidth, lineCap: .round, lineJoin: .round))
+                        MapPolyline(coordinates: boundaryHighlight)
+                            .stroke(.white.opacity(StreetBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.innerWidth, lineCap: .round, lineJoin: .round))
                     }
                 }
-            }
-            ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
-                if let coordinate = pin["place"].coordinate {
-                    Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
-                        PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"]["avatar_path"]), host: pin["host"]["name"].string ?? "",
-                                  bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0["avatar_path"]) },
-                                  count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: model.selectPin)
-                            .accessibilityIdentifier("map.pins")
-                    }
-                }
-            }
-            ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
-                if let coordinate = group["center"].coordinate {
-                    Annotation("", coordinate: coordinate.mapCoordinate) {
-                        if model.expanded == index {
-                            ScrollView(.horizontal) {
-                                HStack(spacing: 11) {
-                                    ForEach(Array(group["members"].list.enumerated()), id: \.offset) { _, member in
-                                        image(member["icon_path"], streetIcon: true).resizable().scaledToFill().frame(width: 46, height: 46).clipShape(.circle)
-                                            .overlay { Circle().strokeBorder(.white.opacity(0.46), lineWidth: 5) }
-                                            .accessibilityIdentifier("map.presence_icons.row")
-                                            .contextMenu {
-                                                if MapPresentation.reportable(member) {
-                                                    Button(role: .destructive) {} label: { CopyText(Copy("txt.report.report")) }
-                                                        .accessibilityLabel(Copy("txt.report.report").text).accessibilityIdentifier("map.presence_icons.row.act.report")
-                                                }
-                                            }
-                                    }
-                                }.padding(.vertical, 6)
-                            }.frame(maxWidth: 230).frame(height: 58).opacity(model.opacity(group)).accessibilityIdentifier("map.st.presence_expanded")
-                        } else {
-                            PresenceGroup(icons: group["members"].list.prefix(2).map { image($0["icon_path"], streetIcon: true) }, count: group["members"].list.count,
-                                          opacity: model.opacity(group)) { model.expand(index) }.accessibilityIdentifier("map.presence_groups")
+                ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
+                    if let coordinate = sticker.coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
+                            Image("map-sticker").resizable().scaledToFit().frame(width: 28, height: 38)
                         }
                     }
                 }
-            }
-        }.mapStyle(.standard(elevation: .realistic))
-            .onTapGesture { model.backgroundTapped() }.accessibilityIdentifier("map.map")
+                ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
+                    if let coordinate = pin["place"].coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
+                            PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"]["avatar_path"]), host: pin["host"]["name"].string ?? "",
+                                      bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0["avatar_path"]) },
+                                      count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: model.selectPin)
+                                .accessibilityIdentifier("map.pins")
+                        }
+                    }
+                }
+                ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
+                    if let coordinate = group["center"].coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate) {
+                            if model.expanded == index {
+                                ScrollView(.horizontal) {
+                                    HStack(spacing: 11) {
+                                        ForEach(Array(group["members"].list.enumerated()), id: \.offset) { _, member in
+                                            image(member["icon_path"], streetIcon: true).resizable().scaledToFill().frame(width: 46, height: 46).clipShape(.circle)
+                                                .overlay { Circle().strokeBorder(.white.opacity(0.46), lineWidth: 5) }
+                                                .accessibilityIdentifier("map.presence_icons.row")
+                                                .contextMenu {
+                                                    if MapPresentation.reportable(member) {
+                                                        Button(role: .destructive) {} label: { CopyText(Copy("txt.report.report")) }
+                                                            .accessibilityLabel(Copy("txt.report.report").text).accessibilityIdentifier("map.presence_icons.row.act.report")
+                                                    }
+                                                }
+                                        }
+                                    }.padding(.vertical, 6)
+                                }.frame(maxWidth: 230).frame(height: 58).opacity(model.opacity(group)).accessibilityIdentifier("map.st.presence_expanded")
+                            } else {
+                                PresenceGroup(icons: group["members"].list.prefix(2).map { image($0["icon_path"], streetIcon: true) }, count: group["members"].list.count,
+                                              opacity: model.opacity(group)) { model.expand(index) }.accessibilityIdentifier("map.presence_groups")
+                            }
+                        }
+                    }
+                }
+            }.mapStyle(.standard(elevation: .realistic))
+                .onMapCameraChange(frequency: .continuous) { _ in
+                    let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
+                    let points = area.compactMap { proxy.convert($0.mapCoordinate, to: .local) }
+                    let curve = StreetBoundaryStyle.samples(points.count == area.count ? points : [])
+                    let coordinates = curve.compactMap { proxy.convert($0, from: .local) }
+                    // 同じカメラの通知では MapContent を更新しない（自動フィットとの循環を防ぐ）。
+                    if coordinates.count != boundaryCoordinates.count || zip(coordinates, boundaryCoordinates).contains(where: { abs($0.latitude - $1.latitude) > 1e-8 || abs($0.longitude - $1.longitude) > 1e-8 }) {
+                        boundaryCoordinates = coordinates
+                        boundaryHighlight = curve.compactMap { proxy.convert(CGPoint(x: $0.x, y: $0.y + StreetBoundaryStyle.innerOffset), from: .local) }
+                    }
+                }
+                .onTapGesture { model.backgroundTapped() }.accessibilityIdentifier("map.map")
+        }
     }
     private func image(_ path: JSONValue, streetIcon: Bool = false) -> Image {
         if let path = path.string, let value = model.images[path] { return Image(uiImage: value) }
@@ -177,8 +198,8 @@ struct EntrySheet: View {
                 }.font(ComponentStyle.rounded(14)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255)).padding(.horizontal, 12).frame(height: 33)
                     .background(.white, in: .capsule).offset(x: 34).accessibilityIdentifier("entry.visit_count")
             }.padding(.top, 20)
-            if let name = model.visit?.stickerName { Text(verbatim: name).font(ComponentStyle.rounded(15)).accessibilityIdentifier("entry.sticker_name") }
-            Spacer().frame(height: model.visit?.stickerName == nil ? 55 : 35)
+            if let name = model.stickerName { Text(verbatim: name).font(ComponentStyle.rounded(15)).accessibilityIdentifier("entry.sticker_name") }
+            Spacer().frame(height: model.stickerName == nil ? 55 : 35)
             CopyText(model.entryCopy).font(ComponentStyle.rounded(14.66)).multilineTextAlignment(.center).padding(.horizontal, 28)
                 .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.reading" ? "entry.st.reading" : nil))
                 .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.success" ? "entry.st.success" : nil))
@@ -245,4 +266,74 @@ struct LiveMapScreen: View {
             }
         }
     }
+}
+
+// Figma map 44:1790/44:1791。画面上だけを丸め、サーバーの頂点・位置判定は変えない。
+enum StreetBoundaryStyle {
+    static let radius: CGFloat = 37.149253845214844
+    static let outerWidth: CGFloat = 13.686567306518555
+    static let innerWidth: CGFloat = 8.798507690429688
+    static let innerOffset: CGFloat = 0.97761
+    static let outerGray = 0.06435922533273697
+    static let outerOpacity = 0.6100000143051147
+    static let innerOpacity = 0.25
+
+    static func path(_ points: [CGPoint]) -> Path {
+        guard points.count >= 3 else { return Path() }
+        var path = Path()
+        let first = points[0], last = points[points.count - 1]
+        path.move(to: CGPoint(x: (first.x + last.x) / 2, y: (first.y + last.y) / 2))
+        for index in points.indices {
+            let previous = points[(index + points.count - 1) % points.count]
+            let vertex = points[index], next = points[(index + 1) % points.count]
+            let a = hypot(previous.x - vertex.x, previous.y - vertex.y)
+            let b = hypot(next.x - vertex.x, next.y - vertex.y)
+            guard a > 0, b > 0 else { continue }
+            let cosine = max(-1, min(1, ((previous.x - vertex.x) * (next.x - vertex.x) + (previous.y - vertex.y) * (next.y - vertex.y)) / (a * b)))
+            let halfAngle = acos(cosine) / 2
+            // 短い辺では隣の角と重ならない半径まで縮める。
+            let cornerRadius = min(radius, min(a, b) / 2 * tan(halfAngle))
+            if cornerRadius.isFinite && cornerRadius > 0 && cosine > -1 {
+                path.addArc(tangent1End: vertex, tangent2End: next, radius: cornerRadius)
+            } else { path.addLine(to: vertex) }
+        }
+        path.closeSubpath()
+        return path
+    }
+    // MapKit の線として載せ、PIN・ステッカーより背面に置く。曲線だけを描画用に分割する。
+    static func samples(_ points: [CGPoint]) -> [CGPoint] {
+        var result: [CGPoint] = []
+        var current = CGPoint.zero
+        var start = CGPoint.zero
+        path(points).cgPath.applyWithBlock { pointer in
+            let element = pointer.pointee
+            switch element.type {
+            case .moveToPoint:
+                current = element.points[0]; start = current; result.append(current)
+            case .addLineToPoint:
+                current = element.points[0]; result.append(current)
+            case .addQuadCurveToPoint, .addCurveToPoint:
+                let origin = current
+                let control = element.points[0]
+                let cubic = element.type == .addCurveToPoint
+                let end = element.points[cubic ? 2 : 1]
+                for step in 1...24 {
+                    let t = CGFloat(step) / 24, u = 1 - t
+                    if cubic {
+                        let second = element.points[1]
+                        result.append(CGPoint(x: u*u*u*origin.x + 3*u*u*t*control.x + 3*u*t*t*second.x + t*t*t*end.x,
+                                              y: u*u*u*origin.y + 3*u*u*t*control.y + 3*u*t*t*second.y + t*t*t*end.y))
+                    } else {
+                        result.append(CGPoint(x: u*u*origin.x + 2*u*t*control.x + t*t*end.x,
+                                              y: u*u*origin.y + 2*u*t*control.y + t*t*end.y))
+                    }
+                }
+                current = end
+            case .closeSubpath: result.append(start); current = start
+            @unknown default: break
+            }
+        }
+        return result
+    }
+
 }

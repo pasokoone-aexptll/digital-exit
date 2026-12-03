@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import DigitalExit
 
 actor MapTestAPI {
@@ -30,6 +31,27 @@ actor MapTestSleeper {
     func count() -> Int { durations.count }
 }
 @MainActor struct P30MapTests {
+    @Test func boundaryRoundsOnlyTheDrawingAndCloses() {
+        let vertices = [CGPoint(x: 0, y: 0), CGPoint(x: 200, y: 0), CGPoint(x: 200, y: 200), CGPoint(x: 0, y: 200)]
+        let path = StreetBoundaryStyle.path(vertices)
+        let samples = StreetBoundaryStyle.samples(vertices)
+        #expect(samples.first == samples.last)
+        #expect(samples.allSatisfy { $0.x >= 0 && $0.x <= 200 && $0.y >= 0 && $0.y <= 200 })
+        #expect(vertices[0] == .zero)
+        #expect(path.boundingRect == CGRect(x: 0, y: 0, width: 200, height: 200))
+        #expect(path.contains(CGPoint(x: 100, y: 100)))
+        #expect(!path.contains(CGPoint(x: 1, y: 1)))
+        #expect(path.contains(CGPoint(x: StreetBoundaryStyle.radius, y: 1)))
+    }
+    @Test func boundaryHandlesShortEdgesAndMissingArea() {
+        #expect(StreetBoundaryStyle.path([]).isEmpty)
+        let path = StreetBoundaryStyle.path([.zero, CGPoint(x: 4, y: 0), CGPoint(x: 4, y: 4), CGPoint(x: 0, y: 4)])
+        #expect(abs(path.boundingRect.minX) < 0.000001)
+        #expect(abs(path.boundingRect.minY) < 0.000001)
+        #expect(abs(path.boundingRect.width - 4) < 0.000001)
+        #expect(abs(path.boundingRect.height - 4) < 0.000001)
+        #expect(path.contains(CGPoint(x: 2, y: 2)))
+    }
     func model(_ visit: VisitCoordinator? = nil, clock: ClockSource = .continuous, api: MapTestAPI = MapTestAPI(),
                source: FakeLocationSource = FakeLocationSource(), sleeper: MapTestSleeper? = nil,
                feedback: @escaping @MainActor (Bool) -> Void = { _ in }) -> MapPresentation {
