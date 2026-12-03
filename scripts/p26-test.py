@@ -115,7 +115,7 @@ try:
         env['TEST_RUNNER_P26_'+key] = value
     result = subprocess.run(['xcodebuild','test','-quiet','-project','app/DigitalExit.xcodeproj','-scheme','DigitalExit',
         '-destination',os.environ.get('SIMULATOR_DESTINATION','platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'),
-        '-derivedDataPath',str(ROOT/'.build/P-26'),'-only-testing:DigitalExitTests/P26StickerTests',
+        '-derivedDataPath',os.environ.get('TASK_BUILD_DIR',str(ROOT/'.build/P-26')),'-only-testing:DigitalExitTests/P26StickerTests',
         '-only-testing:DigitalExitTests/P26IntegrationTests','CODE_SIGNING_ALLOWED=YES','CODE_SIGN_IDENTITY=-'],env=env,cwd=ROOT).returncode
     check(result == 0, 'アプリの単体テストとローカル報告の連携')
     check(next(r for r in client.call('op_stickers')['stickers'] if r['id']==ids[0])['state']=='verified_locked', '書き込み結果が verified_locked になる')

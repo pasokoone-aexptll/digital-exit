@@ -237,17 +237,23 @@ struct TempOnboardingView: View {
     @State private var photo: PhotosPickerItem?
     @State private var declining = false
     var body: some View {
-        NavigationStack {
-            Form {
-                Text(model.router.destination.rawValue)
-                if let error = model.errorWord ?? model.router.stateKey { Text(error) }
-                content
-                Button("txt.common.retry") { perform {
-                    await model.router.refresh()
-                    try await model.resumeVisit()
-                    if model.router.destination == .consent { model.policy = try await model.api("policy_get") }
-                } }
-            }.disabled(model.busy)
+        Group {
+            if model.router.destination == .home {
+                MemberTabsView(signals: model.signals, push: model.push)
+            } else {
+                NavigationStack {
+                    Form {
+                        Text(model.router.destination.rawValue)
+                        if let error = model.errorWord ?? model.router.stateKey { Text(error) }
+                        content
+                        Button("txt.common.retry") { perform {
+                            await model.router.refresh()
+                            try await model.resumeVisit()
+                            if model.router.destination == .consent { model.policy = try await model.api("policy_get") }
+                        } }
+                    }.disabled(model.busy)
+                }
+            }
         }
         .task { await model.router.start(); try? await model.resumeVisit() }
         .task(id: model.router.destination) {
@@ -331,18 +337,8 @@ struct TempOnboardingView: View {
             } }
         case .setup_avatar, .setup_icon:
             PhotosPicker(selection: $photo, matching: .images) { Text("txt.profile.pick_photo") }
-        case .home, .blocked_access:
-            if model.router.destination == .home, model.router.account?.isOperator == true, let writer = model.stickerWriter {
-                Section("op_stickers") {
-                    Button("txt.common.retry") { perform { try await writer.refresh() } }
-                    ForEach(writer.stickers) { sticker in
-                        Text("\(sticker.name): \(sticker.state)")
-                        Button("txt.op.write_reason") { perform { await writer.write(sticker); try await writer.refresh() } }
-                            .disabled(writer.busy || ["suspended", "replaced"].contains(sticker.state))
-                    }
-                    if let key = writer.messageKey { Text(key) }
-                }.task { try? await writer.refresh() }
-            }
+        case .home: EmptyView()
+        case .blocked_access:
             if let visit = model.visit {
                 Text(visit.state.rawValue)
                 if let entry = visit.entryState { Text(entry) }

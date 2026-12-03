@@ -12,3 +12,145 @@
 "txt.op.write_mismatch" = "読み直した内容が違います。もう一度書き込んでください。";
 
 "txt.op.write_locked" = "このステッカーは書き込めません。新しいステッカーを使ってください。";
+
+"txt.common.back" = "戻る";
+
+"txt.common.saving" = "保存しています…";
+
+"txt.common.other_account" = "別のアカウントでログイン";
+
+"txt.common.next" = "次へ";
+
+"txt.common.logout" = "ログアウト";
+
+"txt.map.locate_failed" = "現在地を取得できませんでした。しばらくしてから、もう一度お試しください。";
+
+"txt.common.close" = "閉じる";
+
+"txt.common.done" = "完了";
+
+"txt.common.cancel" = "キャンセル";
+
+"txt.common.save" = "保存";
+
+"txt.common.saved" = "保存しました";
+
+"txt.common.delete" = "削除";
+
+"txt.common.open_settings" = "設定を開く";
+
+"txt.common.offline_write" = "通信できません。接続を確認して、もう一度お試しください。";
+
+"txt.common.offline_read" = "オフラインです。最後に取得した内容を表示しています。";
+
+"txt.common.restricted" = "投稿が制限されています（{0}まで）。";
+
+"txt.common.rate_limited" = "短い時間に続けて操作しています。少し待ってからお試しください。";
+
+"txt.common.failed" = "うまくいきませんでした。もう一度お試しください。";
+
+"txt.common.retry" = "もう一度";
+
+"txt.common.withdrawn_person" = "退会した人";
+
+"txt.err.unauthorized" = "もう一度ログインしてください。";
+
+"txt.err.not_found" = "見つかりませんでした。";
+
+"txt.err.daily_limit" = "今日作れる PIN は{0}個までです。";
+
+"txt.err.active_limit" = "同時に立てておける PIN は{0}個までです。";
+
+"txt.err.recruit_limit" = "募集は1つまでです。";
+
+"txt.err.not_recruiting" = "この PIN は募集をしていません。";
+
+"txt.err.content_blocked" = "使えない言葉が含まれています。言い方を変えてください。";
+
+"txt.err.version_conflict" = "ほかで変更されました。最新の内容を確認してください。";
+
+"txt.err.expired" = "時間切れです。もう一度お試しください。";
+
+"txt.state.not_joined" = "未参加";
+
+"txt.state.observing" = "気配を観測中";
+
+"txt.state.ghost" = "ゴーストモード";
+
+"txt.state.switching_to_ghost" = "ゴーストに切り替えています";
+
+"txt.state.switching_to_public" = "通常に切り替えています。新しい位置を確認中";
+
+"txt.state.exiting" = "退出を反映中";
+
+"txt.state.exit_pending" = "退出は通信が戻ってから反映します";
+
+"txt.state.other_device" = "別の端末で参加中";
+
+"txt.state.offline" = "気配が更新できません。現在デバイスはオフライン";
+
+"txt.state.location_lost" = "位置情報が許可されていません。街への参加は期限まで続きます";
+
+"txt.state.no_location" = "現在地を取得できません";
+
+"txt.state.expired" = "参加の期限が切れました。もう一度入るにはNFCが必要です";
+
+"txt.state.ended" = "街から退出しました";
+
+"txt.state.check_required" = "参加状態を確認してください";
+
+"txt.state.update_failed" = "気配を更新できませんでした。古い気配は期限で消えます";
+
+"txt.map.presence_label" = "ここに{0}人の気配";
+
+"txt.map.area_unpublished" = "この街の範囲はまだ準備中です。";
+
+"txt.map.ghost_on" = "ゴーストモードに切り替えました";
+
+"txt.map.ghost_off" = "通常モードに切り替えました";
+
+"txt.map.ghost_note" = "ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。";
+
+"txt.map.mode_public" = "通常モード";
+
+"txt.map.mode_ghost" = "ゴーストモード";
+
+"txt.map.pin_changed" = "参加中の電信PINが変更されました";
+
+"txt.invite.limit" = "招待は{0}日間に{1}件までです。";
+
+"txt.invite.paused" = "今は招待を発行できません。";
+
+"txt.profile.name_taken" = "この名前はすでに使われています。";
+
+"txt.pin.full" = "満員です";
+
+"txt.entry.sticker_inactive" = "このステッカーは今使えません。";
+
+"txt.entry.location_denied" = "街に入るには、位置情報の利用（使用中のみ）を許可してください。";
+
+"txt.exit.title" = "街から出ますか？";
+
+"txt.exit.detail" = "出ると、気配とレベルが消えます。";
+
+"txt.exit.confirm" = "出る";
+
+"txt.block.confirm" = "このユーザーをブロックしますか？";
+
+"txt.block.note" = "ブロックすると、お互いのチャット・入街の行・PINが表示されなくなります。街の人数や匿名の気配は変わりません。";
+
+"txt.block.block" = "ブロック";
+
+"txt.block.unblock_confirm" = "ブロックを解除しますか？";
+
+"txt.block.unblock" = "解除";
+
+"txt.home.empty" = "PINがまだありません";
+
+"txt.tab.home" = "Home";
+
+"txt.tab.map" = "Map";
+
+"txt.tab.inbox" = "通知";
+
+"txt.tab.settings" = "Settings";
