@@ -169,15 +169,31 @@ flowchart TB
   n_32972c52c180b8c9 -->|"pin_place.act.done / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_32972c52c180b8c9 -->|"pin_place.act.back / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_caadbcffec903811 -->|"inbox.items.row.act.open / 画面 inbox_detail"| n_7a68cf2791b99dba
+  n_7a68cf2791b99dba -->|"inbox_detail.act.open_target / 画面 map（PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
   n_7a68cf2791b99dba -->|"inbox_detail.act.open_target / 画面 PIN（pin）（PIN（PIN））"| n_64f46a7526a186d2
   n_7a68cf2791b99dba -->|"inbox_detail.act.open_target / 画面 map（チャット）"| n_60be9861750facbf
+  n_7a68cf2791b99dba -->|"inbox_detail.act.back / 画面 inbox"| n_caadbcffec903811
   n_cde0fb0dec1400c5 -->|"settings.act.profile / 画面 profile_edit"| n_aec53280c4c1a902
   n_cde0fb0dec1400c5 -->|"settings.act.street_icon / 画面 街のアイコン（street_icon）"| n_d9d99aba9e7d5b10
   n_cde0fb0dec1400c5 -->|"settings.act.invite / 画面 invite"| n_5014f9af3a684fdd
   n_cde0fb0dec1400c5 -->|"settings.act.blocks / 画面 blocks"| n_2a12da17d27cd05a
   n_cde0fb0dec1400c5 -->|"settings.act.account / 画面 account"| n_9af211329b2fc82e
   n_cde0fb0dec1400c5 -->|"settings.act.operator / 押すと 運営の画面（§3-12）"| n_62988705510e33bd
+  n_aec53280c4c1a902 -->|"profile_edit.avatar / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.act.pick / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.act.name / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.act.save / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.st.saved / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.st.taken / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.st.invalid / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.st.upload_failed / 押すと 設定（タブ4）"| n_cde0fb0dec1400c5
+  n_aec53280c4c1a902 -->|"profile_edit.act.back / 画面 settings"| n_cde0fb0dec1400c5
+  n_d9d99aba9e7d5b10 -->|"street_icon.act.back / 画面 settings"| n_cde0fb0dec1400c5
+  n_5014f9af3a684fdd -->|"invite.act.back / 画面 settings"| n_cde0fb0dec1400c5
+  n_5014f9af3a684fdd -->|"invite.act.back / 画面 home"| n_4ea140588150773c
+  n_2a12da17d27cd05a -->|"blocks.act.back / 画面 settings"| n_cde0fb0dec1400c5
   n_9af211329b2fc82e -->|"account.act.delete / 画面 退会の確かめ（withdraw）"| n_c26f22db83dc51ce
+  n_9af211329b2fc82e -->|"account.act.back / 画面 settings"| n_cde0fb0dec1400c5
   n_38a81e87e79631e6 -->|"person.act.report / 画面 通報の sheet（report）"| n_845e91831319e89c
   n_845e91831319e89c -->|"report.act.target_image / 通報する（report_create） の 対象の種類（target_kind）（プロフィール写真（avatar） または 街のアイコン（street_icon））"| n_d9d99aba9e7d5b10
   n_62988705510e33bd -->|"op_home.act.members / 画面 会員の一覧（op_members）"| n_6f2777982fc03c37
@@ -185,6 +201,7 @@ flowchart TB
   n_62988705510e33bd -->|"op_home.act.invites / 画面 すべての招待（op_invites）"| n_1b588c5d6542e0ce
   n_62988705510e33bd -->|"op_home.act.stickers / 画面 ステッカーの一覧（op_stickers）"| n_560d61ebdf57b2da
   n_62988705510e33bd -->|"op_home.act.policy / 画面 op_policy"| n_345e192b5d1975bb
+  n_62988705510e33bd -->|"op_home.act.filter / 画面 op_filter"| n_f097a1d781aa4e7b
   n_560d61ebdf57b2da -->|"op_stickers.act.create / 押すと 運営の画面（§3-12）"| n_630e9a0774d85579
   n_630e9a0774d85579 -->|"op_sticker_new.act.place / 押すと 運営の画面（§3-12）"| n_0b683ea080d0024f
   n_0b683ea080d0024f -->|"op_place.act.done / 画面 op_sticker_new（新規）"| n_630e9a0774d85579

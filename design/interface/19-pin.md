@@ -26,6 +26,7 @@ flowchart LR
   n_c196a8182da2b6af["pin.act.main.st.none<br>募集モードでない PIN でホストでない（ボタンなし）"]
   n_f3547d9a54aacb36["pin.act.main.st.working<br>送っている"]
   n_ace053874f3f9ccd["pin.act.more<br>その他：通報、ブロック（ホストでないとき）"]
+  n_fdf07bd9bf52466c["pin.act.close<br>右上の「×」（読み上げに 閉じる）。sheet を閉じる"]
   n_7229f849c0128051["pin.act.recruit_switch<br>募集モードのスイッチ（募集モード。ホストのときだけ）"]
   n_1f73a40f42991b8d["pin.st.gone<br>この電信PINは終了したか、表示できなくなりました。（時間切れ・消えた）"]
   n_564dfa5ca43bc10b["pin.st.error<br>誤りの文言（§4-2）"]

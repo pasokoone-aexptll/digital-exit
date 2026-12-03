@@ -346,6 +346,7 @@
 | `pin.act.main.st.none` | 募集モードでない PIN でホストでない（ボタンなし） | |
 | `pin.act.main.st.working` | 送っている | |
 | `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき） | |
+| `pin.act.close` | 右上の「×」（読み上げに `txt.common.close`）。sheet を閉じる | |
 | `pin.act.recruit_switch` | 募集モードのスイッチ（`txt.pin.recruit_label`。ホストのときだけ） | `pin_edit` |
 | `pin.st.gone` | `txt.pin.gone`（時間切れ・消えた） | `not_found` |
 | `pin.st.error` | 誤りの文言（§4-2） | |
@@ -410,6 +411,7 @@
 | `inbox_detail.pin_body` | PIN の本文（消えていれば `txt.pin.deleted_body`） | `pin_body` |
 | `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く。PIN は `home.pins.row.act.open` と同じく、地図へ移って PIN の場所で `pin` を開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
 | `inbox_detail.act.ack` | `txt.inbox.ack`（了解しました） | `notification_ack` |
+| `inbox_detail.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `inbox`。了解にはしない | |
 
 ### 3-11. `settings` と、その下の画面
 
@@ -427,7 +429,7 @@
 | `settings.act.operator` | `txt.settings.operator`（運営の人だけ）→ `op_home` | `account_access.operator` |
 | `settings.act.logout` | `txt.common.logout` → `cmp.confirm_dialog`（`txt.settings.logout_confirm`） | 6 §1 |
 
-**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`。
+**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`、`profile_edit.act.back`（左上の「‹」、読み上げに `txt.common.back` → `settings`）。
 
 **`street_icon`**
 
@@ -437,6 +439,7 @@
 | `street_icon.mine` | 自分が出した画像 | `contribution_path` |
 | `street_icon.note` | `txt.icon.pool_note` | |
 | `street_icon.act.replace` | `txt.icon.replace` | `street_icon_prepare`、`street_icon_publish` |
+| `street_icon.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 | `street_icon.st.uploading` / `.st.failed` | | |
 
 **`invite`**
@@ -447,6 +450,7 @@
 | `invite.expires` | `txt.invite.expires_format`（`txt.format.date`） | `current.expires_at` |
 | `invite.remaining` | `txt.invite.remaining_format`（残りN） | `remaining` |
 | `invite.act.reissue` | `txt.invite.reissue` | `invite_create` |
+| `invite.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ 開いた元（`settings` か `home`） | |
 | `invite.st.no_current` | 使える招待がない：`invite.act.issue`（`txt.invite.issue`） | |
 | `invite.st.limit` / `.st.paused` | `txt.invite.limit` / `txt.invite.paused` | `invite_limit` / `invite_paused` |
 | `invite.history.row.date` / `.row.state` / `.row.recipient` | 出した日 / 状態（`txt.invite.state_*`） / 使った人（`cmp.person_chip`） | `history` |
@@ -459,6 +463,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `blocks.note` | `txt.block.note` | |
+| `blocks.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 | `blocks.act.search` | 名前の欄（見本 `txt.block.search_placeholder`） | `member_search`（`for: block`） |
 | `blocks.results.row` | `cmp.person_chip` と `blocks.results.row.act.block`（`txt.block.block`） | `block_set` |
 | `blocks.results.st.empty` | `txt.block.not_found` | |
@@ -477,6 +482,7 @@
 | `account.change.st.sent` / `.st.one_left` / `.st.done` / `.st.failed` | `txt.account.codes_sent` / `txt.account.one_left` / `txt.account.changed` / 誤りの文言 | |
 | `account.act.logout` | `txt.common.logout` | |
 | `account.act.delete` | `txt.account.delete` → `withdraw` | |
+| `account.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 
 **`person`**
 
@@ -506,7 +512,7 @@
 
 | 画面のキー | 出すもの・押せるもの | 元 |
 | --- | --- | --- |
-| `op_home` | `op_home.act.members`・`.act.reports`・`.act.invites`・`.act.stickers`・`.act.policy`（それぞれの画面へ） | |
+| `op_home` | `op_home.act.members`（`txt.op.home_members`）・`.act.reports`（`txt.op.home_reports`）・`.act.invites`・`.act.stickers`（`txt.op.home_stickers`）・`.act.policy`・`.act.filter`（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す） | |
 | `op_members` | `op_members.act.search`、`op_members.list.row`（`cmp.person_chip`、状態、制限の終わり、招待の数） | `op_members` |
 | `op_member` | `op_member.act.suspend`（停止・解除）、`.act.restrict`（終わりの日時を選ぶ・解除）、`.act.invite_policy`（数・止める）、各操作の `op_member.act.reason`（理由の欄） | `op_member_*`、`op_invite_policy` |
 | `op_reports` | `op_reports.act.filter`（片付いていない・片付いた）、`op_reports.list.row`（対象の種類、理由、時刻） | `op_reports` |
@@ -861,6 +867,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | キー | 文 |
 | --- | --- |
 | `txt.op.reason_placeholder` | 理由（必須） |
+| `txt.op.home_members` | 参加者・招待枠・利用停止 |
+| `txt.op.home_reports` | 通報対応 |
+| `txt.op.home_stickers` | ステッカー管理 |
 | `txt.op.suspend_confirm` | 利用を停止しますか？ |
 | `txt.op.unsuspend_confirm` | 利用停止を解除しますか？ |
 | `txt.op.sticker_suspend_confirm` | このステッカーを停止しますか？ |
@@ -1021,6 +1030,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin.act.main.st.none` | ← `pin_get.recruiting`（false）、← `pin_get.my_state`（host 以外） |
 | `pin.act.main.st.working` | ← `pin_attend`（受付）を送っている間 |
 | `pin.act.more` | → 画面 `report`、→ `block_set`（ブロックの確認後） |
+| `pin.act.close` | 画面だけ |
 | `pin.st.gone` | ← `pin_get` の誤り `not_found`、← `pin_attend` の誤り `not_found` |
 | `pin.st.error` | ← `pin_get`・`pin_attend` の誤りの語（4 の 0-3）、← 通信できない（6 §12） |
 | `pin_joined.title` | ← `pin_attend.my_state`（join 成功後） |
@@ -1066,8 +1076,14 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `inbox.st.empty` | ← `notification_list.items`（0件） |
 | `inbox_detail.text` | ← `notification_list.items.kind`、← `notification_list.items.actor`、← `notification_list.items.pin_body` |
 | `inbox_detail.pin_body` | ← `notification_list.items.pin_body`（null のとき削除済みの文） |
-| `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
+| `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `map`（PIN の place へ）、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
+| `inbox_detail.act.back` | → 画面 `inbox` |
 | `settings.act.profile` | → 画面 `profile_edit` |
+| `profile_edit.act.back` | → 画面 `settings` |
+| `street_icon.act.back` | → 画面 `settings` |
+| `invite.act.back` | → 画面 `settings`、→ 画面 `home` |
+| `blocks.act.back` | → 画面 `settings` |
+| `account.act.back` | → 画面 `settings` |
 | `settings.act.street_icon` | → 画面 `street_icon` |
 | `settings.act.invite` | → 画面 `invite` |
 | `settings.act.blocks` | → 画面 `blocks` |
@@ -1129,5 +1145,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `op_home.act.invites` | → 画面 `op_invites` |
 | `op_home.act.stickers` | → 画面 `op_stickers` |
 | `op_home.act.policy` | → 画面 `op_policy` |
+| `op_home.act.filter` | → 画面 `op_filter` |
 | `op_place.act.done` | → `sticker_create.place`（新規）、→ `op_sticker_move.place`（移設）、→ 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
 | `op_place.act.back` | → 画面 `op_sticker_new`（新規）、→ 画面 `op_sticker`（移設） |
