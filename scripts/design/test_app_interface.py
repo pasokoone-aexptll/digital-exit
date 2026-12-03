@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.')
+SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,7 +18,8 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
+        expected = {key for key in expected if not key.startswith('map.chat.') and key not in {'map.st.chat_expanded', 'map.st.keyboard'}}
+        expected.update({'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
@@ -30,7 +31,7 @@ class AppInterfaceTests(unittest.TestCase):
         literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
         self.assertTrue(set(literal_ids) <= expected)
         for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
-            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey'})
+            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey'})
 
     def test_copy_keys_exist_and_no_inline_japanese(self):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
@@ -60,7 +61,7 @@ class AppInterfaceTests(unittest.TestCase):
                         index=[0]
                         def replace(m):
                             n=index[0];index[0]+=1;return '{'+str(n)+'}'
-                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒|名前|最小|最大)）',replace,cells[i+1]))
+                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒|名前|最小|最大|回数)）',replace,cells[i+1]))
             self.assertIn(value,candidates,key)
 
     def test_auth_action_accessibility_labels(self):

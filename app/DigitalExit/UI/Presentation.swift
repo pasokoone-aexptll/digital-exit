@@ -114,8 +114,9 @@ struct MemberTabsView: View {
     @State private var tabs = MemberTabs()
     let signals: SignalState
     let push: PushCoordinator?
+    var session: AppSession? = nil
     var body: some View {
-        TabContainer(selection: $tabs.selected, hasNotifications: MemberTabs.hasNotifications(signals.notifications))
+        TabContainer(selection: $tabs.selected, hasNotifications: MemberTabs.hasNotifications(signals.notifications), session: session)
             .onChange(of: push?.refreshNotifications, initial: true) { _, _ in
                 tabs.receive(push); push?.mapVisible = tabs.selected == .map
             }
