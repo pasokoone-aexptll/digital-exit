@@ -7,27 +7,31 @@ extension GeoCoordinate {
 
 struct MapScreen: View {
     @Bindable var model: MapPresentation
+    var chat: ChatPresentation?
     var review = false
     var hiddenImages = false
     var externalToast: String?
     var offline = false
     var bottomBar: AnyView?
+    @State private var fullHeight: CGFloat = 0
     @State private var boundaryCoordinates: [CLLocationCoordinate2D] = []
     @State private var boundaryHighlight: [CLLocationCoordinate2D] = []
     @State private var camera: MapCameraPosition = .automatic
     @Environment(\.openURL) private var openURL
 
     private var state: VisitLocationState { model.displayState }
-    private var toast: Copy? { model.toast(offline: offline, external: externalToast) }
+    private var toast: Copy? { chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                map.frame(height: geometry.size.height * 0.82)
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
-                // P-31 のチャットの場所。入力や投稿はこの段では置かない。
+                // チャットの背面。
                 LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Color(white: 22/255), location: 0.58)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 297.323).padding(.bottom, ComponentStyle.tabHeight).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false)
+                if chat?.expanded == true {
+                    LinearGradient(colors: [.clear, Color(white: 22/255)], startPoint: .top, endPoint: .center).allowsHitTesting(false)
+                }
                 header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
                 VStack(spacing: 9) {
                     Button {} label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle) }
@@ -35,7 +39,7 @@ struct MapScreen: View {
                     Button { Task { await model.locate(review: review) } } label: {
                         Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plain).opacity(chat?.expanded == true ? 0 : 1)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
                 VStack(spacing: 8) {
                     if let toast {
@@ -55,7 +59,21 @@ struct MapScreen: View {
                     }
                     if case .loading = model.load { ProgressView() }
                 }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
-                if let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
+                if let chat {
+                    ChatPanel(model: chat)
+                        .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
+                        .padding(.bottom, chat.keyboard ? 0 : ComponentStyle.tabHeight)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .modifier(OptionalIdentifier(identifier: chat.expanded ? "map.st.chat_expanded" : nil))
+                        .modifier(OptionalIdentifier(identifier: chat.keyboard ? "map.st.keyboard" : nil))
+                }
+                if chat?.keyboard != true, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
+                if let chat, chat.blockTarget != nil {
+                    Color.black.opacity(0.32).ignoresSafeArea()
+                    ConfirmDialog(title: Copy("txt.block.confirm"), detail: Copy("txt.block.note"), yes: Copy("txt.block.block"), destructive: true,
+                                  onConfirm: { Task { await chat.confirmBlock() } }, onCancel: chat.cancelBlock)
+                        .frame(maxHeight: .infinity)
+                }
                 if model.exitVisible {
                     Color.black.opacity(0.32).ignoresSafeArea()
                     ConfirmDialog(title: Copy("txt.exit.title"), detail: Copy("txt.exit.detail"), yes: Copy("txt.exit.confirm"), destructive: true,
@@ -67,7 +85,13 @@ struct MapScreen: View {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
                         .padding(.horizontal, 6).padding(.bottom, 5).frame(maxHeight: .infinity, alignment: .bottom)
                 }
-            }.background(Color(white: 22/255))
+            }.frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .background(alignment: .top) {
+                    map.frame(height: max(geometry.size.height, fullHeight) * 0.82).blur(radius: chat?.expanded == true ? 25 : 0)
+                }
+                .background(Color(white: 22/255))
+                .onAppear { fullHeight = geometry.size.height }
+                .onChange(of: geometry.size.height) { _, height in if chat?.keyboard != true { fullHeight = height } }
                 .accessibilityIdentifier(model.load.stateKey)
                 .modifier(OptionalIdentifier(identifier: state == .notJoined ? "map.st.not_joined" : nil))
                 .modifier(OptionalIdentifier(identifier: state == .observing ? "map.st.observing" : nil))
@@ -235,21 +259,25 @@ struct LiveMapScreen: View {
     @Binding var selection: MemberTab
     let hasNotifications: Bool
     @State private var model: MapPresentation?
+    @State private var chat: ChatPresentation?
     @Environment(\.scenePhase) private var phase
     var body: some View {
         Group {
             if let model {
-                MapScreen(model: model, review: session.router.account?.review == true,
+                MapScreen(model: model, chat: chat, review: session.router.account?.review == true,
                           hiddenImages: !(session.router.account?.hiddenImages.isEmpty ?? true),
                           externalToast: session.push?.mapToastKey, offline: session.signals.offline,
                           bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))
                     .task(id: phase) {
-                        guard phase == .active else { model.hide(); return }
+                        guard phase == .active else { model.hide(); chat?.hide(); return }
                         await model.show()
+                        if let now = try? await session.visit?.serverClock.now() { chat?.now = now }
+                        await chat?.show()
                         while !Task.isCancelled {
                             try? await Task.sleep(for: .seconds(1))
                             guard !Task.isCancelled else { break }
                             await model.tick()
+                            await chat?.tick(now: try? await session.visit?.serverClock.now())
                         }
                     }
                     .onChange(of: session.signals.revision) { _, _ in
@@ -257,11 +285,30 @@ struct LiveMapScreen: View {
                             Task { await model.refresh(signal: true) }
                         }
                     }
-                    .onDisappear { model.hide() }
+                    .onChange(of: session.signals.revision) { _, _ in
+                        if session.signals.lastChange == nil || session.signals.lastChange == .chat || session.signals.lastChange == .visibility {
+                            Task { await chat?.refresh(signal: true) }
+                        }
+                    }
+                    .onDisappear { model.hide(); chat?.hide() }
             } else { ProgressView() }
         }.task(id: session.visit != nil) {
             if model == nil, let visit = session.visit {
                 model = MapPresentation(visit: visit, locator: MapLocator(source: PhoneLocationSource()), fetch: { try await session.api($0) })
+                let commands = CommandClient(api: visit.api, intent: visit.store, connection: session.connection, clock: visit.serverClock)
+                let currentTime: @MainActor () async throws -> Date = {
+                    if await visit.serverClock.needsSynchronization() {
+                        try await visit.serverClock.synchronize(using: visit.api, connection: session.connection)
+                    }
+                    return try await visit.serverClock.now()
+                }
+                chat = ChatPresentation(serverNow: currentTime, offline: { session.connection.offline }, restrictedUntil: { session.router.account?.restrictedUntil },
+                    refreshAccount: { await session.router.refresh() }, api: { try await session.api($0, $1) },
+                    submit: { payload in
+                        _ = try await currentTime()
+                        return try await commands.submit(kind: .chatSend, body: payload)
+                    })
+                chat?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
                 model?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
             }
         }

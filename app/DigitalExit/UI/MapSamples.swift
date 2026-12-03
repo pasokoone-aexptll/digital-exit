@@ -8,9 +8,10 @@ import SwiftUI
         return args[index + 1]
     }
     let sample: String
+    var chat: ChatPresentation?
     @State private var model: MapPresentation
-    init(sample: String) {
-        self.sample = sample
+    init(sample: String, chat: ChatPresentation? = nil) {
+        self.sample = sample; self.chat = chat
         let model = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), fetch: { _ in throw ClientFailure.offline })
         // 公開範囲の合成見本。端末の位置・利用者の投稿を使わない。
         let vertices: [GeoCoordinate] = [.init(latitude: 35.729, longitude: 139.709), .init(latitude: 35.729, longitude: 139.713),
@@ -190,8 +191,8 @@ import SwiftUI
         """, options: .ignoreUnknownCharacters)!)!
 
     var body: some View {
-        MapScreen(model: model, review: sample == "entry-review", bottomBar: AnyView(TabBar(selected: .map, hasNotifications: false) { _ in }))
-            .ignoresSafeArea()
+        MapScreen(model: model, chat: chat, review: sample == "entry-review", bottomBar: AnyView(TabBar(selected: .map, hasNotifications: false) { _ in }))
+            .ignoresSafeArea(.container)
     }
 }
 #endif

@@ -11,7 +11,8 @@ struct DigitalExitApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if let sample = MapSamples.requested { MapSamples(sample: sample) }
+            if let sample = ChatSamples.requested { ChatSamples(sample: sample) }
+            else if let sample = MapSamples.requested { MapSamples(sample: sample) }
             else if let sample = OnboardingSamples.requested { OnboardingSamples(sample: sample) }
             else if let sample = AuthSamples.requested { AuthSamples(sample: sample) }
             else if let sample = ComponentSamples.requested { ComponentSamples(sample: sample) }
