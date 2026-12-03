@@ -53,7 +53,7 @@ struct AccountRootView: View {
                         authFlow.signedOut()
                     }, withdraw: { onboarding.error = nil; declining = true })
             } else if model.router.destination == .home {
-                MemberTabsView(signals: model.signals, push: model.push)
+                MemberTabsView(signals: model.signals, push: model.push, session: model)
             } else {
                 OnboardingScreens(model: onboarding)
             }

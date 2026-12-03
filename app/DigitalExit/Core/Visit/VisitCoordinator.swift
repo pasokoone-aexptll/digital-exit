@@ -6,6 +6,8 @@ import Observation
     private(set) var localState: VisitLocationState = .notJoined
     private(set) var observer: LocationObserver?
     private(set) var entryState: String?
+    private(set) var nfcStartedAt: TimeInterval?
+    private(set) var stickerName: String?
     private(set) var messageKey: String?
     private(set) var ghost = false
     private(set) var visitCount = 0
@@ -56,7 +58,7 @@ import Observation
     func enter() async {
         guard valid, !busy, !modeSending else { return }
         busy = true; defer { busy = false }
-        entryState = nil; messageKey = nil
+        entryState = nil; messageKey = nil; nfcStartedAt = nil; stickerName = nil
         do {
             guard await source.requestPermission() else { localState = .permissionRequired; return }
             try check()
@@ -76,6 +78,7 @@ import Observation
             let review = account()?.review == true
             var body: [String: JSONValue] = [:]
             if !review {
+                nfcStartedAt = clock.monotonic()
                 switch await nfc.read() {
                 case .canceled: return
                 case .failed: entryState = "entry.st.nfc_failed"; return
@@ -85,6 +88,7 @@ import Observation
             try check(); guard !exitRequested else { return }
             try await synchronize()
             let prepared = try await call(review ? "checkin_prepare_review" : "checkin_prepare", body)
+            stickerName = prepared["sticker_name"].string
             // prepare の答えを待つ間に閉じたときは、試みを送らず期限切れに任せる。
             guard !exitRequested else { return }
             guard let id = prepared["attempt_id"].string.flatMap(UUID.init(uuidString:)) else { throw ClientFailure.invalidResponse }

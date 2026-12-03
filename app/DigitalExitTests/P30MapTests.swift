@@ -1,0 +1,247 @@
+import Foundation
+import Testing
+import SwiftUI
+@testable import DigitalExit
+
+actor MapTestAPI {
+    var calls: [String] = []
+    var fails = false
+    var presence: JSONValue = .object(["count": .number(0), "groups": .array([])])
+    var pins: JSONValue = .object(["pins": .array([])])
+    func fail(_ value: Bool) { fails = value }
+    func called(_ operation: String) -> Int { calls.filter { $0 == operation }.count }
+    func call(_ operation: String) throws -> JSONValue {
+        calls.append(operation)
+        if fails { throw ClientFailure.offline }
+        switch operation {
+        case "presence_get": return presence
+        case "pin_list": return pins
+        default: return .object(["area": .null, "stickers": .array([]), "my_visit_count": .number(0)])
+        }
+    }
+}
+actor MapTestSleeper {
+    var durations: [TimeInterval] = []
+    var waiter: CheckedContinuation<Void, Never>?
+    func sleep(_ seconds: TimeInterval) async {
+        durations.append(seconds)
+        await withCheckedContinuation { waiter = $0 }
+    }
+    func release() { waiter?.resume(); waiter = nil }
+    func count() -> Int { durations.count }
+}
+@MainActor struct P30MapTests {
+    @Test func boundaryRoundsOnlyTheDrawingAndCloses() {
+        let vertices = [CGPoint(x: 0, y: 0), CGPoint(x: 200, y: 0), CGPoint(x: 200, y: 200), CGPoint(x: 0, y: 200)]
+        let path = StreetBoundaryStyle.path(vertices)
+        let samples = StreetBoundaryStyle.samples(vertices)
+        #expect(samples.first == samples.last)
+        #expect(samples.allSatisfy { $0.x >= 0 && $0.x <= 200 && $0.y >= 0 && $0.y <= 200 })
+        #expect(vertices[0] == .zero)
+        #expect(path.boundingRect == CGRect(x: 0, y: 0, width: 200, height: 200))
+        #expect(path.contains(CGPoint(x: 100, y: 100)))
+        #expect(!path.contains(CGPoint(x: 1, y: 1)))
+        #expect(path.contains(CGPoint(x: StreetBoundaryStyle.radius, y: 1)))
+    }
+    @Test func boundaryHandlesShortEdgesAndMissingArea() {
+        #expect(StreetBoundaryStyle.path([]).isEmpty)
+        let path = StreetBoundaryStyle.path([.zero, CGPoint(x: 4, y: 0), CGPoint(x: 4, y: 4), CGPoint(x: 0, y: 4)])
+        #expect(abs(path.boundingRect.minX) < 0.000001)
+        #expect(abs(path.boundingRect.minY) < 0.000001)
+        #expect(abs(path.boundingRect.width - 4) < 0.000001)
+        #expect(abs(path.boundingRect.height - 4) < 0.000001)
+        #expect(path.contains(CGPoint(x: 2, y: 2)))
+    }
+    func model(_ visit: VisitCoordinator? = nil, clock: ClockSource = .continuous, api: MapTestAPI = MapTestAPI(),
+               source: FakeLocationSource = FakeLocationSource(), sleeper: MapTestSleeper? = nil,
+               feedback: @escaping @MainActor (Bool) -> Void = { _ in }) -> MapPresentation {
+        MapPresentation(visit: visit, locator: MapLocator(source: source, clock: clock, sleep: { _ in }), clock: clock,
+                        fetch: { try await api.call($0) }, sleep: { seconds in if let sleeper { await sleeper.sleep(seconds) } }, feedback: feedback)
+    }
+    func until(_ condition: () async -> Bool) async {
+        for _ in 0..<1000 { if await condition() { return }; await Task.yield() }
+        Issue.record("condition did not complete")
+    }
+    func date(_ date: Date) -> JSONValue { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return .string(f.string(from: date)) }
+    @Test func noPresenceWhileHiddenAndOnlyOpenOrThirtySeconds() async {
+        let api = MapTestAPI(), time = TestTime(), m = model(clock: TestTime().source)
+        await m.tick()
+        let screen = model(clock: time.source, api: api)
+        await screen.tick(); #expect(await api.called("presence_get") == 0)
+        await screen.show(); #expect(await api.called("presence_get") == 1)
+        time.advance(MapRules.refresh - 0.01); await screen.tick(); #expect(await api.called("presence_get") == 1)
+        time.advance(0.01); await screen.tick(); #expect(await api.called("presence_get") == 2)
+        screen.hide(); time.advance(MapRules.refresh); await screen.tick(); #expect(await api.called("presence_get") == 2)
+        await screen.show(); #expect(await api.called("presence_get") == 3)
+    }
+    @Test func signalRefreshesPinsButNeverPresenceAndThrottles() async {
+        let api = MapTestAPI(), time = TestTime(), m = model(clock: TestTime().source)
+        _ = m
+        let screen = model(clock: time.source, api: api); await screen.show()
+        await screen.refresh(signal: true); #expect(await api.called("pin_list") == 1)
+        time.advance(MapRules.signalInterval); await screen.refresh(signal: true)
+        #expect(await api.called("pin_list") == 2); #expect(await api.called("presence_get") == 1)
+        time.advance(MapRules.refresh); await screen.refresh(signal: true)
+        #expect(await api.called("presence_get") == 1)
+    }
+    @Test func unjoinedStillFetchesStreetPresenceAndPins() async {
+        let api = MapTestAPI(), screen = model(api: api); await screen.show()
+        #expect(await api.called("street_get") == 1); #expect(await api.called("presence_get") == 1); #expect(await api.called("pin_list") == 1)
+        #expect(screen.visit == nil)
+    }
+    @Test func opacityBoundaries() {
+        let start = Date(timeIntervalSince1970: 0), end = start.addingTimeInterval(MapRules.presenceLifetime)
+        #expect(MapPresentation.opacity(expires: end, now: start) == 1)
+        #expect(MapPresentation.opacity(expires: end, now: start.addingTimeInterval(MapRules.fadeAfter)) == 1)
+        #expect(abs(MapPresentation.opacity(expires: end, now: start.addingTimeInterval((MapRules.fadeAfter + MapRules.presenceLifetime)/2)) - (1 + MapRules.minimumOpacity)/2) < 0.000001)
+        #expect(MapPresentation.opacity(expires: end, now: end) == 0)
+    }
+    @Test func newestMemberControlsGroupOpacityAndOfflineExpiry() {
+        let screen = model(); screen.now = Date(timeIntervalSince1970: 0); let old = screen.now.addingTimeInterval(1), fresh = screen.now.addingTimeInterval(MapRules.presenceLifetime)
+        screen.presence = .object(["groups": .array([.object(["members": .array([.object(["expires_at": date(old)]), .object(["expires_at": date(fresh)])])])])])
+        #expect(screen.opacity(screen.groups[0]) == 1)
+        screen.now = fresh; #expect(screen.groups.isEmpty)
+    }
+    @Test func expiredPinsDisappearWithoutNetwork() {
+        let screen = model(), expiry = Date(timeIntervalSince1970: 0)
+        screen.pins = .object(["pins": .array([.object(["expires_at": date(expiry)])])])
+        screen.now = expiry.addingTimeInterval(-1); #expect(screen.activePins.count == 1)
+        screen.now = expiry; #expect(screen.activePins.isEmpty)
+    }
+    @Test func failureKeepsFetchedValuesAndShowsOfflineToast() async {
+        let api = MapTestAPI(), time = TestTime(), screen = model(clock: TestTime().source)
+        _ = screen
+        let m = model(clock: time.source, api: api); await m.show(); let before = m.presence
+        await api.fail(true); time.advance(MapRules.refresh); await m.tick()
+        #expect(m.presence == before); #expect(m.load.stateKey == "st.offline"); #expect(m.notice?.key == "txt.state.offline")
+    }
+    @Test func loadingEmptyErrorAndRecovery() async {
+        let api = MapTestAPI(), time = TestTime(), screen = model(clock: time.source, api: api)
+        #expect(screen.load.stateKey == "st.loading")
+        await api.fail(true); await screen.show(); #expect(screen.load.stateKey == "st.error")
+        await api.fail(false); time.advance(MapRules.refresh); await screen.tick(); #expect(screen.load.stateKey == "st.empty")
+    }
+    @Test func expandAndCloseAndDefaultIconHasNoReport() {
+        let screen = model(); screen.expand(1); #expect(screen.expanded == 1)
+        screen.backgroundTapped(); #expect(screen.expanded == nil)
+        #expect(!MapPresentation.reportable(.object(["icon_id": .null])))
+        #expect(MapPresentation.reportable(.object(["icon_id": .id(UUID()), "icon_version": .number(1)])))
+    }
+    @Test func permissionDenialUsesCoreAndDoesNotReadNFC() async throws {
+        let (visit, api, _, source, nfc, time) = try P24VisitTests().fixture(); source.allowed = false
+        let screen = model(visit, clock: time.source); screen.entryVisible = true; await screen.runEntry()
+        #expect(screen.entryStatus == "entry.st.location_denied"); #expect(nfc.reads == 0)
+        #expect(await api.bodies("checkin_prepare").isEmpty)
+    }
+    @Test func entryWaitsFromNFCStartAndCloseDoesNotCancelCoreOrObservation() async throws {
+        let (visit, api, _, source, _, time) = try P24VisitTests().fixture()
+        let sleeper = MapTestSleeper(); var feedback: [Bool] = []
+        let screen = model(visit, clock: time.source, sleeper: sleeper, feedback: { feedback.append($0) })
+        screen.requestSwitch(review: false)
+        await until { await sleeper.count() == 1 }
+        #expect(visit.nfcStartedAt == time.source.monotonic())
+        #expect(screen.entryStatus == "entry.st.reading"); #expect(visit.observer != nil)
+        #expect(await sleeper.durations == [MapRules.entryMinimum])
+        let stops = source.stops
+        screen.closeEntry(); #expect(!screen.entryVisible)
+        time.advance(MapRules.entryMinimum); await sleeper.release()
+        await until { await sleeper.count() == 2 }
+        #expect(screen.entryStatus == "entry.st.success"); #expect(feedback == [true])
+        #expect(await sleeper.durations == [MapRules.entryMinimum, MapRules.entryResultDuration])
+        #expect(await api.bodies("checkin_cancel").isEmpty); #expect(visit.showsJoined); #expect(source.stops == stops)
+        await sleeper.release(); await until { !screen.entryBusy }; #expect(!screen.entryVisible)
+    }
+    @Test func nfcFailureShowsCorrectCopyThenCloses() async throws {
+        let (visit, _, _, _, nfc, time) = try P24VisitTests().fixture(); nfc.result = .failed
+        let sleeper = MapTestSleeper(), screen = model(visit, clock: time.source, sleeper: sleeper)
+        screen.requestSwitch(review: false); await until { await sleeper.count() == 1 }
+        #expect(screen.entryCopy.key == "txt.entry.nfc_failed"); #expect(await sleeper.durations == [MapRules.entryResultDuration])
+        await sleeper.release(); await until { !screen.entryBusy }; #expect(!screen.entryVisible)
+    }
+    @Test func networkFailureUsesCoreStateAndCopy() async throws {
+        let (visit, api, _, _, nfc, time) = try P24VisitTests().fixture(); await api.setOffline(true)
+        let screen = model(visit, clock: time.source); await screen.runEntry()
+        #expect(nfc.reads == 1); #expect(screen.entryCopy.key == "txt.entry.network_failed")
+        #expect(MapPresentation.stateToast(visit.state)?.key == "txt.state.offline")
+    }
+    @Test func nativeCancelIsNotAnError() async throws {
+        let (visit, _, _, _, nfc, time) = try P24VisitTests().fixture(); nfc.result = .canceled
+        let screen = model(visit, clock: time.source); screen.entryVisible = true; await screen.runEntry()
+        #expect(!screen.entryVisible); #expect(visit.entryState == nil)
+    }
+    @Test func reviewWaitsForExplicitButtonThenCallsCoreReviewWithoutNFC() async throws {
+        let (visit, api, _, source, nfc, time) = try P24VisitTests().fixture(review: true)
+        let screen = model(visit, clock: time.source); screen.requestSwitch(review: true)
+        #expect(screen.entryStatus == "entry.st.review"); #expect(await api.bodies("checkin_prepare_review").isEmpty)
+        await screen.runEntry(); #expect(await api.bodies("checkin_prepare_review").count == 1); #expect(nfc.reads == 0); #expect(source.requests == 1)
+    }
+    @Test func exitCancelChangesNoVisitOrIntentOrAPI() async throws {
+        let (visit, api, store, _, _, time) = try P24VisitTests().fixture(); await visit.enter()
+        let screen = model(visit, clock: time.source), before = try await store.read()
+        screen.requestSwitch(review: false); #expect(screen.exitVisible)
+        screen.cancelExit(); #expect(!screen.exitVisible); #expect(visit.showsJoined)
+        #expect(try await store.read() == before); #expect(await api.bodies("visit_end").isEmpty)
+    }
+    @Test func offlineExitImmediatelyShowsOutAndResumeSendsEnd() async throws {
+        let (visit, api, _, _, _, time) = try P24VisitTests().fixture(); await visit.enter(); await api.setOffline(true)
+        let screen = model(visit, clock: time.source); await screen.confirmExit()
+        #expect(!visit.showsJoined); #expect(MapPresentation.stateToast(visit.state)?.key == "txt.state.exit_pending")
+        await api.setOffline(false); await visit.resume(); #expect(await api.bodies("visit_end").count == 2)
+    }
+    @Test func ghostActionsUseCoreAndWaitForFreshPublicPosition() async throws {
+        let (visit, api, _, _, _, time) = try P24VisitTests().fixture(); await visit.enter()
+        let screen = model(visit, clock: time.source); await screen.selectGhost(true)
+        #expect(await api.bodies("presence_mode_set").count == 1); #expect(visit.ghost)
+        await screen.selectGhost(false); #expect(visit.state == .switchingToPublic)
+        #expect(await api.bodies("presence_mode_set").count == 1)
+    }
+    @Test func locateDoesNotEnterOrCallServerAndUsesTimeout() async {
+        let api = MapTestAPI(), source = FakeLocationSource(), screen = model(api: api, source: source)
+        await screen.locate(review: false)
+        #expect(screen.locateFailed); #expect(screen.notice?.key == "txt.map.locate_failed")
+        #expect(await api.calls.isEmpty); #expect(source.requests == 1); #expect(source.stops == 1)
+    }
+    @Test func pinTapHasLightFeedback() {
+        var feedback: [Bool] = []; let screen = model(feedback: { feedback.append($0) })
+        screen.selectPin(); #expect(feedback == [false])
+    }
+    @Test func quietStatesHaveNoToastAndDeviceFailuresHaveCanonicalCopy() {
+        for state: VisitLocationState in [.notJoined, .observing, .ghost, .switchingToGhost, .switchingToPublic] { #expect(MapPresentation.stateToast(state) == nil) }
+        for state: VisitLocationState in [.otherDevice, .offline, .expired, .ended, .noLocation, .permissionLost, .checkRequired, .updateFailed, .exiting] {
+            #expect(MapPresentation.stateToast(state)?.key == state.messageKey)
+        }
+    }
+    @Test func pushAndRealtimeOfflineReachMapToast() {
+        let screen = model(), push = PushCoordinator(device: FakePush(), api: PushAPI())
+        push.mapVisible = true; push.presented(kind: "pin_changed")
+        #expect(screen.toast(offline: false, external: push.mapToastKey)?.key == "txt.map.pin_changed")
+        #expect(screen.toast(offline: true, external: push.mapToastKey)?.key == "txt.state.offline")
+    }
+    @Test func slowSuccessfulEntryDoesNotWaitAnotherMinimum() async throws {
+        let (visit, api, _, _, _, time) = try P24VisitTests().fixture()
+        await api.hold("checkin_prepare")
+        let sleeper = MapTestSleeper(), screen = model(visit, clock: time.source, sleeper: sleeper)
+        screen.requestSwitch(review: false)
+        await until { await api.bodies("checkin_prepare").count == 1 }
+        time.advance(MapRules.entryMinimum); await api.release()
+        await until { await sleeper.count() == 1 }
+        #expect(screen.entryStatus == "entry.st.success")
+        #expect(await sleeper.durations == [MapRules.entryResultDuration])
+        await sleeper.release(); await until { !screen.entryBusy }
+    }
+    @Test func savedAttemptUsesCoreWithoutAnotherNFCRead() async throws {
+        let (visit, api, store, _, nfc, time) = try P24VisitTests().fixture()
+        let attempt = await api.attempt; try await store.update { $0.attempt = attempt }
+        let screen = model(visit, clock: time.source); await screen.runEntry()
+        #expect(nfc.reads == 0); #expect(await api.bodies("checkin_commit").count == 1)
+        #expect(screen.entryStatus == "entry.st.success")
+    }
+    @Test func errorWordsAndEntryCopy() {
+        #expect(MapPresentation.errorCopy("inactive_sticker").key == "txt.entry.sticker_inactive")
+        #expect(MapPresentation.errorCopy("area_unpublished").key == "txt.map.area_unpublished")
+        #expect(MapPresentation.errorCopy("rate_limited").key == "txt.common.rate_limited")
+        #expect(MapPresentation.readFailure(ClientFailure.invalidResponse).key == "txt.common.failed")
+        #expect(MapPresentation.readFailure(ClientFailure.offline).key == "txt.state.offline")
+        #expect(Copy("txt.entry.count_format", "3").text == "3回目")
+    }
+}

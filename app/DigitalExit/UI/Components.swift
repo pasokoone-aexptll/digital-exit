@@ -95,14 +95,14 @@ struct GhostToggle: View {
                     .frame(width: 19, height: 24)
             }.frame(width: 58, height: 36).glassEffect(.regular.tint(Color(white: 0.04)), in: .capsule)
                 .accessibilityIdentifier(state.identifier)
-        }.buttonStyle(.plain).disabled(state == .switching)
+        }.buttonStyle(.plain)
             .popover(isPresented: $menuPresented) {
                 GhostModeMenu(currentGhost: currentGhost) { value in
                     menuPresented = false; onSelect(value)
                 }.presentationCompactAdaptation(.popover)
             }
             .environment(\.colorScheme, .dark)
-            .accessibilityLabel(state == .switching && currentGhost ? Copy("txt.state.switching_to_public").text : state.label.text).accessibilityIdentifier("cmp.ghost_toggle")
+            .accessibilityLabel(state == .switching ? Copy(currentGhost ? "txt.state.switching_to_ghost" : "txt.state.switching_to_public").text : state.label.text).accessibilityIdentifier("cmp.ghost_toggle")
     }
 }
 
@@ -233,14 +233,14 @@ struct PinMarker: View {
     let bodyText: String
     let arrived: [Image]
     let count: Int
-    let capacity: Int
+    let capacity: Int?
     let onSelect: () -> Void
     var body: some View {
         Button(action: onSelect) {
             Group {
                 if recruiting {
                     ZStack(alignment: .topLeading) {
-                        Text(verbatim: "@\(host) ・ \(count)/\(capacity)").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
+                        Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
                             .offset(x: 31, y: 11).accessibilityIdentifier("cmp.pin_marker.header")
                         ZStack(alignment: .topLeading) {
                             Image("pin-recruiting").resizable().scaledToFill().frame(width: 101, height: 99).clipped()
