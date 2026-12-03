@@ -11,7 +11,8 @@ struct DigitalExitApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if let sample = ComponentSamples.requested { ComponentSamples(sample: sample) }
+            if let sample = AuthSamples.requested { AuthSamples(sample: sample) }
+            else if let sample = ComponentSamples.requested { ComponentSamples(sample: sample) }
             else { TempRootView() }
 #else
             TempRootView()

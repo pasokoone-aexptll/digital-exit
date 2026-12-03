@@ -154,3 +154,27 @@
 "txt.tab.inbox" = "通知";
 
 "txt.tab.settings" = "Settings";
+"txt.auth.welcome_title" = "ようこそ";
+"txt.auth.create_account" = "アカウントを作成する";
+"txt.auth.have_account" = "すでにアカウントを持っている";
+"txt.auth.email_title_create" = "登録するメールアドレスを入力";
+"txt.auth.email_title_login" = "登録済みのメールアドレスを入力";
+"txt.auth.email_placeholder" = "メールアドレスを入力";
+"txt.auth.send_code" = "コードを送る";
+"txt.auth.sending" = "メールを送っています…";
+"txt.auth.code_sent" = "{0}桁のコードをメールに送信しました";
+"txt.auth.resend" = "新しいコードを送る";
+"txt.auth.resend_wait" = "再送まで{0}秒";
+"txt.auth.verifying" = "認証中";
+"txt.auth.already_registered" = "このメールは登録済みです。ログインしました";
+"txt.auth.code_wrong" = "コードが違うか、期限が切れています。";
+"txt.auth.email_invalid" = "メールアドレスの形が正しくありません。";
+"txt.auth.change_email" = "メールアドレスを変更";
+"txt.auth.login" = "ログイン";
+"txt.auth.review_entry" = "App Review ログイン";
+"txt.auth.review_note" = "審査専用の街に接続します。";
+"txt.auth.review_failed" = "ログインできませんでした。審査用の認証情報と接続を確認してください。";
+"txt.access.suspended" = "banned";
+"txt.access.withdrawn" = "退会済みです。";
+"txt.settings.logout_confirm" = "ログアウトしますか？";
+"txt.account.delete" = "アカウントを削除";

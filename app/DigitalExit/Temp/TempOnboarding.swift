@@ -23,9 +23,6 @@ import Network
     private var visitSession: UUID?
     private var visitIntent: IntentStore?
     private var visitClock: ServerClock?
-    var authScreen = "welcome"
-    var email = ""
-    var code = ""
     var name = ""
     var invite = ""
     var age = "under13"
@@ -34,7 +31,6 @@ import Network
     var policy: JSONValue = .null
     var errorWord: String?
     var busy = false
-    var sentAt: Date?
 
     init() throws {
         let configuration = try BackendConfiguration()
@@ -51,6 +47,7 @@ import Network
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if connected {
+                    self.connection.offline = false
                     await self.router.foreground()
                     try? await self.resumeVisit()
                 } else { self.connection.offline = true }
@@ -149,16 +146,6 @@ import Network
         catch let error as APIError { errorWord = error.word }
         catch { errorWord = error as? ClientFailure == .offline ? "txt.common.offline_write" : "txt.common.failed" }
     }
-    func sendCode() async throws {
-        if let sentAt, Date().timeIntervalSince(sentAt) < DeviceRules.codeResendInterval { return }
-        try await auth.sendCode(email: email)
-        sentAt = Date(); authScreen = "auth_code"
-    }
-    func login() async throws {
-        try await auth.login(email: email, code: code)
-        code = ""; email = ""; authScreen = "welcome"
-        await router.refresh()
-    }
     func consent() async throws {
         guard canConsent else { throw APIError("invalid_input") }
         do {
@@ -223,7 +210,8 @@ struct TempRootView: View {
     var body: some View {
         Group {
             if let model { TempOnboardingView(model: model) }
-            else { Text(failed ? "txt.common.failed" : "launch") }
+            else if failed { CopyText(Copy("txt.common.failed")) }
+            else { LaunchScreen(retry: {}) }
         }.task {
             guard model == nil else { return }
             do { model = try TempOnboarding() } catch { failed = true }
@@ -236,9 +224,38 @@ struct TempOnboardingView: View {
     @Environment(\.scenePhase) private var phase
     @State private var photo: PhotosPickerItem?
     @State private var declining = false
+    @State private var launchCompleted = false
+    @State private var authFlow: AuthPresentation
+    init(model: TempOnboarding) {
+        self.model = model
+        _authFlow = State(initialValue: AuthPresentation(auth: model.auth, router: model.router, connection: model.connection))
+    }
     var body: some View {
         Group {
-            if model.router.destination == .home {
+            if !launchCompleted {
+                TemporaryLaunch { launchCompleted = true }
+            } else if authFlow.formVisible {
+                switch authFlow.screen {
+                case .email: AuthEmailScreen(model: authFlow)
+                case .code: AuthCodeScreen(model: authFlow)
+                case .review: ReviewLoginScreen(model: authFlow)
+                case .welcome: EmptyView()
+                }
+            } else if model.router.destination == .launch {
+                LaunchScreen(done: true, offline: model.router.stateKey == "st.offline") {
+                    Task { await model.router.refresh(); authFlow.accountUpdated() }
+                }
+            } else if model.router.destination == .welcome {
+                WelcomeScreen(create: { authFlow.choose(create: true) }, login: { authFlow.choose(create: false) }, review: authFlow.chooseReview)
+            } else if model.router.destination == .blocked_access {
+                BlockedAccessScreen(suspended: model.router.account?.status == .suspended, offline: model.connection.offline,
+                    logout: {
+                        guard !model.connection.offline else { throw ClientFailure.offline }
+                        try await model.resumeVisit()
+                        try await model.logout()
+                        authFlow.signedOut()
+                    }, withdraw: { declining = true })
+            } else if model.router.destination == .home {
                 MemberTabsView(signals: model.signals, push: model.push)
             } else {
                 NavigationStack {
@@ -254,6 +271,13 @@ struct TempOnboardingView: View {
                     }.disabled(model.busy)
                 }
             }
+        }
+        .overlay(alignment: .top) {
+            if authFlow.registeredNotice { RegisteredNotice().padding(.horizontal, 35).padding(.top, 60) }
+        }
+        .onChange(of: model.router.account) { _, _ in authFlow.accountUpdated() }
+        .onChange(of: model.router.destination) { _, next in
+            if next == .welcome && !authFlow.busy && !authFlow.awaitingAccount { authFlow.signedOut() }
         }
         .task { await model.router.start(); try? await model.resumeVisit() }
         .task(id: model.router.destination) {
@@ -291,21 +315,7 @@ struct TempOnboardingView: View {
     func perform(_ work: @escaping @MainActor () async throws -> Void) { Task { await model.run(work) } }
     @ViewBuilder var content: some View {
         switch model.router.destination {
-        case .welcome, .launch:
-            if model.authScreen == "auth_email" {
-                TextField("txt.auth.email_placeholder", text: $model.email).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.emailAddress)
-                Button("txt.auth.send_code") { perform { try await model.sendCode() } }
-            } else if model.authScreen == "auth_code" {
-                TextField("auth_code", text: $model.code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                Button("txt.auth.login") { perform { try await model.login() } }
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Button("txt.auth.resend") { perform { try await model.sendCode() } }
-                        .disabled(context.date.timeIntervalSince(model.sentAt ?? .distantPast) < DeviceRules.codeResendInterval)
-                }
-            } else if model.router.destination == .welcome {
-                Button("txt.auth.create_account") { model.authScreen = "auth_email" }
-                Button("txt.auth.have_account") { model.authScreen = "auth_email" }
-            }
+        case .welcome, .launch: EmptyView()
         case .consent:
             Picker("txt.consent.title", selection: $model.age) {
                 Text("txt.consent.age_under13").tag("under13")
@@ -338,29 +348,7 @@ struct TempOnboardingView: View {
         case .setup_avatar, .setup_icon:
             PhotosPicker(selection: $photo, matching: .images) { Text("txt.profile.pick_photo") }
         case .home: EmptyView()
-        case .blocked_access:
-            if let visit = model.visit {
-                Text(visit.state.rawValue)
-                if let entry = visit.entryState { Text(entry) }
-                if let message = visit.messageKey { Text(message) }
-                Text("txt.entry.count_format: \(visit.visitCount)")
-                Toggle("map.act.entry_switch", isOn: Binding(get: { visit.showsJoined }, set: { value in
-                    Task { if value { await visit.enter() } else { try? await visit.exit() } }
-                }))
-                Toggle("cmp.ghost_toggle", isOn: Binding(get: { visit.ghost }, set: { value in
-                    Task { await visit.selectGhost(value) }
-                }))
-                Button("txt.common.logout") { perform { try await model.logout() } }
-            }
-            if let account = model.router.account {
-                Text("status: \(account.status.rawValue)")
-                Text("operator: \(String(account.isOperator))")
-                Text("review: \(String(account.review))")
-                Text("consented: \(String(account.consented))")
-                Text("restricted_until: \(account.restrictedUntil.map { $0.ISO8601Format() } ?? "null")")
-                Text("missing: \(account.missing.map(\.rawValue).joined(separator: ","))")
-                Text("hidden_images: \(account.hiddenImages.map(\.rawValue).joined(separator: ","))")
-            }
+        case .blocked_access: EmptyView()
         case .welcome_done: Text("txt.setup.done_message")
         }
     }

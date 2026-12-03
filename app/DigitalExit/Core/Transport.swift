@@ -54,7 +54,17 @@ enum JSONValue: Codable, Sendable, Equatable {
 struct APIError: Error, Equatable, Sendable {
     let word: String
     let status: Int?
-    init(_ word: String, status: Int? = nil) { self.word = word; self.status = status }
+    // Auth の識別語を失わず、既存の401→unauthorizedというセッション処理も維持する。
+    let authCode: String?
+    init(_ word: String, status: Int? = nil, authCode: String? = nil) {
+        self.word = word; self.status = status; self.authCode = authCode
+    }
+    static func authResponse(status: Int, body: JSONValue) -> Self {
+        let word = body["error_code"].string ?? ""
+        let valid = !word.isEmpty && word.utf8.count <= DeviceRules.errorWordLimit && word.utf8.allSatisfy { (97...122).contains($0) || $0 == 95 }
+        let code = valid ? word : "request_failed"
+        return Self(status == 401 ? "unauthorized" : code, status: status, authCode: code)
+    }
     static func response(status: Int, body: JSONValue) -> Self {
         if status == 401 { return Self("unauthorized", status: status) }
         let word = body["message"].string ?? ""
@@ -125,7 +135,11 @@ struct HTTPTransport: Sendable {
         catch { throw ClientFailure.offline }
         guard let http = response as? HTTPURLResponse else { throw ClientFailure.invalidResponse }
         let value = (try? JSONDecoder().decode(JSONValue.self, from: data)) ?? .null
-        guard (200..<300).contains(http.statusCode) else { throw APIError.response(status: http.statusCode, body: value) }
+        guard (200..<300).contains(http.statusCode) else {
+            throw path.hasPrefix("auth/v1/")
+                ? APIError.authResponse(status: http.statusCode, body: value)
+                : APIError.response(status: http.statusCode, body: value)
+        }
         if data.isEmpty { return .object([:]) }
         guard case .object = value else { throw ClientFailure.invalidResponse }
         return value
