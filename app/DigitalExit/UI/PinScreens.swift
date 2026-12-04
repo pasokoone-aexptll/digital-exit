@@ -40,7 +40,7 @@ struct HomeScreen: View {
                                     HStack(spacing: 10) {
                                         Image(section == .plain ? "home-section-plain" : "home-section").resizable().scaledToFit().frame(width: 21, height: 21)
                                         CopyText(section.copy).font(ComponentStyle.rounded(15.6, .medium))
-                                    }.foregroundStyle(section == .plain ? Color.gray : Color.green).padding(.horizontal, 15).frame(width: section == .mine ? 190 : section == .plain ? 125 : 109, height: 37)
+                                    }.foregroundStyle(section == .plain ? Color.gray : Color.green).padding(.horizontal, 15).frame(height: 37)
                                         .bubbleSurface(tail: .section).fixedSize().accessibilityIdentifier(section.identifier)
                                     ForEach(rows) { pin in HomePinRow(model: model, pin: pin, open: { open(pin) }) }
                                 }
@@ -89,14 +89,14 @@ struct HomePinRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     // 行の人物も共通 PersonChip の自己判定と読み上げを使用する。
-                    model.chip(pin.host, mine: pin.mine, nameOnly: true, light: true).accessibilityIdentifier("home.pins.row.host")
-                    if pin.recruiting { Text(verbatim: pin.counts).font(ComponentStyle.rounded(15)).foregroundStyle(.gray).accessibilityIdentifier("home.pins.row.counts") }
+                    PersonChip(photo: model.photo(pin.host), name: pin.host["name"].string ?? "", withdrawn: pin.host["withdrawn"].bool, isSelf: pin.mine, nameOnly: true, nameColor: .black.opacity(0.34), nameFont: ComponentStyle.rounded(14.979, .medium), onSelect: {}, person: pin.host).accessibilityIdentifier("home.pins.row.host")
+                    if pin.recruiting { Text(verbatim: pin.counts).font(ComponentStyle.rounded(14.979, .medium)).foregroundStyle(.black.opacity(0.34)).accessibilityIdentifier("home.pins.row.counts") }
                 }
                 Button(action: open) { Text(verbatim: pin.body).font(ComponentStyle.rounded(17.2, .medium)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).lineLimit(2).accessibilityIdentifier("home.pins.row.body") }
                     .accessibilityIdentifier("home.pins.row.act.open")
                 Button(action: open) {
                     HStack(spacing: 4) { Image("home-locate").resizable().frame(width: 9, height: 9); CopyText(Copy("txt.home.locate")) }
-                        .font(ComponentStyle.rounded(9.7)).foregroundStyle(.gray)
+                        .font(ComponentStyle.rounded(9.678, .medium)).foregroundStyle(.black.opacity(0.28))
                 }.accessibilityIdentifier("home.pins.row.act.locate")
                 if pin.section == .joined { CopyText(Copy(pin.state == "planned" ? "txt.pin.state_planned" : "txt.pin.state_arrived")).font(ComponentStyle.rounded(11)).foregroundStyle(.green).accessibilityIdentifier("home.pins.row.my_state") }
             }

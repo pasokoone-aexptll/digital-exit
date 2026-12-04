@@ -22,6 +22,7 @@ struct PersonChip: View {
     var isSelf = false
     var nameOnly = false
     var nameColor: Color = ComponentStyle.meta
+    var nameFont: Font = ComponentStyle.rounded(13.62, .semibold)
     let onSelect: () -> Void
     var person: JSONValue? = nil
     @Environment(\.safety) private var safety
@@ -31,7 +32,7 @@ struct PersonChip: View {
         Button(action: select) {
             HStack(alignment: .center, spacing: 8) {
                 if !nameOnly { photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8)) }
-                Text(verbatim: label).font(ComponentStyle.rounded(13.62, .semibold)).foregroundStyle(nameColor)
+                Text(verbatim: label).font(nameFont).foregroundStyle(nameColor)
             }
             .accessibilityElement(children: .combine)
             .modifier(OptionalIdentifier(identifier: withdrawn ? "cmp.person_chip.st.withdrawn" : nil))
@@ -154,24 +155,51 @@ struct GhostModeMenu: View {
     }
 }
 
+enum ToastStyle {
+    static let horizontalPadding: CGFloat = 10
+    static let verticalPadding: CGFloat = 8
+    static let minimumHeight: CGFloat = 38
+    static let maximumWidth: CGFloat = 363
+}
+
+struct ToastPresentation {
+    private(set) var dismissedCopy: Copy?
+    func isVisible(_ copy: Copy) -> Bool { dismissedCopy != copy }
+    mutating func dismiss(_ copy: Copy) { dismissedCopy = copy }
+    mutating func reset() { dismissedCopy = nil }
+}
+
 struct Toast: View {
     let copy: Copy
     var retry: (() -> Void)? = nil
     var light = false
+    var onClose: (() -> Void)? = nil
+    @State private var presentation = ToastPresentation()
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
-            CopyText(copy).font(ComponentStyle.rounded(12.71))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let retry {
-                Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)).fixedSize() }
-                    .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
-                    .accessibilityIdentifier("cmp.toast.act.retry")
+        Group {
+            if presentation.isVisible(copy) {
+                HStack(alignment: .center, spacing: 10) {
+                    CopyText(copy).font(ComponentStyle.rounded(12.71))
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let retry {
+                        Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)).fixedSize() }
+                            .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
+                            .accessibilityIdentifier("cmp.toast.act.retry")
+                    }
+                    Button(role: .close) {
+                        presentation.dismiss(copy)
+                        onClose?()
+                    }.buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
+                        .accessibilityLabel(Copy("txt.common.close").text)
+                }.foregroundStyle(.white.opacity(0.78))
+                    .padding(.horizontal, ToastStyle.horizontalPadding).padding(.vertical, ToastStyle.verticalPadding)
+                    .frame(minHeight: ToastStyle.minimumHeight)
+                    .frame(maxWidth: ToastStyle.maximumWidth).glassEffect(.regular, in: .capsule)
+                    .environment(\.colorScheme, .dark)
+                    .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
             }
-        }.foregroundStyle(.white.opacity(0.78))
-            .padding(.horizontal, 10).padding(.vertical, 3)
-            .frame(maxWidth: 363).glassEffect(.regular, in: .capsule)
-            .environment(\.colorScheme, light ? .light : .dark)
-            .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
+        }.onChange(of: copy) { _, _ in presentation.reset() }
     }
 }
 
@@ -365,7 +393,7 @@ struct BubbleTail: Equatable {
     func origin(in rect: CGRect) -> CGPoint {
         if curved {
             let radius = min((rect.height - height) / 2, rect.width / 2)
-            return CGPoint(x: rect.minX + (radius * (5.69086 / 18.5) + radius + 8 * height / 9) / 2,
+            return CGPoint(x: rect.minX + (radius * (5.69086 / 18.5) + radius + 8 * width / 22.5) / 2,
                            y: rect.maxY - height - radius * (2.5 / 18.5))
         }
         return CGPoint(x: rect.minX + (leading ?? rect.width / 2), y: rect.maxY - height)
@@ -385,7 +413,7 @@ struct BubbleShape: Shape {
         path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
         path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.minY + radius), radius: radius, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
         if tail.curved {
-            let scale = tail.height / 9
+            let scale = tail.width / 22.5
             let join = rect.minX + radius + 8 * scale
             path.addLine(to: CGPoint(x: join, y: bottom))
             path.addCurve(to: CGPoint(x: join - 9.5 * scale, y: bottom + 4 * scale), control1: CGPoint(x: join - 3.5 * scale, y: bottom), control2: CGPoint(x: join - 6.5 * scale, y: bottom + 1.8571 * scale))
@@ -396,8 +424,10 @@ struct BubbleShape: Shape {
             path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .radians(atan2(corner.y - rect.minY - radius, corner.x - rect.minX - radius)), endAngle: .degrees(270), clockwise: false)
         } else {
             path.addLine(to: CGPoint(x: x + half, y: bottom))
-            path.addCurve(to: CGPoint(x: x - half, y: rect.maxY), control1: CGPoint(x: x + half / 3, y: bottom), control2: CGPoint(x: x - half, y: rect.maxY + 1))
-            path.addQuadCurve(to: CGPoint(x: x - half, y: bottom), control: CGPoint(x: x, y: bottom + tail.height / 2))
+            // Figma の三角形。左辺は垂直、右辺は直線（先端だけ丸い）。
+            path.addLine(to: CGPoint(x: x - half + tail.width * (1.64594 / 13), y: bottom + tail.height * (9.60728 / 11)))
+            path.addQuadCurve(to: CGPoint(x: x - half, y: bottom + tail.height * (8.84389 / 11)), control: CGPoint(x: x - half, y: bottom + tail.height * (10.1572 / 11)))
+            path.addLine(to: CGPoint(x: x - half, y: bottom))
             path.addLine(to: CGPoint(x: rect.minX + radius, y: bottom))
             path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
         }
