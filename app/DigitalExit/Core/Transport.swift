@@ -3,6 +3,8 @@ import Observation
 
 // spec/03 §1-1・§1-10、spec/04 §0 の値はここだけに置く。
 enum DeviceRules {
+    // spec/03 §1-7。取得済みのお知らせにもサーバー時刻で同じ期限を適用する。
+    static let notificationLifetime: TimeInterval = 7 * 24 * 60 * 60
     static let pushTimeout: TimeInterval = 20
     static let realtimeRetry: [TimeInterval] = [1, 2, 5, 10]
     static let realtimeHeartbeat: TimeInterval = 25

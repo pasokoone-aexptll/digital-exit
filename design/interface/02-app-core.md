@@ -75,5 +75,5 @@ flowchart LR
   n_18ff203d04c541f9("Realtime<br>変わったことの合図")
   n_041fe5cf7cf0aa01 -->|"呼び出し Core/Realtime.swift:106"| n_18ff203d04c541f9
   n_49bcf95f81f076e2("street_api<br>操作の入口")
-  n_637ba6ed4789d58c -->|"呼び出し Core/Transport.swift:204"| n_49bcf95f81f076e2
+  n_637ba6ed4789d58c -->|"呼び出し Core/Transport.swift:206"| n_49bcf95f81f076e2
 ```

@@ -1,0 +1,201 @@
+import SwiftUI
+import UserNotifications
+
+struct LiveInboxScreen: View {
+    let session: AppSession
+    let pins: PinPresentation?
+    @Binding var selection: MemberTab
+    @State private var model: InboxPresentation
+    @State private var push: InboxPushPresentation
+    @Environment(\.scenePhase) private var phase
+    init(session: AppSession, pins: PinPresentation?, selection: Binding<MemberTab>) {
+        self.session = session; self.pins = pins; _selection = selection
+        let model = InboxPresentation(signals: session.signals, offline: { session.connection.offline }, api: session.api)
+        model.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+        _model = State(initialValue: model)
+        _push = State(initialValue: InboxPushPresentation(status: {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            switch settings.authorizationStatus {
+            case .notDetermined: return .notDetermined
+            case .denied: return .denied
+            default: return .allowed
+            }
+        }, request: { try await PhonePushDevice.shared.permission(request: true) }, settings: {
+            if let url = URL(string: UIApplication.openSettingsURLString) { await UIApplication.shared.open(url) }
+        }, register: { session.push?.foreground(homeOpened: true) }))
+    }
+    var body: some View {
+        InboxScreen(model: model, push: push, openTarget: {
+            Task { await model.openTarget(pin: { pin in
+                selection = .map; await pins?.open(pin)
+            }, chat: { selection = .map }) }
+        }, bottomBar: AnyView(TabBar(selected: .inbox, hasNotifications: MemberTabs.hasNotifications(session.signals.notifications)) { selection = $0 }))
+        .task { await model.refresh(); await push.refresh() }
+        .onChange(of: session.signals.notificationRevision) { _, _ in Task { await model.updated() } }
+        .onChange(of: session.push?.refreshNotifications) { _, _ in model.back() }
+        .onChange(of: phase) { _, value in if value == .active { Task { await push.refresh() } } }
+    }
+}
+
+struct InboxScreen: View {
+    @Bindable var model: InboxPresentation
+    @Bindable var push: InboxPushPresentation
+    var openTarget: () -> Void
+    var bottomBar: AnyView
+    var now: Date = Date()
+    var initialScrollDay: Date? = nil
+    @State private var headingPositions: [Date: CGFloat] = [:]
+    private var pinnedDay: Date? { headingPositions.filter { $0.value <= 1 }.keys.sorted(by: >).last }
+    var body: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                if let selected = model.selected {
+                    InboxDetail(model: model, item: selected, openTarget: openTarget)
+                } else {
+                    list
+                }
+                bottomBar
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(white: model.selected == nil ? 242/255 : 246/255))
+        }.ignoresSafeArea().preferredColorScheme(.light)
+    }
+    private var list: some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                AuthLogo(width: 94).offset(x: 23, y: 9)
+                VStack(alignment: .leading, spacing: 0) {
+                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
+                        .frame(width: 70, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 9)
+                        .background(.white, in: .capsule).accessibilityIdentifier("inbox.title")
+                    Image("inbox-title-tail").frame(width: 27, height: 18).offset(x: 22, y: -6)
+                }.offset(x: 76, y: 26)
+                if let day = pinnedDay {
+                    dayHeading(day).offset(x: 170, y: 13)
+                }
+            }.frame(maxWidth: .infinity, alignment: .topLeading).frame(height: 80, alignment: .topLeading).padding(.top, 52)
+            if push.showEnable {
+                Button { Task { await push.enable() } } label: {
+                    CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 22).frame(height: 38)
+                        .background(.white, in: .capsule)
+                }.disabled(push.working).accessibilityIdentifier("inbox.act.enable_push").padding(.horizontal, 25)
+            }
+            if !push.showEnable, !model.items.isEmpty { Color.clear.frame(height: 48) }
+            if let notice = push.notice { CopyText(notice) }
+            if model.load.stateKey == "st.offline" {
+                Toast(copy: Copy("txt.common.offline_read"), retry: { Task { await model.refresh() } }, light: true).padding(.horizontal, 25)
+            }
+            if model.items.isEmpty {
+                emptyContent
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(model.days()) { day in
+                                Section {
+                                    ForEach(day.items) { item in
+                                        InboxRow(item: item, image: item.value["actor"]["avatar_path"].string.flatMap { model.images[$0] }, now: now) { model.open(item) }
+                                            .padding(.bottom, 7)
+                                    }
+                                    Color.clear.frame(height: 29)
+                                } header: {
+                                    dayHeading(day.id).opacity(pinnedDay == day.id ? 0 : 1).frame(height: 36, alignment: .topLeading).padding(.bottom, 8)
+                                        .id(day.id).background(GeometryReader { geo in
+                                            Color.clear.preference(key: InboxHeadingPositions.self, value: [day.id: geo.frame(in: .named("inboxScroll")).minY])
+                                        })
+                                }
+                            }
+                        }.padding(.horizontal, 26).padding(.top, 12).padding(.bottom, initialScrollDay == nil ? 16 : 852)
+                    }.coordinateSpace(name: "inboxScroll").scrollIndicators(.hidden)
+                        .onPreferenceChange(InboxHeadingPositions.self) { headingPositions = $0 }
+                        .onChange(of: model.items, initial: true) { _, _ in
+                            if let initialScrollDay { Task { @MainActor in
+                                await Task.yield(); proxy.scrollTo(initialScrollDay, anchor: .top)
+                            } }
+                        }
+                }
+            }
+        }.accessibilityIdentifier(model.load.stateKey).accessibilityIdentifier("inbox")
+    }
+    private func dayHeading(_ date: Date) -> some View {
+        Text(verbatim: InboxPresentation.heading(date, now: now)).font(ComponentStyle.rounded(24, .semibold))
+            .foregroundStyle(Color(white: 199/255)).accessibilityIdentifier("inbox.day_heading")
+    }
+    private var emptyContent: some View {
+        GeometryReader { geo in
+            if model.load.stateKey == "st.loading" { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
+            else {
+                VStack(spacing: 0) {
+                    ExitArtwork(width: 150, animated: true).scaleEffect(264/150, anchor: .top).frame(height: 292, alignment: .top)
+                    CopyText(Copy(model.load.stateKey == "st.error" ? "txt.common.failed" : "txt.inbox.empty"))
+                        .font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 199/255)).multilineTextAlignment(.center)
+                        .modifier(OptionalIdentifier(identifier: model.load.stateKey == "st.error" ? nil : "inbox.st.empty"))
+                    if model.load.stateKey == "st.error" {
+                        AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }.frame(width: 196).padding(.top, 52)
+                    }
+                }.frame(maxWidth: .infinity).padding(.horizontal, 30).padding(.top, max(0, 268 - (push.showEnable ? 170 : 132)))
+            }
+        }
+    }
+}
+private struct InboxHeadingPositions: PreferenceKey {
+    static let defaultValue: [Date: CGFloat] = [:]
+    static func reduce(value: inout [Date: CGFloat], nextValue: () -> [Date: CGFloat]) { value.merge(nextValue(), uniquingKeysWith: { _, new in new }) }
+}
+struct InboxRow: View {
+    let item: InboxItem
+    let image: UIImage?
+    let now: Date
+    let open: () -> Void
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        CopyText(item.text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
+                        if item.isPin { Text(verbatim: item.body).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }
+                    }.frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading).accessibilityIdentifier("inbox.items.row.text")
+                    Text(verbatim: ChatDate.text(item.created, key: "txt.format.time", now: now))
+                        .font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(Color(white: 158/255)).accessibilityIdentifier("inbox.items.row.time")
+                    Spacer(minLength: 0)
+                }.frame(minHeight: 103)
+                Group {
+                    if let image { Image(uiImage: image).resizable().scaledToFill() }
+                    else { Image(systemName: item.kind == "mention" ? "at" : item.kind == "report_handled" ? "checkmark" : "mappin").foregroundStyle(.gray) }
+                }.frame(width: 30, height: 30).clipShape(.circle).padding(9).background(.white, in: .circle)
+                    .shadow(color: .black.opacity(0.1), radius: 8, y: 5).frame(width: 30).accessibilityIdentifier("inbox.items.row.icon")
+            }.contentShape(.rect)
+        }.buttonStyle(.plain).accessibilityIdentifier("inbox.items.row.act.open")
+    }
+}
+struct InboxDetail: View {
+    @Bindable var model: InboxPresentation
+    let item: InboxItem
+    let openTarget: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: model.back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 34, height: 34) }
+                .buttonStyle(.glass).buttonBorderShape(.circle).foregroundStyle(.black).disabled(model.working)
+                .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("inbox_detail.act.back")
+                .padding(.leading, 23).padding(.top, 62)
+            ScrollView {
+                VStack(spacing: 0) {
+                    CopyText(item.text).font(ComponentStyle.rounded(26, .semibold)).frame(maxWidth: .infinity, minHeight: 85, alignment: .topLeading)
+                        .padding(.horizontal, 40).accessibilityIdentifier("inbox_detail.text")
+                    HStack(alignment: .top, spacing: 12) {
+                        Text(verbatim: item.body).font(ComponentStyle.rounded(17, .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading).accessibilityIdentifier("inbox_detail.pin_body")
+                        if model.canOpenTarget {
+                            AuthButton(copy: Copy("txt.inbox.open_target"), tint: .green, action: openTarget).frame(width: 80).disabled(model.working)
+                                .accessibilityIdentifier("inbox_detail.act.open_target")
+                        }
+                    }.padding(18).background(.white, in: .rect(cornerRadius: 24)).padding(.horizontal, 30).padding(.top, 30)
+                    AuthButton(copy: Copy("txt.inbox.ack")) { Task { await model.acknowledge() } }
+                        .frame(width: 196).disabled(model.working).accessibilityIdentifier("inbox_detail.act.ack").padding(.top, 63)
+                    if let notice = model.notice { CopyText(notice).font(ComponentStyle.rounded(14)).padding(20) }
+                }.padding(.top, 90)
+            }.scrollIndicators(.hidden)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityIdentifier("inbox_detail")
+            .task(id: item.value) { await model.checkTarget() }
+    }
+}
