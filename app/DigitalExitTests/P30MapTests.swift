@@ -31,6 +31,33 @@ actor MapTestSleeper {
     func count() -> Int { durations.count }
 }
 @MainActor struct P30MapTests {
+    @Test(arguments: [false, true]) func entryExitRetainsFillInnerShadowAndWhiteRim(success: Bool) throws {
+        let renderer = ImageRenderer(content: EntryExitIcon(success: success).background(.black))
+        renderer.scale = 3
+        let rendered = try #require(renderer.uiImage?.cgImage)
+        #expect(rendered.width == Int(EntryExitStyle.side * renderer.scale))
+        #expect(rendered.height == rendered.width)
+        var pixels = [UInt8](repeating: 0, count: rendered.width * rendered.height * 4)
+        let context = try #require(CGContext(data: &pixels, width: rendered.width, height: rendered.height, bitsPerComponent: 8,
+                                            bytesPerRow: rendered.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(rendered, in: CGRect(x: 0, y: 0, width: rendered.width, height: rendered.height))
+        func pixel(_ x: Double, _ y: Double, _ channel: Int = 0) -> Int {
+            Int(pixels[(Int(y * Double(rendered.height)) * rendered.width + Int(x * Double(rendered.width))) * 4 + channel])
+        }
+        // 同じ左柱の内側・上端・白ふちを比較する。単色への退行と外側への影漏れを検出する。
+        let middle = pixel(0.13, 0.5)
+        #expect(pixel(0.13, 0.015) < middle)
+        #expect(pixel(0.004, 0.5) > middle)
+        #expect(pixel(0.5, 0.15) == 0)
+        if success {
+            #expect(pixel(0.13, 0.5, 1) > middle)
+            #expect(pixel(0.13, 0.5, 1) > pixel(0.13, 0.5, 2))
+        } else {
+            #expect(abs(middle - Int(255 * EntryExitStyle.readingOpacity)) <= 2)
+            #expect(middle == pixel(0.13, 0.5, 1))
+        }
+    }
+
     @Test func presenceStackKeepsEveryMemberInsideTheFigmaFootprint() {
         for count in [1, 2, 4, 20] {
             let size = PresenceStackGeometry.size(count: count)

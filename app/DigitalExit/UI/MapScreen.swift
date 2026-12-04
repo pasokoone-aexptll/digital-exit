@@ -267,7 +267,7 @@ struct EntrySheet: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 124, height: 124).padding(.top, 18)
+                EntryExitIcon(success: model.entryStatus == "entry.st.success").padding(.top, 18)
                 CurvedBubble {
                     HStack(spacing: 8) {
                         Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
@@ -316,6 +316,69 @@ struct EntrySheet: View {
             }.foregroundStyle(.white.opacity(0.7)).padding(.leading, 8).fixedSize()
                 }.sharedBackgroundVisibility(.hidden)
             }
+    }
+}
+
+enum EntryExitStyle {
+    // Figma I179:26757;71:4118 / I71:5083;71:4159。効果も表示寸法に合わせる。
+    static let side: CGFloat = 124
+    static let designSide: CGFloat = 113.373
+    static let scale = side / designSide
+    static let borderWidth = 0.977612 * scale
+    static let shadowOffset = 3.91045 * scale
+    static let shadowBlur = 1.95522 * scale
+    static let shadowOpacity = 0.25
+    static let readingOpacity = 0.63
+    static let readingBorderOpacity = 0.30
+    static let successBorderOpacity = 0.31
+    static let successColor = Color(red: 52/255, green: 199/255, blue: 89/255)
+    // SVGマスクを円周方向に収縮させ、内側だけのふちを作る。
+    static let borderSamples = 32
+}
+
+struct EntryExitIcon: View {
+    let success: Bool
+
+    private var mask: some View {
+        Image(success ? "entry-success-exit" : "entry-exit")
+            .renderingMode(.template).resizable().scaledToFit().foregroundStyle(.white)
+    }
+
+    // 余白を含む反転マスク。上端の外側もぼかすため、影の範囲を先に広げる。
+    private var inverse: some View {
+        Rectangle().fill(.white)
+            .padding(-EntryExitStyle.shadowBlur * 4)
+            .overlay { mask.blendMode(.destinationOut) }
+            .compositingGroup()
+    }
+
+    var body: some View {
+        (success ? EntryExitStyle.successColor : Color.white.opacity(EntryExitStyle.readingOpacity))
+            .mask(mask)
+            .overlay {
+                Color.black.opacity(EntryExitStyle.shadowOpacity)
+                    .mask {
+                        inverse
+                            .offset(y: EntryExitStyle.shadowOffset)
+                            .blur(radius: EntryExitStyle.shadowBlur)
+                    }
+                    .mask(mask)
+            }
+            .overlay {
+                Color.white.opacity(success ? EntryExitStyle.successBorderOpacity : EntryExitStyle.readingBorderOpacity)
+                    .mask {
+                        ZStack {
+                            ForEach(0..<EntryExitStyle.borderSamples, id: \.self) { index in
+                                let angle = Double(index) * 2 * .pi / Double(EntryExitStyle.borderSamples)
+                                inverse.offset(x: cos(angle) * EntryExitStyle.borderWidth,
+                                               y: sin(angle) * EntryExitStyle.borderWidth)
+                            }
+                        }.compositingGroup()
+                    }
+                    .mask(mask)
+            }
+            .frame(width: EntryExitStyle.side, height: EntryExitStyle.side)
+            .accessibilityHidden(true)
     }
 }
 
