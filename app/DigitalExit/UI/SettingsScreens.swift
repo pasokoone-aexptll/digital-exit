@@ -1,0 +1,241 @@
+import SwiftUI
+
+struct SettingsScreens: View {
+    @Bindable var model: SettingsPresentation
+    var isOperator = false
+    let back: () -> Void
+    var bottomBar: AnyView
+    @State private var picking = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
+    private let pink = Color(red: 1, green: 206/255, blue: 221/255)
+    private let purple = Color(red: 203/255, green: 48/255, blue: 224/255)
+    private let green = Color(red: 38/255, green: 195/255, blue: 76/255)
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                Color(white: 246/255)
+                if model.screen == .settings || model.screen == .profile_edit { pink.frame(height: 195) }
+                if model.screen == .street_icon {
+                    LinearGradient(colors: [Color(red: 2/255, green: 136/255, blue: 1), Color(red: 151/255, green: 203/255, blue: 250/255), Color(white: 246/255)], startPoint: .top, endPoint: .bottom).frame(height: 336)
+                }
+                VStack(spacing: 0) {
+                    Group {
+                        switch model.screen {
+                        case .settings: settings
+                        case .profile_edit: profile
+                        case .street_icon: street
+                        case .invite: invite
+                        }
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    bottomBar
+                }
+                if model.screen != .settings {
+                    HStack {
+                        Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
+                            .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
+                            .accessibilityLabel(Copy("txt.common.back").text)
+                            .modifier(OptionalIdentifier(identifier: model.screen == .profile_edit ? "profile_edit.act.back" : nil))
+                            .modifier(OptionalIdentifier(identifier: model.screen == .street_icon ? "street_icon.act.back" : nil))
+                            .modifier(OptionalIdentifier(identifier: model.screen == .invite ? "invite.act.back" : nil))
+                        Spacer()
+                        if model.screen == .profile_edit {
+                            Button { Task { await model.saveProfile() } } label: { Image(systemName: "checkmark").font(.system(size: 24)).frame(width: 49, height: 49) }
+                                .buttonStyle(.plain).foregroundStyle(.white).glassEffect(.regular.tint(purple), in: .circle).disabled(model.busy || model.profile.value == nil)
+                                .accessibilityLabel(Copy("txt.common.save").text).accessibilityIdentifier("profile_edit.act.save")
+                        }
+                    }.padding(.horizontal, 23).padding(.top, 62)
+                }
+                if model.confirmingLogout || model.revokeID != nil {
+                    Color.black.opacity(0.32)
+                    ConfirmDialog(title: Copy(model.confirmingLogout ? "txt.settings.logout_confirm" : "txt.invite.revoke_confirm"),
+                        detail: nil, yes: Copy(model.confirmingLogout ? "txt.common.logout" : "txt.invite.revoke"), no: Copy("txt.common.cancel"), destructive: true,
+                        onConfirm: { Task { if model.confirmingLogout { await model.confirmLogout() } else { await model.confirmRevoke() } } },
+                        onCancel: { model.cancelLogout(); model.cancelRevoke() }).frame(maxHeight: .infinity)
+                }
+            }.frame(width: geo.size.width, height: geo.size.height)
+        }.ignoresSafeArea().preferredColorScheme(.light)
+            .sheet(isPresented: $picking) { SquarePhotoPicker { value in picking = false; Task { await model.selectedPhoto(value) } }.ignoresSafeArea() }
+            .task(id: model.screen) { await model.refresh() }
+            .onChange(of: phase) { _, value in if value == .active { Task { await model.refresh() } } }
+    }
+    private func picture(_ path: JSONValue?, side: CGFloat, fallback: Bool = false) -> some View {
+        Group {
+            if let path = path?.string, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFill() }
+            else if fallback { Image(DefaultStreetIcon.asset).resizable().scaledToFill() }
+            else { Color(white: 0.88) }
+        }.frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.22))
+    }
+    private var profilePhoto: some View {
+        Group {
+            if let data = model.photo, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
+            else { picture(model.profile.value?["avatar_path"], side: 96) }
+        }.frame(width: 96, height: 96).clipShape(.rect(cornerRadius: 21))
+            .overlay { RoundedRectangle(cornerRadius: 21).stroke(Color(white: 242/255), lineWidth: 5) }
+    }
+    private func row(_ copy: Copy, asset: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                if let asset {
+                    if asset == "settings-profile" || asset == "settings-icon" || asset == "settings-terms" {
+                        RoundedRectangle(cornerRadius: 7.5).fill(LinearGradient(colors: asset == "settings-profile" ? [Color(red: 1, green: 0.4, blue: 0.38), .orange] : [.blue, .cyan.opacity(0.4)], startPoint: .top, endPoint: .bottom))
+                            .frame(width: 29, height: 29).overlay { if asset != "settings-terms" { Image(asset).resizable().scaledToFit().frame(width: 17, height: 20) } }
+                    } else { Image(asset).resizable().scaledToFit().frame(width: 29, height: 29) }
+                }
+                CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+                Image("settings-arrow").resizable().frame(width: 24, height: 24)
+            }.padding(.leading, 17).padding(.trailing, 12).frame(height: 53).background(.white)
+        }.buttonStyle(.plain).foregroundStyle(.black).accessibilityLabel(copy.text)
+    }
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 24) {
+                profilePhoto
+                Text(verbatim: "@" + (model.profile.value?["name"].string ?? "")).font(ComponentStyle.rounded(27, .heavy)).padding(.leading, 6)
+            }.padding(.leading, 26).padding(.top, 149).accessibilityIdentifier("settings.me")
+            ScrollView {
+                VStack(spacing: 26) {
+                    VStack(spacing: 0) {
+                        row(Copy("txt.settings.profile"), asset: "settings-profile") { model.open(.profile_edit) }.accessibilityIdentifier("settings.act.profile")
+                        row(Copy("txt.settings.street_icon"), asset: "settings-icon") { model.open(.street_icon) }.accessibilityIdentifier("settings.act.street_icon")
+                    }.clipShape(.rect(cornerRadius: 25))
+                    VStack(spacing: 0) {
+                        row(Copy("txt.settings.invite"), asset: "settings-invite") { model.open(.invite) }.accessibilityIdentifier("settings.act.invite")
+                        row(Copy("txt.settings.blocks"), asset: "settings-blocks") {}.accessibilityIdentifier("settings.act.blocks")
+                    }.clipShape(.rect(cornerRadius: 25))
+                    VStack(spacing: 0) {
+                        row(Copy("txt.settings.account"), asset: "settings-account") {}.accessibilityIdentifier("settings.act.account")
+                        if isOperator { row(Copy("txt.settings.operator"), asset: "settings-operator") {}.accessibilityIdentifier("settings.act.operator") }
+                    }.clipShape(.rect(cornerRadius: 25))
+                    VStack(spacing: 0) {
+                        row(Copy("txt.settings.terms"), asset: "settings-terms") { external("terms") }.accessibilityIdentifier("settings.act.terms")
+                        row(Copy("txt.settings.privacy"), asset: "settings-account") { external("privacy") }.accessibilityIdentifier("settings.act.privacy")
+                        row(Copy("txt.settings.support"), asset: "settings-icon") { external("support") }.accessibilityIdentifier("settings.act.support")
+                    }.clipShape(.rect(cornerRadius: 25))
+                    row(Copy("txt.common.logout"), asset: "settings-logout") { model.confirmingLogout = true }.accessibilityIdentifier("settings.act.logout").clipShape(.rect(cornerRadius: 25))
+                    status
+                }.padding(.horizontal, 25).padding(.bottom, 20)
+            }.padding(.top, 16)
+        }.accessibilityIdentifier("settings")
+    }
+    private func external(_ kind: String) { Task { if let url = await model.externalURL(kind) { openURL(url) } } }
+    private var profile: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                profilePhoto.accessibilityIdentifier("profile_edit.avatar").padding(.top, 149)
+                Button { picking = true } label: { CopyText(Copy("txt.profile.change_photo")).font(ComponentStyle.rounded(19, .semibold)) }
+                    .foregroundStyle(purple).padding(.top, 20).disabled(model.busy).accessibilityIdentifier("profile_edit.act.pick")
+                TextField("", text: $model.name).font(ComponentStyle.rounded(17, .semibold)).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.horizontal, 25).padding(.top, 35)
+                    .disabled(model.busy).accessibilityLabel(Copy("txt.profile.name_placeholder").text).accessibilityIdentifier("profile_edit.act.name")
+                status.padding(.top, 26)
+                    .modifier(OptionalIdentifier(identifier: model.result == "saved" ? "profile_edit.st.saved" : nil))
+                    .modifier(OptionalIdentifier(identifier: model.result == "taken" ? "profile_edit.st.taken" : nil))
+                    .modifier(OptionalIdentifier(identifier: model.result == "invalid" ? "profile_edit.st.invalid" : nil))
+                    .modifier(OptionalIdentifier(identifier: model.result == "upload_failed" ? "profile_edit.st.upload_failed" : nil))
+            }
+        }.accessibilityIdentifier("profile_edit")
+    }
+    private var street: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 0) {
+                    ZStack(alignment: .topLeading) {
+                        HStack(spacing: -28) {
+                            ForEach(1...3, id: \.self) { index in Image("icon-art-\(index)").resizable().scaledToFill().frame(width: 53, height: 53).clipShape(.circle).overlay { Circle().stroke(.white.opacity(0.65), lineWidth: 4) }.offset(y: index == 2 ? -8 : 0) }
+                        }.offset(y: 53)
+                        CopyText(Copy("txt.map.presence_label", "3")).font(ComponentStyle.rounded(19)).foregroundStyle(.blue.opacity(0.65)).padding(7).background(.white.opacity(0.91), in: .capsule).offset(x: 73)
+                        Image("icon-presence-tail").resizable().frame(width: 21.2, height: 15.73).offset(x: 96, y: 39)
+                    }.frame(width: 233, height: 110, alignment: .topLeading).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 47).padding(.top, 108)
+                    CopyText(Copy("txt.settings.street_icon")).font(ComponentStyle.rounded(29, .heavy)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 23).padding(.top, 21)
+                    Button { picking = true } label: {
+                        HStack(spacing: 10) {
+                            picture(model.icon.value?["contribution_path"], side: 29).accessibilityIdentifier("street_icon.mine")
+                            CopyText(Copy("txt.icon.replace")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+                            Image("settings-arrow").resizable().frame(width: 24, height: 24)
+                        }.padding(.horizontal, 17).frame(height: 53).background(.white, in: .capsule)
+                    }.buttonStyle(.plain).disabled(model.busy).padding(.horizontal, 25).padding(.top, 11).accessibilityIdentifier("street_icon.act.replace")
+                    ZStack(alignment: .topTrailing) {
+                        picture(model.icon.value?["today_path"], side: 124, fallback: true)
+                            .overlay { RoundedRectangle(cornerRadius: 27).stroke(.white, lineWidth: 9) }.shadow(color: .black.opacity(0.1), radius: 8, y: 5).accessibilityIdentifier("street_icon.today")
+                        VStack(alignment: .leading, spacing: 0) {
+                            CopyText(Copy("txt.icon.today")).font(ComponentStyle.rounded(20.6, .medium)).padding(.horizontal, 18).padding(.vertical, 9).background(.white, in: .capsule)
+                            Image("icon-today-tail").resizable().frame(width: 26.8, height: 17.6).padding(.leading, 6).offset(y: -6)
+                        }.offset(x: 100, y: -30)
+                    }.padding(.top, 119)
+                    status.padding(.top, 40)
+                        .modifier(OptionalIdentifier(identifier: model.busy ? "street_icon.st.uploading" : nil))
+                        .modifier(OptionalIdentifier(identifier: model.result == "failed" ? "street_icon.st.failed" : nil))
+                    Spacer(minLength: 24)
+                    CopyText(Copy("txt.icon.pool_note")).font(ComponentStyle.rounded(13, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.horizontal, 30).padding(.bottom, 36).accessibilityIdentifier("street_icon.note")
+                }.frame(minHeight: geo.size.height)
+            }
+        }.accessibilityIdentifier("street_icon")
+    }
+    private var invite: some View {
+        VStack(spacing: 0) {
+            CopyText(Copy("txt.settings.invite")).font(ComponentStyle.rounded(17, .semibold)).padding(.leading, 60).frame(height: 54).padding(.top, 62)
+            ScrollView {
+                VStack(spacing: 0) {
+                    Group {
+                        if let current = model.current, let code = current["code"].string { InviteQRView(code: code).accessibilityIdentifier("invite.qr") }
+                        else if model.load.stateKey == "st.error" {
+                            Button { Task { await model.refresh() } } label: { CopyText(Copy("txt.common.retry")).frame(width: 170, height: 35) }.buttonStyle(.glassProminent).tint(.blue)
+                        } else { Color.clear.accessibilityIdentifier("invite.st.no_current") }
+                    }.frame(height: 215).padding(.top, 55)
+                    CopyText(Copy("txt.invite.remaining_format", String(Int(model.invites.value?["remaining"].number ?? 0)))).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(green).padding(.top, 24).accessibilityIdentifier("invite.remaining")
+                    if let current = model.current {
+                        Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")).frame(width: 170, height: 35) }
+                            .buttonStyle(.glassProminent).tint(green).padding(.top, 29).disabled(model.busy || model.paused).accessibilityIdentifier("invite.act.reissue")
+                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(.gray).padding(.top, 8).accessibilityIdentifier("invite.expires")
+                    } else if model.invites.value != nil {
+                        Button { Task { await model.issue() } } label: { CopyText(Copy("txt.invite.issue")).frame(width: 170, height: 35) }
+                            .buttonStyle(.glassProminent).tint(green).padding(.top, 29).disabled(model.busy || model.paused).accessibilityIdentifier("invite.act.issue")
+                        Color.clear.frame(height: 23)
+                    } else { Color.clear.frame(height: 101) }
+                    Group {
+                        if model.paused { CopyText(Copy("txt.invite.paused")).accessibilityIdentifier("invite.st.paused") }
+                        else if model.result == "limit" { CopyText(model.limitCopy).accessibilityIdentifier("invite.st.limit") }
+                        else { status }
+                    }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(minHeight: 32).padding(.top, 13)
+                    CopyText(Copy("txt.invite.history_title")).font(ComponentStyle.rounded(23, .semibold)).foregroundStyle(Color(white: 0.76)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 21).padding(.bottom, 10)
+                    if model.history.isEmpty { CopyText(Copy("txt.invite.history_empty")).accessibilityIdentifier("invite.history.st.empty") }
+                    else {
+                        VStack(spacing: 0) {
+                            ForEach(Array(model.history.enumerated()), id: \.offset) { index, row in historyRow(row); if index + 1 < model.history.count { Divider().padding(.leading, 16) } }
+                        }.clipShape(.rect(cornerRadius: 20))
+                    }
+                }.padding(.horizontal, 25).padding(.bottom, 20)
+            }.background(alignment: .topTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: 299).accessibilityHidden(true) }
+        }.accessibilityIdentifier("invite")
+    }
+    func historyRow(_ row: JSONValue) -> some View {
+        HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(verbatim: SettingsPresentation.date(row["created_at"])).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.gray).accessibilityIdentifier("invite.history.row.date")
+                CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).font(ComponentStyle.rounded(12, .semibold)).accessibilityIdentifier("invite.history.row.state")
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            if row["recipient"] != .null {
+                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, nameColor: .black, onSelect: {}).accessibilityIdentifier("invite.history.row.recipient")
+            }
+            if SettingsPresentation.canReissue(row) {
+                Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")) }.foregroundStyle(.blue).accessibilityIdentifier("invite.history.row.act.reissue")
+            }
+            if SettingsPresentation.canRevoke(row) {
+                Button { model.askRevoke(row) } label: { CopyText(Copy("txt.invite.revoke")) }.foregroundStyle(.red).padding(.leading, 7).accessibilityIdentifier("invite.history.row.act.revoke")
+            }
+        }.font(.system(size: 13)).padding(.horizontal, 16).frame(minHeight: 68).background(.white).disabled(model.busy)
+    }
+    private var status: some View {
+        VStack(spacing: 8) {
+            if model.busy { CopyText(Copy("txt.common.saving")) }
+            if let message = model.message { CopyText(message) }
+            if model.load.stateKey == "st.loading" { ProgressView() }
+            if model.load.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")) }
+            if model.load.stateKey == "st.error" {
+                if model.screen == .invite { CopyText(Copy("txt.common.failed")) }
+                else { Button { Task { await model.refresh() } } label: { CopyText(Copy("txt.common.failed")) } }
+            }
+        }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.horizontal, 30).accessibilityIdentifier(model.load.stateKey)
+    }
+}

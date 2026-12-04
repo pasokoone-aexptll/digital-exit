@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('inbox.', 'inbox_detail.', 'home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
+SCOPES = ('settings.', 'profile_edit.', 'street_icon.', 'invite.', 'inbox.', 'inbox_detail.', 'home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
+        expected.update({'settings', 'profile_edit', 'street_icon', 'invite', 'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
@@ -39,7 +39,7 @@ class AppInterfaceTests(unittest.TestCase):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         # Debug のサーバーデータ見本は固定文言ではない。ファイル全体の Debug ガードも確認する。
-        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift', SOURCES / 'InboxSamples.swift']
+        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift', SOURCES / 'InboxSamples.swift', SOURCES / 'SettingsSamples.swift']
         for sample in samples:
             self.assertTrue(sample.read_text().startswith('#if DEBUG\n'))
             self.assertTrue(sample.read_text().rstrip().endswith('#endif'))
@@ -52,6 +52,7 @@ class AppInterfaceTests(unittest.TestCase):
         for key,value in self.strings.items():
             if key.startswith('txt.tab.'): continue
             grouped = {
+                'txt.invite.state_usable': '未使用', 'txt.invite.state_expired': '期限切れ', 'txt.invite.state_used': '登録済み', 'txt.invite.state_revoked': '削除済み',
                 'txt.pin.state_planned': '参加予定', 'txt.pin.state_arrived': '現地にいます',
                 'txt.consent.age_under13': '13 歳未満', 'txt.consent.age_13_17': '13 ～ 17 歳',
                 'txt.consent.age_18_plus': '18 歳以上', 'txt.consent.read_terms': '利用規約を読む',
@@ -70,8 +71,23 @@ class AppInterfaceTests(unittest.TestCase):
                         index=[0]
                         def replace(m):
                             n=index[0];index[0]+=1;return '{'+str(n)+'}'
-                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒|名前|最小|最大|回数)）',replace,cells[i+1]))
+                        candidates.append(re.sub(r'（(?:数|人数|日時|時間|分|日数|桁|秒|名前|最小|最大|回数|年-月-日)）',replace,cells[i+1]))
             self.assertIn(value,candidates,key)
+
+    def test_settings_connections_and_shared_photo(self):
+        tabs = (SOURCES/'TabContainer.swift').read_text()
+        model = (SOURCES/'SettingsPresentation.swift').read_text()
+        screens = (SOURCES/'SettingsScreens.swift').read_text()
+        self.assertIn('settings?.open(.invite, from: .home)', tabs)
+        self.assertIn('hiddenImages.contains(.avatar)', tabs)
+        self.assertIn('commands.submit(kind: .inviteCreate', tabs)
+        self.assertIn('logout: { try await session.logout() }', tabs)
+        self.assertIn('SquarePhotoPicker', screens)
+        self.assertIn('OnboardingPhoto.jpeg(selected.get())', model)
+        self.assertIn('if isOperator', screens)
+        self.assertIn('policy?[kind + "_url"]', model)
+        for key in ['txt.common.back', 'txt.common.save', 'txt.profile.name_placeholder']:
+            self.assertIn('.accessibilityLabel(Copy("'+key+'").text)', screens)
 
     def test_auth_action_accessibility_labels(self):
         screens = (SOURCES/'AuthScreens.swift').read_text()

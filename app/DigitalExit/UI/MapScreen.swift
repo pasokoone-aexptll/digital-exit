@@ -11,6 +11,7 @@ struct MapScreen: View {
     var pins: PinPresentation?
     var review = false
     var hiddenImages = false
+    var replaceImage: () -> Void = {}
     var externalToast: String?
     var offline = false
     var bottomBar: AnyView?
@@ -55,7 +56,7 @@ struct MapScreen: View {
                     if hiddenImages {
                         VStack {
                             CopyText(Copy("txt.icon.hidden_notice"))
-                            Button {} label: { CopyText(Copy("txt.icon.replace")) }
+                            Button(action: replaceImage) { CopyText(Copy("txt.icon.replace")) }
                                 .accessibilityLabel(Copy("txt.icon.replace").text).accessibilityIdentifier("map.act.replace_image")
                         }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
                     }
@@ -286,6 +287,7 @@ struct LiveMapScreen: View {
     @Binding var selection: MemberTab
     let hasNotifications: Bool
     var pins: PinPresentation?
+    var replaceImage: () -> Void = {}
     @State private var model: MapPresentation?
     @State private var chat: ChatPresentation?
     @Environment(\.scenePhase) private var phase
@@ -293,7 +295,7 @@ struct LiveMapScreen: View {
         Group {
             if let model {
                 MapScreen(model: model, chat: chat, pins: pins, review: session.router.account?.review == true,
-                          hiddenImages: !(session.router.account?.hiddenImages.isEmpty ?? true),
+                          hiddenImages: !(session.router.account?.hiddenImages.isEmpty ?? true), replaceImage: replaceImage,
                           externalToast: session.push?.mapToastKey, offline: session.signals.offline,
                           bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))
                     .task(id: phase) {
