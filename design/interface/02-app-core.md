@@ -32,7 +32,7 @@ flowchart LR
   n_680b33317aa05f97("Auth/user<br>ログイン・メール")
   n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:163"| n_680b33317aa05f97
   n_36e5425cb64630cb("Auth/logout<br>ログイン・メール")
-  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:180"| n_36e5425cb64630cb
+  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:190"| n_36e5425cb64630cb
   n_505688350abaf36d("account_access<br>アカウントの状態を取り直す")
   n_8c343585f12a8d25 -->|"呼び出し Core/AccountRouter.swift:83"| n_505688350abaf36d
   n_79dc01f5716ca4c6("command_prepare<br>操作の受付")

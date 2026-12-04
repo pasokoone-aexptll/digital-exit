@@ -285,6 +285,7 @@
 "txt.pin.duration_24h" = "24時間";
 "txt.pin.duration_fixed" = "表示時間は作成後に変更できません";
 "txt.pin.recruit_label" = "募集モード";
+"txt.pin.number_label" = "数値";
 "txt.pin.capacity_label" = "最大募集人数を設定";
 "txt.pin.insert_map" = "マップを挿入";
 "txt.pin.change_map" = "マップを変更する";

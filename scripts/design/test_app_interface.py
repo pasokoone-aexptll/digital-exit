@@ -15,6 +15,16 @@ class AppInterfaceTests(unittest.TestCase):
         cls.source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift'))
         cls.strings = dict(re.findall(r'^"([^"]+)" = "(.*)";', (ROOT/'app/DigitalExit/ja.lproj/Localizable.strings').read_text(), re.M))
 
+    def test_owner_answer_copy_and_toast(self):
+        toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
+        self.assertIn('.foregroundStyle(.white.opacity(0.78))', toast)
+        self.assertNotIn('Color(white: 0.100473)', toast)
+        profile = (SOURCES / 'SettingsScreens.swift').read_text()
+        self.assertIn('TextField(Copy("txt.profile.name_placeholder").text, text: $model.name', profile)
+        pin = (SOURCES / 'PinScreens.swift').read_text()
+        self.assertEqual(pin.count('CopyText(Copy("txt.pin.number_label"))'), 2)
+        self.assertEqual(self.strings['txt.pin.number_label'], '数値')
+
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。

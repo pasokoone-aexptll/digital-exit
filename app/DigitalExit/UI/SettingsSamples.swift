@@ -27,7 +27,7 @@ struct SettingsSamples: View {
         }, submit: { _ in .null }, upload: { _, _ in }, logout: {})
         model.now = ServerClock.date(.string("2026-12-04T00:00:00.000Z"))!
         model.screen = sample.hasPrefix("profile") ? .profile_edit : sample.hasPrefix("street") ? .street_icon : ["settings", "logout"].contains(sample) ? .settings : .invite
-        model.profile = .ready(Self.profile); model.icon = .ready(Self.icon); model.invites = .ready(Self.list(sample)); model.name = "あおい"
+        model.profile = .ready(Self.profile); model.icon = .ready(Self.icon); model.invites = .ready(Self.list(sample)); model.name = sample == "profile" ? "" : "あおい"
         model.confirmingLogout = sample == "logout"; model.revokeID = sample == "revoke" ? "first" : nil
         if sample == "limit" { model.result = "limit" }
         if sample == "profile_saved" { model.result = "saved"; model.message = Copy("txt.common.saved") }

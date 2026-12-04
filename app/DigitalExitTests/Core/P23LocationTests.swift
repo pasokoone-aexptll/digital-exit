@@ -10,7 +10,18 @@ import Testing
     var suspended = false
     var continuation: AsyncStream<LocationEvent>.Continuation?
     var initial: [LocationEvent] = []
-    func requestPermission() async -> Bool { requests += 1; return allowed }
+    var waitsForPermission = false
+    var permissionWaiter: CheckedContinuation<Bool, Never>?
+    var permissionCancels = 0
+    func requestPermission() async -> Bool {
+        requests += 1
+        if waitsForPermission { return await withCheckedContinuation { permissionWaiter = $0 } }
+        return allowed
+    }
+    func cancelPermissionRequest() {
+        permissionCancels += 1
+        permissionWaiter?.resume(returning: false); permissionWaiter = nil
+    }
     func updates(background: Bool) -> AsyncStream<LocationEvent> {
         starts += 1
         let (stream, continuation) = AsyncStream<LocationEvent>.makeStream()

@@ -6,8 +6,15 @@ import Testing
 @MainActor final class FakeNFC: NFCReading {
     var result: NFCReadResult = .sticker("DX1-7K3Q9M2X4B8N1R5T")
     var reads = 0
-    func read() async -> NFCReadResult { reads += 1; return result }
-    func cancel() {}
+    var waitsForRead = false
+    var waiter: CheckedContinuation<NFCReadResult, Never>?
+    var cancels = 0
+    func read() async -> NFCReadResult {
+        reads += 1
+        if waitsForRead { return await withCheckedContinuation { waiter = $0 } }
+        return result
+    }
+    func cancel() { cancels += 1; waiter?.resume(returning: .canceled); waiter = nil }
 }
 actor VisitAPI: StreetCalling {
     let time: TestTime

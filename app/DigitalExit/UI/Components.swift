@@ -152,7 +152,7 @@ struct Toast: View {
                     .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
                     .accessibilityIdentifier("cmp.toast.act.retry")
             }
-        }.foregroundStyle(retry == nil ? .white.opacity(0.78) : Color(white: 0.100473))
+        }.foregroundStyle(.white.opacity(0.78))
             .padding(.horizontal, 10).frame(minHeight: retry == nil ? 38 : 42)
             .frame(maxWidth: 363).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .capsule)
             .environment(\.colorScheme, light ? .light : .dark)

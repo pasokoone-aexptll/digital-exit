@@ -127,7 +127,7 @@ struct SettingsScreens: View {
                 profilePhoto.accessibilityIdentifier("profile_edit.avatar").padding(.top, 149)
                 Button { picking = true } label: { CopyText(Copy("txt.profile.change_photo")).font(ComponentStyle.rounded(19, .semibold)) }
                     .foregroundStyle(purple).padding(.top, 20).disabled(model.busy).accessibilityIdentifier("profile_edit.act.pick")
-                TextField("", text: $model.name).font(ComponentStyle.rounded(17, .semibold)).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField(Copy("txt.profile.name_placeholder").text, text: $model.name, prompt: Text(Copy("txt.profile.name_placeholder").text).foregroundStyle(Color(white: 168 / 255))).font(ComponentStyle.rounded(17, .semibold)).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.horizontal, 25).padding(.top, 35)
                     .disabled(model.busy).accessibilityLabel(Copy("txt.profile.name_placeholder").text).accessibilityIdentifier("profile_edit.act.name")
                 status.padding(.top, 26)

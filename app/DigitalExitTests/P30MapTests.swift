@@ -127,6 +127,63 @@ actor MapTestSleeper {
         #expect(!MapPresentation.reportable(.object(["icon_id": .null])))
         #expect(MapPresentation.reportable(.object(["icon_id": .id(UUID()), "icon_version": .number(1)])))
     }
+    @Test func closeBeforeEntryTaskStartsDoesNotAskPermissionOrSend() async throws {
+        let (visit, api, store, source, nfc, time) = try P24VisitTests().fixture()
+        let screen = model(visit, clock: time.source)
+        screen.requestSwitch(review: false); screen.closeEntry()
+        await until { !screen.entryBusy }
+        #expect(source.requests == 0); #expect(nfc.reads == 0)
+        #expect(await api.bodies("checkin_prepare").isEmpty)
+        #expect(try await store.read().attempt == nil)
+    }
+    @Test(arguments: ["permission", "nfc", "clock"])
+    func closeBeforeSendingStopsWaitAndLeavesNoEntry(stage: String) async throws {
+        let (visit, api, store, source, nfc, time) = try P24VisitTests().fixture()
+        source.waitsForPermission = stage == "permission"
+        nfc.waitsForRead = stage == "nfc"
+        if stage == "clock" { await api.hold("time") }
+        let screen = model(visit, clock: time.source)
+        screen.requestSwitch(review: false)
+        if stage == "permission" { await until { source.permissionWaiter != nil } }
+        if stage == "nfc" { await until { nfc.waiter != nil } }
+        if stage == "clock" { await until { await api.bodies("time").count == 1 } }
+        screen.closeEntry()
+        #expect(!screen.entryVisible)
+        #expect(source.permissionWaiter == nil); #expect(nfc.waiter == nil)
+        if stage == "clock" { await api.release() }
+        await until { !screen.entryBusy }
+        #expect(await api.bodies("checkin_prepare").isEmpty)
+        #expect(await api.bodies("checkin_commit").isEmpty)
+        #expect(await api.bodies("checkin_cancel").isEmpty)
+        let saved = try await store.read()
+        #expect(saved.attempt == nil); #expect(saved.visit == nil); #expect(saved.exit == nil)
+        #expect(visit.observer == nil); #expect(!visit.showsJoined)
+        #expect(visit.messageKey == nil); #expect(visit.entryState == nil)
+        if stage == "permission" { #expect(nfc.reads == 0); #expect(source.permissionCancels == 1) }
+        if stage == "nfc" { #expect(nfc.cancels == 1) }
+        // 取り消したあとにもう一度入れる。
+        source.waitsForPermission = false; nfc.waitsForRead = false
+        screen.requestSwitch(review: false)
+        await until { !screen.entryBusy }
+        #expect(visit.showsJoined)
+    }
+    @Test(arguments: ["checkin_prepare", "checkin_commit"])
+    func closeAfterSendingOnlyHidesSheetAndFinishes(operation: String) async throws {
+        let (visit, api, store, source, nfc, time) = try P24VisitTests().fixture()
+        await api.hold(operation)
+        let screen = model(visit, clock: time.source)
+        screen.requestSwitch(review: false)
+        await until { await api.bodies(operation).count == 1 }
+        screen.closeEntry(); #expect(!screen.entryVisible)
+        #expect(source.permissionCancels == 0); #expect(nfc.cancels == 0)
+        await api.release(); await until { !screen.entryBusy }
+        #expect(visit.showsJoined); #expect(visit.observer != nil)
+        #expect(await api.bodies("checkin_commit").count == 1)
+        #expect(await api.bodies("checkin_cancel").isEmpty)
+        let saved = try await store.read()
+        #expect(saved.attempt == nil); #expect(saved.visit != nil)
+        #expect(!screen.entryVisible); #expect(screen.entryStatus == "entry.st.success")
+    }
     @Test func permissionDenialUsesCoreAndDoesNotReadNFC() async throws {
         let (visit, api, _, source, nfc, time) = try P24VisitTests().fixture(); source.allowed = false
         let screen = model(visit, clock: time.source); screen.entryVisible = true; await screen.runEntry()
