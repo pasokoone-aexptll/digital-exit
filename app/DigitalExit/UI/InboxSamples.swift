@@ -32,7 +32,7 @@ struct InboxSamples: View {
                     return .object(["items": .array(sample == "empty" ? [] : list)])
                 }
                 await model.refresh(); await push.refresh()
-                model.images["sample"] = UIImage(data: Data(base64Encoded: "")!)
+                model.images[StorageImage(path: "sample")] = UIImage(data: Data(base64Encoded: "")!)
                 if sample == "detail" { model.open(InboxItem(value: list[0])) }
                 if sample == "mention" { model.open(InboxItem(value: list[3])) }
             }

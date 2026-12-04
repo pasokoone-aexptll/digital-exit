@@ -122,7 +122,7 @@ struct BlocksScreen: View {
                                     LazyVStack {
                                         ForEach(Array(people.enumerated()), id: \.offset) { _, person in
                                             HStack {
-                                                PersonChip(photo: person["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
+                                                PersonChip(photo: person.storageImage().flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
                                                     name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, nameColor: .black,
                                                     onSelect: { model.openPerson(person) })
                                                 Spacer()
@@ -163,7 +163,7 @@ struct BlocksScreen: View {
             Button { model.openPerson(person) } label: {
                 HStack(alignment: .center, spacing: 12) {
                     Group {
-                        if let path = person["avatar_path"].string, let photo = model.images[path] {
+                        if let path = person.storageImage(), let photo = model.images[path] {
                             Image(uiImage: photo).resizable().scaledToFill()
                         } else { Color(white: 0.88) }
                     }.frame(width: BlockLayout.photoSide, height: BlockLayout.photoSide)
@@ -188,7 +188,7 @@ private struct BlockPersonDetails: View {
     var searchResult = false
     var body: some View {
         VStack(spacing: 0) {
-            SafetyPhoto(image: person["avatar_path"].string.flatMap { model.images[$0] })
+            SafetyPhoto(image: person.storageImage().flatMap { model.images[$0] })
                 .overlay {
                     if searchResult { RoundedRectangle(cornerRadius: 30).stroke(.white, lineWidth: 8).padding(-4) }
                 }
@@ -257,7 +257,7 @@ struct ReportScreen: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         Group {
-                            if let target = model.target, let path = target.path { SafetyPhoto(image: model.images[path]) }
+                            if let target = model.target, let path = target.image { SafetyPhoto(image: model.images[path]) }
                             else { Text(verbatim: model.target?.body ?? "").font(ComponentStyle.rounded(17)).frame(maxWidth: .infinity, alignment: .leading) }
                         }.frame(minHeight: 125).accessibilityIdentifier("report.target").padding(.top, 101)
                         VStack(spacing: 0) {
@@ -284,7 +284,7 @@ struct ReportScreen: View {
                 bottomBar
             }
         }.ignoresSafeArea().preferredColorScheme(.light).accessibilityIdentifier("report")
-            .task { if let target = model.target { await model.image(target.path, bucket: target.kind == "street_icon" ? "street-icons" : "avatars") } }
+            .task { if let target = model.target { await model.image(target.image) } }
     }
     private func reason(_ value: String, _ key: String) -> some View {
         Button { model.reason = value } label: {

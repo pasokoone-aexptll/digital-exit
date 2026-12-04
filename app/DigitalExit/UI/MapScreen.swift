@@ -224,8 +224,8 @@ struct MapScreen: View {
                         ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
                             if let coordinate = pin["place"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"]["avatar_path"]), host: pin["host"]["name"].string ?? "",
-                                              bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0["avatar_path"]) },
+                                    PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
+                                              bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0.storageImage()) },
                                               count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
                                                   Task { await pins?.open(PinRecord(value: pin)) }
                                               })
@@ -239,7 +239,7 @@ struct MapScreen: View {
                         ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
                             if let coordinate = group["center"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    MapPresenceGroup(icons: group["members"].list.map { image($0["icon_path"], streetIcon: true) }, count: group["members"].list.count,
+                                    MapPresenceGroup(icons: group["members"].list.map { image($0.storageImage("icon", bucket: "street-icons"), streetIcon: true) }, count: group["members"].list.count,
                                                   opacity: model.opacity(group)) { model.presenceTapped(index) }
                                         .simultaneousGesture(LongPressGesture().onEnded { _ in model.presenceLongPressed(index) })
                                         .scaleEffect(objectScale)
@@ -255,8 +255,8 @@ struct MapScreen: View {
                 .onTapGesture { model.backgroundTapped() }.accessibilityIdentifier("map.map")
         }
     }
-    private func image(_ path: JSONValue, streetIcon: Bool = false) -> Image {
-        if let path = path.string, let value = model.images[path] { return Image(uiImage: value) }
+    private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
+        if let path, let value = model.images[path] { return Image(uiImage: value) }
         return streetIcon ? Image(DefaultStreetIcon.asset) : Image(uiImage: UIImage())
     }
 }
@@ -438,8 +438,8 @@ struct LiveMapScreen: View {
                         _ = try await currentTime()
                         return try await commands.submit(kind: .chatSend, body: payload)
                     })
-                chat?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
-                model?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+                chat?.fetchImage = { try await session.mapImage($0) }
+                model?.fetchImage = { try await session.mapImage($0) }
             }
         }
     }
@@ -585,7 +585,7 @@ private struct ExpandedPresence: View {
     let model: MapPresentation
     let members: [JSONValue]
     let origin: CGPoint
-    let image: (JSONValue) -> Image
+    let image: (StorageImage?) -> Image
     @State private var unfolded = false
     var body: some View {
         GeometryReader { geometry in
@@ -598,10 +598,10 @@ private struct ExpandedPresence: View {
                                 Menu {
                                     Button(role: .destructive) { safety?.openReport(.icon(member)) } label: { CopyText(Copy("txt.report.report")) }
                                         .accessibilityIdentifier("map.presence_icons.row.act.report")
-                                } label: { PresenceIcon(image: image(member["icon_path"]), side: 46) }
+                                } label: { PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: 46) }
                                     .accessibilityIdentifier("map.presence_icons.row")
                             } else {
-                                PresenceIcon(image: image(member["icon_path"]), side: 46).accessibilityIdentifier("map.presence_icons.row")
+                                PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: 46).accessibilityIdentifier("map.presence_icons.row")
                             }
                         }
                     }.padding(.vertical, 6)

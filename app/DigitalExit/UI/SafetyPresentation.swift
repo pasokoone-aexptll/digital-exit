@@ -13,6 +13,7 @@ enum ReportRules {
 struct ReportTarget: Equatable {
     let kind: String
     let id: String
+    var image: StorageImage? { path.map { StorageImage(bucket: kind == "street_icon" ? "street-icons" : "avatars", path: $0, version: version.string) } }
     var version: JSONValue = .null
     var body = ""
     var path: String?
@@ -53,8 +54,8 @@ struct ReportTarget: Equatable {
     var query = ""
     var confirmation: (id: String, blocked: Bool)?
     var busy = false
-    var images: [String: UIImage] = [:]
-    var fetchImage: (String, String) async throws -> Data = { _, _ in throw ClientFailure.invalidResponse }
+    var images: [StorageImage: UIImage] = [:]
+    var fetchImage: (StorageImage) async throws -> Data = { _ in throw ClientFailure.invalidResponse }
     var changed: () async -> Void = {}
     let offline: () -> Bool
     let api: (String, [String: JSONValue]) async throws -> JSONValue
@@ -77,7 +78,7 @@ struct ReportTarget: Equatable {
             let value = try await api("profile_view", ["id": .string(id)])
             guard revision == personRevision else { return }
             person = .ready(value); gone = false
-            await image(value["person"]["avatar_path"].string)
+            await image(value["person"].storageImage())
         } catch {
             guard revision == personRevision else { return }
             if (error as? APIError)?.word == "not_found" { gone = true; person = .empty(Copy("txt.person.gone")) }
@@ -99,7 +100,7 @@ struct ReportTarget: Equatable {
     func refreshBlocks() async {
         do {
             let value = try await api("block_list", [:]); blocks = .ready(value)
-            for person in value["people"].list { await image(person["avatar_path"].string) }
+            for person in value["people"].list { await image(person.storageImage()) }
         } catch { blocks.failed() }
     }
     func search() async {
@@ -109,12 +110,12 @@ struct ReportTarget: Equatable {
         do {
             let value = try await api("member_search", ["query": .string(text), "for": .string("block")])
             guard revision == searchRevision else { return }; results = .ready(value)
-            for person in value["people"].list { await image(person["avatar_path"].string) }
+            for person in value["people"].list { await image(person.storageImage()) }
         } catch { if revision == searchRevision { results.failed() } }
     }
-    func image(_ path: String?, bucket: String = "avatars") async {
+    func image(_ path: StorageImage?) async {
         guard let path, images[path] == nil else { return }
-        if let data = try? await fetchImage(bucket, path) { images[path] = UIImage(data: data) }
+        if let data = try? await fetchImage(path) { images[path] = UIImage(data: data) }
     }
     func askBlock(id: String, blocked: Bool) { guard !busy, id.lowercased() != selfID()?.lowercased() else { return }; message = nil; confirmation = (id, blocked) }
     func cancelBlock() { confirmation = nil }

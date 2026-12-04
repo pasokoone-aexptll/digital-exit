@@ -185,7 +185,7 @@ struct OperatorScreens: View {
         List {
             Section(Copy("txt.op.report_evidence").text) {
                 Text(model.selected["evidence"]["body"].string ?? "")
-                if let path = model.selected["evidence"]["path"].string, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFit() }
+                if let path = model.selected["evidence"].storageImage("", bucket: model.selected["evidence"]["bucket"].string ?? ""), let image = model.images[path] { Image(uiImage: image).resizable().scaledToFit() }
                 if let point = model.selected["evidence"]["place"].coordinate { Map { Marker("", coordinate: point.mapCoordinate) }.frame(height: 150) }
             }.accessibilityIdentifier("op_report.evidence")
             Section {

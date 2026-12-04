@@ -51,8 +51,8 @@ enum OperatorRules {
     var candidate: GeoCoordinate?
     var placeCenter: GeoCoordinate?
     var placeOrigin: Screen = .op_sticker_new
-    var images: [String: UIImage] = [:]
-    @ObservationIgnored var fetchImage: (String, String) async throws -> Data = { _, _ in throw ClientFailure.invalidResponse }
+    var images: [StorageImage: UIImage] = [:]
+    @ObservationIgnored var fetchImage: (StorageImage) async throws -> Data = { _ in throw ClientFailure.invalidResponse }
     @ObservationIgnored var selfID: String?
     @ObservationIgnored let allowed: () -> Bool
     @ObservationIgnored let offline: () -> Bool
@@ -235,13 +235,13 @@ enum OperatorRules {
                     if words.isEmpty { load = .empty(Copy("op_filter.st.empty")) }
                 }
             }
-            for row in rows { await image(row["person"]["avatar_path"], bucket: "avatars", revision: revision) }
-            if target == .op_report { await image(selected["evidence"]["path"], bucket: selected["evidence"]["bucket"].string ?? "", revision: revision) }
+            for row in rows { await image(row["person"].storageImage(), revision: revision) }
+            if target == .op_report { await image(selected["evidence"].storageImage("", bucket: selected["evidence"]["bucket"].string ?? ""), revision: revision) }
         } catch { if revision == generation { load.failed() } }
     }
-    private func image(_ path: JSONValue, bucket: String, revision: UUID) async {
-        guard let path = path.string, !bucket.isEmpty, images[path] == nil else { return }
-        if let data = try? await fetchImage(bucket, path), revision == generation { images[path] = UIImage(data: data) }
+    private func image(_ path: StorageImage?, revision: UUID) async {
+        guard let path, !path.bucket.isEmpty, images[path] == nil else { return }
+        if let data = try? await fetchImage(path), revision == generation { images[path] = UIImage(data: data) }
     }
     func search() async { generation = UUID(); fetching = false; rows = []; load = .loading; await refresh() }
     func changeFilter(_ state: String) async { reportState = state; await search() }

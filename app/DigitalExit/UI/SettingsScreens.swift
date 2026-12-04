@@ -60,9 +60,9 @@ struct SettingsScreens: View {
             .task(id: model.screen) { await model.refresh() }
             .onChange(of: phase) { _, value in if value == .active { Task { await model.refresh() } } }
     }
-    private func picture(_ path: JSONValue?, side: CGFloat, fallback: Bool = false) -> some View {
+    private func picture(_ path: StorageImage?, side: CGFloat, fallback: Bool = false) -> some View {
         Group {
-            if let path = path?.string, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFill() }
+            if let path, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFill() }
             else if fallback { Image(DefaultStreetIcon.asset).resizable().scaledToFill() }
             else { Color(white: 0.88) }
         }.frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.22))
@@ -70,7 +70,7 @@ struct SettingsScreens: View {
     private var profilePhoto: some View {
         Group {
             if let data = model.photo, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
-            else { picture(model.profile.value?["avatar_path"], side: 96) }
+            else { picture(model.profile.value?.storageImage("avatar", bucket: "avatars"), side: 96) }
         }.frame(width: 96, height: 96).clipShape(.rect(cornerRadius: 21))
             .overlay { RoundedRectangle(cornerRadius: 21).stroke(Color(white: 242/255), lineWidth: 5) }
     }
@@ -152,13 +152,13 @@ struct SettingsScreens: View {
                     CopyText(Copy("txt.settings.street_icon")).font(ComponentStyle.rounded(29, .heavy)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 23).padding(.top, 21)
                     Button { picking = true } label: {
                         HStack(spacing: 10) {
-                            picture(model.icon.value?["contribution_path"], side: 29).accessibilityIdentifier("street_icon.mine")
+                            picture(model.icon.value?.storageImage("contribution", bucket: "street-icons"), side: 29).accessibilityIdentifier("street_icon.mine")
                             CopyText(Copy("txt.icon.replace")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
                             Image("settings-arrow").resizable().frame(width: 24, height: 24)
                         }.padding(.horizontal, 17).frame(height: 53).background(.white, in: .capsule)
                     }.buttonStyle(.plain).disabled(model.busy).padding(.horizontal, 25).padding(.top, 11).accessibilityIdentifier("street_icon.act.replace")
                     ZStack(alignment: .topTrailing) {
-                        picture(model.icon.value?["today_path"], side: 124, fallback: true)
+                        picture(model.icon.value?.storageImage("today", bucket: "street-icons"), side: 124, fallback: true)
                             .overlay { RoundedRectangle(cornerRadius: 27).stroke(.white, lineWidth: 9) }.shadow(color: .black.opacity(0.1), radius: 8, y: 5).accessibilityIdentifier("street_icon.today")
                         VStack(alignment: .leading, spacing: 0) {
                             CurvedBubble {

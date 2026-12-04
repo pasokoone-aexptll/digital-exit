@@ -132,9 +132,9 @@ import Network
         guard let current = await auth.current() else { throw APIError("unauthorized") }
         return try await StreetClient(transport: transport, auth: auth, connection: connection, sessionID: current.sessionID).call(operation, payload: payload)
     }
-    func mapImage(bucket: String, path: String) async throws -> Data {
+    func mapImage(_ image: StorageImage) async throws -> Data {
         let lease = try await auth.authorize()
-        var request = URLRequest(url: transport.configuration.url.appendingPathComponent("storage/v1/object/authenticated/\(bucket)/\(path)"))
+        var request = URLRequest(url: image.url(base: transport.configuration.url))
         request.setValue(transport.configuration.publicKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(lease.token)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await transport.session.data(for: request)

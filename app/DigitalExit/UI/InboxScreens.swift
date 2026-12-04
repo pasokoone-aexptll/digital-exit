@@ -11,7 +11,7 @@ struct LiveInboxScreen: View {
     init(session: AppSession, pins: PinPresentation?, selection: Binding<MemberTab>) {
         self.session = session; self.pins = pins; _selection = selection
         let model = InboxPresentation(signals: session.signals, offline: { session.connection.offline }, api: session.api)
-        model.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+        model.fetchImage = { try await session.mapImage($0) }
         _model = State(initialValue: model)
         _push = State(initialValue: InboxPushPresentation(status: {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
@@ -95,7 +95,7 @@ struct InboxScreen: View {
                             ForEach(model.days()) { day in
                                 Section {
                                     ForEach(day.items) { item in
-                                        InboxRow(item: item, image: item.value["actor"]["avatar_path"].string.flatMap { model.images[$0] }, now: now) { model.open(item) }
+                                        InboxRow(item: item, image: item.value["actor"].storageImage().flatMap { model.images[$0] }, now: now) { model.open(item) }
                                             .padding(.bottom, InboxStyle.rowSpacing)
                                     }
                                     Color.clear.frame(height: 29)

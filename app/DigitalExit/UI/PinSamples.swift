@@ -32,8 +32,8 @@ import SwiftUI
         }
         model.draftHost = person
         model.homeLoad = .ready(true); model.remaining = 10
-        model.images["sample-photo"] = Self.hostPhoto
-        model.images["sample-guest"] = Self.guestPhoto
+        model.images[StorageImage(path: "sample-photo")] = Self.hostPhoto
+        model.images[StorageImage(path: "sample-guest")] = Self.guestPhoto
         model.selected = pin(5, "host", true, "公園まで散歩しませんか")
         if sample.hasPrefix("pin-main-") {
             let state = String(sample.dropFirst("pin-main-".count))

@@ -26,7 +26,7 @@ struct SafetySamples: View {
             return .object(["id": .string("report")])
         })
         if ["blocks_results_empty", "blocks_found"].contains(sample) { model.query = "sample" }
-        model.images["avatar"] = Self.sampleImage(block: false)
+        model.images[StorageImage(path: "avatar")] = Self.sampleImage(block: false)
         if sample.hasPrefix("person") { model.openPerson(person); model.person = .ready(value); model.gone = sample == "person_gone" }
         if sample.hasPrefix("report") {
             model.openReport(.avatar(person))

@@ -39,7 +39,7 @@ import SwiftUI
         if sample == "send_failed" { model.error = Copy("txt.common.offline_write") }
         if sample == "mention_limit" { model.mentionLimit = true }
         for (index, name) in ["9080c", "13b99", "9080c", "d70da", "9080c"].enumerated() {
-            model.images["sample-\(index)"] = Self.photos[name]
+            model.images[StorageImage(path: "sample-\(index)")] = Self.photos[name]
         }
         return model
     }
