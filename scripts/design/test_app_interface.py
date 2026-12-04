@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
+SCOPES = ('inbox.', 'inbox_detail.', 'home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
+        expected.update({'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
@@ -39,7 +39,7 @@ class AppInterfaceTests(unittest.TestCase):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         # Debug のサーバーデータ見本は固定文言ではない。ファイル全体の Debug ガードも確認する。
-        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift']
+        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift', SOURCES / 'InboxSamples.swift']
         for sample in samples:
             self.assertTrue(sample.read_text().startswith('#if DEBUG\n'))
             self.assertTrue(sample.read_text().rstrip().endswith('#endif'))
@@ -107,6 +107,22 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('model.selectPin()', map_screen)
         self.assertIn('completionCriteria: .logicallyComplete', map_screen)
         self.assertIn('await pins?.open(PinRecord(value: pin))', map_screen)
+
+    def test_inbox_connections_and_accessibility(self):
+        screens=(SOURCES/'InboxScreens.swift').read_text()
+        tabs=(SOURCES/'TabContainer.swift').read_text()
+        presentation=(SOURCES/'Presentation.swift').read_text()
+        self.assertIn('LiveInboxScreen(session: session, pins: pins, selection: $selection)', tabs)
+        self.assertIn('await model.refresh()', screens)
+        self.assertIn('session.signals.notificationRevision', screens)
+        self.assertIn('selection = .map; await pins?.open(pin)', screens)
+        self.assertIn('chat: { selection = .map }', screens)
+        self.assertIn('tabs.receive(push)', presentation)
+        self.assertIn('.accessibilityLabel(Copy("txt.common.back").text)', screens)
+        for key in ['txt.inbox.enable_push', 'txt.inbox.open_target', 'txt.inbox.ack']:
+            self.assertIn('Copy("'+key+'")', screens)
+        self.assertIn('InboxHeadingPositions.self', screens)
+        self.assertIn('dayHeading(day).offset(x: 170, y: 13)', screens)
 
     def test_components_do_not_fetch_or_navigate(self):
         source=(SOURCES/'Components.swift').read_text()

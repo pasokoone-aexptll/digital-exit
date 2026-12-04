@@ -17,6 +17,8 @@ struct TabContainer: View {
                     bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))
                     .task { pins.homeVisible = true; session.openedHome(); await pins.refreshHome() }
                     .onDisappear { pins.homeVisible = false }
+            } else if selection == .inbox, let session {
+                LiveInboxScreen(session: session, pins: pins, selection: $selection)
             } else {
                 VStack(spacing: 0) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -37,7 +39,9 @@ struct TabContainer: View {
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
-                if let now = try? await session?.visit?.serverClock.now() { pins?.tick(now) }
+                if let now = try? await session?.visit?.serverClock.now() {
+                    pins?.tick(now); session?.signals.expireNotifications(at: now)
+                }
             }
         }.preferredColorScheme(selection == .map ? .dark : .light)
     }

@@ -40,6 +40,7 @@ struct AuthLogo: View {
 }
 struct ExitArtwork: View {
     let width: CGFloat
+    var animated = false
     var body: some View {
         ZStack(alignment: .topLeading) {
             Image("auth-exit").resizable().frame(width: width * 0.7451, height: 180 * 0.9815)
@@ -53,8 +54,20 @@ struct ExitArtwork: View {
                 .transformEffect(CGAffineTransform(a: -0.606944 * boxWidth / vectorWidth,
                     b: -0.357944 * boxHeight / vectorWidth, c: -0.393056 * boxWidth / vectorHeight,
                     d: 0.642056 * boxHeight / vectorHeight, tx: boxWidth, ty: 0.357944 * boxHeight))
+                .keyframeAnimator(initialValue: ExitArtworkMotion(), repeating: animated) { content, value in
+                    content.offset(x: animated ? value.x * width / 264 : 0, y: animated ? value.y * width / 264 : 0)
+                        .opacity(animated ? value.opacity : 1)
+                } keyframes: { _ in
+                    KeyframeTrack(\.x) { LinearKeyframe(-55.584969, duration: 1.82434); LinearKeyframe(-17.578827, duration: 0.17566) }
+                    KeyframeTrack(\.y) { LinearKeyframe(-27.304834, duration: 1.82434); LinearKeyframe(-8.635194, duration: 0.17566) }
+                    KeyframeTrack(\.opacity) { LinearKeyframe(0, duration: 1.82434); CubicKeyframe(0.81947, duration: 0.17566) }
+                }
         }.frame(width: width, height: 180, alignment: .topLeading).accessibilityHidden(true)
     }
+}
+
+private struct ExitArtworkMotion {
+    var x = -55.584969, y = -27.304834, opacity = 0.0
 }
 
 struct LaunchScreen: View {

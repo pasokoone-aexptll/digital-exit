@@ -162,6 +162,25 @@ actor RealtimeClient {
     @ObservationIgnored var fetchNotifications: (@MainActor () async throws -> JSONValue)?
     @ObservationIgnored private var identity = UUID()
     private var notificationFailed = false
+    var notificationsFailed: Bool { notificationFailed }
+    // 成功した了解を、一覧とタブの印へ同時に反映する。
+    func acknowledgedNotification(_ id: String) {
+        guard case .array(let items) = notifications?["items"] else { return }
+        identity = UUID()
+        notifications = .object(["items": .array(items.filter { $0["id"].string != id })])
+        notificationRevision = UUID()
+    }
+    func expireNotifications(at now: Date) {
+        guard case .array(let items) = notifications?["items"] else { return }
+        let remaining = items.filter {
+            guard let created = ServerClock.date($0["created_at"]) else { return true }
+            return created.addingTimeInterval(DeviceRules.notificationLifetime) > now
+        }
+        guard remaining.count != items.count else { return }
+        identity = UUID()
+        notifications = .object(["items": .array(remaining)])
+        notificationRevision = UUID()
+    }
     func reset() {
         identity = UUID(); notifications = nil; fetchNotifications = nil
         disconnected = false; notificationFailed = false; lastChange = nil

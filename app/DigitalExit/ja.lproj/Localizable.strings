@@ -295,3 +295,17 @@
 "txt.pin.place_guide" = "ピンをドラッグして場所を調整";
 "txt.pin.place_outside" = "街の範囲の中を選んでください";
 "txt.format.remaining" = "1時間以上：{0}時間{1}分。1分以上：{2}分。1分未満：1分未満。分は切り捨て";
+
+"txt.inbox.title" = "通知";
+"txt.inbox.today" = "Today";
+"txt.inbox.empty" = "まだ何もありません";
+"txt.inbox.enable_push" = "プッシュ通知を有効にする";
+"txt.inbox.open_target" = "開く";
+"txt.inbox.ack" = "了解しました";
+"txt.notice.pin_joined" = "{0}があなたの電信PINに参加しました";
+"txt.notice.pin_changed" = "参加中の電信PINが変更されました";
+"txt.notice.pin_deleted" = "参加中の電信PINが削除されました";
+"txt.notice.pin_ended" = "参加中の電信PINの募集が終了しました";
+"txt.notice.pin_removed" = "定員が変わり、電信PINの参加が取り消されました";
+"txt.notice.mention" = "{0}がチャットであなたをメンションしました";
+"txt.notice.report_handled" = "通報を確認し、対応しました";
