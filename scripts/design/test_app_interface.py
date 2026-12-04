@@ -138,6 +138,14 @@ class AppInterfaceTests(unittest.TestCase):
                 'txt.consent.age_under13': '13 歳未満', 'txt.consent.age_13_17': '13 ～ 17 歳',
                 'txt.consent.age_18_plus': '18 歳以上', 'txt.consent.read_terms': '利用規約を読む',
                 'txt.consent.read_privacy': 'プライバシーポリシーを読む'}
+            for line in text.splitlines():
+                if not line.startswith('| `txt.op.'): continue
+                cells = line.strip('|').split('|')
+                keys = re.findall(r'`([^`]+)`', cells[0])
+                values = cells[1].strip().split(' / ')
+                for item, grouped_value in zip(keys, values):
+                    if item.startswith('_'): item = keys[0].rsplit('_', 1)[0] + item
+                    if len(keys) > 1: grouped[item] = grouped_value
             if key in grouped:
                 self.assertEqual(value, grouped[key])
                 self.assertIn(grouped[key], text)
@@ -177,11 +185,17 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('commands.submit(kind: .stickerCreate', tabs)
         self.assertIn('writer: { session.stickerWriter }', tabs)
         self.assertIn('await writer.write(row)', model)
-        self.assertIn('PlacementMap(camera:', screens)
+        self.assertIn('Map(position: $camera)', screens)
         self.assertIn('PlacementMap(camera:', (SOURCES/'PinScreens.swift').read_text())
-        self.assertIn('ConfirmDialog(', screens)
-        self.assertIn('onCancel: model.cancelConfirm', screens)
-        self.assertIn('.accessibilityLabel(copy.map', screens)
+        self.assertIn('.alert(', screens)
+        self.assertIn('action: model.cancelConfirm', screens)
+        for component in ['NavigationStack', 'List {', 'Form {', 'Section', '.swipeActions(', '.searchable(', 'DatePicker(', 'ContentUnavailableView(']:
+            self.assertIn(component, screens)
+        for removed in ['ConfirmDialog(', 'ComponentStyle', 'PersonChip(', '.act.reason', 'txt.op.reason_placeholder', 'txt.op.write_reason', '.disabled(']:
+            self.assertNotIn(removed, screens)
+        self.assertNotRegex(screens, r'(?:Text|Button|Toggle|DatePicker)\(\"op_')
+        self.assertNotIn('?? key', screens)
+        self.assertNotIn('model.screen.rawValue', screens)
 
     def test_settings_connections_and_shared_photo(self):
         tabs = (SOURCES/'TabContainer.swift').read_text()

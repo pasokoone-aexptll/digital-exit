@@ -3,17 +3,13 @@ import Observation
 
 // spec/03 §1-2・§1-8、spec/04 §14。
 enum OperatorRules {
-    static let reasonMaximum = 500
     static let nameMaximum = 30
     static let wordMaximum = 30
     static let wordsMaximum = 1000
     static let inviteMaximum = 1000
     static let versionMaximum = 100
     static let pageSize = 100
-    static func reason(_ value: String) -> Bool {
-        let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !value.isEmpty && value.unicodeScalars.count <= reasonMaximum && !value.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) && $0.value != 9 }
-    }
+    static let areaMinimum = 3
 }
 
 @MainActor @Observable final class OperatorPresentation {
@@ -31,7 +27,6 @@ enum OperatorRules {
     var load: LoadPresentation<JSONValue> = .loading
     var rows: [JSONValue] = []
     var selected: JSONValue = .null
-    var reason = ""
     var query = ""
     var reportState = "open"
     var name = ""
@@ -58,6 +53,7 @@ enum OperatorRules {
     var placeOrigin: Screen = .op_sticker_new
     var images: [String: UIImage] = [:]
     @ObservationIgnored var fetchImage: (String, String) async throws -> Data = { _, _ in throw ClientFailure.invalidResponse }
+    @ObservationIgnored var selfID: String?
     @ObservationIgnored let allowed: () -> Bool
     @ObservationIgnored let offline: () -> Bool
     @ObservationIgnored let api: (String, [String: JSONValue]) async throws -> JSONValue
@@ -72,13 +68,102 @@ enum OperatorRules {
          writer: @escaping () -> StickerWriter?, locate: @escaping () async -> GeoCoordinate? = { nil }) {
         self.allowed = allowed; self.offline = offline; self.api = api; self.submit = submit; self.writer = writer; self.locate = locate
     }
-    var canSend: Bool { allowed() && !busy && OperatorRules.reason(reason) }
+    var canSend: Bool { allowed() && !busy }
     var area: StreetArea? { street.flatMap { try? StreetArea(response: $0) } }
     var state: String { selected["state"].string ?? "" }
+    static func stickerCopy(_ value: String) -> Copy {
+        switch value {
+        case "registered": Copy("txt.op.sticker_state_registered")
+        case "verified_locked": Copy("txt.op.sticker_state_verified_locked")
+        case "installed": Copy("txt.op.sticker_state_installed")
+        case "published": Copy("txt.op.sticker_state_published")
+        case "suspended": Copy("txt.op.sticker_state_suspended")
+        case "replaced": Copy("txt.op.sticker_state_replaced")
+        default: Copy("txt.common.failed")
+        }
+    }
+    static func memberCopy(_ value: String) -> Copy {
+        switch value {
+        case "active": Copy("txt.op.member_status_active")
+        case "suspended": Copy("txt.op.member_status_suspended")
+        case "restricted": Copy("txt.op.member_status_restricted")
+        default: Copy("txt.common.failed")
+        }
+    }
+    static func inviteCopy(_ value: String) -> Copy {
+        switch value {
+        case "usable": Copy("txt.op.invite_state_usable")
+        case "used": Copy("txt.op.invite_state_used")
+        case "expired": Copy("txt.op.invite_state_expired")
+        case "revoked": Copy("txt.op.invite_state_revoked")
+        default: Copy("txt.common.failed")
+        }
+    }
+    static func kindCopy(_ value: String) -> Copy {
+        switch value {
+        case "message": Copy("txt.op.report_kind_message")
+        case "pin": Copy("txt.op.report_kind_pin")
+        case "avatar": Copy("txt.op.report_kind_avatar")
+        case "street_icon": Copy("txt.op.report_kind_street_icon")
+        default: Copy("txt.common.failed")
+        }
+    }
+    static func reasonCopy(_ value: String) -> Copy {
+        switch value {
+        case "spam": Copy("txt.report.reason_spam")
+        case "harassment": Copy("txt.report.reason_harassment")
+        case "other": Copy("txt.report.reason_other")
+        default: Copy("txt.common.failed")
+        }
+    }
+    var title: Copy {
+        switch screen {
+        case .op_home: Copy("txt.op.home_title")
+        case .op_members, .op_member: Copy("txt.op.members_title")
+        case .op_reports, .op_report: Copy("txt.op.reports_title")
+        case .op_invites: Copy("txt.op.invites_title")
+        case .op_stickers, .op_sticker: Copy("txt.op.stickers_title")
+        case .op_sticker_new: Copy("txt.op.sticker_new_title")
+        case .op_place: Copy("txt.op.sticker_place")
+        case .op_filter: Copy("txt.op.filter_title")
+        case .op_policy: Copy("txt.op.policy_title")
+        }
+    }
+    var stickerActions: Set<String> {
+        switch state {
+        case "registered": ["write", "move", "replace", "suspend"]
+        case "verified_locked": ["installed", "move", "replace", "suspend"]
+        case "installed", "published": ["move", "replace", "suspend"]
+        case "suspended": ["replace"]
+        default: []
+        }
+    }
+    var reportActions: Set<String> {
+        guard selected["state"].string == "open" else { return [] }
+        var result: Set<String> = ["resolve_handled", "resolve_no_action"]
+        switch selected["target_kind"].string {
+        case "message": result.insert("delete_message")
+        case "pin": result.insert("delete_pin")
+        case "avatar", "street_icon": result.insert("hide_image")
+        default: break
+        }
+        return result
+    }
+    var canSuspendMember: Bool { canSend && selected["person"]["id"].string?.lowercased() != selfID?.lowercased() }
+    var canPreviewArea: Bool {
+        guard canSend, selectedIDs.count >= OperatorRules.areaMinimum else { return false }
+        let points = rows.filter { Self.selectable($0) && selectedIDs.contains($0["id"].string ?? "") }.compactMap { $0["place"].coordinate }
+        guard points.count == selectedIDs.count, let first = points.first,
+              let second = points.first(where: { $0 != first }) else { return false }
+        return points.contains { point in
+            (second.latitude - first.latitude) * (point.longitude - first.longitude) !=
+            (second.longitude - first.longitude) * (point.latitude - first.latitude)
+        }
+    }
     func open(_ target: Screen, row: JSONValue = .null) {
         guard allowed(), !busy else { return }
         generation = UUID(); fetching = false; visible = true; screen = target; selected = row
-        load = .loading; rows = []; reason = ""; message = nil; confirmation = nil; editing = nil; hasMore = false
+        load = .loading; rows = []; message = nil; confirmation = nil; editing = nil; hasMore = false
         place = nil; preview = nil; previewIDs = nil
         if target == .op_sticker_new { name = "" }
         if target == .op_member {
@@ -175,10 +260,9 @@ enum OperatorRules {
     }
     func ask(_ operation: String, payload: [String: JSONValue], key: String, destructive: Bool) {
         guard canSend else { return }
-        var body = payload; body["reason"] = .string(reason)
-        confirmation = Confirmation(operation: operation, payload: body, copy: Copy(key), destructive: destructive)
+        confirmation = Confirmation(operation: operation, payload: payload, copy: Copy(key), destructive: destructive)
     }
-    func askSuspend() { ask("op_member_suspend", payload: ["id": selected["person"]["id"], "suspended": .bool(selected["status"].string != "suspended")], key: selected["status"].string == "suspended" ? "txt.op.unsuspend_confirm" : "txt.op.suspend_confirm", destructive: selected["status"].string != "suspended") }
+    func askSuspend() { guard canSuspendMember else { return }; ask("op_member_suspend", payload: ["id": selected["person"]["id"], "suspended": .bool(selected["status"].string != "suspended")], key: selected["status"].string == "suspended" ? "txt.op.unsuspend_confirm" : "txt.op.suspend_confirm", destructive: selected["status"].string != "suspended") }
     func askSticker(_ replace: Bool) { ask(replace ? "op_sticker_replace" : "op_sticker_suspend", payload: ["id": selected["id"]], key: replace ? "txt.op.sticker_replace_confirm" : "txt.op.sticker_suspend_confirm", destructive: true) }
     func askPublish() {
         guard preview != nil, previewIDs == selectedIDs else { return }
@@ -192,8 +276,7 @@ enum OperatorRules {
     }
     func mutate(_ operation: String, payload: [String: JSONValue]) async {
         guard allowed(), !busy else { return }
-        var body = payload; if body["reason"] == nil { body["reason"] = .string(reason) }
-        guard OperatorRules.reason(body["reason"]?.string ?? "") else { return }
+        let body = payload.filter { $0.key != "reason" }
         guard !offline() else { message = Copy("txt.common.offline_write"); return }
         busy = true; message = nil; let revision = generation
         defer { busy = false }
@@ -243,7 +326,7 @@ enum OperatorRules {
     }
     func beginPlace() async {
         guard allowed(), !busy else { return }
-        placeOrigin = screen; candidate = place; screen = .op_place
+        placeOrigin = screen; candidate = place ?? selected["place"].coordinate; screen = .op_place
         await loadPlace()
     }
     func loadPlace() async {
@@ -275,7 +358,7 @@ enum OperatorRules {
         return formatter.string(from: date)
     }
     func write() async {
-        guard allowed(), !busy, !["suspended", "replaced"].contains(state) else { return }
+        guard allowed(), !busy, state == "registered" else { return }
         guard !offline() else { message = Copy("txt.common.offline_write"); return }
         guard let writer = writer() else { return }
         do {

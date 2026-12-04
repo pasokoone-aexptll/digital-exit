@@ -11,35 +11,76 @@ import Testing
         var calls = 0
         let m = model(allowed: { false }, api: { _, _ in calls += 1; return .null }, submit: { _ in calls += 1; return .null }, writer: { calls += 1; return nil })
         for screen in OperatorPresentation.Screen.allCases { m.open(screen); #expect(!m.visible) }
-        await m.refresh(); m.reason = "sample"; await m.mutate("op_policy_raise", payload: [:]); await m.previewArea(); await m.beginPlace(); await m.write()
+        await m.refresh(); await m.mutate("op_policy_raise", payload: [:]); await m.previewArea(); await m.beginPlace(); await m.write()
         #expect(calls == 0)
     }
     @Test func accessRevokedBeforeConfirmationSendsNothing() async {
         var allowed = true, calls = 0
         let m = model(allowed: { allowed }, api: { _, _ in calls += 1; return .null })
-        m.open(.op_member, row: member); m.reason = "sample"; m.askSuspend(); allowed = false; await m.confirm(); #expect(calls == 0)
+        m.open(.op_member, row: member); m.askSuspend(); allowed = false; await m.confirm(); #expect(calls == 0)
     }
-    @Test(arguments: ["", "   ", "\n", "bad\nreason", String(repeating: "a", count: OperatorRules.reasonMaximum + 1)])
-    func invalidReasonCannotSend(_ reason: String) async {
-        var calls = 0; let m = model(api: { _, _ in calls += 1; return .null }); m.reason = reason
-        #expect(!m.canSend); await m.mutate("op_invite_disable", payload: [:]); #expect(calls == 0)
+    @Test func mutationsNeverSendReason() async {
+        var bodies: [[String: JSONValue]] = []
+        let m = model(api: { _, body in bodies.append(body); return .null })
+        #expect(m.canSend)
+        await m.mutate("op_invite_disable", payload: ["id": .string("invite"), "reason": .string("legacy")])
+        #expect(bodies.first?["reason"] == nil)
+        #expect(bodies.first?["id"] == .string("invite"))
     }
-    @Test func reasonsUseCodepointsAndAllowTab() {
-        #expect(OperatorRules.reason(" a\tb "))
-        #expect(OperatorRules.reason(String(repeating: "a", count: OperatorRules.reasonMaximum)))
-        #expect(!OperatorRules.reason(String(repeating: "e\u{301}", count: OperatorRules.reasonMaximum)))
+    @Test(arguments: ["registered", "verified_locked", "installed", "published", "suspended", "replaced"])
+    func stickerOnlyShowsAvailableActions(_ state: String) {
+        let m = model(); m.selected = .object(["state": .string(state)])
+        let expected: [String: Set<String>] = [
+            "registered": ["write", "move", "replace", "suspend"],
+            "verified_locked": ["installed", "move", "replace", "suspend"],
+            "installed": ["move", "replace", "suspend"], "published": ["move", "replace", "suspend"],
+            "suspended": ["replace"], "replaced": []]
+        #expect(m.stickerActions == expected[state])
+    }
+    @Test(arguments: ["message", "pin", "avatar", "street_icon"])
+    func reportOnlyShowsMatchingActions(_ kind: String) {
+        let m = model(); m.selected = .object(["state": .string("open"), "target_kind": .string(kind)])
+        let action = kind == "message" ? "delete_message" : kind == "pin" ? "delete_pin" : "hide_image"
+        #expect(m.reportActions == Set([action, "resolve_handled", "resolve_no_action"]))
+        m.selected = .object(["state": .string("closed"), "target_kind": .string(kind)])
+        #expect(m.reportActions.isEmpty)
+    }
+    @Test func ownAccountCannotBeSuspended() {
+        let m = model(); m.open(.op_member, row: member); m.selfID = "member"
+        #expect(!m.canSuspendMember); m.askSuspend(); #expect(m.confirmation == nil)
+    }
+    @Test func areaNeedsEnoughNonCollinearSelectableStickers() {
+        let m = model(); let vertices = PinFixture().street["area"].list
+        m.rows = vertices.enumerated().map { index, point in
+            .object(["id": .string(String(index)), "state": .string("installed"), "place": point])
+        }
+        m.selectedIDs = Set((0..<OperatorRules.areaMinimum).map(String.init)); #expect(m.canPreviewArea)
+        m.selectedIDs.remove("0"); #expect(!m.canPreviewArea)
+        m.selectedIDs.insert("0")
+        m.rows = m.rows.map { row in .object(["id": row["id"], "state": .string("installed"), "place": vertices[0]]) }
+        #expect(!m.canPreviewArea)
+    }
+    @Test func operatorCopyNeverFallsBackToItemKeys() {
+        let m = model()
+        for screen in OperatorPresentation.Screen.allCases {
+            m.open(screen); #expect(!m.title.text.hasPrefix("txt.")); #expect(!m.title.text.hasPrefix("op_"))
+        }
+        for state in ["registered", "verified_locked", "installed", "published", "suspended", "replaced", "unknown"] {
+            let text = OperatorPresentation.stickerCopy(state).text
+            #expect(!text.hasPrefix("txt.")); #expect(!text.hasPrefix("op_"))
+        }
     }
     @Test(arguments: ["op_member_suspend", "op_member_restrict", "op_invite_policy", "op_invite_disable", "op_report_resolve", "op_message_delete", "op_pin_delete", "op_image_hide", "op_filter_words_set", "op_policy_raise", "op_sticker_step", "op_sticker_move", "op_sticker_replace", "op_sticker_suspend", "op_area_publish", "sticker_create"])
     func allWritesOfflineNeverAutoRetry(_ operation: String) async {
         var calls = 0, offline = true
         let m = model(offline: { offline }, api: { _, _ in calls += 1; return .null }, submit: { _ in calls += 1; return .null })
-        m.reason = "sample"; await m.mutate(operation, payload: [:]); #expect(m.message?.key == "txt.common.offline_write")
+        await m.mutate(operation, payload: [:]); #expect(m.message?.key == "txt.common.offline_write")
         offline = false; await Task.yield(); #expect(calls == 0)
     }
     @Test(arguments: ["suspend", "unsuspend", "replace", "sticker_suspend", "publish", "policy"])
     func everyConfirmationCancelHasNoEffect(_ action: String) async {
         var calls = 0; let m = model(api: { _, _ in calls += 1; return .null })
-        m.open(.op_member, row: member); m.reason = "sample"
+        m.open(.op_member, row: member)
         switch action {
         case "suspend": m.askSuspend()
         case "unsuspend": m.selected = .object(["status": .string("suspended"), "person": member["person"]]); m.askSuspend()
@@ -54,39 +95,39 @@ import Testing
         var sent: [String: JSONValue] = [:]
         let m = model(api: { op, body in if op == "op_member_suspend" { sent = body; return .object(["updated": .bool(true)]) }; return .object(["members": .array([member])]) })
         m.open(.op_member, row: .object(["person": member["person"], "status": .string(suspended ? "active" : "suspended")]))
-        m.reason = "explanation"; m.askSuspend(); #expect(m.confirmation?.destructive == suspended)
-        await m.confirm(); #expect(sent == ["id": .string("member"), "suspended": .bool(suspended), "reason": .string("explanation")]); #expect(m.message?.key == "txt.common.saved")
+        m.askSuspend(); #expect(m.confirmation?.destructive == suspended)
+        await m.confirm(); #expect(sent == ["id": .string("member"), "suspended": .bool(suspended)]); #expect(m.message?.key == "txt.common.saved")
     }
     @Test(arguments: [true, false]) func restrictionMinuteAndRelease(_ clear: Bool) async {
         var sent: [String: JSONValue] = [:]
         let m = model(api: { op, body in if op == "op_member_restrict" { sent = body }; return .object(["members": .array([member])]) })
-        m.open(.op_member, row: member); m.reason = "sample"; m.clearRestriction = clear
+        m.open(.op_member, row: member); m.clearRestriction = clear
         m.until = Date(timeIntervalSince1970: 60 * 30 + 42); await m.restrict()
-        #expect(sent["id"] == member["person"]["id"]); #expect(sent["reason"] == .string("sample"))
+        #expect(sent["id"] == member["person"]["id"]); #expect(sent["reason"] == nil)
         if clear { #expect(sent["until"] == .null) } else { #expect(abs((ServerClock.date(sent["until"]!)?.timeIntervalSince1970 ?? -1) - Double(60 * 30)) < 0.001) }
     }
     @Test func inviteLimitPauseAndDisable() async {
         var sent: [(String, [String: JSONValue])] = []
         let m = model(api: { op, body in sent.append((op, body)); return .object(["members": .array([member]), "invites": .array([])]) })
-        m.open(.op_member, row: member); m.reason = "sample"; m.weeklyLimit = OperatorRules.inviteMaximum; m.paused = true; await m.invitePolicy()
+        m.open(.op_member, row: member); m.weeklyLimit = OperatorRules.inviteMaximum; m.paused = true; await m.invitePolicy()
         #expect(sent[0].1["weekly_limit"] == .number(Double(OperatorRules.inviteMaximum))); #expect(sent[0].1["paused"] == .bool(true))
-        m.open(.op_invites); m.reason = "sample"; await m.mutate("op_invite_disable", payload: ["id": .string("invite")]); #expect(sent.contains { $0.0 == "op_invite_disable" && $0.1["id"] == .string("invite") && $0.1["reason"] == .string("sample") })
+        m.open(.op_invites); await m.mutate("op_invite_disable", payload: ["id": .string("invite")]); #expect(sent.contains { $0.0 == "op_invite_disable" && $0.1["id"] == .string("invite") && $0.1["reason"] == nil })
     }
     @Test(arguments: ["handled", "no_action"]) func reportResolution(_ resolution: String) async {
         var sent: [String: JSONValue] = [:]
         let row = JSONValue.object(["id": .string("report"), "state": .string("closed")])
         let m = model(api: { op, body in if op == "op_report_resolve" { sent = body }; return row })
-        m.open(.op_report, row: row); m.reason = "sample"; await m.report("op_report_resolve", resolution: resolution)
-        #expect(sent == ["id": .string("report"), "resolution": .string(resolution), "reason": .string("sample")]); #expect(m.selected["state"] == .string("closed"))
+        m.open(.op_report, row: row); await m.report("op_report_resolve", resolution: resolution)
+        #expect(sent == ["id": .string("report"), "resolution": .string(resolution)]); #expect(m.selected["state"] == .string("closed"))
     }
     @Test(arguments: ["op_message_delete", "op_pin_delete", "op_image_hide"]) func reportActionUsesReportID(_ operation: String) async {
         var sent: [String: JSONValue] = [:]; let m = model(api: { op, body in if op == operation { sent = body }; return .null })
-        m.open(.op_report, row: .object(["id": .string("report")])); m.reason = "sample"; await m.report(operation)
-        #expect(sent == ["report_id": .string("report"), "reason": .string("sample")])
+        m.open(.op_report, row: .object(["id": .string("report")])); await m.report(operation)
+        #expect(sent == ["report_id": .string("report")])
     }
     @Test(arguments: ["invalid_input", "not_found", "operator_required", "content_blocked"])
     func errorsDoNotShowSuccess(_ word: String) async {
-        let m = model(api: { _, _ in throw APIError(word) }); m.reason = "sample"; m.newVersion = "next"
+        let m = model(api: { _, _ in throw APIError(word) }); m.newVersion = "next"
         await m.mutate("op_policy_raise", payload: ["version": .string("next")])
         #expect(m.message?.key == (word == "not_found" ? "txt.err.not_found" : word == "content_blocked" ? "txt.err.content_blocked" : "txt.common.failed")); #expect(m.newVersion == "next")
     }
@@ -122,7 +163,7 @@ import Testing
             if op == "op_filter_words_set" { sent = body; if fail { throw ClientFailure.offline } }
             return .object(["words": .array([.string("new")])])
         })
-        m.open(.op_filter); m.originalWords = ["old", "keep"]; m.words = ["keep"]; m.word = "new"; m.reason = "sample"
+        m.open(.op_filter); m.originalWords = ["old", "keep"]; m.words = ["keep"]; m.word = "new"
         await m.saveWords(); #expect(sent["add"] == .array([.string("new")])); #expect(sent["remove"] == .array([.string("old")])); #expect(m.words == ["keep", "new"])
         fail = false; await m.saveWords(); #expect(m.words == ["new"])
     }
@@ -132,13 +173,13 @@ import Testing
         for state in ["registered", "verified_locked", "installed", "published", "suspended", "replaced"] { m.select(.object(["id": .string(state), "state": .string(state)]), enabled: true) }
         #expect(m.selectedIDs == ["installed", "published"]); await m.previewArea()
         #expect(calls.count == 1); #expect(calls[0].0 == "op_area_preview"); #expect(calls[0].1["reason"] == nil)
-        m.reason = "sample"; m.askPublish(); #expect(m.confirmation?.payload["ids"] == calls[0].1["ids"])
+        m.askPublish(); #expect(m.confirmation?.payload["ids"] == calls[0].1["ids"])
         m.select(.object(["id": .string("installed"), "state": .string("installed")]), enabled: false); #expect(m.preview == nil)
     }
     @Test func invalidAreaDoesNotPublishOrChangeCurrentArea() async {
         var published = false
         let m = model(api: { op, _ in if op == "op_area_publish" { published = true }; throw APIError("invalid_input") })
-        m.reason = "sample"; await m.previewArea(); m.askPublish(); await m.confirm(); #expect(!published); #expect(m.message?.key == "txt.common.failed")
+        await m.previewArea(); m.askPublish(); await m.confirm(); #expect(!published); #expect(m.message?.key == "txt.common.failed")
     }
     @Test(arguments: [false, true]) func screenCallsStickerWriterAndMismatchNeverLocks(_ mismatch: Bool) async throws {
         let fixture = P26StickerTests(); let row = fixture.row(), store = try fixture.store(), tag = FakeStickerTag(), api = StickerAPI(row)
@@ -157,7 +198,7 @@ import Testing
         await api.fail(false); tag.events = []; await m.write(); #expect(tag.events == ["status", "read"]); #expect(try await store.read().stickerID == nil)
     }
     @Test func offlineNFCNeverStarts() async {
-        var calls = 0; let m = model(offline: { true }, writer: { calls += 1; return nil }); await m.write(); #expect(calls == 0); #expect(m.message?.key == "txt.common.offline_write")
+        var calls = 0; let m = model(offline: { true }, writer: { calls += 1; return nil }); m.selected = .object(["state": .string("registered")]); await m.write(); #expect(calls == 0); #expect(m.message?.key == "txt.common.offline_write")
     }
     @Test func stickerCreateRetryUsesTheSameReceipt() async throws {
         let f = PinFixture(); let api = FakeStreet(time: f.time); let connection = ConnectionState(); let clock = ServerClock(source: f.time.source)
@@ -166,11 +207,11 @@ import Testing
         try await clock.synchronize(using: api, connection: connection)
         let commands = CommandClient(api: api, intent: store, connection: connection, clock: clock)
         let m = model(submit: { try await commands.submit(kind: .stickerCreate, body: $0) })
-        m.open(.op_sticker_new); m.name = "sample"; m.reason = "sample"; m.place = f.center
+        m.open(.op_sticker_new); m.name = "sample"; m.place = f.center
         await api.settings(fail: true); await m.savePlace(); await m.savePlace()
         let sent = await api.calls.filter { $0.0 == "command_execute" }
         #expect(sent.count == 2); #expect(sent[0].1["id"] == sent[1].1["id"])
-        #expect(sent[0].1["body"]?["name"] == .string("sample")); #expect(sent[0].1["body"]?["reason"] == .string("sample"))
+        #expect(sent[0].1["body"]?["name"] == .string("sample")); if case .object(let body) = sent[0].1["body"] { #expect(body["reason"] == nil) } else { Issue.record("missing body") }
     }
     @Test func placeUsesAreaMeanAllowsOutsideAndBackDiscards() async {
         let fixture = PinFixture(); var calls: [String] = []
@@ -197,23 +238,23 @@ import Testing
         #expect(m.load.stateKey == "st.offline"); #expect(m.street == street); #expect(m.message?.key == "txt.common.offline_read")
     }
     @Test(arguments: ["op_sticker_step", "op_sticker_move", "op_sticker_replace", "op_sticker_suspend", "op_area_publish"])
-    func stickerOperationsSendReasonAndRetainAreaUntilPublish(_ operation: String) async {
+    func stickerOperationsOmitReasonAndRetainAreaUntilPublish(_ operation: String) async {
         let f = PinFixture(); let row = P26StickerTests().row(); var sent: [String: JSONValue] = [:]
         let m = model(api: { op, body in
             if op == operation { sent = body; return row }
             return .object(["stickers": .array([row])])
         })
-        m.open(.op_sticker, row: row); m.street = f.street; m.reason = "sample"
+        m.open(.op_sticker, row: row); m.street = f.street
         let payload: [String: JSONValue] = operation == "op_sticker_step" ? ["id": row["id"], "step": .string("installed")] : operation == "op_area_publish" ? ["ids": .array([row["id"]])] : ["id": row["id"]]
         await m.mutate(operation, payload: payload)
-        #expect(sent["reason"] == .string("sample")); for (key, value) in payload { #expect(sent[key] == value) }
+        #expect(sent["reason"] == nil); for (key, value) in payload { #expect(sent[key] == value) }
         if operation != "op_area_publish" { #expect(m.street == f.street) }
     }
-    @Test func policyConfirmationSnapshotsVersionAndReason() async {
+    @Test func policyConfirmationSnapshotsVersionWithoutReason() async {
         var sent: [String: JSONValue] = [:]
         let m = model(api: { _, body in sent = body; return .object(["version": body["version"]!]) })
-        m.open(.op_policy); m.newVersion = "next"; m.reason = "sample"; m.askPolicy(); await m.confirm()
-        #expect(sent == ["version": .string("next"), "reason": .string("sample")]); #expect(m.load.value?["version"] == .string("next"))
+        m.open(.op_policy); m.newVersion = "next"; m.askPolicy(); await m.confirm()
+        #expect(sent == ["version": .string("next")]); #expect(m.load.value?["version"] == .string("next"))
     }
 
 }

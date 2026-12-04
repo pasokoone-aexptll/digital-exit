@@ -115,7 +115,7 @@ actor StickerAPI: StreetCalling {
         let payload = try #require(await api.payloads.last)
         #expect(payload["step"] == .string("verified_locked"))
         #expect(payload["id"] == row["id"])
-        #expect(payload["reason"] == .string(NSLocalizedString("txt.op.write_reason", comment: "")))
+        #expect(payload["reason"] == nil)
     }
     @Test(arguments: ["write", "read", "lock"]) func hardwareFailureDoesNotReport(_ step: String) async throws {
         let row = row(), tag = FakeStickerTag(), store = try store()
