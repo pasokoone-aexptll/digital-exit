@@ -517,20 +517,22 @@
 
 運営の画面はオーナーだけが使う。項目キーは同じ決まりで付ける。
 
+**作り（2026-12-04、オーナーの決定）**：運営の画面は Apple 標準の部品（`NavigationStack`・`List`・`Section`・`Form`・`swipeActions`・`Menu`・`Toggle`・`DatePicker`・`alert`・`ContentUnavailableView`）だけで作り、独自の見た目を作らない。§6 の運営の Figma のフレームは、見た目の正本にしない（項目キーの対応だけ使う）。どの画面も、今の状態で押せない操作は出さない（押せないボタンを並べない）。理由の欄はない。
+
 | 画面のキー | 出すもの・押せるもの | 元 |
 | --- | --- | --- |
 | `op_home` | `op_home.act.members`（`txt.op.home_members`）・`.act.reports`（`txt.op.home_reports`）・`.act.invites`・`.act.stickers`（`txt.op.home_stickers`）・`.act.policy`・`.act.filter`（それぞれの画面へ。文言のないものは §4-10 のとおりキーの名前を出す） | |
 | `op_members` | `op_members.act.search`、`op_members.list.row`（`cmp.person_chip`、状態、制限の終わり、招待の数） | `op_members` |
-| `op_member` | `op_member.act.suspend`（停止・解除）、`.act.restrict`（終わりの日時を選ぶ・解除）、`.act.invite_policy`（数・止める）、各操作の `op_member.act.reason`（理由の欄） | `op_member_*`、`op_invite_policy` |
+| `op_member` | `op_member.act.suspend`（停止・解除）、`.act.restrict`（終わりの日時を選ぶ・解除）、`.act.invite_policy`（数・止める） | `op_member_*`、`op_invite_policy` |
 | `op_reports` | `op_reports.act.filter`（片付いていない・片付いた）、`op_reports.list.row`（対象の種類、理由、時刻） | `op_reports` |
-| `op_report` | `op_report.evidence`（本文・場所・画像）、`.reporter`、`.target_person`、`.act.delete_message`・`.act.delete_pin`・`.act.hide_image`・`.act.resolve_handled`・`.act.resolve_no_action`、`.act.reason` | `op_report_*`、`op_message_delete`、`op_pin_delete`、`op_image_hide` |
-| `op_invites` | `op_invites.list.row`（出した人 → 使った人、状態、日付）、`.row.act.disable`、`.act.reason` | `op_invites`、`op_invite_disable` |
-| `op_stickers` | `op_stickers.list.row`（名前、状態、場所）、`.list.row.act.select`（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、`.act.create`（→ `op_sticker_new`）、`.act.preview_area`、`.act.publish_area`、`.act.reason`、`op_stickers.area_map`（今の範囲と、変えたあとの範囲） | `op_stickers`、`op_area_*` |
-| `op_sticker_new` | `op_sticker_new.act.name`（名前の欄）、`.act.place`（→ `op_place`）、`.act.reason`、`.act.create` | `sticker_create` |
+| `op_report` | `op_report.evidence`（本文・場所・画像）、`.reporter`、`.target_person`、`.act.delete_message`・`.act.delete_pin`・`.act.hide_image`・`.act.resolve_handled`・`.act.resolve_no_action` | `op_report_*`、`op_message_delete`、`op_pin_delete`、`op_image_hide` |
+| `op_invites` | `op_invites.list.row`（出した人 → 使った人、状態、日付）、`.row.act.disable`（行を左へスワイプ） | `op_invites`、`op_invite_disable` |
+| `op_stickers` | `op_stickers.list.row`（名前、状態、場所）、`.list.row.act.select`（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、`.act.create`（→ `op_sticker_new`）、`.act.preview_area`、`.act.publish_area`、`op_stickers.area_map`（今の範囲と、変えたあとの範囲） | `op_stickers`、`op_area_*` |
+| `op_sticker_new` | `op_sticker_new.act.name`（名前の欄）、`.act.place`（→ `op_place`）、`.act.create` | `sticker_create` |
 | `op_place` | ステッカーの場所を選ぶ地図。`pin_place` と違い、街の範囲の外も選べる。開いたときの中央：範囲があればその頂点の平均、なければ現在地。`op_place.act.done`・`.act.back` | |
-| `op_sticker` | `op_sticker.act.write`（書き込み・照合・ロック。6 §9-2）、`.act.installed`、`.act.move`（→ `op_place`）、`.act.replace`、`.act.suspend`、`.act.reason`、`.st.<ステッカーの状態>`（3 の 2-8） | `op_sticker_*`、`sticker_create` |
-| `op_filter` | `op_filter.words.row`（語）、`.words.row.act.remove`、`.act.add`（語の欄）、`.act.reason`、`.act.save` | `op_filter_words`、`op_filter_words_set` |
-| `op_policy` | `op_policy.current_version`、`.act.new_version`、`.act.raise`、`.act.reason` | `op_policy_raise` |
+| `op_sticker` | `op_sticker.act.write`（書き込み・照合・ロック。6 §9-2）、`.act.installed`、`.act.move`（→ `op_place`）、`.act.replace`、`.act.suspend`、`.st.<ステッカーの状態>`（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→`.act.write`、照合済み→`.act.installed`、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す | `op_sticker_*`、`sticker_create` |
+| `op_filter` | `op_filter.words.row`（語）、`.words.row.act.remove`（行を左へスワイプ）、`.act.add`（語の欄）、`.act.save` | `op_filter_words`、`op_filter_words_set` |
+| `op_policy` | `op_policy.current_version`、`.act.new_version`、`.act.raise` | `op_policy_raise` |
 
 ---
 
@@ -871,21 +873,66 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 
 ### 4-10. 運営
 
-運営の画面の文は、オーナーだけが見る。文言の表にない見出し・状態・欄の名前は、項目キーの名前をそのまま出してよい（例：`op_members.list.row.status`）。操作の確かめの文は次のとおり。
+運営の画面の文は、オーナーだけが見る。画面に項目キーの名前をそのまま出さない。すべてこの表の文を出す（2026-12-04、オーナーの決定で、Claude Code が案を書いた）。
 
 | キー | 文 |
 | --- | --- |
-| `txt.op.reason_placeholder` | 理由（必須） |
 | `txt.op.home_members` | 参加者・招待枠・利用停止 |
 | `txt.op.home_reports` | 通報対応 |
 | `txt.op.home_stickers` | ステッカー管理 |
+| `txt.op.home_title` | 運営 |
+| `txt.op.home_invites` | 招待の一覧 |
+| `txt.op.home_policy` | 規約の版 |
+| `txt.op.home_filter` | 禁止語 |
+| `txt.op.members_title` | 参加者 |
+| `txt.op.members_search` | 名前で探す |
+| `txt.op.member_status_active` / `_suspended` / `_restricted` | 利用中 / 停止中 / 制限中 |
+| `txt.op.member_restricted_until_format` | （日時）まで制限 |
+| `txt.op.member_invites_format` | 招待の上限（数）件 |
+| `txt.op.member_invites_paused` | 招待を止めている |
+| `txt.op.suspend` / `txt.op.unsuspend` | 利用を停止 / 停止を解除 |
+| `txt.op.restrict` / `txt.op.unrestrict` | 制限する / 制限を解除 |
+| `txt.op.restrict_until` | 制限の終わり |
+| `txt.op.invite_limit` | 招待の上限の数 |
+| `txt.op.invite_pause` | 招待を止める |
+| `txt.op.reports_title` | 通報 |
+| `txt.op.reports_open` / `txt.op.reports_closed` | 未対応 / 対応済み |
+| `txt.op.report_kind_message` / `_pin` / `_avatar` / `_street_icon` | 投稿 / PIN / プロフィール画像 / 街のアイコン |
+| `txt.op.report_reporter` / `txt.op.report_target` | 通報した人 / 対象の人 |
+| `txt.op.report_evidence` | 通報された内容 |
+| `txt.op.delete_message` / `txt.op.delete_pin` / `txt.op.hide_image` | 投稿を消す / PIN を消す / 画像を非公開にする |
+| `txt.op.resolve_handled` / `txt.op.resolve_no_action` | 対応して完了 / 対応せず完了 |
+| `txt.op.invites_title` | 招待 |
+| `txt.op.invite_state_usable` / `_used` / `_expired` / `_revoked` | 未使用 / 登録済み / 期限切れ / 無効 |
+| `txt.op.invite_disable` | 無効にする |
+| `txt.op.stickers_title` | ステッカー |
+| `txt.op.sticker_state_registered` / `_verified_locked` / `_installed` / `_published` / `_suspended` / `_replaced` | 登録 / 照合済み / 設置済み / 公開中 / 停止 / 交換済み |
+| `txt.op.sticker_create` | ステッカーを登録 |
+| `txt.op.area_section` | 街の範囲 |
+| `txt.op.area_select_note` | 範囲に入れるステッカーを選ぶ（設置済み・公開中だけ） |
+| `txt.op.area_preview` / `txt.op.area_publish` | 範囲を確かめる / 範囲を公開 |
+| `txt.op.area_current` / `txt.op.area_next` | 今の範囲 / 公開したあとの範囲 |
+| `txt.op.sticker_new_title` | 新しいステッカー |
+| `txt.op.sticker_name` | 名前 |
+| `txt.op.sticker_place` | 場所を選ぶ |
+| `txt.op.sticker_register` | 登録する |
+| `txt.op.place_done` | この場所にする |
+| `txt.op.sticker_write` | 書き込み・照合・ロック |
+| `txt.op.sticker_installed` | 貼ったことを確かめた |
+| `txt.op.sticker_move` / `txt.op.sticker_replace` / `txt.op.sticker_suspend` | 移設する / 交換する / 停止する |
+| `txt.op.filter_title` | 禁止語 |
+| `txt.op.filter_add` | 語を足す |
+| `txt.op.filter_save` | 保存 |
+| `txt.op.policy_title` | 規約の版 |
+| `txt.op.policy_current` | 今の版 |
+| `txt.op.policy_new_version` | 新しい版 |
+| `txt.op.policy_raise` | 版を上げる |
 | `txt.op.suspend_confirm` | 利用を停止しますか？ |
 | `txt.op.unsuspend_confirm` | 利用停止を解除しますか？ |
 | `txt.op.sticker_suspend_confirm` | このステッカーを停止しますか？ |
 | `txt.op.sticker_replace_confirm` | 交換用ステッカーを準備しますか？ |
 | `txt.op.area_publish_confirm` | この範囲を公開しますか？ |
 | `txt.op.write_guide` | ステッカーにiPhoneの上部を近づけてください（書き込み・照合・ロック） |
-| `txt.op.write_reason` | 書き込み・照合・ロック |
 | `txt.op.write_done` | 書き込み・照合・ロックが完了しました |
 | `txt.op.write_mismatch` | 読み直した内容が違います。もう一度書き込んでください。 |
 | `txt.op.write_locked` | このステッカーは書き込めません。新しいステッカーを使ってください。 |

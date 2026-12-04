@@ -461,33 +461,33 @@ Auth の設定：
 
 ## 14. 運営
 
-呼べる人は、すべて「運営」。**変える操作**（一覧・仮の表示以外のすべて）には `reason`（3 の 1-8）が要り、そのたびに、運営の操作の記録に、誰が・いつ・何に・理由を残す。一覧と仮の表示（`op_members`・`op_invites`・`op_reports`・`op_report_get`・`op_stickers`・`op_area_preview`）は理由が要らず、記録もしない。
+呼べる人は、すべて「運営」。**変える操作**（一覧・仮の表示以外のすべて）は、そのたびに、運営の操作の記録に、誰が・いつ・何にを残す。理由は受け取らない（2026-12-04、オーナーの決定。`reason` が送られても無視する）。一覧と仮の表示（`op_members`・`op_invites`・`op_reports`・`op_report_get`・`op_stickers`・`op_area_preview`）は記録しない。
 
 | 操作 | 入力 | 出力 |
 | --- | --- | --- |
 | `op_members` | `query`（名前、省略可）、`after`（`{created_at, id}`、省略可。会員になった時刻の古い順） | `{members: [{person, status, restricted_until, weekly_limit, invite_paused, created_at}]（最大100）}` |
-| `op_member_suspend` | `id`、`suspended`（真偽）、`reason` | `{updated: true}`。自分は停止できない（`invalid_input`）。効果は 3 の 2-1 |
-| `op_member_restrict` | `id`、`until`（時刻。null で解除）、`reason` | `{updated: true}` |
-| `op_invite_policy` | `id`、`weekly_limit`（3 の 1-2）、`paused`、`reason` | `{updated: true}` |
+| `op_member_suspend` | `id`、`suspended`（真偽） | `{updated: true}`。自分は停止できない（`invalid_input`）。効果は 3 の 2-1 |
+| `op_member_restrict` | `id`、`until`（時刻。null で解除） | `{updated: true}` |
+| `op_invite_policy` | `id`、`weekly_limit`（3 の 1-2）、`paused` | `{updated: true}` |
 | `op_invites` | `before`（`{created_at, id}`、省略可。出した時刻の新しい順） | `{invites: [{id, issuer: person, recipient: person, state, created_at, expires_at}]（新しい順、最大100）}` |
-| `op_invite_disable` | `id`、`reason` | `{revoked: true}` |
+| `op_invite_disable` | `id` | `{revoked: true}` |
 | `op_reports` | `state`（`open`・`closed`）、`after`（`{created_at, id}`、省略可） | `{reports: [{id, target_kind, target_id, reason, description, reporter: person, target_person: person, created_at, state}]（古い順、最大100）, has_more}`。続きは、最後の行の `{created_at, id}` を `after` に入れて取る |
 | `op_report_get` | `id` | 上の1行に、`evidence`（投稿の本文・PIN の本文と場所・通報されたときの画像の場所と版）を足したもの |
-| `op_report_resolve` | `id`、`resolution`（`handled`・`no_action`）、`reason` | `{resolved: true}`。`handled` で通報した人に知らせる（3 の 2-9） |
-| `op_message_delete` | `report_id`、`reason` | `{deleted: true}` |
-| `op_pin_delete` | `report_id`、`reason` | `{deleted: true}`（参加者に「PIN が消された」） |
-| `op_image_hide` | `report_id`、`reason` | `{hidden: true}`（その版を公開から外す） |
+| `op_report_resolve` | `id`、`resolution`（`handled`・`no_action`） | `{resolved: true}`。`handled` で通報した人に知らせる（3 の 2-9） |
+| `op_message_delete` | `report_id` | `{deleted: true}` |
+| `op_pin_delete` | `report_id` | `{deleted: true}`（参加者に「PIN が消された」） |
+| `op_image_hide` | `report_id` | `{hidden: true}`（その版を公開から外す） |
 | `op_filter_words` | なし | `{words: [文字列]}` |
-| `op_filter_words_set` | `add`（文字列の並び）、`remove`（文字列の並び）、`reason` | `{words}` |
-| `op_policy_raise` | `version`（これまでに使ったどの版とも違う1〜100文字。使ったことのある版は `invalid_input`）、`reason` | `{version}`（3 の 2-1） |
+| `op_filter_words_set` | `add`（文字列の並び）、`remove`（文字列の並び） | `{words}` |
+| `op_policy_raise` | `version`（これまでに使ったどの版とも違う1〜100文字。使ったことのある版は `invalid_input`） | `{version}`（3 の 2-1） |
 | `op_stickers` | なし | `{stickers: [{id, sticker_id, name, place, state, updated_at}], area_version}`。`state` は `registered`（登録）・`verified_locked`（照合済み）・`installed`（設置済み）・`published`（公開中）・`suspended`（停止）・`replaced`（交換済み）（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた） |
-| `sticker_create`（受付） | `name`（3 の 1-8）、`place: {lat, lon}`、`reason` | `{id, sticker_id}`（ID はサーバーが作る） |
-| `op_sticker_step` | `id`、`step`（`verified_locked`・`installed`）、`reason` | 1行（3 の 2-8 の順でなければ `invalid_input`。もうその段まで進んでいれば、同じ1行を返す（再送）） |
-| `op_sticker_move` | `id`、`place`、`reason` | 1行（場所を変える。範囲は作り直して公開するまで変わらない） |
-| `op_sticker_replace` | `id`、`reason` | 新しい行 `{id, sticker_id}`（名前と場所を写し、「登録」から。古いものは交換済み。3 の 2-8） |
-| `op_sticker_suspend` | `id`、`reason` | 1行 |
+| `sticker_create`（受付） | `name`（3 の 1-8）、`place: {lat, lon}` | `{id, sticker_id}`（ID はサーバーが作る） |
+| `op_sticker_step` | `id`、`step`（`verified_locked`・`installed`） | 1行（3 の 2-8 の順でなければ `invalid_input`。もうその段まで進んでいれば、同じ1行を返す（再送）） |
+| `op_sticker_move` | `id`、`place` | 1行（場所を変える。範囲は作り直して公開するまで変わらない） |
+| `op_sticker_replace` | `id` | 新しい行 `{id, sticker_id}`（名前と場所を写し、「登録」から。古いものは交換済み。3 の 2-8） |
+| `op_sticker_suspend` | `id` | 1行 |
 | `op_area_preview` | `ids`（公開中にするステッカー） | `{area: [{lat, lon}]}`。3つ未満・一直線なら `invalid_input` |
-| `op_area_publish` | `ids`、`reason` | `{area_version, area}` |
+| `op_area_publish` | `ids` | `{area_version, area}` |
 
 - 運営の操作でも、ほかの決まりは同じ。運営も、審査用の街は見ない（3 の §3）。
 - 細かい決まり（2026-11-30、Claude Code が P-15 の前に足した）：
@@ -534,7 +534,7 @@ Auth の設定：
 | `blocks` | した人、された人、時刻 | した本人（一覧）。された側には見せない | した本人 |
 | `restrictions` | 人、終わりの時刻 | 本人（`account_access`）、運営 | 運営 |
 | `reports` | id、通報した人、対象、理由、説明、証拠、状態、時刻 | 運営だけ | 会員（作る）、運営（片付ける） |
-| `operator_log` | 運営、操作、対象、理由、時刻 | 運営だけ | サーバー |
+| `operator_log` | 運営、操作、対象、時刻 | 運営だけ | サーバー |
 | `commands` | id、人、種類、期限、中身の指紋、結果、完了・取り消しの時刻 | 本人 | 本人、サーバー |
 | `rate_counters` | 人、種類、時刻 | サーバーだけ | サーバー |
 | `withdrawals` | 人、手続きの段階、次にやり直す時刻 | サーバーだけ | サーバー |

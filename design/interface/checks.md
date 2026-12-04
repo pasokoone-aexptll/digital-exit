@@ -73,13 +73,13 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 21-settings.md | report　通報の sheet | 20 | 18 |
 | 22-op_home.md | op_home　運営の画面（§3-12） | 12 | 6 |
 | 22-op_home.md | op_members　運営の画面（§3-12） | 3 | 2 |
-| 22-op_home.md | op_member　運営の画面（§3-12） | 7 | 12 |
+| 22-op_home.md | op_member　運営の画面（§3-12） | 6 | 9 |
 | 22-op_home.md | op_reports　運営の画面（§3-12） | 3 | 2 |
-| 22-op_home.md | op_report　運営の画面（§3-12） | 14 | 45 |
-| 22-op_home.md | op_invites　運営の画面（§3-12） | 5 | 6 |
-| 22-op_home.md | op_stickers　運営の画面（§3-12） | 11 | 22 |
-| 22-op_home.md | op_sticker_new　運営の画面（§3-12） | 6 | 5 |
+| 22-op_home.md | op_report　運営の画面（§3-12） | 13 | 40 |
+| 22-op_home.md | op_invites　運営の画面（§3-12） | 4 | 4 |
+| 22-op_home.md | op_stickers　運営の画面（§3-12） | 10 | 19 |
+| 22-op_home.md | op_sticker_new　運営の画面（§3-12） | 5 | 4 |
 | 22-op_home.md | op_place　運営の画面（§3-12） | 6 | 6 |
-| 22-op_home.md | op_sticker　運営の画面（§3-12） | 19 | 62 |
-| 22-op_home.md | op_filter　運営の画面（§3-12） | 7 | 10 |
-| 22-op_home.md | op_policy　運営の画面（§3-12） | 5 | 4 |
+| 22-op_home.md | op_sticker　運営の画面（§3-12） | 18 | 57 |
+| 22-op_home.md | op_filter　運営の画面（§3-12） | 6 | 8 |
+| 22-op_home.md | op_policy　運営の画面（§3-12） | 4 | 3 |

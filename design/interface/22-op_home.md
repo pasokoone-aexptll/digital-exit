@@ -48,10 +48,9 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_member["op_member　運営の画面（§3-12）"]
-  n_471eccffd61b5508["op_member.act.suspend<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason（理由の欄）"]
-  n_f957a9d4c331fea0["op_member.act.restrict<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason（理由の欄）"]
-  n_a9ad9faa07177a21["op_member.act.invite_policy<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason（理由の欄）"]
-  n_b262e1b9b6d108d6["op_member.act.reason<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）、各操作の op_member.act.reason（理由の欄）"]
+  n_471eccffd61b5508["op_member.act.suspend<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）"]
+  n_f957a9d4c331fea0["op_member.act.restrict<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）"]
+  n_a9ad9faa07177a21["op_member.act.invite_policy<br>op_member.act.suspend（停止・解除）、.act.restrict（終わりの日時を選ぶ・解除）、.act.invite_policy（数・止める）"]
   end
   n_654451cd542542d8("op_member_suspend<br>利用停止と解除")
   n_471eccffd61b5508 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_654451cd542542d8
@@ -65,9 +64,6 @@ flowchart LR
   n_a9ad9faa07177a21 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_654451cd542542d8
   n_a9ad9faa07177a21 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_f4168674abe4276c
   n_a9ad9faa07177a21 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_02eb75e2a3c4f65f
-  n_b262e1b9b6d108d6 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_654451cd542542d8
-  n_b262e1b9b6d108d6 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_f4168674abe4276c
-  n_b262e1b9b6d108d6 -->|"利用停止・投稿の制限（op_member_）*、招待の上限・発行を止める・再開する（op_invite_policy）"| n_02eb75e2a3c4f65f
 ```
 
 ## op_reports　運営の画面（§3-12）
@@ -88,15 +84,14 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_report["op_report　運営の画面（§3-12）"]
-  n_d3e3c20f8252255c["op_report.evidence<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_93c36b83857177b8["op_report.reporter<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_62c0437a5e295ee0["op_report.target_person<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_49a0cf1df871942d["op_report.act.delete_message<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_74fa48f298929ceb["op_report.act.delete_pin<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_a35e1cc667fe8a1f["op_report.act.hide_image<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_fd243befeb5e6760["op_report.act.resolve_handled<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_47c7cfd616e9bb79["op_report.act.resolve_no_action<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
-  n_bc20dcf68ebfe26a["op_report.act.reason<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action、.act.reason"]
+  n_d3e3c20f8252255c["op_report.evidence<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_93c36b83857177b8["op_report.reporter<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_62c0437a5e295ee0["op_report.target_person<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_49a0cf1df871942d["op_report.act.delete_message<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_74fa48f298929ceb["op_report.act.delete_pin<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_a35e1cc667fe8a1f["op_report.act.hide_image<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_fd243befeb5e6760["op_report.act.resolve_handled<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
+  n_47c7cfd616e9bb79["op_report.act.resolve_no_action<br>op_report.evidence（本文・場所・画像）、.reporter、.target_person、.act.delete_message・.act.delete_pin・.act.hide_image・.act.resolve_handled・.act.resolve_no_action"]
   end
   n_2e93e8077336b9ea("op_report_get<br>通報されたもの")
   n_2e93e8077336b9ea -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_d3e3c20f8252255c
@@ -143,11 +138,6 @@ flowchart LR
   n_47c7cfd616e9bb79 -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_660198e89ac8cd38
   n_47c7cfd616e9bb79 -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_67e9a0770ef52ec2
   n_47c7cfd616e9bb79 -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_0827f140437e9416
-  n_bc20dcf68ebfe26a -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_2e93e8077336b9ea
-  n_bc20dcf68ebfe26a -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_feed6cfd3252f924
-  n_bc20dcf68ebfe26a -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_660198e89ac8cd38
-  n_bc20dcf68ebfe26a -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_67e9a0770ef52ec2
-  n_bc20dcf68ebfe26a -->|"通報されたもの・対応（op_report_）*、投稿を消す（op_message_delete）、PIN を消す（op_pin_delete）、画像の公開を止める（op_image_hide）"| n_0827f140437e9416
 ```
 
 ## op_invites　運営の画面（§3-12）
@@ -155,9 +145,8 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_invites["op_invites　運営の画面（§3-12）"]
-  n_488e33b3f7ee6591["op_invites.list.row<br>op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable、.act.reason"]
-  n_ce5e7df1224475fb["op_invites.list.row.act.disable<br>op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable、.act.reason"]
-  n_7f14d79714dc9447["op_invites.act.reason<br>op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable、.act.reason"]
+  n_488e33b3f7ee6591["op_invites.list.row<br>op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable（行を左へスワイプ）"]
+  n_ce5e7df1224475fb["op_invites.list.row.act.disable<br>op_invites.list.row（出した人 → 使った人、状態、日付）、.row.act.disable（行を左へスワイプ）"]
   end
   n_336bfcf364aac958("op_invites<br>すべての招待")
   n_336bfcf364aac958 -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_488e33b3f7ee6591
@@ -165,8 +154,6 @@ flowchart LR
   n_c70d2ec462114f56 -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_488e33b3f7ee6591
   n_ce5e7df1224475fb -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_336bfcf364aac958
   n_ce5e7df1224475fb -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_c70d2ec462114f56
-  n_7f14d79714dc9447 -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_336bfcf364aac958
-  n_7f14d79714dc9447 -->|"すべての招待（op_invites）、招待を無効にする（op_invite_disable）"| n_c70d2ec462114f56
 ```
 
 ## op_stickers　運営の画面（§3-12）
@@ -174,13 +161,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_stickers["op_stickers　運営の画面（§3-12）"]
-  n_989e87821957f73d["op_stickers.list.row<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_d2d5b87d58e6358a["op_stickers.list.row.act.select<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_d5aee145dccdfb6a["op_stickers.act.create<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_db7b44d761aa047d["op_stickers.act.preview_area<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_3cd22302c833942c["op_stickers.act.publish_area<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_e61962abc6a66615["op_stickers.act.reason<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
-  n_1a36f6186de6d842["op_stickers.area_map<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、.act.reason、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_989e87821957f73d["op_stickers.list.row<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_d2d5b87d58e6358a["op_stickers.list.row.act.select<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_d5aee145dccdfb6a["op_stickers.act.create<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_db7b44d761aa047d["op_stickers.act.preview_area<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_3cd22302c833942c["op_stickers.act.publish_area<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
+  n_1a36f6186de6d842["op_stickers.area_map<br>op_stickers.list.row（名前、状態、場所）、.list.row.act.select（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、.act.create（→ op_sticker_new）、.act.preview_area、.act.publish_area、op_stickers.area_map（今の範囲と、変えたあとの範囲）"]
   end
   n_8d87381772c29b61("op_stickers<br>ステッカーの一覧")
   n_8d87381772c29b61 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_989e87821957f73d
@@ -202,9 +188,6 @@ flowchart LR
   n_3cd22302c833942c -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_8d87381772c29b61
   n_3cd22302c833942c -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_6a6858f34885e591
   n_3cd22302c833942c -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_909f5c77b5d935ee
-  n_e61962abc6a66615 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_8d87381772c29b61
-  n_e61962abc6a66615 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_6a6858f34885e591
-  n_e61962abc6a66615 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_909f5c77b5d935ee
   n_8d87381772c29b61 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_1a36f6186de6d842
   n_6a6858f34885e591 -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_1a36f6186de6d842
   n_909f5c77b5d935ee -->|"ステッカーの一覧（op_stickers）、範囲の仮の表示・公開（op_area_）*"| n_1a36f6186de6d842
@@ -215,17 +198,15 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_sticker_new["op_sticker_new　運営の画面（§3-12）"]
-  n_e7248d591bfe900d["op_sticker_new.act.name<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reason、.act.create"]
-  n_7ceb0218f5d68959["op_sticker_new.act.place<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reason、.act.create"]
-  n_74662df8812b8e92["op_sticker_new.act.reason<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reason、.act.create"]
-  n_c442fa10bcde2474["op_sticker_new.act.create<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.reason、.act.create"]
+  n_e7248d591bfe900d["op_sticker_new.act.name<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.create"]
+  n_7ceb0218f5d68959["op_sticker_new.act.place<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.create"]
+  n_c442fa10bcde2474["op_sticker_new.act.create<br>op_sticker_new.act.name（名前の欄）、.act.place（→ op_place）、.act.create"]
   end
   n_ea3230f3d8d6ba3c("sticker_create<br>ステッカーの登録")
   n_e7248d591bfe900d -->|"ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_7ceb0218f5d68959 -->|"ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_5828ef7a7d77ac61{{"op_place<br>運営の画面（§3-12）"}}
   n_7ceb0218f5d68959 -->|"押すと 運営の画面（§3-12）"| n_5828ef7a7d77ac61
-  n_74662df8812b8e92 -->|"ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_c442fa10bcde2474 -->|"ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
 ```
 
@@ -254,18 +235,17 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_sticker["op_sticker　運営の画面（§3-12）"]
-  n_d2a33eb22f9c5941["op_sticker.act.write<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_9f7ac7217307dc1d["op_sticker.act.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_68dfe9d17be3ed35["op_sticker.act.move<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_d2f0405da669e1ef["op_sticker.act.replace<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_2d4becacc244e9b8["op_sticker.act.suspend<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_c05d78328e1c8d71["op_sticker.act.reason<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_87ab03632873c4f7["op_sticker.st.registered<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_7f052529f8c8a4fc["op_sticker.st.verified_locked<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_18510721434635a0["op_sticker.st.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_e64259d453d0cfa2["op_sticker.st.published<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_b782863a56d69494["op_sticker.st.suspended<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
-  n_d6839d3d0603a5ac["op_sticker.st.replaced<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.reason、.st.&lt;ステッカーの状態&gt;（3 の 2-8）"]
+  n_d2a33eb22f9c5941["op_sticker.act.write<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_9f7ac7217307dc1d["op_sticker.act.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_68dfe9d17be3ed35["op_sticker.act.move<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_d2f0405da669e1ef["op_sticker.act.replace<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_2d4becacc244e9b8["op_sticker.act.suspend<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_87ab03632873c4f7["op_sticker.st.registered<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_7f052529f8c8a4fc["op_sticker.st.verified_locked<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_18510721434635a0["op_sticker.st.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_e64259d453d0cfa2["op_sticker.st.published<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_b782863a56d69494["op_sticker.st.suspended<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_d6839d3d0603a5ac["op_sticker.st.replaced<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
   end
   n_ce8d076ae58f1666("op_sticker_step<br>照合・設置の確認")
   n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
@@ -301,11 +281,6 @@ flowchart LR
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
-  n_c05d78328e1c8d71 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
-  n_c05d78328e1c8d71 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
-  n_c05d78328e1c8d71 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
-  n_c05d78328e1c8d71 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
-  n_c05d78328e1c8d71 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
@@ -343,11 +318,10 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_filter["op_filter　運営の画面（§3-12）"]
-  n_d2e91276754aeb87["op_filter.words.row<br>op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.act.reason、.act.save"]
-  n_188136bf62a0ce4a["op_filter.words.row.act.remove<br>op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.act.reason、.act.save"]
-  n_3c327cc09635b6f5["op_filter.act.add<br>op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.act.reason、.act.save"]
-  n_84fb835a0c551ba0["op_filter.act.reason<br>op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.act.reason、.act.save"]
-  n_671c7de21333e7fd["op_filter.act.save<br>op_filter.words.row（語）、.words.row.act.remove、.act.add（語の欄）、.act.reason、.act.save"]
+  n_d2e91276754aeb87["op_filter.words.row<br>op_filter.words.row（語）、.words.row.act.remove（行を左へスワイプ）、.act.add（語の欄）、.act.save"]
+  n_188136bf62a0ce4a["op_filter.words.row.act.remove<br>op_filter.words.row（語）、.words.row.act.remove（行を左へスワイプ）、.act.add（語の欄）、.act.save"]
+  n_3c327cc09635b6f5["op_filter.act.add<br>op_filter.words.row（語）、.words.row.act.remove（行を左へスワイプ）、.act.add（語の欄）、.act.save"]
+  n_671c7de21333e7fd["op_filter.act.save<br>op_filter.words.row（語）、.words.row.act.remove（行を左へスワイプ）、.act.add（語の欄）、.act.save"]
   end
   n_bb4c6d195fd9001f("op_filter_words<br>禁止語の一覧")
   n_bb4c6d195fd9001f -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_d2e91276754aeb87
@@ -357,8 +331,6 @@ flowchart LR
   n_188136bf62a0ce4a -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_b8475004d684e034
   n_3c327cc09635b6f5 -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_bb4c6d195fd9001f
   n_3c327cc09635b6f5 -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_b8475004d684e034
-  n_84fb835a0c551ba0 -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_bb4c6d195fd9001f
-  n_84fb835a0c551ba0 -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_b8475004d684e034
   n_671c7de21333e7fd -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_bb4c6d195fd9001f
   n_671c7de21333e7fd -->|"禁止語の一覧（op_filter_words）、禁止語を足す・消す（op_filter_words_set）"| n_b8475004d684e034
 ```
@@ -368,14 +340,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_policy["op_policy　運営の画面（§3-12）"]
-  n_4a72f33d1b22e055["op_policy.current_version<br>op_policy.current_version、.act.new_version、.act.raise、.act.reason"]
-  n_2b016d4f5f1dfe4d["op_policy.act.new_version<br>op_policy.current_version、.act.new_version、.act.raise、.act.reason"]
-  n_b45a1a1be56b912c["op_policy.act.raise<br>op_policy.current_version、.act.new_version、.act.raise、.act.reason"]
-  n_75885f872b9cfb02["op_policy.act.reason<br>op_policy.current_version、.act.new_version、.act.raise、.act.reason"]
+  n_4a72f33d1b22e055["op_policy.current_version<br>op_policy.current_version、.act.new_version、.act.raise"]
+  n_2b016d4f5f1dfe4d["op_policy.act.new_version<br>op_policy.current_version、.act.new_version、.act.raise"]
+  n_b45a1a1be56b912c["op_policy.act.raise<br>op_policy.current_version、.act.new_version、.act.raise"]
   end
   n_8eefd46e16ecafee("op_policy_raise<br>規約の版を上げる")
   n_8eefd46e16ecafee -->|"規約の版を上げる（op_policy_raise）"| n_4a72f33d1b22e055
   n_2b016d4f5f1dfe4d -->|"規約の版を上げる（op_policy_raise）"| n_8eefd46e16ecafee
   n_b45a1a1be56b912c -->|"規約の版を上げる（op_policy_raise）"| n_8eefd46e16ecafee
-  n_75885f872b9cfb02 -->|"規約の版を上げる（op_policy_raise）"| n_8eefd46e16ecafee
 ```
