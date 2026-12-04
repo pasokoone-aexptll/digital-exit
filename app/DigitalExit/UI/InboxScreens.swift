@@ -40,6 +40,7 @@ struct LiveInboxScreen: View {
 enum InboxStyle {
     static let rowSpacing: CGFloat = 10
     static let titleSpacing: CGFloat = 10
+    static let timeSpacing: CGFloat = 10
 }
 
 struct InboxScreen: View {
@@ -69,9 +70,9 @@ struct InboxScreen: View {
             ZStack(alignment: .topLeading) {
                 AuthLogo(width: 94).offset(x: 23, y: 9)
                 VStack(alignment: .leading, spacing: 0) {
-                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
-                        .frame(width: 70, height: 22, alignment: .leading).padding(.horizontal, 18.065).padding(.vertical, 10.322)
-                        .bubbleSurface(tail: .notice).accessibilityIdentifier("inbox.title")
+                    CurvedBubble {
+                        CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
+                    }.fixedSize().accessibilityIdentifier("inbox.title")
                 }.offset(x: 76, y: 26)
                 if let day = pinnedDay {
                     dayHeading(day).offset(x: 170, y: 13)
@@ -150,7 +151,7 @@ struct InboxRow: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: item.isPin ? 5 : InboxStyle.titleSpacing) {
+                VStack(alignment: .leading, spacing: InboxStyle.timeSpacing) {
                     VStack(alignment: .leading, spacing: InboxStyle.titleSpacing) {
                         CopyText(item.text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
                         if item.isPin { Text(verbatim: item.body).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }

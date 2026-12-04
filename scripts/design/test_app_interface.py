@@ -15,6 +15,64 @@ class AppInterfaceTests(unittest.TestCase):
         cls.source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift'))
         cls.strings = dict(re.findall(r'^"([^"]+)" = "(.*)";', (ROOT/'app/DigitalExit/ja.lproj/Localizable.strings').read_text(), re.M))
 
+    def test_bubbles_use_only_two_shared_components(self):
+        components = (SOURCES / 'Components.swift').read_text()
+        for path in SOURCES.glob('*.swift'):
+            source = path.read_text()
+            self.assertNotIn('pin-recruiting-tail', source)
+            if path.name != 'Components.swift':
+                self.assertNotIn('bubbleSurface(', source)
+                self.assertNotIn('BubbleShape(', source)
+                self.assertNotIn('BubbleTail(', source)
+        self.assertEqual(components.count('.bubbleSurface('), 2)
+        self.assertEqual(components.count('= BubbleTail('), 2)
+        for name in ('CurvedBubble', 'TriangleBubble'):
+            body = components.split('struct ' + name + '<')[1].split('\n}')[0]
+            self.assertIn('.padding(.horizontal, BubbleStyle.', body)
+            self.assertIn('.padding(.vertical, BubbleStyle.', body)
+            self.assertIn('shadow: true', body)
+        expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (1, 0),
+                    'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
+        for filename, counts in expected.items():
+            source = (SOURCES / filename).read_text()
+            self.assertEqual(len(re.findall(r'CurvedBubble(?:\([^)]*\))? \{', source)), counts[0])
+            self.assertEqual(source.count('TriangleBubble('), counts[1])
+        self.assertNotIn('PinBadge().scaleEffect', (SOURCES / 'PinScreens.swift').read_text())
+
+    def test_inbox_time_and_rows_have_single_ten_point_gap(self):
+        source = (SOURCES / 'InboxScreens.swift').read_text()
+        row = source.split('struct InboxRow: View {')[1].split('struct InboxDetail')[0]
+        self.assertIn('spacing: InboxStyle.timeSpacing', row)
+        self.assertNotIn('.padding(', row)
+        self.assertNotIn('item.isPin ? 5', row)
+        for name in ('rowSpacing', 'timeSpacing'):
+            self.assertIn('static let ' + name + ': CGFloat = 10', source)
+        self.assertEqual(source.count('.padding(.bottom, InboxStyle.rowSpacing)'), 1)
+        self.assertIn('VStack(alignment: .leading, spacing: 0) {\n                            ForEach(model.days())', source)
+        heading = source.split('CurvedBubble {')[1].split('.accessibilityIdentifier("inbox.title")')[0]
+        self.assertNotIn('.padding(', heading)
+        self.assertNotIn('.frame(', heading)
+
+    def test_toast_retry_replaces_close(self):
+        toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
+        self.assertRegex(toast, r'if let retry \{[\s\S]*?\} else \{\s*Button\(role: \.close\)')
+        self.assertEqual(toast.count('Button('), 2)
+        self.assertEqual(toast.count('.buttonBorderShape(.circle).controlSize(.mini)'), 2)
+
+    def test_pin_heading_uses_original_mask_artwork(self):
+        components = (SOURCES / 'Components.swift').read_text()
+        logo = components.split('struct PinBrandLogo: View {')[1]
+        self.assertIn('.renderingMode(.original)', logo)
+        self.assertIn('.opacity(0.65)', logo)
+        self.assertNotIn('.foregroundStyle', logo)
+        pin = (SOURCES / 'PinScreens.swift').read_text()
+        self.assertEqual(pin.count('PinBrandLogo().frame(width: 62, height: 24)'), 3)
+        self.assertNotIn('SheetPinLogo()', pin)
+        asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()
+        self.assertIn('<mask id="outlineCutout"', asset)
+        self.assertIn('mask="url(#outlineCutout)"', asset)
+        self.assertNotIn('#575C6D', asset)
+
     def test_owner_answer_copy_and_toast(self):
         toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
         self.assertIn('.foregroundStyle(.white.opacity(0.78))', toast)

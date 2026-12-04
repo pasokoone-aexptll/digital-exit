@@ -160,6 +160,7 @@ enum ToastStyle {
     static let verticalPadding: CGFloat = 8
     static let minimumHeight: CGFloat = 38
     static let maximumWidth: CGFloat = 363
+    static let actionSide: CGFloat = 22
 }
 
 struct ToastPresentation {
@@ -183,15 +184,19 @@ struct Toast: View {
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let retry {
-                        Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)).fixedSize() }
-                            .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
+                        Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)) }
+                            .buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
+                            .frame(width: ToastStyle.actionSide, height: ToastStyle.actionSide)
+                            .accessibilityLabel(Copy("txt.common.retry").text)
                             .accessibilityIdentifier("cmp.toast.act.retry")
+                    } else {
+                        Button(role: .close) {
+                            presentation.dismiss(copy)
+                            onClose?()
+                        }.buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
+                            .frame(width: ToastStyle.actionSide, height: ToastStyle.actionSide)
+                            .accessibilityLabel(Copy("txt.common.close").text)
                     }
-                    Button(role: .close) {
-                        presentation.dismiss(copy)
-                        onClose?()
-                    }.buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
-                        .accessibilityLabel(Copy("txt.common.close").text)
                 }.foregroundStyle(.white.opacity(0.78))
                     .padding(.horizontal, ToastStyle.horizontalPadding).padding(.vertical, ToastStyle.verticalPadding)
                     .frame(minHeight: ToastStyle.minimumHeight)
@@ -264,13 +269,14 @@ struct MarkerBubble: View {
     var recruiting = false
     var presence = false
     var body: some View {
-        HStack(spacing: 4) {
-            if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
-            Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
-                .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
-                    recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
-        }.padding(.horizontal, 7).padding(.vertical, 5)
-            .bubbleSurface(tail: .marker, color: .white.opacity(0.86), shadow: true)
+        TriangleBubble(color: .white.opacity(0.86)) {
+            HStack(spacing: 4) {
+                if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
+                Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
+                    .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
+                        recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
+            }
+        }
     }
 }
 
@@ -377,19 +383,38 @@ struct PresenceGroup: View {
     }
 }
 
+// 形・尾・内側の余白はこの2部品だけが決める。呼び出し側は中身と色を渡す。
+enum BubbleStyle {
+    static let curvedHorizontal: CGFloat = 15
+    static let curvedVertical: CGFloat = 8
+    static let triangleHorizontal: CGFloat = 7
+    static let triangleVertical: CGFloat = 5
+}
+struct CurvedBubble<Content: View>: View {
+    var color: Color = .white
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        content().padding(.horizontal, BubbleStyle.curvedHorizontal).padding(.vertical, BubbleStyle.curvedVertical)
+            .bubbleSurface(tail: .curved, color: color, shadow: true)
+    }
+}
+struct TriangleBubble<Content: View>: View {
+    var color: Color = .white
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        content().padding(.horizontal, BubbleStyle.triangleHorizontal).padding(.vertical, BubbleStyle.triangleVertical)
+            .bubbleSurface(tail: .triangle, color: color, shadow: true)
+    }
+}
+
 // 原点は尾の付け根の中心。配置する側は Alignment.bubbleOrigin を使える。
 struct BubbleTail: Equatable {
     let width: CGFloat
     let height: CGFloat
     let leading: CGFloat?
     var curved = false
-    static let marker = BubbleTail(width: 13, height: 11, leading: nil)
-    static let section = BubbleTail(width: 22.5, height: 8.578, leading: 18.5, curved: true)
-    static let entry = BubbleTail(width: 20.078, height: 7.564, leading: 16.51, curved: true)
-    static let badge = BubbleTail(width: 15, height: 10, leading: 18.5, curved: true)
-    static let notice = BubbleTail(width: 29.033, height: 12.296, leading: 18.5, curved: true)
-    static let today = BubbleTail(width: 28.949, height: 11.038, leading: 18.5, curved: true)
-    static let iconPresence = BubbleTail(width: 21.201, height: 15.733, leading: 34.02)
+    static let triangle = BubbleTail(width: 13, height: 11, leading: nil)
+    static let curved = BubbleTail(width: 22.5, height: 8.578, leading: 18.5, curved: true)
     func origin(in rect: CGRect) -> CGPoint {
         if curved {
             let radius = min((rect.height - height) / 2, rect.width / 2)
@@ -401,7 +426,7 @@ struct BubbleTail: Equatable {
 }
 
 struct BubbleShape: Shape {
-    var tail: BubbleTail = .marker
+    var tail: BubbleTail = .triangle
     func path(in rect: CGRect) -> Path {
         let origin = tail.origin(in: rect)
         let bottom = rect.maxY - tail.height, radius = min((bottom - rect.minY) / 2, rect.width / 2)
@@ -444,7 +469,7 @@ extension View {
     func bubblePosition(x: CGFloat, y: CGFloat) -> some View {
         fixedSize().frame(width: 0, height: 0, alignment: .bubbleOrigin).offset(x: x, y: y)
     }
-    func bubbleSurface(tail: BubbleTail, color: Color = .white, shadow: Bool = false) -> some View {
+    fileprivate func bubbleSurface(tail: BubbleTail, color: Color = .white, shadow: Bool = false) -> some View {
         padding(.bottom, tail.height)
             .background {
                 BubbleShape(tail: tail).fill(color.shadow(.inner(color: .white.opacity(shadow ? 0.72 : 0), radius: 4, y: 4)))
@@ -500,5 +525,12 @@ struct DenshinLogo: View {
     var body: some View {
         Image(dark ? "map-logo" : "home-logo").resizable().scaledToFit()
             .opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
+    }
+}
+
+// yumegaoka の DenshinLogo(dark: true) と同じ透過マスク素材・合成濃度。
+struct PinBrandLogo: View {
+    var body: some View {
+        Image("pin-logo").renderingMode(.original).resizable().scaledToFit().opacity(0.65)
     }
 }

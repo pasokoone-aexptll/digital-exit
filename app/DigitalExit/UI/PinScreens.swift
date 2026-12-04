@@ -37,11 +37,12 @@ struct HomeScreen: View {
                                 Color.clear.frame(height: 0).accessibilityIdentifier(section.emptyIdentifier)
                             } else {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    HStack(spacing: 10) {
-                                        Image(section == .plain ? "home-section-plain" : "home-section").resizable().scaledToFit().frame(width: 21, height: 21)
-                                        CopyText(section.copy).font(ComponentStyle.rounded(15.6, .medium))
-                                    }.foregroundStyle(section == .plain ? Color.gray : Color.green).padding(.horizontal, 15).frame(height: 37)
-                                        .bubbleSurface(tail: .section).fixedSize().accessibilityIdentifier(section.identifier)
+                                    CurvedBubble {
+                                        HStack(spacing: 10) {
+                                            Image(section == .plain ? "home-section-plain" : "home-section").resizable().scaledToFit().frame(width: 21, height: 21)
+                                            CopyText(section.copy).font(ComponentStyle.rounded(15.6, .medium))
+                                        }.foregroundStyle(section == .plain ? Color.gray : Color.green)
+                                    }.fixedSize().accessibilityIdentifier(section.identifier)
                                     ForEach(rows) { pin in HomePinRow(model: model, pin: pin, open: { open(pin) }) }
                                 }
                             }
@@ -239,7 +240,7 @@ struct PinDetail: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 10) {
-                        SheetPinLogo().frame(width: 62, height: 24)
+                        PinBrandLogo().frame(width: 62, height: 24)
                         Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                             .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
                     }.fixedSize()
@@ -284,10 +285,10 @@ struct PinMainButton: View {
 }
 struct PinBadge: View {
     var body: some View {
-        HStack(spacing: 10) { Image("pin-badge").resizable().frame(width: 21, height: 21); CopyText(Copy("txt.pin.recruiting")) }
-            .font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255))
-            .padding(.horizontal, 14).frame(height: 35).background(.white, in: .capsule)
-            .background(alignment: .topLeading) { Image("pin-recruiting-tail").offset(x: 4, y: 29) }.fixedSize()
+        CurvedBubble {
+            HStack(spacing: 10) { Image("pin-badge").resizable().frame(width: 21, height: 21); CopyText(Copy("txt.pin.recruiting")) }
+                .font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255))
+        }.fixedSize()
     }
 }
 struct PinJoined: View {
@@ -297,7 +298,7 @@ struct PinJoined: View {
         VStack(spacing: 0) {
             if let pin = model.selected {
                 model.photo(pin.host).resizable().scaledToFill().frame(width: 94, height: 94).clipShape(.rect(cornerRadius: 18))
-                    .overlay(alignment: .topLeading) { PinBadge().scaleEffect(0.8, anchor: .topLeading).offset(x: 53, y: -17) }.padding(.top, 97).accessibilityIdentifier("pin_joined.host_avatar")
+                    .overlay(alignment: .topLeading) { PinBadge().offset(x: 53, y: -17) }.padding(.top, 97).accessibilityIdentifier("pin_joined.host_avatar")
             }
             Spacer().frame(height: model.joinedUnknown ? 72 : 118)
             if !model.joinedUnknown {
@@ -312,7 +313,7 @@ struct PinJoined: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 10) {
-                        SheetPinLogo().frame(width: 62, height: 24)
+                        PinBrandLogo().frame(width: 62, height: 24)
                         Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                             .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
                     }.fixedSize()
@@ -412,7 +413,7 @@ struct PinEditor: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 4) {
-                    SheetPinLogo().frame(width: 62, height: 24)
+                    PinBrandLogo().frame(width: 62, height: 24)
                     Text(verbatim: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2))).foregroundStyle(.white.opacity(0.72))
                     }.font(ComponentStyle.rounded(17.6)).fixedSize().accessibilityIdentifier("pin_edit.title")
                 }.sharedBackgroundVisibility(.hidden)
