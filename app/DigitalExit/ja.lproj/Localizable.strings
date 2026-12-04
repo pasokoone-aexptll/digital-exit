@@ -23,7 +23,7 @@
 
 "txt.common.logout" = "ログアウト";
 
-"txt.map.locate_failed" = "現在地を取得できませんでした。しばらくしてから、もう一度お試しください。";
+"txt.map.locate_failed" = "現在地を取得できませんでした";
 
 "txt.common.close" = "閉じる";
 

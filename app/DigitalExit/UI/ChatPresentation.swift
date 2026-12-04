@@ -78,6 +78,7 @@ struct ChatMessage: Identifiable, Equatable {
     }
     var restricted: Bool { restrictedUntil().map { $0 > now } == true }
     var restrictionCopy: Copy { Copy("txt.common.restricted", restrictedUntil().map { ChatDate.text($0, key: "txt.format.datetime", now: now) } ?? "") }
+    var showsEmpty: Bool { messages.isEmpty && !["st.loading", "st.error"].contains(load.stateKey) }
     var showsJump: Bool { expanded || newMessages }
     var query: String? {
         guard let at = body.lastIndex(of: "@") else { return nil }
