@@ -12,6 +12,10 @@ import SwiftUI
         let signals = SignalState(); signals.fetchNotifications = { .object(["items": .array(rows)]) }
         let model = InboxPresentation(signals: signals, api: api); await model.refresh(); return model
     }
+    @Test func inboxRowUsesRequestedGaps() {
+        #expect(InboxStyle.rowSpacing == 10)
+        #expect(InboxStyle.titleSpacing == 10)
+    }
     @Test(arguments: ["pin_joined", "pin_changed", "pin_deleted", "pin_ended", "pin_removed", "mention", "report_handled"])
     func everyKindUsesCanonicalCopy(_ kind: String) {
         let row = InboxItem(value: item(kind: kind))

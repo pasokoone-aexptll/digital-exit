@@ -36,8 +36,27 @@ import SwiftUI
         let retry = ImageRenderer(content: Toast(copy: Copy("txt.common.saved"), retry: {}).frame(width: 363))
         let plainSize = try #require(plain.uiImage).size
         let retrySize = try #require(retry.uiImage).size
-        #expect(plainSize.height < 30)
+        #expect(plainSize.height >= ToastStyle.minimumHeight)
         #expect(abs(plainSize.height - retrySize.height) <= 1)
+    }
+    @Test func toastDismissalAndNewNotice() {
+        var presentation = ToastPresentation()
+        let copy = Copy("txt.common.failed")
+        #expect(presentation.isVisible(copy))
+        presentation.dismiss(copy)
+        #expect(!presentation.isVisible(copy))
+        #expect(presentation.isVisible(Copy("txt.state.offline")))
+        presentation.reset()
+        #expect(presentation.isVisible(copy))
+    }
+    @Test func markerTailHasStraightEdgesAndSectionUsesCurves() {
+        #expect(!BubbleTail.marker.curved)
+        #expect(!BubbleTail.iconPresence.curved)
+        for tail in [BubbleTail.section, .entry, .notice, .today] { #expect(tail.curved) }
+        let path = BubbleShape().path(in: CGRect(x: 0, y: 0, width: 151, height: 48))
+        // 直線の斜辺の中と外。以前の湾曲した尾を区別する。
+        #expect(path.contains(CGPoint(x: 72, y: 42)))
+        #expect(!path.contains(CGPoint(x: 79, y: 42)))
     }
     @Test func ownerTabAssetsExistForEverySelection() throws {
         for selected in MemberTab.allCases {

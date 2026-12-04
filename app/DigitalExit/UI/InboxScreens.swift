@@ -37,6 +37,11 @@ struct LiveInboxScreen: View {
     }
 }
 
+enum InboxStyle {
+    static let rowSpacing: CGFloat = 10
+    static let titleSpacing: CGFloat = 10
+}
+
 struct InboxScreen: View {
     @Bindable var model: InboxPresentation
     @Bindable var push: InboxPushPresentation
@@ -65,7 +70,7 @@ struct InboxScreen: View {
                 AuthLogo(width: 94).offset(x: 23, y: 9)
                 VStack(alignment: .leading, spacing: 0) {
                     CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
-                        .fixedSize().padding(.horizontal, 18).padding(.vertical, 9)
+                        .frame(width: 70, height: 22, alignment: .leading).padding(.horizontal, 18.065).padding(.vertical, 10.322)
                         .bubbleSurface(tail: .notice).accessibilityIdentifier("inbox.title")
                 }.offset(x: 76, y: 26)
                 if let day = pinnedDay {
@@ -90,7 +95,7 @@ struct InboxScreen: View {
                                 Section {
                                     ForEach(day.items) { item in
                                         InboxRow(item: item, image: item.value["actor"]["avatar_path"].string.flatMap { model.images[$0] }, now: now) { model.open(item) }
-                                            .padding(.bottom, 7)
+                                            .padding(.bottom, InboxStyle.rowSpacing)
                                     }
                                     Color.clear.frame(height: 29)
                                 } header: {
@@ -145,8 +150,8 @@ struct InboxRow: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 5) {
-                    VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: item.isPin ? 5 : InboxStyle.titleSpacing) {
+                    VStack(alignment: .leading, spacing: InboxStyle.titleSpacing) {
                         CopyText(item.text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
                         if item.isPin { Text(verbatim: item.body).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }
                     }.frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("inbox.items.row.text")
@@ -197,13 +202,13 @@ struct InboxPushCard: View {
     @Bindable var push: InboxPushPresentation
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "bell.badge.fill").foregroundStyle(.blue).accessibilityHidden(true)
-            CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold))
+            Image(systemName: "bell.badge.fill").font(.system(size: 23)).foregroundStyle(LinearGradient(colors: [Color(white: 0.34), Color(red: 0.50, green: 0.65, blue: 0.55)], startPoint: .top, endPoint: .bottom)).accessibilityHidden(true)
+            CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 0.56))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { Task { await push.enable() } } label: {
                 CopyText(Copy("txt.inbox.enable_push_button")).font(ComponentStyle.rounded(14, .semibold))
-            }.buttonStyle(.bordered).buttonBorderShape(.capsule).disabled(push.working)
+            }.buttonStyle(.glassProminent).tint(.green).buttonBorderShape(.capsule).disabled(push.working)
                 .accessibilityIdentifier("inbox.act.enable_push")
-        }.padding(.horizontal, 12).padding(.vertical, 8).background(.white, in: .rect(cornerRadius: 19))
+        }.padding(.horizontal, 15).padding(.vertical, 9).background(.white, in: .rect(cornerRadius: 15))
     }
 }
