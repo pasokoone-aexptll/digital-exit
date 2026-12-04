@@ -129,7 +129,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_invite["invite　招待QR"]
-  n_0866f375a1d3b9fa["invite.qr<br>招待QR（中央にロゴ。00-tech-baseline.md の形）"]
+  n_0866f375a1d3b9fa["invite.qr<br>招待QR（中央にロゴ。00-tech-baseline.md の形）。取れなかったときは、QR などを何も出さず、画面の中央に再読み込みのボタン（もう一度）だけを出す"]
   n_dc2c3f38c4a85b94["invite.expires<br>期限 （年-月-日）（年-月-日（例 2026-12-01））"]
   n_5870835407a74804["invite.remaining<br>残り（数）招待（残りN）"]
   n_60f972180a8b2712["invite.act.reissue<br>招待を再発行"]

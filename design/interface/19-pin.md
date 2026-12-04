@@ -19,13 +19,13 @@ flowchart LR
   n_aa3ef57ee71527e3["pin.act.main<br>右下に浮いたボタン"]
   n_de36278b7d58218a["pin.act.main.st.join<br>参加する！（参加する！）"]
   n_91d0106943f8b0b8["pin.act.main.st.full<br>満員です（押せない）"]
-  n_0b8fd3e0b4ace0b1["pin.act.main.st.arrive<br>現地につきました（緑の「現地につきました」）＋ pin.act.cancel（取り消し）"]
-  n_fbfbf39f990516f3["pin.act.cancel<br>現地につきました（緑の「現地につきました」）＋ pin.act.cancel（取り消し）"]
+  n_0b8fd3e0b4ace0b1["pin.act.main.st.arrive<br>現地につきました（緑の「現地につきました」）。取り消し（pin.act.cancel）はこの横に出さず、pin.act.more の中"]
+  n_fbfbf39f990516f3["pin.act.cancel<br>現地につきました（緑の「現地につきました」）。取り消し（pin.act.cancel）はこの横に出さず、pin.act.more の中"]
+  n_ace053874f3f9ccd["pin.act.more<br>現地につきました（緑の「現地につきました」）。取り消し（pin.act.cancel）はこの横に出さず、pin.act.more の中"]
   n_d577d0d3b5b8232a["pin.act.main.st.leave<br>現地を離れる（現地を離れる）"]
   n_7ca7b602be28e6d8["pin.act.main.st.edit<br>編集（ホストのとき）"]
   n_c196a8182da2b6af["pin.act.main.st.none<br>募集モードでない PIN でホストでない（ボタンなし）"]
   n_f3547d9a54aacb36["pin.act.main.st.working<br>送っている"]
-  n_ace053874f3f9ccd["pin.act.more<br>その他：通報、ブロック（ホストでないとき）"]
   n_fdf07bd9bf52466c["pin.act.close<br>右上の「×」（読み上げに 閉じる）。sheet を閉じる"]
   n_6e18be708a815360["pin.act.expand<br>上端のつまみ。上へ引くと sheet が広がり（pin.st.expanded）、下へ引くと戻る"]
   n_9fa7247b49ff1264["pin.st.expanded<br>上端のつまみ。上へ引くと sheet が広がり（pin.st.expanded）、下へ引くと戻る"]
@@ -59,6 +59,10 @@ flowchart LR
   n_0b8fd3e0b4ace0b1 -->|"PIN に参加する（pin_attend）（受付）"| n_af54b08ca6db89d4
   n_fbfbf39f990516f3 -->|"PIN に参加する（pin_attend） の 操作（action） = 参加を取り消す（cancel）"| n_af54b08ca6db89d4
   n_fbfbf39f990516f3 -->|"PIN に参加する（pin_attend）（受付）"| n_af54b08ca6db89d4
+  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
+  n_ace053874f3f9ccd -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
+  n_75abaf8088aab360("block_set<br>ブロック・解除")
+  n_ace053874f3f9ccd -->|"ブロック・解除（block_set）（ブロックの確認後）"| n_75abaf8088aab360
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の 参加の状態（my_state）（現地（arrived））"| n_d577d0d3b5b8232a
   n_d577d0d3b5b8232a -->|"PIN に参加する（pin_attend） の 操作（action） = 参加をやめる（leave）"| n_af54b08ca6db89d4
   n_d577d0d3b5b8232a -->|"PIN に参加する（pin_attend）（受付）"| n_af54b08ca6db89d4
@@ -66,10 +70,6 @@ flowchart LR
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の 募集モード（recruiting）（偽（false））"| n_c196a8182da2b6af
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の 参加の状態（my_state）（ホスト（host） 以外）"| n_c196a8182da2b6af
   n_af54b08ca6db89d4 -->|"PIN に参加する（pin_attend）（受付）を送っている間"| n_f3547d9a54aacb36
-  n_3206795a59da5a2f{{"report<br>通報の sheet"}}
-  n_ace053874f3f9ccd -->|"画面 通報の sheet（report）"| n_3206795a59da5a2f
-  n_75abaf8088aab360("block_set<br>ブロック・解除")
-  n_ace053874f3f9ccd -->|"ブロック・解除（block_set）（ブロックの確認後）"| n_75abaf8088aab360
   n_7229f849c0128051 -->|"PIN を直す（pin_edit）"| n_fe9b12413bfcb637
   n_7116777787e0dff6 -->|"PIN を取る（pin_get） の誤り ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_1f73a40f42991b8d
   n_af54b08ca6db89d4 -->|"PIN に参加する（pin_attend） の誤り ない、見えない（ブロックの関係・審査用の街の分け方で見えないものも、ここ）（not_found）"| n_1f73a40f42991b8d

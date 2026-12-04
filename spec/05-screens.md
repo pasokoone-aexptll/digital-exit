@@ -78,7 +78,7 @@
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
 | `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
-| `cmp.toast` | 画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
+| `cmp.toast` | 画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに `txt.common.close`）があり、押すと消える。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
 | `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
 | `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す | |
 | `cmp.tab_bar` | 下のタブ：`tab.home`・`tab.map`・`tab.inbox`・`tab.settings`。アイコンだけで、文字は出さない（読み上げに `txt.tab.*`） | |
@@ -341,12 +341,12 @@
 | `pin.act.main` | 右下に浮いたボタン | `pin_attend`、`pin_edit` |
 | `pin.act.main.st.join` | `txt.pin.join`（参加する！） | `action: join` |
 | `pin.act.main.st.full` | `txt.pin.full`（押せない） | |
-| `pin.act.main.st.arrive` | `txt.pin.arrive`（緑の「現地につきました」）＋ `pin.act.cancel`（`txt.pin.cancel`） | `arrive` / `cancel` |
+| `pin.act.main.st.arrive` | `txt.pin.arrive`（緑の「現地につきました」）。取り消し（`pin.act.cancel`）はこの横に出さず、`pin.act.more` の中 | `arrive` / `cancel` |
 | `pin.act.main.st.leave` | `txt.pin.leave`（現地を離れる） | `leave` |
 | `pin.act.main.st.edit` | `txt.pin.edit`（ホストのとき） | → `pin_edit` |
 | `pin.act.main.st.none` | 募集モードでない PIN でホストでない（ボタンなし） | |
 | `pin.act.main.st.working` | 送っている | |
-| `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき） | |
+| `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき）、`txt.pin.cancel`（`pin.act.main.st.arrive` のとき。`pin.act.cancel`） | |
 | `pin.act.close` | 右上の「×」（読み上げに `txt.common.close`）。sheet を閉じる | |
 | `pin.act.expand` | 上端のつまみ。上へ引くと sheet が広がり（`pin.st.expanded`）、下へ引くと戻る | |
 | `pin.act.recruit_switch` | 募集モードのスイッチ（`txt.pin.recruit_label`。ホストのときだけ） | `pin_edit` |
@@ -453,7 +453,7 @@
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `invite.qr` | 招待QR（中央にロゴ。00-tech-baseline.md の形） | `invite_list.current.code` |
+| `invite.qr` | 招待QR（中央にロゴ。00-tech-baseline.md の形）。取れなかったときは、QR などを何も出さず、画面の中央に再読み込みのボタン（`txt.common.retry`）だけを出す | `invite_list.current.code` |
 | `invite.expires` | `txt.invite.expires_format`（`txt.format.date`） | `current.expires_at` |
 | `invite.remaining` | `txt.invite.remaining_format`（残りN） | `remaining` |
 | `invite.act.reissue` | `txt.invite.reissue` | `invite_create` |
