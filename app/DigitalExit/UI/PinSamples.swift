@@ -63,7 +63,7 @@ import SwiftUI
             let word = String(sample.dropFirst("pin_edit-".count))
             let keys = ["area_unpublished":"txt.map.area_unpublished", "restricted":"txt.common.restricted", "offline":"txt.common.offline_write", "daily_limit":"txt.err.daily_limit", "active_limit":"txt.err.active_limit", "recruit_limit":"txt.err.recruit_limit", "version_conflict":"txt.err.version_conflict", "invalid":"txt.common.failed"]
             if let key = keys[word] {
-                model.expanded = true
+                model.expanded = false
                 model.errorWord = word == "restricted" ? "posting_restricted" : word == "invalid" ? "invalid_input" : word
                 model.notice = Copy(key, word == "daily_limit" ? String(PinRules.daily) : word == "active_limit" ? String(PinRules.active) : "12/5 9:00")
             }

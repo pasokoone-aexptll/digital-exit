@@ -98,7 +98,8 @@ extension GeoCoordinate {
     var pins: [PinRecord] = []
     var selected: PinRecord?
     var draft = PinDraft()
-    var candidate: GeoCoordinate?
+    var candidate: GeoCoordinate? { didSet { if candidate != oldValue { outsideNoticeDismissed = false } } }
+    var outsideNoticeDismissed = false
     var placeCenter: GeoCoordinate?
     var focus: GeoCoordinate?
     var focusRevision = UUID()
@@ -139,6 +140,15 @@ extension GeoCoordinate {
     }
     var area: StreetArea? { street.flatMap { try? StreetArea(response: $0) } }
     var outside: Bool { candidate.map { !contains($0) } ?? false }
+    var mapNotice: Copy? {
+        if surface == .edit { return notice }
+        if surface == .place, outside, !outsideNoticeDismissed { return Copy("txt.pin.place_outside") }
+        return nil
+    }
+    func dismissMapNotice() {
+        if surface == .place { outsideNoticeDismissed = true } else { notice = nil }
+    }
+    var canCancelAttendance: Bool { main == .arrive && notice == nil }
     var canPlace: Bool { candidate != nil && !outside && area != nil }
     func contains(_ coordinate: GeoCoordinate) -> Bool {
         guard let area else { return false }

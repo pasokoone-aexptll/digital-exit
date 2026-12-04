@@ -257,7 +257,7 @@ struct EntrySheet: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 113, height: 113).padding(.top, 18)
+                Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 124, height: 124).padding(.top, 18)
                 HStack(spacing: 8) {
                     Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
                     CopyText(Copy("txt.entry.count_format", String(model.visit?.visitCount ?? Int(model.street?["my_visit_count"].number ?? 0))))
@@ -277,23 +277,24 @@ struct EntrySheet: View {
                 .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.location_denied" ? "entry.st.location_denied" : nil))
                 .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.review" ? "entry.st.review" : nil))
             if model.entryStatus == "entry.st.location_denied" {
-                Button(action: openSettings) { CopyText(Copy("txt.common.open_settings")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 16).frame(height: 37.149).background(Color(red: 13/255, green: 122/255, blue: 1), in: .capsule) }
+                Spacer(minLength: 0)
+                SheetCornerActions { Button(action: openSettings) { CopyText(Copy("txt.common.open_settings")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 16).frame(height: 37.149).modifier(SheetActionGlass(tint: Color(red: 13/255, green: 122/255, blue: 1))) }
                     .buttonStyle(.plain).padding(.top, 12)
-                    .accessibilityLabel(Copy("txt.common.open_settings").text).accessibilityIdentifier("entry.act.open_settings")
+                    .accessibilityLabel(Copy("txt.common.open_settings").text).accessibilityIdentifier("entry.act.open_settings") }
             } else if model.entryStatus == "entry.st.review" {
-                Button(action: model.startEntry) { CopyText(Copy("txt.entry.review_note")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 14).frame(height: 41.06).background(Color(red: 13/255, green: 122/255, blue: 1), in: .capsule) }
+                Spacer(minLength: 0)
+                SheetCornerActions { Button(action: model.startEntry) { CopyText(Copy("txt.entry.review_note")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 14).frame(height: 41.06).modifier(SheetActionGlass(tint: Color(red: 13/255, green: 122/255, blue: 1))) }
                     .buttonStyle(.plain).padding(.top, 12)
-                    .accessibilityLabel(Copy("txt.entry.review_note").text).accessibilityIdentifier("entry.act.review_enter")
+                    .accessibilityLabel(Copy("txt.entry.review_note").text).accessibilityIdentifier("entry.act.review_enter") }
             } else if model.entryStatus == "entry.st.success" {
                 ZStack {
                     Image("entry-success-ring").resizable().scaledToFit().frame(width: 55, height: 55)
                     Image("entry-success-check").resizable().scaledToFit().frame(width: 24, height: 20)
                 }.padding(.top, 20)
             } else if model.entryStatus == "entry.st.reading" {
-                Image("entry-status").resizable().frame(width: 191, height: 415).offset(y: -123.5)
-                    .frame(width: 55, height: 55).clipShape(.circle).padding(.top, 20)
+                EntryReadingSymbol().frame(width: 55, height: 55).padding(.top, 20)
             }
-            Spacer(minLength: 0)
+            if model.entryStatus != "entry.st.review" && model.entryStatus != "entry.st.location_denied" { Spacer(minLength: 0) }
         }.accessibilityIdentifier("entry")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -301,7 +302,7 @@ struct EntrySheet: View {
                 Image("entry-symbol").resizable().scaledToFit().frame(width: 26, height: 21)
                 CopyText(Copy("txt.entry.title")).font(ComponentStyle.rounded(21, .semibold)).accessibilityIdentifier("entry.title")
 
-            }.foregroundStyle(.white.opacity(0.7)).fixedSize()
+            }.foregroundStyle(.white.opacity(0.7)).padding(.leading, 8).fixedSize()
                 }.sharedBackgroundVisibility(.hidden)
             }
     }
