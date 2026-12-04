@@ -11,13 +11,70 @@ enum InviteQR {
     static let eccCount = 28
     static let mask = 0
     static let quietModules: CGFloat = 1.25
-    static let logoModules: CGFloat = 57.66 / (195.455 / 25)
-    static let moduleRadius: CGFloat = 0.28
-    static let expiryTicks = 43
+    static let logoWidth: CGFloat = 58
+    static let logoHeight: CGFloat = 68
+    static let moduleRadius: CGFloat = 0.42
+    static let expiryTicks = 35
     static let displaySide: CGFloat = 215
     static let matrixSide: CGFloat = 195.455
     static let quietSide = matrixSide / CGFloat(size) * CGFloat(quietModules)
     static let renderedSide = matrixSide + quietSide * 2
+    static let green = Color(red: 0, green: 175/255, blue: 107/255)
+    static let tickWidth: CGFloat = 4
+    static let tickHeight: CGFloat = 18
+    static let gaugeHeight: CGFloat = 28
+    static let gaugeInset: CGFloat = 6
+
+    // 有向の境界だけを残し、連結領域（穴を含む）の輪郭を一つの path にする。
+    // 対角だけで接する頂点では右折を優先し、別の領域へ飛び移らない。
+    struct Vertex: Hashable { let x: Int; let y: Int }
+    struct Edge: Hashable { let start: Vertex; let end: Vertex; let direction: Int }
+    static func contour(_ matrix: [[Bool]], unit: CGFloat) -> Path {
+        let height = matrix.count, width = matrix.first?.count ?? 0
+        func filled(_ x: Int, _ y: Int) -> Bool {
+            (0..<width).contains(x) && (0..<height).contains(y) && matrix[y][x]
+        }
+        var edges = Set<Edge>()
+        for y in 0..<height { for x in 0..<width where filled(x, y) {
+            if !filled(x, y-1) { edges.insert(Edge(start: Vertex(x: x, y: y), end: Vertex(x: x+1, y: y), direction: 0)) }
+            if !filled(x+1, y) { edges.insert(Edge(start: Vertex(x: x+1, y: y), end: Vertex(x: x+1, y: y+1), direction: 1)) }
+            if !filled(x, y+1) { edges.insert(Edge(start: Vertex(x: x+1, y: y+1), end: Vertex(x: x, y: y+1), direction: 2)) }
+            if !filled(x-1, y) { edges.insert(Edge(start: Vertex(x: x, y: y+1), end: Vertex(x: x, y: y), direction: 3)) }
+        } }
+        var path = Path()
+        while let first = edges.first {
+            var loop: [Vertex] = [], edge = first
+            repeat {
+                loop.append(edge.start); edges.remove(edge)
+                if edge.end == first.start { break }
+                let candidates = edges.filter { $0.start == edge.end }
+                guard let next = [1, 0, 3, 2].compactMap({ turn in candidates.first { ($0.direction - edge.direction + 4) % 4 == turn } }).first else { break }
+                edge = next
+            } while true
+            let corners = loop.indices.filter { i in
+                let a = loop[(i + loop.count - 1) % loop.count], b = loop[i], c = loop[(i+1) % loop.count]
+                return (b.x-a.x)*(c.y-b.y) != (b.y-a.y)*(c.x-b.x)
+            }.map { CGPoint(x: CGFloat(loop[$0].x)*unit, y: CGFloat(loop[$0].y)*unit) }
+            guard corners.count >= 3 else { continue }
+            for i in corners.indices {
+                let previous = corners[(i+corners.count-1) % corners.count], corner = corners[i], next = corners[(i+1) % corners.count]
+                let radius = unit * moduleRadius
+                let before = CGPoint(x: corner.x + (previous.x-corner.x) / max(abs(previous.x-corner.x), abs(previous.y-corner.y)) * radius,
+                                     y: corner.y + (previous.y-corner.y) / max(abs(previous.x-corner.x), abs(previous.y-corner.y)) * radius)
+                let after = CGPoint(x: corner.x + (next.x-corner.x) / max(abs(next.x-corner.x), abs(next.y-corner.y)) * radius,
+                                    y: corner.y + (next.y-corner.y) / max(abs(next.x-corner.x), abs(next.y-corner.y)) * radius)
+                if i == 0 { path.move(to: before) } else { path.addLine(to: before) }
+                path.addQuadCurve(to: after, control: corner)
+            }
+            path.closeSubpath()
+        }
+        return path
+    }
+    static func tickOpacity(_ index: Int, fraction: Double) -> Double {
+        let position = Double(index) / Double(expiryTicks - 1)
+        let fade = min(1, max(0, (min(1, max(0, fraction)) - position) / 0.4))
+        return 0.12 + 0.88 * fade
+    }
     static func dataWords(_ code: String) throws -> [Int] {
         guard OnboardingRules.validInvite(code) else { throw APIError("invalid_input") }
         var bits: [Int] = []
@@ -96,18 +153,11 @@ struct InviteQRView: View {
             Canvas { context, size in
                 let unit = size.width / CGFloat(InviteQR.size)
                 let finders = [(0, 0), (InviteQR.size - 7, 0), (0, InviteQR.size - 7)]
-                for y in 0..<InviteQR.size { for x in 0..<InviteQR.size where matrix[y][x] {
-                    if finders.contains(where: { x >= $0.0 && x < $0.0 + 7 && y >= $0.1 && y < $0.1 + 7 }) { continue }
-                    let rect = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: unit, height: unit)
-                    let radius = unit * InviteQR.moduleRadius
-                    var path = Path(roundedRect: rect, cornerRadius: radius)
-                    func filled(_ xx: Int, _ yy: Int) -> Bool { (0..<InviteQR.size).contains(xx) && (0..<InviteQR.size).contains(yy) && matrix[yy][xx] }
-                    if filled(x-1, y) { path.addRect(CGRect(x: rect.minX, y: rect.minY, width: unit/2, height: unit)) }
-                    if filled(x+1, y) { path.addRect(CGRect(x: rect.midX, y: rect.minY, width: unit/2, height: unit)) }
-                    if filled(x, y-1) { path.addRect(CGRect(x: rect.minX, y: rect.minY, width: unit, height: unit/2)) }
-                    if filled(x, y+1) { path.addRect(CGRect(x: rect.minX, y: rect.midY, width: unit, height: unit/2)) }
-                    context.fill(path, with: .color(.white))
-                } }
+                var body = matrix
+                for (x, y) in finders {
+                    for yy in y..<y+7 { for xx in x..<x+7 { body[yy][xx] = false } }
+                }
+                context.fill(InviteQR.contour(body, unit: unit), with: .color(.white), style: FillStyle(eoFill: true))
                 for (x, y) in finders {
                     let outer = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: 7*unit, height: 7*unit)
                     var ring = Path(roundedRect: outer, cornerRadius: unit)
@@ -117,34 +167,29 @@ struct InviteQRView: View {
                 }
             }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
                 .background(Color(red: 0, green: 175/255, blue: 107/255), in: .rect(cornerRadius: 22.477))
-                .overlay { Image("invite-exit-rounded").resizable().scaledToFit().frame(width: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules, height: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules).background(.white, in: .rect(cornerRadius: 4)) }
+                .overlay { InvitePerson().frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).background(.white, in: .rect(cornerRadius: 4)) }
                 .scaleEffect(InviteQR.displaySide / InviteQR.renderedSide)
                 .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
         }
     }
 }
 
-// 取得前の飾りは読み取れる招待を作らない。通信失敗時だけ再試行の背面に置く。
-struct InviteQRPlaceholder: View {
-    var body: some View {
-        Canvas { context, size in
-            let unit = size.width / CGFloat(InviteQR.size)
-            for y in 0..<InviteQR.size { for x in 0..<InviteQR.size where (x * 3 + y * 7) % 5 < 3 {
-                context.fill(Path(roundedRect: CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: unit, height: unit), cornerRadius: unit * InviteQR.moduleRadius), with: .color(.white))
-            } }
-        }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
-            .background(.gray, in: .rect(cornerRadius: 22.477))
-            .overlay { Image("invite-exit-rounded").resizable().scaledToFit().frame(width: 57.66, height: 57.66).background(.white, in: .rect(cornerRadius: 4)) }
-            .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
-    }
-}
 struct InviteExpiryBar: View {
     let fraction: Double
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: (InviteQR.displaySide - InviteQR.gaugeInset * 2 - CGFloat(InviteQR.expiryTicks) * InviteQR.tickWidth) / CGFloat(InviteQR.expiryTicks - 1)) {
             ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
-                Capsule().fill(Color(red: 0, green: 175/255, blue: 107/255).opacity(Double(index) / Double(InviteQR.expiryTicks) < fraction ? 1 : 0.15)).frame(width: 2, height: 12)
+                Capsule().fill(InviteQR.green.opacity(InviteQR.tickOpacity(index, fraction: fraction)))
+                    .frame(width: InviteQR.tickWidth, height: InviteQR.tickHeight)
             }
-        }.frame(width: InviteQR.displaySide).accessibilityHidden(true)
+        }.frame(width: InviteQR.displaySide, height: InviteQR.gaugeHeight)
+            .background(.white, in: .rect(cornerRadius: 8)).accessibilityHidden(true)
+    }
+}
+
+// 素材の人の輪郭をベクターのまま使用する。
+private struct InvitePerson: View {
+    var body: some View {
+        Image("invite-person").resizable().scaledToFit()
     }
 }
