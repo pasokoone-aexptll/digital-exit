@@ -175,6 +175,37 @@ import SwiftUI
             #expect(data.count <= DeviceRules.imageMaxBytes)
         }
     }
+    @Test func failedInviteHidesPreviouslyLoadedContent() throws {
+        let empty = model(); empty.open(.invite); empty.invites.failed()
+        let stale = model(); stale.open(.invite)
+        stale.invites = .ready(list(code: String(repeating: "A", count: OnboardingRules.inviteLength)))
+        stale.invites.failed()
+        func render(_ value: SettingsPresentation) throws -> Data {
+            let renderer = ImageRenderer(content: SettingsScreens(model: value, back: {}, bottomBar: AnyView(EmptyView())).frame(width: 393, height: 852))
+            return try #require(renderer.uiImage?.pngData())
+        }
+        #expect(empty.qrUnavailable && stale.qrUnavailable)
+        #expect(try render(empty) == render(stale))
+    }
+    @Test func connectedQRContourRoundsBothKindsOfCorner() {
+        let path = InviteQR.contour([[true, true], [true, false]], unit: 10)
+        #expect(path.contains(CGPoint(x: 10, y: 5))) // 隣り合うマスに継ぎ目がない
+        #expect(!path.contains(CGPoint(x: 0.1, y: 0.1))) // 凸角を丸める
+        #expect(path.contains(CGPoint(x: 10.1, y: 10.1))) // 凹角も埋めて丸める
+        #expect(!path.contains(CGPoint(x: 16, y: 16)))
+        let ring = InviteQR.contour([[true, true, true], [true, false, true], [true, true, true]], unit: 10)
+        #expect(!ring.contains(CGPoint(x: 15, y: 15), eoFill: true))
+        #expect(ring.contains(CGPoint(x: 10.1, y: 10.1), eoFill: true))
+    }
+    @Test func expiryGaugeFadesGraduallyAndFitsQRWidth() {
+        let values = (0..<InviteQR.expiryTicks).map { InviteQR.tickOpacity($0, fraction: 0.8) }
+        #expect(zip(values, values.dropFirst()).allSatisfy { $0 >= $1 })
+        #expect(Set(values).count > 5)
+        #expect(InviteQR.tickOpacity(0, fraction: 0) == 0.12)
+        #expect(InviteQR.tickOpacity(0, fraction: 1) == 1)
+        let renderer = ImageRenderer(content: InviteExpiryBar(fraction: 0.8))
+        #expect(renderer.uiImage?.size == CGSize(width: InviteQR.displaySide, height: InviteQR.gaugeHeight))
+    }
     @Test(arguments: 0..<8) func renderedQRWithLogoIsReadable(_ seed: Int) throws {
         let alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         let code = seed == 0 ? String(repeating: "A", count: OnboardingRules.inviteLength) : String((0..<OnboardingRules.inviteLength).map { alphabet[($0 * 13 + seed * 7) % alphabet.count] })

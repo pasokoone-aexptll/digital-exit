@@ -178,27 +178,26 @@ struct SettingsScreens: View {
     private var invite: some View {
         VStack(spacing: 0) {
             CopyText(Copy("txt.settings.invite")).font(ComponentStyle.rounded(17, .semibold)).padding(.leading, 60).frame(height: 54).padding(.top, 62)
+            if model.qrUnavailable {
+                AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }
+                    .frame(width: 196).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
             ScrollView {
                 VStack(spacing: 0) {
                     ZStack {
                         if let current = model.current, let code = current["code"].string {
-                            InviteQRView(code: code).saturation(model.qrUnavailable ? 0 : 1).opacity(model.qrUnavailable ? 0.25 : 1)
+                            InviteQRView(code: code)
                                 .accessibilityIdentifier("invite.qr")
-                        } else if model.qrUnavailable {
-                            InviteQRPlaceholder().saturation(0).opacity(0.25).accessibilityHidden(true)
                         } else { Color.clear.accessibilityIdentifier("invite.st.no_current") }
-                        if model.qrUnavailable {
-                            AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }.frame(width: 196)
-                        }
                     }.frame(height: InviteQR.displaySide).padding(.top, 55)
                     if model.current != nil {
-                        InviteExpiryBar(fraction: model.expiryFraction).padding(.top, 10)
+                        InviteExpiryBar(fraction: model.expiryFraction).padding(.top, 14)
                     }
                     CopyText(Copy("txt.invite.remaining_format", String(Int(model.invites.value?["remaining"].number ?? 0)))).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(green).padding(.top, model.current == nil ? 24 : 8).accessibilityIdentifier("invite.remaining")
                     if let current = model.current {
                         Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity).multilineTextAlignment(.center) }
-                            .buttonStyle(.glassProminent).controlSize(.large).tint(green).frame(width: model.limited ? 300 : 196).padding(.top, 29).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
-                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(.gray).padding(.top, 8).accessibilityIdentifier("invite.expires")
+                            .buttonStyle(.glassProminent).controlSize(.large).tint(green).frame(width: model.limited ? 300 : 196).padding(.top, 3).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(Color(white: 0.76)).padding(.top, 8).accessibilityIdentifier("invite.expires")
                     } else if model.invites.value != nil {
                         Button { Task { await model.issue() } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity).multilineTextAlignment(.center) }
                             .buttonStyle(.glassProminent).controlSize(.large).tint(green).frame(width: model.limited ? 300 : 196).padding(.top, 29).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
@@ -230,6 +229,7 @@ struct SettingsScreens: View {
                     }
                 }.padding(.horizontal, 25).padding(.bottom, 20)
             }.background(alignment: .topTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: 299).accessibilityHidden(true) }
+            }
         }.accessibilityIdentifier("invite")
     }
     func historyRow(_ row: JSONValue) -> some View {
