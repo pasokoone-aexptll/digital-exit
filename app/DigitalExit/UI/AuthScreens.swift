@@ -76,21 +76,23 @@ struct LaunchScreen: View {
     var offline = false
     let retry: () -> Void
     var body: some View {
-        AuthCanvas {
-            VStack(spacing: 57.342) {
-                AuthLogo(width: 190)
-                ExitArtwork(width: 133)
-            }.frame(maxWidth: .infinity).padding(.top, 310)
+        Group {
             if offline {
-                CopyText(Copy("txt.common.offline_read")).font(ComponentStyle.rounded(14, .semibold))
-                    .foregroundStyle(Color(white: 158 / 255)).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).authSlot(610, inset: 35).accessibilityIdentifier("launch.st.offline")
-                AuthButton(copy: Copy("txt.common.retry"), action: retry)
-                    .authSlot(675).accessibilityIdentifier("launch.act.retry")
-            } else if done {
-                Color.clear.accessibilityIdentifier("launch.st.done")
+                AccessStatusCanvas {
+                    CopyText(Copy("txt.common.offline_read")).accessibilityIdentifier("launch.st.offline")
+                } actions: {
+                    AccessStatusButton(copy: Copy("txt.common.retry"), action: retry)
+                        .accessibilityIdentifier("launch.act.retry")
+                }
             } else {
-                Color.clear.accessibilityIdentifier("launch.st.playing")
+                AuthCanvas {
+                    VStack(spacing: 57.342) {
+                        AuthLogo(width: 190)
+                        ExitArtwork(width: 133)
+                    }.frame(maxWidth: .infinity).padding(.top, 310)
+                    if done { Color.clear.accessibilityIdentifier("launch.st.done") }
+                    else { Color.clear.accessibilityIdentifier("launch.st.playing") }
+                }
             }
         }.accessibilityIdentifier("launch")
     }
@@ -226,21 +228,26 @@ struct BlockedAccessScreen: View {
     let withdraw: () -> Void
     @State private var model = BlockedPresentation()
     var body: some View {
-        AuthCanvas {
-            ExitArtwork(width: 123).frame(maxWidth: .infinity).padding(.top, 220)
+        AccessStatusCanvas {
             Group {
                 if suspended { CopyText(Copy("txt.access.suspended")).accessibilityIdentifier("blocked_access.st.suspended") }
                 else { CopyText(Copy("txt.access.withdrawn")).accessibilityIdentifier("blocked_access.st.withdrawn") }
-            }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(red: 1, green: 56 / 255, blue: 60 / 255))
-                .frame(maxWidth: .infinity).authSlot(440, inset: 35)
-            if let error = model.error { AuthStatus(copy: error).authSlot(530, inset: 35) }
+            }
+            if let error = model.error { CopyText(error) }
+        } actions: {
             VStack(spacing: 18) {
-                AuthButton(copy: Copy("txt.common.logout")) { model.askLogout(offline: offline) }
+                AccessStatusButton(copy: Copy("txt.common.logout")) { model.askLogout(offline: offline) }
                     .accessibilityIdentifier("blocked_access.act.logout")
                 if suspended {
-                    AuthButton(copy: Copy("txt.account.delete"), tint: .red, action: withdraw).accessibilityIdentifier("blocked_access.act.withdraw")
+                    Button(action: withdraw) {
+                        HStack(spacing: 4) {
+                            CopyText(Copy("txt.account.delete"))
+                            Image(systemName: "arrow.right").accessibilityHidden(true)
+                        }
+                    }.buttonStyle(.plain).font(ComponentStyle.rounded(14, .semibold))
+                        .accessibilityLabel(Copy("txt.account.delete").text).accessibilityIdentifier("blocked_access.act.withdraw")
                 }
-            }.authSlot(620).disabled(model.busy)
+            }.disabled(model.busy)
         }.overlay {
             if model.confirmingLogout {
                 ConfirmDialog(title: Copy("txt.settings.logout_confirm"), detail: Copy("txt.common.logout"),
@@ -248,5 +255,37 @@ struct BlockedAccessScreen: View {
                               onConfirm: { Task { await model.confirmLogout(offline: offline, action: logout) } }, onCancel: model.cancelLogout)
             }
         }.accessibilityIdentifier("blocked_access")
+    }
+}
+
+// この3状態だけに使う。共通の起動・お知らせの絵は変更しない。
+private struct AccessStatusCanvas<Message: View, Actions: View>: View {
+    @ViewBuilder let message: () -> Message
+    @ViewBuilder let actions: () -> Actions
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                ZStack(alignment: .top) {
+                    Image("access-exit").resizable().scaledToFit()
+                        .frame(width: 150, height: 180).padding(.top, 220).accessibilityHidden(true)
+                    VStack(spacing: 12) { message() }
+                        .font(ComponentStyle.rounded(14, .semibold)).multilineTextAlignment(.center)
+                        .padding(.horizontal, 35).padding(.top, 440)
+                    actions().padding(.horizontal, 25).padding(.top, 620)
+                }.frame(width: geometry.size.width, height: max(852, geometry.size.height), alignment: .top)
+            }.scrollIndicators(.hidden)
+                .background(Color(red: 0, green: 175 / 255, blue: 107 / 255)).foregroundStyle(.white)
+        }.ignoresSafeArea(.container).preferredColorScheme(.light).statusBarHidden()
+    }
+}
+private struct AccessStatusButton: View {
+    let copy: Copy
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black)
+                .frame(maxWidth: .infinity)
+        }.buttonStyle(.glassProminent).controlSize(.large)
+            .tint(Color(red: 108 / 255, green: 209 / 255, blue: 169 / 255)).accessibilityLabel(copy.text)
     }
 }

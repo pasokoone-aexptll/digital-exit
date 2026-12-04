@@ -28,7 +28,7 @@ struct OperatorScreens: View {
                         }
                         if let confirmation = model.confirmation {
                             ConfirmDialog(title: confirmation.copy, detail: nil, yes: Copy("txt.common.done"), no: Copy("txt.common.cancel"), destructive: confirmation.destructive, stacked: true, compact: true,
-                                          onConfirm: { Task { await model.confirm() } }, onCancel: model.cancelConfirm).offset(y: -20)
+                                          onConfirm: { Task { await model.confirm() } }, onCancel: model.cancelConfirm)
                         }
                     }.ignoresSafeArea().preferredColorScheme(.light)
                 }
@@ -42,7 +42,7 @@ struct OperatorScreens: View {
     private func row(_ key: String, copy: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack { title(key, copy: copy).font(ComponentStyle.rounded(15)); Spacer(); Image("settings-arrow").resizable().frame(width: 24, height: 24) }
-                .padding(.leading, 18).padding(.trailing, 35).frame(minHeight: 53).background(.white)
+                .padding(.leading, 18).padding(.trailing, 12).frame(minHeight: 53).background(.white)
         }.buttonStyle(.plain).foregroundStyle(.black).accessibilityLabel(copy.map { Copy($0).text } ?? key)
     }
     private func field(_ key: String, text: Binding<String>, reason: Bool = false) -> some View {
@@ -51,8 +51,8 @@ struct OperatorScreens: View {
             .autocorrectionDisabled().textInputAutocapitalization(.never).accessibilityLabel(reason ? Copy("txt.op.reason_placeholder").text : key)
     }
     private func action(_ key: String, copy: String? = nil, green: Bool = false, enabled: Bool = true, perform: @escaping () async -> Void) -> some View {
-        Button { Task { await perform() } } label: { title(key, copy: copy).font(ComponentStyle.rounded(15, .semibold)).frame(maxWidth: .infinity).frame(height: 40) }
-            .buttonStyle(.glassProminent).tint(green ? .green : .blue).disabled(!enabled || model.busy).accessibilityLabel(copy.map { Copy($0).text } ?? key)
+        Button { Task { await perform() } } label: { title(key, copy: copy).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity) }
+            .buttonStyle(.glassProminent).controlSize(.large).tint(green ? .green : .blue).disabled(!enabled || model.busy).accessibilityLabel(copy.map { Copy($0).text } ?? key)
     }
     private var status: some View {
         VStack(spacing: 12) {
@@ -140,7 +140,7 @@ struct OperatorScreens: View {
             field("op_members.act.search", text: $model.query).onSubmit { Task { await model.search() } }.accessibilityIdentifier("op_members.act.search")
             ForEach(Array(model.rows.enumerated()), id: \.offset) { _, value in
                 VStack(alignment: .leading, spacing: 8) {
-                    person(value["person"]).frame(height: 42)
+                    person(value["person"])
                     Text(verbatim: "op_members.list.row.status · " + (value["status"].string ?? "") + " · " + OperatorPresentation.dateTime(value["restricted_until"]))
                     Text(verbatim: "op_members.list.row.invites · " + String(Int(value["weekly_limit"].number ?? 0)))
                     Button { model.open(.op_member, row: value) } label: { Image("settings-arrow").resizable().frame(width: 24, height: 24) }.accessibilityLabel("op_members.list.row")
@@ -170,13 +170,13 @@ struct OperatorScreens: View {
     }
     private var report: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 if let path = model.selected["evidence"]["path"].string, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFill().frame(width: 110, height: 110).clipShape(.rect(cornerRadius: 25)) }
                 VStack(alignment: .leading) {
                     Text(verbatim: model.selected["evidence"]["body"].string ?? "op_report.evidence")
                     if let point = model.selected["evidence"]["place"].coordinate { Map { Marker("", coordinate: point.mapCoordinate) }.frame(height: 110) }
                 }
-            }.padding(16).frame(maxWidth: .infinity, minHeight: 145, alignment: .topLeading).background(.white, in: .rect(cornerRadius: 25)).accessibilityIdentifier("op_report.evidence")
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background(.white, in: .rect(cornerRadius: 25)).accessibilityIdentifier("op_report.evidence")
             HStack { title("op_report.reporter"); Text(verbatim: "@" + (model.selected["reporter"]["name"].string ?? "")) }.accessibilityIdentifier("op_report.reporter")
             HStack { title("op_report.target_person"); Text(verbatim: "@" + (model.selected["target_person"]["name"].string ?? "")) }.accessibilityIdentifier("op_report.target_person")
             field("op_report.act.reason", text: $model.reason, reason: true).accessibilityIdentifier("op_report.act.reason")
@@ -193,7 +193,7 @@ struct OperatorScreens: View {
         VStack(spacing: 24) {
             field("op_invites.act.reason", text: $model.reason, reason: true).accessibilityIdentifier("op_invites.act.reason")
             ForEach(Array(model.rows.enumerated()), id: \.offset) { _, value in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
                     Image("operator-invite").resizable().frame(width: 30, height: 30)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: "@" + (value["issuer"]["name"].string ?? "") + " → @" + (value["recipient"]["name"].string ?? ""))
