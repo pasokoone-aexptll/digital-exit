@@ -145,7 +145,9 @@ struct SettingsScreens: View {
                         HStack(spacing: -28) {
                             ForEach(1...3, id: \.self) { index in Image("icon-art-\(index)").resizable().scaledToFill().frame(width: 53, height: 53).clipShape(.circle).overlay { Circle().stroke(.white.opacity(0.65), lineWidth: 4) }.offset(y: index == 2 ? -8 : 0) }
                         }.offset(y: 53)
-                        CopyText(Copy("txt.map.presence_label", "3")).font(ComponentStyle.rounded(19)).foregroundStyle(.blue.opacity(0.65)).padding(7).bubbleSurface(tail: .iconPresence, color: .white.opacity(0.91)).offset(x: 73)
+                        TriangleBubble(color: .white.opacity(0.91)) {
+                            CopyText(Copy("txt.map.presence_label", "3")).font(ComponentStyle.rounded(19)).foregroundStyle(.blue.opacity(0.65))
+                        }.offset(x: 73)
                     }.frame(width: 233, height: 110, alignment: .topLeading).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 47).padding(.top, 108)
                     CopyText(Copy("txt.settings.street_icon")).font(ComponentStyle.rounded(29, .heavy)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 23).padding(.top, 21)
                     Button { picking = true } label: {
@@ -159,7 +161,9 @@ struct SettingsScreens: View {
                         picture(model.icon.value?["today_path"], side: 124, fallback: true)
                             .overlay { RoundedRectangle(cornerRadius: 27).stroke(.white, lineWidth: 9) }.shadow(color: .black.opacity(0.1), radius: 8, y: 5).accessibilityIdentifier("street_icon.today")
                         VStack(alignment: .leading, spacing: 0) {
-                            CopyText(Copy("txt.icon.today")).font(ComponentStyle.rounded(20.6, .medium)).padding(.horizontal, 18).padding(.vertical, 9).bubbleSurface(tail: .today)
+                            CurvedBubble {
+                                CopyText(Copy("txt.icon.today")).font(ComponentStyle.rounded(20.6, .medium))
+                            }
                         }.offset(x: 100, y: -30)
                     }.padding(.top, 119)
                     status.padding(.top, 40)

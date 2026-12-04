@@ -3,8 +3,23 @@ import SwiftUI
 @testable import DigitalExit
 
 @MainActor struct P28PresentationTests {
+    @Test func sharedBubblePaddingAndTailKeepContentCentered() throws {
+        let content = Color.clear.frame(width: 70, height: 21)
+        let curved = try #require(ImageRenderer(content: CurvedBubble { content }).uiImage).size
+        let triangle = try #require(ImageRenderer(content: TriangleBubble { content }).uiImage).size
+        #expect(curved.width == 70 + 2 * BubbleStyle.curvedHorizontal)
+        #expect(abs(curved.height - (21 + 2 * BubbleStyle.curvedVertical + BubbleTail.curved.height)) <= 1)
+        #expect(triangle.width == 70 + 2 * BubbleStyle.triangleHorizontal)
+        #expect(triangle.height == 21 + 2 * BubbleStyle.triangleVertical + BubbleTail.triangle.height)
+    }
+    @Test func pinLogoUsesVisibleTransparentArtwork() throws {
+        let image = try #require(UIImage(named: "pin-logo"))
+        #expect(image.size.width > 0 && image.size.height > 0)
+        let rendered = try #require(ImageRenderer(content: PinBrandLogo().frame(width: 62, height: 24)).uiImage)
+        #expect(rendered.size == CGSize(width: 62, height: 24))
+    }
     @Test func bubbleHasOneClosedOutlineAndContinuousTail() {
-        for tail in [BubbleTail.marker, .section, .entry, .badge, .notice, .today, .iconPresence] {
+        for tail in [BubbleTail.triangle, .curved] {
             let rect = CGRect(x: 0, y: 0, width: 151, height: 37 + tail.height)
             let path = BubbleShape(tail: tail).path(in: rect)
             var moves = 0, closes = 0
@@ -23,12 +38,12 @@ import SwiftUI
     @Test func bubbleOriginFollowsTranslationAndDynamicWidth() {
         for width: CGFloat in [80, 151, 300] {
             let rect = CGRect(x: 13, y: 17, width: width, height: 44)
-            let origin = BubbleTail.marker.origin(in: rect)
+            let origin = BubbleTail.triangle.origin(in: rect)
             #expect(origin.x == rect.midX)
-            #expect(origin.y == rect.maxY - BubbleTail.marker.height)
+            #expect(origin.y == rect.maxY - BubbleTail.triangle.height)
         }
-        let narrow = BubbleTail.section.origin(in: CGRect(x: 0, y: 0, width: 100, height: 45))
-        let wide = BubbleTail.section.origin(in: CGRect(x: 0, y: 0, width: 200, height: 45))
+        let narrow = BubbleTail.curved.origin(in: CGRect(x: 0, y: 0, width: 100, height: 45))
+        let wide = BubbleTail.curved.origin(in: CGRect(x: 0, y: 0, width: 200, height: 45))
         #expect(narrow == wide)
     }
     @Test func oneLineToastHasNoExtraRetryHeight() throws {
@@ -50,9 +65,8 @@ import SwiftUI
         #expect(presentation.isVisible(copy))
     }
     @Test func markerTailHasStraightEdgesAndSectionUsesCurves() {
-        #expect(!BubbleTail.marker.curved)
-        #expect(!BubbleTail.iconPresence.curved)
-        for tail in [BubbleTail.section, .entry, .notice, .today] { #expect(tail.curved) }
+        #expect(!BubbleTail.triangle.curved)
+        for tail in [BubbleTail.curved] { #expect(tail.curved) }
         let path = BubbleShape().path(in: CGRect(x: 0, y: 0, width: 151, height: 48))
         // 直線の斜辺の中と外。以前の湾曲した尾を区別する。
         #expect(path.contains(CGPoint(x: 72, y: 42)))

@@ -268,11 +268,12 @@ struct EntrySheet: View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
                 Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 124, height: 124).padding(.top, 18)
-                HStack(spacing: 8) {
-                    Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
-                    CopyText(Copy("txt.entry.count_format", String(model.visit?.visitCount ?? Int(model.street?["my_visit_count"].number ?? 0))))
-                }.font(ComponentStyle.rounded(14)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255)).padding(.horizontal, 12).frame(height: 33)
-                    .bubbleSurface(tail: .entry).offset(x: 34).accessibilityIdentifier("entry.visit_count")
+                CurvedBubble {
+                    HStack(spacing: 8) {
+                        Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
+                        CopyText(Copy("txt.entry.count_format", String(model.visit?.visitCount ?? Int(model.street?["my_visit_count"].number ?? 0))))
+                    }.font(ComponentStyle.rounded(14)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255))
+                }.offset(x: 34).accessibilityIdentifier("entry.visit_count")
             }.padding(.top, 20)
             if let name = model.stickerName {
                 Text(verbatim: name).font(ComponentStyle.rounded(15)).padding(.horizontal, 12).padding(.vertical, 6)

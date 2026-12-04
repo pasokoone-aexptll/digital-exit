@@ -15,6 +15,7 @@ import SwiftUI
     @Test func inboxRowUsesRequestedGaps() {
         #expect(InboxStyle.rowSpacing == 10)
         #expect(InboxStyle.titleSpacing == 10)
+        #expect(InboxStyle.timeSpacing == 10)
     }
     @Test(arguments: ["pin_joined", "pin_changed", "pin_deleted", "pin_ended", "pin_removed", "mention", "report_handled"])
     func everyKindUsesCanonicalCopy(_ kind: String) {
