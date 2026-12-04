@@ -90,10 +90,18 @@ struct ChatPanel: View {
             }.padding(.horizontal, 14).padding(.bottom, 14)
         }
         .background {
-            // yumegaoka の ProgressiveBlur / MapEdgeShade と同じ、単一面を滑らかに重ねる構成。
-            Rectangle().fill(.ultraThinMaterial)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.25), location: 0.5), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
-            LinearGradient(colors: [.clear, Color(red: 22/255, green: 21/255, blue: 21/255)], startPoint: .top, endPoint: .bottom)
+            // Figma 65:4992: 上端から背景をぼかし、高さ57.995%で #161515 に到達。
+            // yumegaoka と同じく背景だけを処理し、投稿の文字・写真はぼかさない。
+            ChatBackdrop()
+                .mask(alignment: .top) {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                        Color.black
+                    }
+                }.padding(.top, -24)
+            LinearGradient(stops: [.init(color: .clear, location: 0),
+                                   .init(color: Color(red: 22/255, green: 21/255, blue: 21/255), location: 0.57995)],
+                           startPoint: .top, endPoint: .bottom)
         }
         .accessibilityIdentifier(model.load.stateKey)
         .task(id: model.body) { await model.search() }
@@ -105,6 +113,27 @@ struct ChatPanel: View {
         PersonChip(photo: model.images[person["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
                    name: person["name"].string ?? "", withdrawn: person["id"] == .null, onSelect: onSelect)
     }
+}
+
+// UIKit の公開 API で背景だけにぼかしを適用する。Material の全面適用で
+// 地図を塗りつぶさないよう、効果の進行度を見比べ用の視覚値として固定する。
+private struct ChatBackdrop: UIViewRepresentable {
+    final class Surface: UIVisualEffectView {
+        private var animator: UIViewPropertyAnimator?
+        init() {
+            super.init(effect: nil)
+            isUserInteractionEnabled = false
+            let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+                self?.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+            }
+            animator.fractionComplete = 0.35
+            self.animator = animator
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+        isolated deinit { animator?.stopAnimation(true) }
+    }
+    func makeUIView(context: Context) -> Surface { Surface() }
+    func updateUIView(_ uiView: Surface, context: Context) {}
 }
 
 struct ChatEmptyRow: View {

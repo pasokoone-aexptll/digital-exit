@@ -31,6 +31,33 @@ actor MapTestSleeper {
     func count() -> Int { durations.count }
 }
 @MainActor struct P30MapTests {
+    @Test func presenceStackKeepsEveryMemberInsideTheFigmaFootprint() {
+        for count in [1, 2, 4, 20] {
+            let size = PresenceStackGeometry.size(count: count)
+            let offsets = (0..<count).map { PresenceStackGeometry.offset(index: $0, count: count) }
+            #expect(Set(offsets.map(\.width)).count == count)
+            #expect(offsets.allSatisfy { $0.width + PresenceStackGeometry.side <= size.width && $0.height + PresenceStackGeometry.side <= size.height })
+            #expect(size.width <= PresenceStackGeometry.side + PresenceStackGeometry.spread.width)
+        }
+    }
+    @Test func presencePhotoKeepsItsCenterSharp() throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 58, height: 58), format: format).image { context in
+            UIColor.black.setFill(); context.fill(CGRect(x: 0, y: 0, width: 58, height: 58))
+            UIColor.white.setFill(); context.fill(CGRect(x: 29, y: 0, width: 29, height: 58))
+        }
+        let renderer = ImageRenderer(content: PresenceIcon(image: Image(uiImage: source), side: PresenceStackGeometry.side))
+        renderer.scale = 1
+        let rendered = try #require(renderer.uiImage?.cgImage)
+        var pixels = [UInt8](repeating: 0, count: rendered.width * rendered.height * 4)
+        let context = try #require(CGContext(data: &pixels, width: rendered.width, height: rendered.height, bitsPerComponent: 8,
+                                            bytesPerRow: rendered.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(rendered, in: CGRect(x: 0, y: 0, width: rendered.width, height: rendered.height))
+        let center = rendered.width / 2
+        // 画像中央の白黒の境界がぼかされず、リングの処理から独立している。
+        #expect(pixels[(center * rendered.width + center - 2) * 4] < 10)
+        #expect(pixels[(center * rendered.width + center + 2) * 4] > 245)
+    }
     @Test func recruitingContactDoesNotMoveWhenBubbleWidthChanges() throws {
         for body in ["sample", "sample sample sample"] {
             let marker = PinMarker(recruiting: true, photo: Image(uiImage: UIImage()), host: "sample", bodyText: body,

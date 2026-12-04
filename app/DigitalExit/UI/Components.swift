@@ -302,10 +302,26 @@ struct PresenceIcon: View {
     let image: Image
     let side: CGFloat
     var body: some View {
-        image.resizable().scaledToFill().frame(width: side, height: side).clipShape(.circle)
-            .overlay { image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).blur(radius: 4.388).clipShape(.circle)
-                .overlay { Circle().strokeBorder(.white.opacity(0.46), lineWidth: 7) } }
+        ZStack {
+            // Figma の BACKGROUND_BLUR はリングの背面だけ。顔そのものはぼかさない。
+            image.resizable().scaledToFill().frame(width: side, height: side)
+                .blur(radius: 2.194).overlay(.white.opacity(0.46))
+            image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
+        }.frame(width: side, height: side).clipShape(.circle)
             .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
+    }
+}
+
+enum PresenceStackGeometry {
+    static let side: CGFloat = 58
+    // Figma の2枚見本の中心差。人数が増えてもこの幅・高さの中に全員を重ねる。
+    static let spread = CGSize(width: 26, height: 10)
+    static func offset(index: Int, count: Int) -> CGSize {
+        let fraction = count > 1 ? CGFloat(index) / CGFloat(count - 1) : 0
+        return CGSize(width: spread.width * fraction, height: spread.height * fraction)
+    }
+    static func size(count: Int) -> CGSize {
+        CGSize(width: side + (count > 1 ? spread.width : 0), height: side + (count > 1 ? spread.height : 0))
     }
 }
 
@@ -319,13 +335,14 @@ struct PresenceGroup: View {
         Button(action: onSelect) {
             VStack(spacing: 0) {
                 MarkerBubble(text: label.text, presence: true).accessibilityIdentifier("cmp.presence_group.label")
-                HStack(spacing: -32) {
+                ZStack(alignment: .topLeading) {
                     ForEach(Array(icons.enumerated()), id: \.offset) { index, icon in
-                        PresenceIcon(image: icon, side: 58)
-                            .offset(y: CGFloat(index) * 10)
+                        PresenceIcon(image: icon, side: PresenceStackGeometry.side)
+                            .offset(PresenceStackGeometry.offset(index: index, count: icons.count))
                             .zIndex(Double(icons.count - index))
                     }
-                }.padding(.bottom, CGFloat(max(0, icons.count - 1)) * 10)
+                }.frame(width: PresenceStackGeometry.size(count: icons.count).width,
+                        height: PresenceStackGeometry.size(count: icons.count).height, alignment: .topLeading)
                     .accessibilityIdentifier("cmp.presence_group.icons")
             }.fixedSize().opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
         }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")

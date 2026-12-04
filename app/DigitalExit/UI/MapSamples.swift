@@ -23,7 +23,7 @@ import SwiftUI
         model.street = .object(["area_version": .number(1), "area": sample == "map-area_unpublished" ? .null : .array(vertices.map(point)),
                                 "stickers": .array(vertices.map(point)), "my_visit_count": .number(3)])
         model.presence = sample == "map-unknown" ? nil : .object(["count": .number(23), "groups": .array([
-            .object(["center": point(.init(latitude: center.latitude + 0.0006, longitude: center.longitude + 0.0012)), "members": .array((0..<4).map { _ in .object(["icon_id": .id(UUID()), "icon_path": .string("sample-photo"), "icon_version": .number(1), "expires_at": .string(expiry)]) })])
+            .object(["center": point(.init(latitude: center.latitude + 0.0006, longitude: center.longitude + 0.0012)), "members": .array((0..<4).map { index in .object(["icon_id": .id(UUID()), "icon_path": .string("sample-presence-\(index)"), "icon_version": .number(1), "expires_at": .string(expiry)]) })])
         ])])
         model.pins = .object(["pins": .array([
             .object(["id": .id(UUID()), "place": point(.init(latitude: center.latitude + 0.0009, longitude: center.longitude)), "body": .string("初めての人も歓迎"),
@@ -32,6 +32,9 @@ import SwiftUI
                      "host": .object(["name": .string("momo"), "avatar_path": .string("sample-photo")]), "recruiting": .bool(false), "expires_at": .string(expiry)])
         ])])
         model.images["sample-photo"] = Self.hostPhoto
+        for (index, photo) in [ChatSamples.photos["9080c"], Self.hostPhoto, ChatSamples.photos["13b99"], ChatSamples.photos["d70da"]].enumerated() {
+            model.images["sample-presence-\(index)"] = photo
+        }
         for (index, name) in ["9080c", "13b99", "9080c"].enumerated() { model.images["sample-arrived-\(index)"] = ChatSamples.photos[name] }
         model.load = .ready(true)
         model.sampleState = sample == "map-ghost" ? .ghost : sample == "map-other_device" ? .otherDevice : sample == "map-not_joined" || sample == "map-off" ? .notJoined : .observing
