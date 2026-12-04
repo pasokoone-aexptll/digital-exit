@@ -160,7 +160,7 @@ struct Toast: View {
 
 struct ConfirmDialog: View {
     let title: Copy
-    let detail: Copy
+    let detail: Copy?
     let yes: Copy
     var no = Copy("txt.common.cancel")
     let destructive: Bool
@@ -169,7 +169,7 @@ struct ConfirmDialog: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             CopyText(title).font(.system(size: 17, weight: .semibold))
-            CopyText(detail).font(.system(size: 17))
+            if let detail { CopyText(detail).font(.system(size: 17)) }
             HStack {
                 Button(action: onCancel) { CopyText(no).frame(maxWidth: .infinity, minHeight: 48) }
                     .buttonStyle(.glass).accessibilityLabel(no.text)

@@ -16,6 +16,7 @@ struct HomeScreen: View {
     var selectGhost: (Bool) -> Void = { _ in }
     var create: () -> Void
     var open: (PinRecord) -> Void
+    var invite: () -> Void = {}
     var bottomBar: AnyView
     var body: some View {
         GeometryReader { geometry in
@@ -51,7 +52,7 @@ struct HomeScreen: View {
                     }.padding(.horizontal, 20).padding(.top, 43).padding(.bottom, 16)
                 }.refreshable { await model.refreshHome() }.accessibilityIdentifier("home.act.refresh")
                 if let remaining = model.remaining {
-                    Button {} label: {
+                    Button(action: invite) {
                         HStack(spacing: 0) {
                             HStack(spacing: 12) {
                                 Image("home-invite").resizable().frame(width: 56, height: 56)
