@@ -66,7 +66,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 21-settings.md | settings　設定（タブ4） | 22 | 12 |
 | 21-settings.md | profile_edit　プロフィールを直す | 16 | 23 |
 | 21-settings.md | street_icon　街のアイコン | 12 | 11 |
-| 21-settings.md | invite　招待QR | 21 | 19 |
+| 21-settings.md | invite　招待QR | 20 | 18 |
 | 21-settings.md | blocks　ブロック | 13 | 10 |
 | 21-settings.md | account　アカウント（メールアドレスの変更、ログアウト、退会） | 20 | 16 |
 | 21-settings.md | person　ほかの人のプロフィールの sheet | 9 | 10 |

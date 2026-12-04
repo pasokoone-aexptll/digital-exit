@@ -29,7 +29,7 @@ flowchart LR
   n_4907836ee183a5a5["cmp.pin_marker.bubble<br>本文の吹き出し"]
   n_54037e7305587725["cmp.pin_marker.header<br>ホストの名前・現地の人数/定員（募集モードのとき）"]
   n_3fb4c0897f081622["cmp.pin_marker.arrived<br>現地の人のプロフィール写真（cmp.avatar_stack）"]
-  n_d7cbfd3b24023fa9["cmp.presence_group<br>気配のまとまり。押すと、地図の上でそのまとまりのアイコンが広がって並ぶ（map.st.presence_expanded）"]
+  n_d7cbfd3b24023fa9["cmp.presence_group<br>気配のまとまり。短く押すと、触った感触と少し大きくなる動きだけ。長押しすると map.st.presence_expanded"]
   n_c0eae8d7e6637304["cmp.presence_group.label<br>ここに（人数）人の気配（N人の気配）"]
   n_cf5f18d7bc52a59d["cmp.presence_group.icons<br>街のアイコンを重ねたもの"]
   n_14410bf3ebdd6b03["cmp.presence_group.opacity<br>濃さ（3 の 1-4）"]

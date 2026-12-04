@@ -89,7 +89,7 @@
 | `cmp.pin_marker.bubble` | 本文の吹き出し | `pin.body` |
 | `cmp.pin_marker.header` | ホストの名前・現地の人数/定員（募集モードのとき） | `pin.host`、`pin.counts`、`pin.capacity` |
 | `cmp.pin_marker.arrived` | 現地の人のプロフィール写真（`cmp.avatar_stack`） | `pin.arrived` |
-| `cmp.presence_group` | 気配のまとまり。押すと、地図の上でそのまとまりのアイコンが広がって並ぶ（`map.st.presence_expanded`） | `presence_get.groups` |
+| `cmp.presence_group` | 気配のまとまり。短く押すと、触った感触と少し大きくなる動きだけ。長押しすると `map.st.presence_expanded` | `presence_get.groups` |
 | `cmp.presence_group.label` | `txt.map.presence_label`（N人の気配） | members の数 |
 | `cmp.presence_group.icons` | 街のアイコンを重ねたもの | members の icon |
 | `cmp.presence_group.opacity` | 濃さ（3 の 1-4） | expires_at |
@@ -184,10 +184,10 @@
 | `consent.age_private` | `txt.consent.age_private` | |
 | `consent.meetup_notice` | `txt.consent.meetup_notice` | |
 | `consent.act.terms` / `.act.privacy` | `txt.consent.read_terms` / `txt.consent.read_privacy`（外のページ） | `policy_get` |
-| `consent.act.agree_switch` | `txt.consent.agree_label` | |
+| `consent.act.agree_switch` | `txt.consent.agree_label`。チェックマークで選ぶ（スイッチにしない）。`consent.guardian.act.check` を出すときは、同じ行の並びに入れる | |
 | `consent.act.next` | `txt.consent.next` | `consent_accept` |
 | `consent.act.decline` | 未登録：`txt.consent.decline_unregistered`、同意待ち：`txt.consent.decline_member` | `consent_decline` / `withdraw` |
-| `consent.st.saving` | `txt.common.saving` | |
+| `consent.st.saving` | `consent.act.next` のボタンの中が `txt.common.saving` と回る印になる。その間、画面全体を暗くし、操作を受け付けない | |
 | `consent.act.logout` | `txt.common.logout`（同意待ちのとき） | 6 §1 |
 | `withdraw.title` / `.detail` | `txt.withdraw.title` / `txt.withdraw.detail` | |
 | `withdraw.act.confirm` / `.act.cancel` | `txt.withdraw.confirm` / `txt.common.cancel` | `withdraw_prepare`、`withdraw_confirm` |
@@ -265,7 +265,7 @@
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `map.map` | Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す | `street_get.area`、`street_get.stickers` |
+| `map.map` | Apple の地図（MapKit）。街の範囲と、公開中のステッカーの場所の印（入街ステッカーポイント）を出す。自分の現在地は MapKit の標準の現在地の印。地図の上のもの（PIN の印・気配・範囲の線・ステッカーの印）は、押すと触った感触とともに少し大きくなる。縮尺を変えると大きさが変わるが、変わり方は普段の拡大・縮小の範囲で大きく、最大・最小に近づくほど小さくなり、上限と下限がある | `street_get.area`、`street_get.stickers` |
 | `map.logo` | ロゴ（`home.logo` と同じもの） | |
 | `map.street_count` | 街の人数（紫の数字） | `presence_get.count` |
 | `map.street_count.st.unknown` | 人数が取れない（`—`） | |
@@ -273,9 +273,9 @@
 | `map.act.entry_switch.st.off` / `.st.on` / `.st.working` | 入っていない / 入っている / 入街・退出の途中 | `visit_get` |
 | `map.ghost_toggle` | `cmp.ghost_toggle` | |
 | `map.presence_groups` | `cmp.presence_group` の並び | `presence_get` |
-| `map.st.presence_expanded` | 気配のまとまりを押した見え方。そのまとまりの街のアイコン（`map.presence_icons.row`）が、地図の上で広がって並ぶ。地図のほかの所を押すと閉じる | |
+| `map.st.presence_expanded` | 気配のまとまりを長押しした見え方。ほかのものがすべてぼけ、重なっていたそのまとまりの街のアイコン（`map.presence_icons.row`）が、ほどけるように画面の中央へ整列する。ほかの所を押すと閉じる | |
 | `map.presence_icons.row` | 広げた街のアイコン1つ（誰の画像かは出さない） | `members` の `icon_*` |
-| `map.presence_icons.row.act.report` | アイコンを長押しすると出る `txt.report.report` → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
+| `map.presence_icons.row.act.report` | アイコンを押すと出る `txt.report.report`。それを押すと → `report`（街のアイコンの通報）。既定の画像（`icon_id` が null）には出さない | `icon_id`、`icon_version` |
 | `map.pins` | `cmp.pin_marker` の並び | `pin_list` |
 | `map.act.create_pin` | 右の「＋」→ `pin_edit` | |
 | `map.act.locate_me` | 右の矢印（現在地に戻る） | 6 §8 |
@@ -413,7 +413,7 @@
 | `inbox.items.row.time` | 時刻（`txt.format.time`） | |
 | `inbox.items.row.act.open` | → `inbox_detail` | |
 | `inbox.st.empty` | `txt.inbox.empty` | |
-| `inbox.act.enable_push` | `txt.inbox.enable_push`（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く | 6 §10 |
+| `inbox.act.enable_push` | Push が許可されていないときに出すカード：通知のアイコン、`txt.inbox.enable_push`、横に `txt.inbox.enable_push_button` のボタン。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く | 6 §10 |
 | `inbox_detail.text` | 種類ごとの文（§4-6） | |
 | `inbox_detail.pin_body` | PIN の本文（消えていれば `txt.pin.deleted_body`） | `pin_body` |
 | `inbox_detail.act.open_target` | `txt.inbox.open_target`（PIN・チャットを開く。PIN は `home.pins.row.act.open` と同じく、地図へ移って PIN の場所で `pin` を開く）。PIN が消えた・見えないとき、メンションの投稿が消えたとき、通報の対応の知らせのときは出さない | |
@@ -460,9 +460,9 @@
 | `invite.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ 開いた元（`settings` か `home`） | |
 | `invite.st.no_current` | 使える招待がない：`invite.act.issue`（`txt.invite.issue`） | |
 | `invite.st.limit` / `.st.paused` | `txt.invite.limit` / `txt.invite.paused` | `invite_limit` / `invite_paused` |
-| `invite.history.row.date` / `.row.state` / `.row.recipient` | 出した日 / 状態（`txt.invite.state_*`） / 使った人（`cmp.person_chip`） | `history` |
+| `invite.history.row.state` / `.row.recipient` | 「@名前 → 状態」の1行（日付と写真は出さない）。状態は `txt.invite.state_usable` か `txt.invite.state_used` だけ。期限切れ・削除済みの招待は一覧に出さない | `history` |
 | `invite.history.row.act.reissue` | 使われていない・消されていない招待だけ：`txt.invite.reissue`（その招待を再発行） | `invite_create`（`id`） |
-| `invite.history.row.act.revoke` | 使われていない招待だけ：`txt.invite.revoke` → `cmp.confirm_dialog`（`txt.invite.revoke_confirm`） | `invite_revoke` |
+| `invite.history.row.act.revoke` | 使われていない招待だけ：行を左へスワイプして `txt.invite.revoke` → `cmp.confirm_dialog`（`txt.invite.revoke_confirm`）。削除すると行が消える | `invite_revoke` |
 | `invite.history.st.empty` | `txt.invite.history_empty` | |
 
 **`blocks`**
@@ -709,7 +709,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | キー | 文 |
 | --- | --- |
 | `txt.map.presence_label` | ここに（人数）人の気配 |
-| `txt.map.locate_failed` | 現在地を取得できませんでした。しばらくしてから、もう一度お試しください。 |
+| `txt.map.locate_failed` | 現在地を取得できませんでした |
 | `txt.map.area_unpublished` | この街の範囲はまだ準備中です。 |
 | `txt.map.ghost_on` | ゴーストモードに切り替えました |
 | `txt.map.ghost_off` | 通常モードに切り替えました |
@@ -734,6 +734,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.inbox.today` | Today |
 | `txt.inbox.empty` | まだ何もありません |
 | `txt.inbox.enable_push` | プッシュ通知を有効にする |
+| `txt.inbox.enable_push_button` | 有効にする |
 | `txt.inbox.open_target` | 開く |
 | `txt.inbox.ack` | 了解しました |
 | `txt.notice.pin_joined` | （名前）があなたの電信PINに参加しました |
@@ -1124,7 +1125,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `invite.act.issue` | → `invite_create`（受付） |
 | `invite.st.limit` | ← `invite_create` の誤り `invite_limit`、← `invite_list.weekly_limit`、← 3 の 1-2（集計する日数） |
 | `invite.st.paused` | ← `invite_list.paused`、← `invite_create` の誤り `invite_paused` |
-| `invite.history.row.date` | ← `invite_list.history.created_at` |
 | `invite.history.row.state` | ← `invite_list.history.state` |
 | `invite.history.row.recipient` | ← `invite_list.history.recipient` |
 | `invite.history.st.empty` | ← `invite_list.history`（0件） |

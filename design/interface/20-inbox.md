@@ -16,7 +16,7 @@ flowchart LR
   n_a2fc55ca2b9d24e2["inbox.items.row.time<br>時刻（時:分（24時間、2桁。例 09:05））"]
   n_f2c14df1043eb852["inbox.items.row.act.open<br>→ inbox_detail"]
   n_7db4169722d481ad["inbox.st.empty<br>まだ何もありません"]
-  n_2c54c104cd861b9c["inbox.act.enable_push<br>プッシュ通知を有効にする（Push が許可されていないとき）。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く"]
+  n_2c54c104cd861b9c["inbox.act.enable_push<br>Push が許可されていないときに出すカード：通知のアイコン、プッシュ通知を有効にする、横に 有効にする のボタン。まだ聞いていなければ許可を求め、断られていれば iPhone の設定アプリを開く"]
   end
   n_b170ac970d26399a("notification_list<br>お知らせの一覧")
   n_b170ac970d26399a -->|"お知らせの一覧（notification_list） の お知らせの一覧（items） の 作った時刻（created_at）"| n_478cc719145c23ce

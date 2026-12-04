@@ -19,10 +19,10 @@ flowchart LR
   n_f26072f30a09d0b4["consent.meetup_notice<br>成人を含む他の利用者と現地で合流できるサービスです。"]
   n_1a83ed6330831ad0["consent.act.terms<br>利用規約を読む"]
   n_34e08c089a5dab82["consent.act.privacy<br>プライバシーポリシーを読む（外のページ）"]
-  n_4af2e79c1bc5200c["consent.act.agree_switch<br>利用規約と、プライバシーポリシー（外国にある事業者への情報の提供を含む）に同意します"]
+  n_4af2e79c1bc5200c["consent.act.agree_switch<br>利用規約と、プライバシーポリシー（外国にある事業者への情報の提供を含む）に同意します。チェックマークで選ぶ（スイッチにしない）。consent.guardian.act.check を出すときは、同じ行の並びに入れる"]
   n_d195aa22f8534917["consent.act.next<br>同意して次へ"]
   n_aa043f52cfe6827e["consent.act.decline<br>未登録：同意せずにやめる、同意待ち：同意せず退会"]
-  n_c26b6c16de387184["consent.st.saving<br>保存しています…"]
+  n_c26b6c16de387184["consent.st.saving<br>consent.act.next のボタンの中が 保存しています… と回る印になる。その間、画面全体を暗くし、操作を受け付けない"]
   n_be35f104e5f5ce08["consent.act.logout<br>ログアウト（同意待ちのとき）"]
   end
   n_88397bb3aa3a007b("consent_accept<br>同意する")
