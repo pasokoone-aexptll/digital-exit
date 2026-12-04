@@ -20,11 +20,11 @@ create temp table r(label text primary key,command_id uuid,body jsonb,result jso
 create function pg_temp.issue(label text, place jsonb default '{"lat":36,"lon":139.8333333}') returns jsonb language plpgsql as $$
 declare cmd uuid; body jsonb; result jsonb; begin
  cmd:=(pg_temp.api('command_prepare','{"kind":"sticker_create"}')->>'id')::uuid;
- body:=jsonb_build_object('name',label,'place',place,'reason',' fixture ');
+ body:=jsonb_build_object('name',label,'place',place);
  result:=pg_temp.api('command_execute',jsonb_build_object('id',cmd,'body',body));
  insert into r values(label,cmd,body,result); return result;
 end $$;
-create function pg_temp.p(label text) returns jsonb language sql as $$ select jsonb_build_object('id',result->'id','reason','fixture') from r where r.label=$1; $$;
+create function pg_temp.p(label text) returns jsonb language sql as $$ select jsonb_build_object('id',result->'id') from r where r.label=$1; $$;
 create function pg_temp.ids(labels text[]) returns jsonb language sql as $$ select jsonb_build_object('ids',jsonb_agg(result->'id' order by label)) from r where label=any(labels); $$;
 create function pg_temp.install(label text) returns void language plpgsql as $$ begin
  perform pg_temp.api('op_sticker_step',pg_temp.p(label)||'{"step":"verified_locked"}');
@@ -37,7 +37,7 @@ select is(pg_temp.api('op_stickers')->'stickers','[]'::jsonb,'空の運営一覧
 select is((select count(*) from private.operator_log),0::bigint,'§10-12 一覧は記録なし');
 select pg_temp.issue('A');
 select ok((select result->>'sticker_id' ~ ('^DX1-[0-9A-Z]{'||(private.constants()->>'sticker_id_length')||'}$') from r where label='A'),'ステッカー ID の形式');
-select is((select reason from private.operator_log limit 1),'fixture','理由の前後の空白を除く');
+select hasnt_column('private','operator_log','reason','理由の列なし');
 select is((select count(*) from private.operator_log),1::bigint,'登録の記録1行');
 select is(pg_temp.api('command_execute',(select jsonb_build_object('id',command_id,'body',body) from r where label='A')),(select result from r where label='A'),'受付再送は同じ結果');
 select is((select count(*) from private.operator_log),1::bigint,'受付再送の副作用は1回だけ');
@@ -55,7 +55,7 @@ create temp table preview as select pg_temp.api('op_area_preview',pg_temp.ids(ar
 select is(jsonb_array_length((select result->'area' from preview)),3,'内側の点は凸包の頂点に含めない');
 select is((select count(*) from private.operator_log),(select n from before_log),'§10-12 仮表示に理由不要・記録なし');
 select is(pg_temp.api('street_get')->'area','null'::jsonb,'仮表示は公開しない');
-create temp table published as select pg_temp.api('op_area_publish',pg_temp.ids(array['A','B','C','D'])||'{"reason":"publish"}') result;
+create temp table published as select pg_temp.api('op_area_publish',pg_temp.ids(array['A','B','C','D'])) result;
 select is((select result->'area' from published),(select result->'area' from preview),'仮表示と公開の範囲が一致');
 select is((select result->'area_version' from published),'1'::jsonb,'初めての公開の版');
 select is(jsonb_array_length(pg_temp.api('street_get')->'stickers'),4,'内側も公開ステッカー');
@@ -96,32 +96,19 @@ select is(pg_temp.api('op_sticker_move',pg_temp.p('Move')||'{"place":{"lat":36,"
 select pg_temp.api('op_sticker_step',pg_temp.p('Move')||'{"step":"verified_locked"}');
 select is(pg_temp.api('op_sticker_move',pg_temp.p('Move')||'{"place":{"lat":36,"lon":139}}')->>'state','verified_locked','照合済みの移設');
 select is(pg_temp.api('op_sticker_move',pg_temp.p('A')||'{"place":{"lat":36,"lon":139}}')->>'state','installed','設置済みの移設');
--- 入力の境界と失敗時の記録なし。
-create function pg_temp.bad_inputs() returns setof text language plpgsql as $$
-declare op text; p jsonb; reason jsonb; before_count bigint; begin
- select count(*) into before_count from private.operator_log;
- foreach op in array array['op_sticker_step','op_sticker_move','op_sticker_replace','op_sticker_suspend','op_area_publish'] loop
-  foreach reason in array array['null'::jsonb,'false','12','""','"   "',to_jsonb(repeat('a',(private.constants()->>'operator_reason_max')::int+1)),to_jsonb(E'a\nb'::text),to_jsonb(E'a\rb'::text),to_jsonb(chr(1)||'a')] loop
-   p:=case when op='op_area_publish' then pg_temp.ids(array['D','E','F']) else pg_temp.p('A') end||jsonb_build_object('reason',reason);
-   return next throws_ok(format('select pg_temp.api(%L,%L)',op,p),'PT422','invalid_input',op||' 理由の検査');
-  end loop;
-  return next throws_ok(format('select pg_temp.api(%L,%L)',op,pg_temp.p('A')-'reason'),'PT422','invalid_input',op||' 理由必須');
- end loop;
- return next is((select count(*) from private.operator_log),before_count,'失敗した操作は記録しない');
-end $$;
-select * from pg_temp.bad_inputs();
-select lives_ok(format('select pg_temp.api(''op_sticker_move'',%L)',pg_temp.p('A')||jsonb_build_object('place','{"lat":36,"lon":139}'::jsonb,'reason',repeat('😀',(private.constants()->>'operator_reason_max')::int))),'理由はコードポイント・上限ちょうど');
-select lives_ok(format('select pg_temp.api(''op_sticker_move'',%L)',pg_temp.p('A')||jsonb_build_object('place','{"lat":36,"lon":139}'::jsonb,'reason',E'a\tb')),'理由のタブ');
+-- §10-2: 理由なしと、旧クライアントの理由の全 JSON 型を受け付ける。
+select lives_ok(format('select pg_temp.api(''op_sticker_move'',%L)',pg_temp.p('A')||jsonb_build_object('place','{"lat":36,"lon":139}'::jsonb,'reason',v)),'移設は理由を無視')
+from unnest(array['null'::jsonb,'false','12','{}','[]','""',to_jsonb(E'a\nb'::text),to_jsonb(repeat('a',1000))]) v;
 select throws_ok(format('select pg_temp.api(''op_sticker_move'',%L)',pg_temp.p('A')||jsonb_build_object('place',p)),'PT422','invalid_input','場所の検証') from unnest(array['null'::jsonb,'[]','{}','{"lat":"36","lon":139}','{"lat":91,"lon":139}','{"lat":36,"lon":181}','{"lat":36,"lon":139,"x":1}']) p;
 select throws_ok(format('select pg_temp.api(''op_area_preview'',%L)',jsonb_build_object('ids',p)),'PT422','invalid_input','ids の検証') from unnest(array['null'::jsonb,'{}','[]','[1]','["bad"]',pg_temp.ids(array['D','E'])->'ids',jsonb_build_array(pg_temp.p('D')->'id',pg_temp.p('D')->'id',pg_temp.p('D')->'id')]) p;
 create function pg_temp.create_bad(body jsonb) returns jsonb language plpgsql as $$ declare cmd jsonb; begin
  cmd:=pg_temp.api('command_prepare','{"kind":"sticker_create"}');
  return pg_temp.api('command_execute',jsonb_build_object('id',cmd->'id','body',body)); end $$;
-select throws_ok(format('select pg_temp.create_bad(%L)',jsonb_build_object('name',n,'place','{"lat":36,"lon":139}'::jsonb,'reason','fixture')),'PT422','invalid_input','名前の検証') from unnest(array['',' ','日本語','a_b',E'a\tb',repeat('a',(private.constants()->>'sticker_name_max')::int+1)]) n;
-select lives_ok(format('select pg_temp.create_bad(%L)',jsonb_build_object('name','  '||repeat('a',(private.constants()->>'sticker_name_max')::int)||'  ','place','{"lat":36,"lon":139}'::jsonb,'reason','fixture')),'名前の最大値・空白除去');
+select throws_ok(format('select pg_temp.create_bad(%L)',jsonb_build_object('name',n,'place','{"lat":36,"lon":139}'::jsonb)),'PT422','invalid_input','名前の検証') from unnest(array['',' ','日本語','a_b',E'a\tb',repeat('a',(private.constants()->>'sticker_name_max')::int+1)]) n;
+select lives_ok(format('select pg_temp.create_bad(%L)',jsonb_build_object('name','  '||repeat('a',(private.constants()->>'sticker_name_max')::int)||'  ','place','{"lat":36,"lon":139}'::jsonb)),'名前の最大値・空白除去');
 insert into private.filter_words(word) values('blockedfixture');
 select throws_ok($q$select pg_temp.create_bad('{"name":"BlockedFixture","place":{"lat":36,"lon":139},"reason":"fixture"}')$q$,'PT422','content_blocked','ステッカー名の禁止語');
-select throws_ok($q$select pg_temp.create_bad('{"name":"valid","place":{"lat":36,"lon":139}}')$q$,'PT422','invalid_input','登録も理由必須');
+select lives_ok($q$select pg_temp.create_bad('{"name":"valid","place":{"lat":36,"lon":139}}')$q$,'登録は理由なしで成功');
 -- 平面の既知点と面積の閾値。
 select ok(extensions.st_distance(extensions.st_transform(extensions.st_setsrid(extensions.st_makepoint(139.8333333,36),4326),private.street_projection()),extensions.st_makepoint(0,0))<0.000001,'投影の原点');
 create function pg_temp.xy(x float8,y float8) returns jsonb language sql as $$ select jsonb_build_object('lat',extensions.st_y(p),'lon',extensions.st_x(p)) from (select extensions.st_transform(extensions.st_makepoint(x,y),private.street_projection(),4326) p) q; $$;
@@ -141,7 +128,7 @@ select pg_temp.login();
 -- 審査のデータを本番から見せない。
 insert into private.stickers(sticker_id,street_id,name,place,state) select 'DX1-0000000000000000',id,'review','{"lat":36,"lon":139}','installed' from private.streets where review;
 select ok(not exists(select 1 from jsonb_array_elements(pg_temp.api('op_stickers')->'stickers') s where s->>'name'='review'),'運営一覧から審査を外す');
-select throws_ok(format('select pg_temp.api(''op_sticker_suspend'',%L)',(select jsonb_build_object('id',id,'reason','fixture') from private.stickers where name='review')),'PT404','not_found','審査の ID を直接送っても拒否');
+select throws_ok(format('select pg_temp.api(''op_sticker_suspend'',%L)',(select jsonb_build_object('id',id) from private.stickers where name='review')),'PT404','not_found','審査の ID を直接送っても拒否');
 update private.members set review=true where id='08000000-0000-0000-0000-000000000003';
 insert into private.street_icons(owner_id,street_id,path,published) select '08000000-0000-0000-0000-000000000003',id,'fixture/review.jpg',true from private.streets where review;
 select pg_temp.login(3);
@@ -159,7 +146,7 @@ begin
   foreach op in array array['op_sticker_move','op_sticker_suspend','verified_locked','installed'] loop
    ident:=private.sticker_new((select id from private.streets where not review),'matrix','{"lat":36,"lon":139}');
    update private.stickers set state=st where id=ident;
-   p:=jsonb_build_object('id',ident,'reason','fixture');
+   p:=jsonb_build_object('id',ident);
    if op='op_sticker_move' then
     p:=p||'{"place":{"lat":36.001,"lon":139}}'; allowed:=st not in ('suspended','replaced');
    elsif op='op_sticker_suspend' then allowed:=st<>'replaced';
@@ -169,7 +156,7 @@ begin
    if allowed then
     response:=pg_temp.api(case when op in ('verified_locked','installed') then 'op_sticker_step' else op end,p);
     return next is((select count(*) from private.operator_log),before_count+1,st||' '||op||' 成功で記録1行');
-    return next ok(exists(select 1 from private.operator_log where target_id=ident and operator_id=auth.uid() and reason='fixture' and created_at is not null),st||' 記録の対象・誰・理由・時刻');
+    return next ok(exists(select 1 from private.operator_log where target_id=ident and operator_id=auth.uid() and created_at is not null),st||' 記録の対象・誰・時刻');
    else
     return next throws_ok(format('select pg_temp.api(%L,%L)',case when op in ('verified_locked','installed') then 'op_sticker_step' else op end,p),'PT422','invalid_input',st||' '||op||' 拒否');
     return next is((select count(*) from private.operator_log),before_count,st||' 拒否は記録なし');

@@ -48,8 +48,8 @@ insert into private.checkin_attempts(id,person_id,session_id,sticker_id,street_i
  select pg_temp.uid(n),pg_temp.uid(1),pg_temp.uid(1),null,s.id,now(),now()-pg_temp.age('cleanup_hours','hours')+case when n=1 then interval '-1 second' else interval '1 minute' end,0
  from generate_series(1,2) n join private.streets s on s.review;
 insert into private.rate_counters select pg_temp.uid(n),'test',now()-pg_temp.age('counter_days')+case when n=1 then interval '-1 second' else interval '1 minute' end from generate_series(1,2) n;
-insert into private.operator_log(operator_id,operation,target_id,reason,created_at)
- select pg_temp.uid(3),'test',pg_temp.uid(n),'合成',now()-pg_temp.age('operator_history_days')+case when n=1 then interval '-1 second' else interval '1 minute' end from generate_series(1,2) n;
+insert into private.operator_log(operator_id,operation,target_id,created_at)
+ select pg_temp.uid(3),'test',pg_temp.uid(n),now()-pg_temp.age('operator_history_days')+case when n=1 then interval '-1 second' else interval '1 minute' end from generate_series(1,2) n;
 insert into private.push_outbox(id,state,finished_at)
  select pg_temp.uid(n),'sent',now()-pg_temp.age('push_history_days')+case when n=1 then interval '-1 second' else interval '1 minute' end from generate_series(1,2) n;
 select private.cleanup();

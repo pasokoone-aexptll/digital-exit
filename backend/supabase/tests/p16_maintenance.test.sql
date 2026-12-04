@@ -62,7 +62,7 @@ insert into private.messages(id,street_id,author_id,kind,body) select pg_temp.ui
 insert into private.rate_counters values(pg_temp.uid(1),'report_create',now());
 insert into private.blocks values(pg_temp.uid(1),pg_temp.uid(4),now()),(pg_temp.uid(5),pg_temp.uid(1),now());
 insert into private.restrictions values(pg_temp.uid(1),now()+interval '1 hour');
-insert into private.operator_log(operator_id,operation,target_id,reason) values(pg_temp.uid(3),'op_member_restrict',pg_temp.uid(1),'合成の理由');
+insert into private.operator_log(operator_id,operation,target_id) values(pg_temp.uid(3),'op_member_restrict',pg_temp.uid(1));
 insert into private.reports(reporter_id,target_kind,target_id,target_owner_id,reason,description,evidence,message_id)
  values(pg_temp.uid(2),'message',pg_temp.uid(1),pg_temp.uid(1),'other','','{}',pg_temp.uid(1));
 insert into private.invitations(id,issuer_id,code_hash,key_generation,token_generation,created_at,generated_at,expires_at,recipient_id,used_at)
@@ -92,7 +92,7 @@ select ok((select recipient_id is null and used_at is not null from private.invi
 select pg_temp.login(2);
 select is(pg_temp.api('invite_list')->'history'->0->'recipient','{"id":null,"name":null,"avatar_path":null,"avatar_version":null}'::jsonb,'§11-4 履歴は退会した人の形');
 select pg_temp.login();
-select ok((select target_id is null and reason='合成の理由' from private.operator_log where operation='op_member_restrict'),'対象の人の参照だけnull');
+select ok((select target_id is null from private.operator_log where operation='op_member_restrict'),'対象の人の参照だけnull');
 select throws_ok($$select pg_temp.api('time')$$,'PT403','membership_required','以後の操作を拒否');
 select lives_ok($$select private.withdraw_data(pg_temp.uid(1))$$,'§11-2 DBの後始末');
 select is((select count(*)::int from private.members where id=pg_temp.uid(1)),0,'会員行なし');
@@ -101,7 +101,7 @@ select lives_ok($$select private.withdraw_data(pg_temp.uid(1))$$,'DB後始末を
 select lives_ok($$select private.withdraw_auth(pg_temp.uid(1))$$,'Auth削除と手続き完了');
 select is((select count(*)::int from auth.sessions where user_id=pg_temp.uid(1)),0,'Auth削除で全セッション消去');
 select is((select count(*)::int from private.withdrawals where person_id=pg_temp.uid(1)),0,'Auth削除と同時に手続き記録消去');
-insert into private.operator_log(operator_id,operation,target_id,reason) select pg_temp.uid(3),op,pg_temp.uid(3),'合成' from unnest(array['op_filter_words_set','op_policy_raise']) op;
+insert into private.operator_log(operator_id,operation,target_id) select pg_temp.uid(3),op,pg_temp.uid(3) from unnest(array['op_filter_words_set','op_policy_raise']) op;
 select pg_temp.login(3);
 insert into results values('operator_ticket',pg_temp.api('withdraw_prepare'));
 select lives_ok($$select pg_temp.api('withdraw_confirm',(select jsonb_build_object('ticket',value->>'ticket') from results where label='operator_ticket'))$$,'運営自身も退会');

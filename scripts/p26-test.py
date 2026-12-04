@@ -88,22 +88,22 @@ try:
         except ValueError: denied = True
     check(denied, 'ログイン時にも運営の印を検査')
     before = len(client.call('op_stickers')['stickers'])
-    try: action(client, 'register', ['test cancel','35.72','139.70','fixture','いいえ'])
+    try: action(client, 'register', ['test cancel','35.72','139.70','いいえ'])
     except ValueError: pass
     check(len(client.call('op_stickers')['stickers']) == before, 'はい以外では変更しない')
     limits = json.loads(test.sql('select private.constants();'))
-    for name, reason in [('A'*(limits['sticker_name_max']+1),'fixture'), ('bad_name','fixture'), ('valid',''), ('valid','A'*(limits['operator_reason_max']+1)),('valid','line\nbreak')]:
-        try: client.register(name, {'lat':35.72,'lon':139.70}, reason); denied = False
+    for name in ['A'*(limits['sticker_name_max']+1), 'bad_name']:
+        try: client.register(name, {'lat':35.72,'lon':139.70}); denied = False
         except Exception: denied = True
-        check(denied, '名前・理由の規則をサーバーで検査')
+        check(denied, '名前の規則をサーバーで検査')
     # 応答が失われても、再実行せず同じ受付の結果だけを照会する。
     recovered = {'id':str(uuid.uuid4()), 'sticker_id':'synthetic'}
     with patch.object(client, 'call', side_effect=[{'id':str(uuid.uuid4())}, OSError(), {'completed':True,'result':recovered}]) as calls:
-        answer = client.register('valid', {'lat':35.72,'lon':139.70}, 'fixture')
+        answer = client.register('valid', {'lat':35.72,'lon':139.70})
         check(answer == recovered and [c.args[0] for c in calls.call_args_list] == ['command_prepare','command_execute','command_status'], '登録応答の喪失は受付を照会し、重複実行しない')
     ids = []
     for n, (lat,lon) in enumerate(fixture.PLACES[:3]):
-        output = action(client, 'register', ['P26 '+str(n),str(lat),str(lon),'fixture','はい'])
+        output = action(client, 'register', ['P26 '+str(n),str(lat),str(lon),'はい'])
         ids.append(json.loads(output)['id'])
     check(len(set(ids)) == 3, '受付でステッカーを登録')
     listing = action(client,'list',[])
@@ -121,22 +121,22 @@ try:
     check(next(r for r in client.call('op_stickers')['stickers'] if r['id']==ids[0])['state']=='verified_locked', '書き込み結果が verified_locked になる')
     for ident in ids:
         client.call('op_sticker_step', {'id':ident,'step':'verified_locked','reason':'fixture'})
-        action(client,'installed',[ident,'fixture','はい'])
+        action(client,'installed',[ident,'はい'])
     log_before = test.sql(f"select count(*) from private.operator_log where operator_id='{uid}';")
     preview = json.loads(action(client,'preview',[' '.join(ids)]))
     check(test.sql(f"select count(*) from private.operator_log where operator_id='{uid}';") == log_before, '仮表示は運営記録なし')
-    published = json.loads(action(client,'publish',[' '.join(ids),'fixture','はい']))
+    published = json.loads(action(client,'publish',[' '.join(ids),'はい']))
     check(preview['area'] == published['area'], '設置したステッカーから範囲を公開')
     test.sql('update private.streets set area_version=null,area_lat_lon=null,area_xy=null where review;')
-    action(client,'copy-review-area',['fixture','はい'])
+    action(client,'copy-review-area',['はい'])
     copied = test.sql('select row_to_json(s) from private.streets s where review;')
     check(json.loads(copied)['area_lat_lon'] == published['area'], '審査用の街へ同じ多角形をコピー')
-    action(client,'copy-review-area',['fixture','はい'])
+    action(client,'copy-review-area',['はい'])
     check(test.sql('select row_to_json(s) from private.streets s where review;') == copied, 'コピーの再実行は変更なし')
     check(test.sql(f"select count(*) from private.operator_log where operator_id='{uid}' and operation='copy_review_area';") == '1', 'コピーの運営記録は1行')
     check(test.sql('select count(*) from private.stickers s join private.streets t on t.id=s.street_id where t.review;') == '0', '審査用の街にはステッカーなし')
     test.sql('update private.streets set area_version=null,area_lat_lon=null,area_xy=null;')
-    try: action(client,'copy-review-area',['fixture','はい']); denied = False
+    try: action(client,'copy-review-area',['はい']); denied = False
     except Exception: denied = True
     check(denied, '公開前の範囲はコピーしない')
     for source in (ROOT/'app/DigitalExit/Core/Visit').glob('NFC*.swift'):

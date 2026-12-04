@@ -29,14 +29,43 @@ create function pg_temp.report_body(k text,n int default 2) returns jsonb langua
  select jsonb_build_object('target_kind',kind,'target_id',id,'reason','other')||case when version is null then '{}'::jsonb else jsonb_build_object('version',version) end from targets where kind=k and targets.n=$2 $$;
 create function pg_temp.report(k text,n int default 2,extra jsonb default '{}') returns jsonb language sql as $$ select pg_temp.api('report_create',pg_temp.report_body(k,n)||extra) $$;
 create temp table results(label text primary key,value jsonb);
-create function pg_temp.op(op text,p jsonb default '{}') returns jsonb language sql as $$ select pg_temp.api(op,jsonb_build_object('reason',' 合成の理由 ' )||p) $$;
+create function pg_temp.op(op text,p jsonb default '{}') returns jsonb language sql as $$ select pg_temp.api(op,p) $$;
 create function pg_temp.rid(k text) returns uuid language sql as $$ select (value->>'id')::uuid from results where label=k $$;
 select pg_temp.login();
 insert into results select k,pg_temp.report(k) from unnest(array['message','pin','avatar','street_icon']) k;
 select throws_ok(format('select pg_temp.api(%L)',name),'PT403','operator_required',name||' §10-1 非運営') from private.operations() where name in ('op_members','op_member_suspend','op_member_restrict','op_invite_policy','op_invites','op_invite_disable','op_reports','op_report_get','op_report_resolve','op_message_delete','op_pin_delete','op_image_hide','op_filter_words','op_filter_words_set','op_policy_raise');
 select pg_temp.login(3);
-select throws_ok(format('select pg_temp.api(%L)',name),'PT422','invalid_input',name||' 理由必須') from private.operations() where name in ('op_member_suspend','op_member_restrict','op_invite_policy','op_invite_disable','op_report_resolve','op_message_delete','op_pin_delete','op_image_hide','op_filter_words_set','op_policy_raise');
-select throws_ok(format('select pg_temp.op(%L,jsonb_build_object(''reason'',repeat(''a'',pg_temp.c(''operator_reason_max'')+1)))',name),'PT422','invalid_input',name||' 理由上限') from private.operations() where name in ('op_member_suspend','op_member_restrict','op_invite_policy','op_invite_disable','op_report_resolve','op_message_delete','op_pin_delete','op_image_hide','op_filter_words_set','op_policy_raise');
+-- §10-2: 各変更操作を理由なし／旧入力で実行し、各回をロールバックして同じ対象で比較する。
+create function pg_temp.reason_matrix() returns setof text language plpgsql as $$
+declare op text; body jsonb; extra jsonb; before_count bigint; good boolean; err text;
+begin
+ for op,body in select * from (values
+ ('op_member_suspend',jsonb_build_object('id',pg_temp.uid(4),'suspended',false)),
+ ('op_member_restrict',jsonb_build_object('id',pg_temp.uid(4),'until',null)),
+ ('op_invite_policy',jsonb_build_object('id',pg_temp.uid(4),'weekly_limit',pg_temp.c('invite_weekly_limit'),'paused',false)),
+ ('op_report_resolve',jsonb_build_object('id',pg_temp.rid('message'),'resolution','handled')),
+ ('op_message_delete',jsonb_build_object('report_id',pg_temp.rid('message'))),
+ ('op_pin_delete',jsonb_build_object('report_id',pg_temp.rid('pin'))),
+ ('op_image_hide',jsonb_build_object('report_id',pg_temp.rid('avatar'))),
+ ('op_filter_words_set','{"add":[],"remove":[]}'::jsonb),
+ ('op_policy_raise','{"version":"p35-reason-test"}'::jsonb)
+ ) x(op,body) loop
+  foreach extra in array array['{}'::jsonb,'{"reason":null}','{"reason":false}','{"reason":12}','{"reason":{}}','{"reason":[]}','{"reason":""}',jsonb_build_object('reason',E'a\nb'),jsonb_build_object('reason',repeat('a',1000))] loop
+   select count(*) into before_count from private.operator_log;
+   good:=false; err:=null;
+   begin
+    perform pg_temp.api(op,body||extra);
+    good:=(select count(*)=before_count+1 from private.operator_log)
+      and exists(select 1 from private.operator_log where operation=op and operator_id=pg_temp.uid(3) and target_id is not null and created_at is not null);
+    raise exception sqlstate 'ZX001';
+   exception when sqlstate 'ZX001' then null;
+    when others then err:=sqlstate;
+   end;
+   return next ok(good and err is null,op||' 理由なし／旧入力を無視して記録1行');
+  end loop;
+ end loop;
+end $$;
+select * from pg_temp.reason_matrix();
 select is(jsonb_array_length(pg_temp.api('op_members')->'members'),7,'会員一覧は審査を除外');
 update private.profiles set name='ＡbＣ',name_normalized='abc' where id=pg_temp.uid(2);
 select is(jsonb_array_length(pg_temp.api('op_members','{"query":"ＡＢ"}')->'members'),1,'名前のNFKC小文字先頭一致');
@@ -208,7 +237,6 @@ select throws_ok($$select pg_temp.op('op_invite_policy',jsonb_build_object('id',
 select throws_ok($$select pg_temp.op('op_filter_words_set','{"add":[null],"remove":[]}')$$,'PT422','invalid_input','語は文字列');
 select throws_ok($$select pg_temp.op('op_filter_words_set','{"add":[],"remove":null}')$$,'PT422','invalid_input','削除は配列');
 select throws_ok($$select pg_temp.op('op_filter_words_set','{"add":[],"remove":[""]}')$$,'PT422','invalid_input','削除側も語の検査');
-select throws_ok($$select pg_temp.op('op_member_suspend',jsonb_build_object('id',pg_temp.uid(4),'suspended',true,'reason',E'a\nb'))$$,'PT422','invalid_input','理由の改行拒否');
 select is(private.account_access(pg_temp.uid(4))->>'status','active','失敗した停止の副作用なし');
 select is((select count(*)::int from private.operator_log where operation='op_member_suspend'),2,'失敗した停止の記録なし');
 select pg_temp.op('op_filter_words_set','{"add":["同じ語"],"remove":["同じ語","語2"]}');
@@ -229,7 +257,14 @@ select pg_temp.api('consent_accept','{"age_band":"18_plus","guardian_declared":f
 select is(pg_temp.api('account_access')->>'status','active','同意で元の状態');
 select throws_ok($$select pg_temp.op('op_policy_raise',jsonb_build_object('version',(select version from original_policy)))$$,'PT422','invalid_input','過去版の再使用も拒否');
 select is((select count(*)::int from private.operator_log where operation='op_policy_raise'),1,'規約変更は記録1件');
-select ok(not exists(select 1 from private.operator_log where reason<>'合成の理由' or operator_id<>pg_temp.uid(3)),'記録の運営・理由とtrim');
+select ok(not exists(select 1 from private.operator_log where operator_id<>pg_temp.uid(3) or created_at is null or target_id is null),'§10-2 記録の運営・対象・時刻');
+-- §10-2: 旧クライアントが送る理由は型・内容を問わず無視する。
+create temp table log_before as select count(*) n from private.operator_log;
+select lives_ok(format('select pg_temp.op(''op_filter_words_set'',%L)',jsonb_build_object('add','[]'::jsonb,'remove','[]'::jsonb,'reason',v)),'理由を無視して成功')
+from unnest(array['null'::jsonb,'false','12','{}','[]','""',to_jsonb(E'a\nb'::text),to_jsonb(repeat('a',1000))]) v;
+select is((select count(*) from private.operator_log),(select n+8 from log_before),'§10-2 成功ごとに記録1行');
+select hasnt_column('private','operator_log','reason','理由の列を削除');
+select ok(not (private.constants() ?| array['operator_reason_min','operator_reason_max']),'理由の定数を削除');
 select ok(c.relrowsecurity,t||' RLS') from unnest(array['members','restrictions','invite_policies','reports','operator_log','filter_words','policy','policy_versions']) t join pg_class c on c.oid=('private.'||t)::regclass;
 select ok(not has_table_privilege(role,'private.'||t,priv),t||' '||role||' '||priv||'不可') from unnest(array['policy_versions','reports','operator_log']) t cross join unnest(array['anon','authenticated']) role cross join unnest(array['SELECT','INSERT','UPDATE','DELETE']) priv;
 select ok(p.prosecdef and p.proconfig @> array['search_path=""'],p.proname||' definer/search_path') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('operator_dispatch','operator_report_visible','operator_report_json','operator_time','member_push_clear');

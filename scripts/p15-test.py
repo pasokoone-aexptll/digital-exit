@@ -134,9 +134,6 @@ try:
         code, result = request('/rest/v1/rpc/street_api', {'operation':op,'payload':body})
         check(code==401 and result['message']=='unauthorized',op+' 未ログイン')
         rpc(op, body|{'unexpected':True}, person=2, status=422, word='invalid_input')
-        if op not in reads:
-            rpc(op, body, person=2, status=422, word='invalid_input')
-            rpc(op, body|{'reason':'x'*(C['operator_reason_max']+1)}, person=2, status=422, word='invalid_input')
     before = sql(f"select count(*) from private.operator_log where operator_id='{PEOPLE[2]}';")
     for op in reads-{'op_report_get'}:
         rpc(op, operations[op],person=2)
