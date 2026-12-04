@@ -14,9 +14,10 @@ struct ChatPanel: View {
                             Color.clear.frame(height: 1).onAppear { if model.expanded { Task { await model.loadOlder() } } }
                         }
                         if model.load.stateKey == "st.loading" { ProgressView().frame(maxWidth: .infinity) }
-                        if model.messages.isEmpty, model.load.stateKey != "st.loading" {
-                            ChatStatus(copy: Copy(model.load.stateKey == "st.error" ? "txt.common.failed" : "txt.chat.empty"))
-                                .modifier(OptionalIdentifier(identifier: model.load.stateKey != "st.error" ? "map.chat.st.empty" : nil))
+                        if model.showsEmpty {
+                            ChatEmptyRow().accessibilityIdentifier("map.chat.st.empty")
+                        } else if model.messages.isEmpty, model.load.stateKey == "st.error" {
+                            ChatStatus(copy: Copy("txt.common.failed"))
                         }
                         ForEach(model.messages) { row in
                             ChatRow(message: row, model: model).id(row.id)
@@ -82,16 +83,25 @@ struct ChatPanel: View {
                             .fixedSize().accessibilityIdentifier("map.chat.title")
                     }
                     Button { Task { await model.send() } } label: {
-                        Image("chat-send").resizable().scaledToFit().frame(width: 17, height: 18).frame(width: 55, height: 36).background(.blue, in: .capsule).glassEffect(.regular, in: .capsule)
+                        Image("chat-send").resizable().scaledToFit().frame(width: 17, height: 18).frame(width: 55, height: 36).glassEffect(.regular.tint(Color(red: 0, green: 122/255, blue: 1)), in: .capsule)
                     }.buttonStyle(.plain).disabled(model.sending || model.writing)
                         .accessibilityLabel(Copy("txt.chat.send").text).accessibilityIdentifier("map.chat.act.send")
-                }.padding(.leading, 17).padding(4).glassEffect(.regular, in: .capsule)
+                }.padding(.leading, 17).padding(.trailing, 4).padding(.vertical, 4).glassEffect(.regular, in: .capsule)
             }.padding(.horizontal, 14).padding(.bottom, 14)
         }
         .background {
-            Rectangle().fill(.ultraThinMaterial)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.08)], startPoint: .top, endPoint: .bottom))
-            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Color(white: 22/255), location: 0.58)], startPoint: .top, endPoint: .bottom)
+            // Figma 65:4992: 上端から背景をぼかし、高さ57.995%で #161515 に到達。
+            // yumegaoka と同じく背景だけを処理し、投稿の文字・写真はぼかさない。
+            ChatBackdrop()
+                .mask(alignment: .top) {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                        Color.black
+                    }
+                }.padding(.top, -24)
+            LinearGradient(stops: [.init(color: .clear, location: 0),
+                                   .init(color: Color(red: 22/255, green: 21/255, blue: 21/255), location: 0.57995)],
+                           startPoint: .top, endPoint: .bottom)
         }
         .accessibilityIdentifier(model.load.stateKey)
         .task(id: model.body) { await model.search() }
@@ -105,11 +115,39 @@ struct ChatPanel: View {
     }
 }
 
+// UIKit の公開 API で背景だけにぼかしを適用する。Material の全面適用で
+// 地図を塗りつぶさないよう、効果の進行度を見比べ用の視覚値として固定する。
+private struct ChatBackdrop: UIViewRepresentable {
+    final class Surface: UIVisualEffectView {
+        private var animator: UIViewPropertyAnimator?
+        init() {
+            super.init(effect: nil)
+            isUserInteractionEnabled = false
+            let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+                self?.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+            }
+            animator.fractionComplete = 0.35
+            self.animator = animator
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+        isolated deinit { animator?.stopAnimation(true) }
+    }
+    func makeUIView(context: Context) -> Surface { Surface() }
+    func updateUIView(_ uiView: Surface, context: Context) {}
+}
+
+struct ChatEmptyRow: View {
+    var body: some View {
+        CopyText(Copy("txt.chat.empty"))
+            .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white.opacity(0.61))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct ChatStatus: View {
     let copy: Copy
     var body: some View {
-        CopyText(copy).font(ComponentStyle.rounded(12.71)).foregroundStyle(.white.opacity(0.78))
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .topLeading).padding(.horizontal, 14).padding(.vertical, 12)
+        Toast(copy: copy)
     }
 }
 
@@ -123,12 +161,18 @@ struct ChatRow: View {
                 if message.arrival {
                     Image("chat-arrival").resizable().scaledToFit().frame(width: 35, height: 35)
                 } else {
-                    PersonChip(photo: model.images[message.author["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
-                               name: message.author["name"].string ?? "", withdrawn: message.author["id"] == .null, isSelf: message.mine, onSelect: {}, person: message.author)
-                        .accessibilityIdentifier("map.chat.messages.row.author")
+                    Button { if !message.mine { safety?.openPerson(message.author) } } label: {
+                        (model.images[message.author["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()))
+                            .resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8))
+                    }.buttonStyle(.plain).accessibilityLabel(message.author["name"].string ?? Copy("txt.common.withdrawn_person").text)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 5) {
+                        if !message.arrival {
+                            PersonChip(photo: Image(uiImage: UIImage()), name: message.author["name"].string ?? "", withdrawn: message.author["id"] == .null,
+                                       isSelf: message.mine, nameOnly: true, onSelect: {}, person: message.author)
+                                .accessibilityIdentifier("map.chat.messages.row.author")
+                        }
                         Text(verbatim: ChatDate.text(message.created, key: "txt.format.time", now: model.now))
                             .font(ComponentStyle.rounded(13.62, .semibold)).foregroundStyle(ComponentStyle.meta)
                             .accessibilityIdentifier("map.chat.messages.row.time")
@@ -136,7 +180,7 @@ struct ChatRow: View {
                             CopyText(Copy("txt.chat.level_format", String(level))).font(ComponentStyle.rounded(14.52, .bold))
                                 .foregroundStyle(.white).background(ComponentStyle.badge).accessibilityIdentifier("map.chat.messages.row.level")
                         }
-                    }.padding(.leading, message.arrival ? 0 : nameWidth)
+                    }
                     if message.arrival {
                         CopyText(Copy("txt.chat.arrival_format", message.author["name"].string ?? Copy("txt.common.withdrawn_person").text))
                             .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white.opacity(0.61))
@@ -158,10 +202,6 @@ struct ChatRow: View {
                     Button(role: .destructive) { model.requestBlock(message) } label: { CopyText(Copy("txt.block.block")) }
                 }
             }.accessibilityIdentifier("map.chat.messages.row.act.long_press")
-    }
-    private var nameWidth: CGFloat {
-        let name = message.author["name"].string.map { "@" + $0 } ?? Copy("txt.common.withdrawn_person").text
-        return (name as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 13.62, weight: .semibold)]).width + 5
     }
     private var highlighted: AttributedString {
         var text = AttributedString(message.value["body"].string ?? "")

@@ -246,6 +246,13 @@ struct MarkerBubble: View {
     }
 }
 
+enum MapPinGeometry {
+    static let materialWidth: CGFloat = 101
+    static let materialHeight: CGFloat = 99
+    static let contactInset: CGFloat = 3
+    static var contactAnchor: UnitPoint { UnitPoint(x: 0.5, y: (materialHeight - contactInset) / materialHeight) }
+}
+
 struct PinMarker: View {
     let recruiting: Bool
     let photo: Image
@@ -259,18 +266,26 @@ struct PinMarker: View {
         Button(action: onSelect) {
             Group {
                 if recruiting {
-                    ZStack(alignment: .topLeading) {
-                        Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
-                            .offset(x: 31, y: 11).accessibilityIdentifier("cmp.pin_marker.header")
-                        ZStack(alignment: .topLeading) {
-                            Image("pin-recruiting").resizable().scaledToFill().frame(width: 101, height: 99).clipped()
-                                .offset(x: 4, y: -3)
-                        }.frame(width: 112, height: 106, alignment: .topLeading).clipped().offset(x: 24, y: 65)
-                        MarkerBubble(text: bodyText, recruiting: true).bubblePosition(x: 87.5, y: 65)
-                            .accessibilityIdentifier("cmp.pin_marker.bubble")
-                        AvatarStack(photos: arrived, total: count).offset(x: 120, y: 54)
-                            .accessibilityIdentifier("cmp.pin_marker.arrived")
-                    }.frame(width: 236, height: 162).accessibilityIdentifier("cmp.pin_marker.st.recruiting")
+                    // 素材の下中央の3pt上が接地点。ラベルの寸法は地図の anchor に影響させない。
+                    Image("pin-recruiting").resizable().frame(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight)
+                        .overlay(alignment: .top) {
+                            MarkerBubble(text: bodyText, recruiting: true)
+                                .overlay(alignment: .topLeading) {
+                                    Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
+                                        .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
+                                        .fixedSize().offset(x: 19, y: -25)
+                                        .accessibilityIdentifier("cmp.pin_marker.header")
+                                }
+                                .overlay(alignment: .bottomTrailing) {
+                                    AvatarStack(photos: arrived, total: count)
+                                        .alignmentGuide(.trailing) { _ in 43 }
+                                        .alignmentGuide(.bottom) { _ in 21 }
+                                        .accessibilityIdentifier("cmp.pin_marker.arrived")
+                                }
+                                .bubblePosition(x: 0, y: MapPinGeometry.contactInset)
+                                .accessibilityIdentifier("cmp.pin_marker.bubble")
+                        }
+                        .accessibilityIdentifier("cmp.pin_marker.st.recruiting")
                 } else {
                     VStack(spacing: 5) {
                         MarkerBubble(text: bodyText).accessibilityIdentifier("cmp.pin_marker.bubble")
@@ -279,7 +294,34 @@ struct PinMarker: View {
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }
             }
-        }.buttonStyle(.plain).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
+        }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
+    }
+}
+
+struct PresenceIcon: View {
+    let image: Image
+    let side: CGFloat
+    var body: some View {
+        ZStack {
+            // Figma の BACKGROUND_BLUR はリングの背面だけ。顔そのものはぼかさない。
+            image.resizable().scaledToFill().frame(width: side, height: side)
+                .blur(radius: 2.194).overlay(.white.opacity(0.46))
+            image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
+        }.frame(width: side, height: side).clipShape(.circle)
+            .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
+    }
+}
+
+enum PresenceStackGeometry {
+    static let side: CGFloat = 58
+    // Figma の2枚見本の中心差。人数が増えてもこの幅・高さの中に全員を重ねる。
+    static let spread = CGSize(width: 26, height: 10)
+    static func offset(index: Int, count: Int) -> CGSize {
+        let fraction = count > 1 ? CGFloat(index) / CGFloat(count - 1) : 0
+        return CGSize(width: spread.width * fraction, height: spread.height * fraction)
+    }
+    static func size(count: Int) -> CGSize {
+        CGSize(width: side + (count > 1 ? spread.width : 0), height: side + (count > 1 ? spread.height : 0))
     }
 }
 
@@ -288,23 +330,22 @@ struct PresenceGroup: View {
     let count: Int
     let opacity: Double
     let onSelect: () -> Void
-    var person: JSONValue? = nil
-    @Environment(\.safety) private var safety
     var label: Copy { Copy("txt.map.presence_label", String(count)) }
     var body: some View {
         Button(action: onSelect) {
-            ZStack(alignment: .topLeading) {
-                ZStack {
+            VStack(spacing: 0) {
+                MarkerBubble(text: label.text, presence: true).accessibilityIdentifier("cmp.presence_group.label")
+                ZStack(alignment: .topLeading) {
                     ForEach(Array(icons.enumerated()), id: \.offset) { index, icon in
-                        icon.resizable().scaledToFill().frame(width: 58, height: 58).clipShape(.circle)
-                            .overlay { Circle().strokeBorder(.white.opacity(0.46), lineWidth: 7).padding(6) }
-                            .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
-                            .offset(x: CGFloat(index) * 26 - 13, y: CGFloat(index) * 10 - 5).zIndex(Double(icons.count - index))
+                        PresenceIcon(image: icon, side: PresenceStackGeometry.side)
+                            .offset(PresenceStackGeometry.offset(index: index, count: icons.count))
+                            .zIndex(Double(icons.count - index))
                     }
-                }.frame(width: 94, height: 65).offset(x: 16, y: 42).accessibilityIdentifier("cmp.presence_group.icons")
-                MarkerBubble(text: label.text, presence: true).bubblePosition(x: 69.5, y: 32).accessibilityIdentifier("cmp.presence_group.label")
-            }.frame(width: 139, height: 112).opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
-        }.buttonStyle(.plain).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")
+                }.frame(width: PresenceStackGeometry.size(count: icons.count).width,
+                        height: PresenceStackGeometry.size(count: icons.count).height, alignment: .topLeading)
+                    .accessibilityIdentifier("cmp.presence_group.icons")
+            }.fixedSize().opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
+        }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")
     }
 }
 

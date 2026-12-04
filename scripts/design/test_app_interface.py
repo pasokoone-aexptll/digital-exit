@@ -159,8 +159,9 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('selection = .map; Task { await pins.beginCreate() }', tabs)
         self.assertIn('selection = .map; Task { await pins.open(pin) }', tabs)
         self.assertIn('session.openedHome()', tabs)
-        self.assertIn('model.selectPin()', map_screen)
-        self.assertIn('completionCriteria: .logicallyComplete', map_screen)
+        self.assertIn('.environment(\\.mapTouchDown, model.touchDown)', map_screen)
+        self.assertIn('MapObjectButtonStyle()', (SOURCES/'Components.swift').read_text())
+        self.assertIn('state.update(value, feedback: feedback)', map_screen)
         self.assertIn('await pins?.open(PinRecord(value: pin))', map_screen)
 
     def test_inbox_connections_and_accessibility(self):

@@ -11,6 +11,9 @@ import SwiftUI
     @State private var model: ChatPresentation
     init(sample: String) {
         self.sample = sample
+        _model = State(initialValue: Self.makeModel(sample: sample))
+    }
+    static func makeModel(sample: String = "map") -> ChatPresentation {
         let now = ISO8601DateFormatter().date(from: "2026-12-04T05:08:00Z")!
         let restricted = sample == "restricted" ? now.addingTimeInterval(ChatRules.lifetime) : nil
         let model = ChatPresentation(clock: ClockSource(monotonic: { 0 }, wall: { now }), restrictedUntil: { restricted },
@@ -38,7 +41,7 @@ import SwiftUI
         for (index, name) in ["9080c", "13b99", "9080c", "d70da", "9080c"].enumerated() {
             model.images["sample-\(index)"] = Self.photos[name]
         }
-        _model = State(initialValue: model)
+        return model
     }
     var body: some View {
         if ["map", "expanded", "keyboard"].contains(sample) {
@@ -49,7 +52,8 @@ import SwiftUI
                 if ["post", "arrival", "mine"].contains(sample), let row = model.messages.first {
                     ChatRow(message: row, model: model).frame(width: 356)
                 } else {
-                    ChatStatus(copy: statusCopy).frame(width: 363).glassEffect(.regular, in: .rect(cornerRadius: 22))
+                    if sample == "empty" { ChatEmptyRow().frame(width: 356) }
+                    else { ChatStatus(copy: statusCopy).frame(width: 363) }
                 }
             }.preferredColorScheme(.dark)
         }
@@ -64,7 +68,7 @@ import SwiftUI
         }
     }
     // Figma の写真見本。Debug のデータだけに含める。
-    private static let photos: [String: UIImage] = samplePhotos()
+    static let photos: [String: UIImage] = samplePhotos()
     private static func samplePhotos() -> [String: UIImage] { ["9080c": UIImage(data: Data(base64Encoded: "")!)!,"13b99": UIImage(data: Data(base64Encoded: "")!)!,"d70da": UIImage(data: Data(base64Encoded: "")!)!] }
 }
 #endif

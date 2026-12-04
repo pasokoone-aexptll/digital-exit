@@ -174,6 +174,9 @@ extension JSONValue {
     func expand(_ index: Int) { expanded = index }
     func backgroundTapped() { expanded = nil }
     func selectPin() { feedback(false) }
+    func touchDown() { feedback(false) }
+    func presenceTapped(_ index: Int) { /* 短押しでは展開・遷移しない。感触は touchDown。 */ }
+    func presenceLongPressed(_ index: Int) { expand(index) }
     func requestSwitch(review: Bool) {
         guard !entryBusy, visit?.state != .exiting else { return }
         if visit?.showsJoined == true { exitVisible = true }

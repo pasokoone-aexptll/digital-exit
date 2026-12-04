@@ -31,6 +31,83 @@ actor MapTestSleeper {
     func count() -> Int { durations.count }
 }
 @MainActor struct P30MapTests {
+    @Test func presenceStackKeepsEveryMemberInsideTheFigmaFootprint() {
+        for count in [1, 2, 4, 20] {
+            let size = PresenceStackGeometry.size(count: count)
+            let offsets = (0..<count).map { PresenceStackGeometry.offset(index: $0, count: count) }
+            #expect(Set(offsets.map(\.width)).count == count)
+            #expect(offsets.allSatisfy { $0.width + PresenceStackGeometry.side <= size.width && $0.height + PresenceStackGeometry.side <= size.height })
+            #expect(size.width <= PresenceStackGeometry.side + PresenceStackGeometry.spread.width)
+        }
+    }
+    @Test func presencePhotoKeepsItsCenterSharp() throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 58, height: 58), format: format).image { context in
+            UIColor.black.setFill(); context.fill(CGRect(x: 0, y: 0, width: 58, height: 58))
+            UIColor.white.setFill(); context.fill(CGRect(x: 29, y: 0, width: 29, height: 58))
+        }
+        let renderer = ImageRenderer(content: PresenceIcon(image: Image(uiImage: source), side: PresenceStackGeometry.side))
+        renderer.scale = 1
+        let rendered = try #require(renderer.uiImage?.cgImage)
+        var pixels = [UInt8](repeating: 0, count: rendered.width * rendered.height * 4)
+        let context = try #require(CGContext(data: &pixels, width: rendered.width, height: rendered.height, bitsPerComponent: 8,
+                                            bytesPerRow: rendered.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(rendered, in: CGRect(x: 0, y: 0, width: rendered.width, height: rendered.height))
+        let center = rendered.width / 2
+        // 画像中央の白黒の境界がぼかされず、リングの処理から独立している。
+        #expect(pixels[(center * rendered.width + center - 2) * 4] < 10)
+        #expect(pixels[(center * rendered.width + center + 2) * 4] > 245)
+    }
+    @Test func recruitingContactDoesNotMoveWhenBubbleWidthChanges() throws {
+        for body in ["sample", "sample sample sample"] {
+            let marker = PinMarker(recruiting: true, photo: Image(uiImage: UIImage()), host: "sample", bodyText: body,
+                                   arrived: [], count: 0, capacity: nil, onSelect: {})
+            let image = try #require(ImageRenderer(content: marker).uiImage)
+            #expect(image.size == CGSize(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight))
+        }
+        #expect(abs(MapPinGeometry.materialHeight * (1 - MapPinGeometry.contactAnchor.y) - MapPinGeometry.contactInset) < 0.000001)
+    }
+    @Test func mapPressFeedbackIsImmediateOnceAndResetsOnRelease() {
+        var impacts: [Bool] = []
+        let screen = model(feedback: { impacts.append($0) })
+        var press = MapPressState()
+        for _ in 0..<4 { // PIN・気配・範囲・ステッカーの共通入力経路。
+            press.update(true, feedback: screen.touchDown)
+            #expect(press.scale == MapObjectStyle.pressedScale)
+            press.update(true, feedback: screen.touchDown)
+            press.update(false, feedback: screen.touchDown)
+            #expect(press.scale == 1)
+        }
+        #expect(impacts == [false, false, false, false])
+    }
+    @Test func presenceShortPressDoesNotExpandAndLongPressDoes() {
+        let screen = model()
+        screen.presenceTapped(0); #expect(screen.expanded == nil)
+        screen.presenceLongPressed(0); #expect(screen.expanded == 0)
+        screen.backgroundTapped(); #expect(screen.expanded == nil)
+    }
+    @Test func zoomScaleHasSmoothBoundsAndStrongMiddleResponse() {
+        let reference = MapObjectStyle.referenceDistance
+        let scale = MapObjectStyle.scale
+        #expect(abs(scale(reference) - 1) < 0.000001)
+        let distances = (0...100).map { reference * pow(2, Double($0 - 50) / 5) }
+        let scales = distances.map(scale)
+        #expect(scales.allSatisfy { $0 >= MapObjectStyle.minimum && $0 <= MapObjectStyle.maximum })
+        #expect(zip(scales, scales.dropFirst()).allSatisfy { $0 > $1 })
+        let middle = scale(reference / 2) - scale(reference * 2)
+        #expect(middle > scale(reference / 100) - scale(reference / 25))
+        #expect(middle > scale(reference * 25) - scale(reference * 100))
+    }
+    @Test func smallerZoomReducesBoundaryCornerRounding() {
+        let points = [CGPoint.zero, CGPoint(x: 200, y: 0), CGPoint(x: 200, y: 200), CGPoint(x: 0, y: 200)]
+        let low = StreetBoundaryStyle.path(points, scale: MapObjectStyle.minimum)
+        let high = StreetBoundaryStyle.path(points, scale: MapObjectStyle.maximum)
+        #expect(low.contains(CGPoint(x: 10, y: 10)))
+        #expect(!high.contains(CGPoint(x: 10, y: 10)))
+    }
+    @Test func locateFailureUsesShortCanonicalCopy() {
+        #expect(Copy("txt.map.locate_failed").text == "現在地を取得できませんでした")
+    }
     @Test func boundaryRoundsOnlyTheDrawingAndCloses() {
         let vertices = [CGPoint(x: 0, y: 0), CGPoint(x: 200, y: 0), CGPoint(x: 200, y: 200), CGPoint(x: 0, y: 200)]
         let path = StreetBoundaryStyle.path(vertices)

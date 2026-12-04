@@ -47,6 +47,16 @@ import Testing
 }
 
 @MainActor struct P31ChatTests {
+    @Test func emptyRowDisappearsOnIncomingPostAndOnSuccessfulSend() async {
+        let f = ChatFixture()
+        #expect(!f.model.showsEmpty)
+        await f.model.show(); #expect(f.model.showsEmpty)
+        f.rows = [f.row(1)]; await f.model.refresh(force: true)
+        #expect(!f.model.showsEmpty)
+        f.rows = []; await f.model.refresh(force: true); #expect(f.model.showsEmpty)
+        f.model.body = "sample"; await f.model.send()
+        #expect(!f.model.showsEmpty)
+    }
     @Test func atSearchAndSelectionBecomeMentions() async {
         let f = ChatFixture(); f.people = [f.person(1)]; f.model.body = "@"
         await f.model.search()
