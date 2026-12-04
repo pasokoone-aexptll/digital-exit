@@ -3,6 +3,7 @@ import Foundation
 
 @MainActor protocol LocationSource: AnyObject {
     func requestPermission() async -> Bool
+    func cancelPermissionRequest()
     func updates(background: Bool) -> AsyncStream<LocationEvent>
     func suspend()
     func stop()
@@ -26,6 +27,11 @@ enum LocationEvent: Sendable {
             }
         }
         return manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways
+    }
+    func cancelPermissionRequest() {
+        // OS の許可 dialog 自体は閉じられない。入街側の待機だけを解除する。
+        let waiters = permissionWaiters; permissionWaiters.removeAll()
+        waiters.forEach { $0.resume(returning: false) }
     }
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus

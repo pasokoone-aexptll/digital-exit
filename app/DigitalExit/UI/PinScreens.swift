@@ -320,10 +320,14 @@ struct PinEditor: View {
                                         Button { model.stepCapacity(1) } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.capacity_plus")
                                     }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).accessibilityIdentifier("pin_edit.st.expanded")
                                 } else {
-                                    Button { withAnimation { model.counter = "capacity" } } label: {
-                                        HStack { Text(verbatim: String(model.draft.capacity)).accessibilityIdentifier("pin_edit.capacity_value"); Image("pin-counter").resizable().scaledToFit().frame(width: 12, height: 12).rotationEffect(.degrees(-45)) }
-                                            .font(ComponentStyle.rounded(20.5)).frame(width: 103, height: 32).background(.black.opacity(0.13), in: .capsule)
-                                    }.accessibilityIdentifier("pin_edit.act.capacity_expand").frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 16).frame(height: 48)
+                                    HStack {
+                                        CopyText(Copy("txt.pin.number_label")).font(ComponentStyle.rounded(16.619, .medium)).foregroundStyle(.white.opacity(0.77))
+                                        Spacer(minLength: 8)
+                                        Button { withAnimation { model.counter = "capacity" } } label: {
+                                            HStack { Text(verbatim: String(model.draft.capacity)).accessibilityIdentifier("pin_edit.capacity_value"); Image("pin-counter").resizable().scaledToFit().frame(width: 12, height: 12).rotationEffect(.degrees(-45)) }
+                                                .font(ComponentStyle.rounded(20.5)).frame(width: 103, height: 32).background(.black.opacity(0.13), in: .capsule)
+                                        }.accessibilityIdentifier("pin_edit.act.capacity_expand")
+                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48)
                                 }
                             }
                         }
@@ -337,10 +341,14 @@ struct PinEditor: View {
                                         Button { model.stepDuration(1) } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.duration_plus")
                                     }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).accessibilityIdentifier("pin_edit.st.expanded")
                                 } else {
-                                    Button { withAnimation { model.counter = "duration" } } label: {
-                                        HStack { CopyText(Copy(PinRules.durationKeys[model.draft.durationIndex])).accessibilityIdentifier("pin_edit.duration_value"); Image("pin-counter").resizable().scaledToFit().frame(width: 12, height: 12).rotationEffect(.degrees(-45)) }
-                                            .font(ComponentStyle.rounded(20.5)).frame(width: 103, height: 32).background(.black.opacity(0.13), in: .capsule)
-                                    }.accessibilityIdentifier("pin_edit.act.duration_expand").frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 16).frame(height: 48)
+                                    HStack {
+                                        CopyText(Copy("txt.pin.number_label")).font(ComponentStyle.rounded(16.619, .medium)).foregroundStyle(.white.opacity(0.77))
+                                        Spacer(minLength: 8)
+                                        Button { withAnimation { model.counter = "duration" } } label: {
+                                            HStack { CopyText(Copy(PinRules.durationKeys[model.draft.durationIndex])).accessibilityIdentifier("pin_edit.duration_value"); Image("pin-counter").resizable().scaledToFit().frame(width: 12, height: 12).rotationEffect(.degrees(-45)) }
+                                                .font(ComponentStyle.rounded(20.5)).frame(width: 103, height: 32).background(.black.opacity(0.13), in: .capsule)
+                                        }.accessibilityIdentifier("pin_edit.act.duration_expand")
+                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48)
                                 }
                             }
                         }

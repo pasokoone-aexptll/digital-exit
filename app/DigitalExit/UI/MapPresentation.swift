@@ -183,13 +183,17 @@ extension JSONValue {
             else { startEntry() }
         }
     }
-    func closeEntry() { entryVisible = false }
+    func closeEntry() {
+        entryVisible = false
+        if visit?.cancelEntryBeforeSending() != false { entryTask?.cancel() }
+    }
     func startEntry() {
         guard !entryBusy else { return }
         entryBusy = true; entryStatus = "entry.st.reading"; entryCopy = Copy("txt.entry.reading")
         entryTask = Task { await runEntry() }
     }
     func runEntry() async {
+        guard !Task.isCancelled else { entryBusy = false; return }
         guard let visit else { entryBusy = false; return }
         await visit.enter()
         if visit.entryState == nil && visit.nfcStartedAt == nil && visit.state == .permissionRequired {

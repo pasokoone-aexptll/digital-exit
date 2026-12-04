@@ -30,6 +30,8 @@ import Observation
     private let automatic: Bool
     private var valid = true
     private var busy = false
+    private enum EntryPhase { case waiting, sent, canceled }
+    private var entryPhase: EntryPhase?
     private var modeSending = false
     private var clockPending = false
     private var exitRequested = false
@@ -55,18 +57,42 @@ import Observation
         let result = try await api.call(operation, payload: body)
         try check(); return result
     }
+    // 受付を呼んだ後は、sheet を閉じても処理と記録を維持する。
+    @discardableResult func cancelEntryBeforeSending() -> Bool {
+        guard entryPhase != .sent else { return false }
+        if entryPhase == .waiting {
+            entryPhase = .canceled
+            source.cancelPermissionRequest()
+            nfc.cancel()
+        }
+        return true
+    }
+    private func checkEntry() throws {
+        try check()
+        if entryPhase == .canceled { throw CancellationError() }
+    }
     func enter() async {
         guard valid, !busy, !modeSending else { return }
-        busy = true; defer { busy = false }
+        busy = true; entryPhase = .waiting
+        defer { busy = false; entryPhase = nil }
         entryState = nil; messageKey = nil; nfcStartedAt = nil; stickerName = nil
         do {
-            guard await source.requestPermission() else { localState = .permissionRequired; return }
-            try check()
+            let allowed = await source.requestPermission()
+            try checkEntry()
+            guard allowed else { localState = .permissionRequired; return }
             let initial = try await store.read()
+            try checkEntry()
             if memoryExit != nil || initial.exit != nil { try await finishExit() }
+            try checkEntry()
             exitRequested = false
-            if try await store.read().modeChange != nil { try await sendMode() }
-            if let attempt = try await store.read().attempt {
+            let pendingMode = try await store.read().modeChange
+            try checkEntry()
+            if pendingMode != nil { try await sendMode() }
+            try checkEntry()
+            let pendingAttempt = try await store.read().attempt
+            try checkEntry()
+            if let attempt = pendingAttempt {
+                entryPhase = .sent
                 let result = try await resolve(attempt)
                 if result == "succeeded" { try await refreshVisit(); entryState = "entry.st.success"; return }
                 if result == "pending" {
@@ -74,27 +100,36 @@ import Observation
                     try await commit(attempt); return
                 }
             }
+            try checkEntry()
+            entryPhase = .waiting
             guard account()?.status == .active else { localState = .checkRequired; return }
             let review = account()?.review == true
             var body: [String: JSONValue] = [:]
             if !review {
                 nfcStartedAt = clock.monotonic()
-                switch await nfc.read() {
+                let result = await nfc.read()
+                try checkEntry()
+                switch result {
                 case .canceled: return
                 case .failed: entryState = "entry.st.nfc_failed"; return
                 case .sticker(let id): body["sticker_id"] = .string(id)
                 }
             }
-            try check(); guard !exitRequested else { return }
+            try checkEntry(); guard !exitRequested else { return }
             try await synchronize()
+            try checkEntry()
+            entryPhase = .sent
             let prepared = try await call(review ? "checkin_prepare_review" : "checkin_prepare", body)
             stickerName = prepared["sticker_name"].string
-            // prepare の答えを待つ間に閉じたときは、試みを送らず期限切れに任せる。
+            // 退出が別に要求されたときは、試みを送らず期限切れに任せる。
             guard !exitRequested else { return }
             guard let id = prepared["attempt_id"].string.flatMap(UUID.init(uuidString:)) else { throw ClientFailure.invalidResponse }
             try await store.update { $0.attempt = id }
             try await commit(id)
-        } catch { fail(error, entry: true) }
+        } catch {
+            if entryPhase == .canceled { clockPending = false; localState = .notJoined }
+            else { fail(error, entry: true) }
+        }
     }
     private func synchronize() async throws {
         localState = .offline; clockPending = true
