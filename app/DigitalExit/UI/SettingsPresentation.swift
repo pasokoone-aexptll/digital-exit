@@ -74,7 +74,6 @@ enum InviteRules { static let windowDays = 7 }
             case .invite:
                 invites = .ready(value)
                 if (result == "paused" && !value["paused"].bool) || (result == "limit" && (value["remaining"].number ?? 0) > 0) { result = nil; message = nil }
-                for row in history { await image(row["recipient"]["avatar_path"], bucket: "avatars") }
             }
         } catch {
             guard generation == revision else { return }
@@ -149,7 +148,7 @@ enum InviteRules { static let windowDays = 7 }
     }
     var history: [JSONValue] {
         guard case .array(let rows) = invites.value?["history"] else { return [] }
-        return rows.sorted { ($0["created_at"].string ?? "") > ($1["created_at"].string ?? "") }
+        return rows.filter { ["usable", "used"].contains($0["state"].string ?? "") }.sorted { ($0["created_at"].string ?? "") > ($1["created_at"].string ?? "") }
     }
     var current: JSONValue? {
         guard let value = invites.value?["current"], value != .null,
@@ -157,6 +156,15 @@ enum InviteRules { static let windowDays = 7 }
         return value
     }
     var paused: Bool { invites.value?["paused"].bool == true || result == "paused" }
+    var limited: Bool { result == "limit" || invites.value?["remaining"].number == 0 }
+    var issueDisabled: Bool { busy || paused || limited }
+    var qrUnavailable: Bool { ["st.error", "st.offline"].contains(invites.stateKey) }
+    var expiryFraction: Double {
+        guard let current, let end = ServerClock.date(current["expires_at"]),
+              let row = history.first(where: { $0["id"] == current["id"] }),
+              let start = ServerClock.date(row["created_at"]), end > start else { return 0 }
+        return min(1, max(0, end.timeIntervalSince(now) / end.timeIntervalSince(start)))
+    }
     var limitCopy: Copy { Copy("txt.invite.limit", String(InviteRules.windowDays), String(Int(invites.value?["weekly_limit"].number ?? 0))) }
     static func canReissue(_ row: JSONValue) -> Bool { ["usable", "expired"].contains(row["state"].string ?? "") }
     static func canRevoke(_ row: JSONValue) -> Bool { canReissue(row) }
@@ -164,6 +172,7 @@ enum InviteRules { static let windowDays = 7 }
         switch state { case "usable": Copy("txt.invite.state_usable"); case "expired": Copy("txt.invite.state_expired"); case "used": Copy("txt.invite.state_used"); default: Copy("txt.invite.state_revoked") }
     }
     func issue(id: String? = nil) async {
+        guard !issueDisabled else { return }
         if let id, !history.contains(where: { $0["id"].string == id && Self.canReissue($0) }) { return }
         await perform {
             let value = try await submit(id.map { ["id": .string($0)] } ?? [:])

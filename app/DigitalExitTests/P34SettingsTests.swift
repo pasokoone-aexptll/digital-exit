@@ -95,8 +95,8 @@ import SwiftUI
     func historyActionsAndWords(_ state: String) async {
         var bodies: [[String: JSONValue]] = []
         let m = model(api: { _, _ in self.list(state: state) }, submit: { body in bodies.append(body); return .null }); m.open(.invite); await m.refresh()
-        let row = m.history[0]; await m.issue(id: "row"); m.askRevoke(row)
-        let allowed = state == "usable" || state == "expired"
+        let row = list(state: state)["history"].list[0]; await m.issue(id: "row"); if !m.history.isEmpty { m.askRevoke(row) }
+        let allowed = state == "usable"
         #expect(bodies.count == (allowed ? 1 : 0)); #expect((m.revokeID != nil) == allowed)
         #expect(SettingsPresentation.stateCopy(state).key == "txt.invite.state_" + state)
     }
@@ -195,7 +195,7 @@ import SwiftUI
     @Test func revokeSuccessRemovesQRBeforeReload() async {
         let m = model(api: { operation, _ in if operation == "invite_list" { throw ClientFailure.offline }; return .object(["revoked": .bool(true)]) })
         m.open(.invite); m.invites = .ready(list(code: String(repeating: "A", count: OnboardingRules.inviteLength)))
-        m.revokeID = "row"; await m.confirmRevoke(); #expect(m.current == nil); #expect(m.history[0]["state"] == .string("revoked"))
+        m.revokeID = "row"; await m.confirmRevoke(); #expect(m.current == nil); #expect(m.history.isEmpty)
     }
     @Test func emptyHistoryRetainsIssueAndShowsEmptyState() async {
         let value: JSONValue = .object(["current": .null, "history": .array([]), "remaining": .number(3)])
@@ -209,8 +209,8 @@ import SwiftUI
         #expect(calls == 2)
     }
     @Test func historyNewestFirstAndServerRemaining() async {
-        let old: JSONValue = .object(["id": .string("old"), "created_at": .string("2026-12-01T00:00:00.000Z")])
-        let new: JSONValue = .object(["id": .string("new"), "created_at": .string("2026-12-02T00:00:00.000Z")])
+        let old: JSONValue = .object(["id": .string("old"), "state": .string("used"), "created_at": .string("2026-12-01T00:00:00.000Z")])
+        let new: JSONValue = .object(["id": .string("new"), "state": .string("usable"), "created_at": .string("2026-12-02T00:00:00.000Z")])
         let m = model(api: { _, _ in .object(["history": .array([old, new]), "remaining": .number(29), "weekly_limit": .number(100)]) })
         m.open(.invite); await m.refresh(); #expect(m.history == [new, old]); #expect(m.invites.value?["remaining"] == .number(29))
     }
@@ -226,6 +226,47 @@ import SwiftUI
     @Test func refreshedPolicyClearsPausedState() async {
         let m = model(api: { _, _ in self.list() }); m.open(.invite); m.result = "paused"
         await m.refresh(); #expect(!m.paused)
+    }
+    @Test func limitDisablesBothIssueAndReissueUntilRefresh() async {
+        var writes = 0
+        let m = model(api: { _, _ in self.list() }, submit: { _ in writes += 1; return .null })
+        m.open(.invite); m.invites = .ready(list()); m.result = "limit"
+        #expect(m.issueDisabled)
+        await m.issue(); await m.issue(id: "row"); #expect(writes == 0)
+        await m.refresh(); #expect(!m.issueDisabled)
+        await m.issue(id: "row"); #expect(writes == 1)
+        m.invites = .ready(.object(["remaining": .number(0)]))
+        #expect(m.limited); await m.issue(); #expect(writes == 1)
+    }
+    @Test func historyOnlyIncludesUnusedAndRegistered() {
+        let m = model()
+        m.invites = .ready(.object(["history": .array(["usable", "used", "expired", "revoked"].map { .object(["state": .string($0)]) })]))
+        #expect(Set(m.history.compactMap { $0["state"].string }) == Set(["usable", "used"]))
+    }
+    @Test func swipeDeleteRequiresConfirmationAndRemovesRow() async {
+        var writes = 0
+        let m = model(api: { operation, _ in
+            if operation == "invite_revoke" { writes += 1; return .null }
+            throw ClientFailure.offline
+        })
+        m.open(.invite); m.invites = .ready(list())
+        m.askRevoke(m.history[0]); #expect(writes == 0)
+        m.cancelRevoke(); await m.confirmRevoke(); #expect(writes == 0)
+        m.askRevoke(m.history[0]); await m.confirmRevoke()
+        #expect(writes == 1); #expect(m.history.isEmpty)
+    }
+    @Test func expiryBarUsesCurrentHistoryLifetime() {
+        let m = model()
+        let start = ServerClock.date(.string("2026-12-01T00:00:00.000Z"))!
+        let end = start.addingTimeInterval(100)
+        m.invites = .ready(.object([
+            "current": .object(["id": .string("row"), "expires_at": .string("2026-12-01T00:01:40.000Z")]),
+            "history": list()["history"]
+        ]))
+        m.now = start; #expect(m.expiryFraction == 1)
+        m.now = start.addingTimeInterval(50); #expect(m.expiryFraction == 0.5)
+        m.now = end; #expect(m.expiryFraction == 0)
+        m.invites.failed(); #expect(m.qrUnavailable)
     }
     static let reference = """
 1111111011110101101111111

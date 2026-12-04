@@ -176,54 +176,72 @@ struct SettingsScreens: View {
             CopyText(Copy("txt.settings.invite")).font(ComponentStyle.rounded(17, .semibold)).padding(.leading, 60).frame(height: 54).padding(.top, 62)
             ScrollView {
                 VStack(spacing: 0) {
-                    Group {
-                        if let current = model.current, let code = current["code"].string { InviteQRView(code: code).accessibilityIdentifier("invite.qr") }
-                        else if model.load.stateKey == "st.error" {
-                            Button { Task { await model.refresh() } } label: { CopyText(Copy("txt.common.retry")).frame(width: 170, height: 35) }.buttonStyle(.glassProminent).tint(.blue)
+                    ZStack {
+                        if let current = model.current, let code = current["code"].string {
+                            InviteQRView(code: code).saturation(model.qrUnavailable ? 0 : 1).opacity(model.qrUnavailable ? 0.25 : 1)
+                                .accessibilityIdentifier("invite.qr")
+                        } else if model.qrUnavailable {
+                            InviteQRPlaceholder().saturation(0).opacity(0.25).accessibilityHidden(true)
                         } else { Color.clear.accessibilityIdentifier("invite.st.no_current") }
-                    }.frame(height: 215).padding(.top, 55)
-                    CopyText(Copy("txt.invite.remaining_format", String(Int(model.invites.value?["remaining"].number ?? 0)))).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(green).padding(.top, 24).accessibilityIdentifier("invite.remaining")
+                        if model.qrUnavailable {
+                            AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }.frame(width: 196)
+                        }
+                    }.frame(height: InviteQR.displaySide).padding(.top, 55)
+                    if model.current != nil {
+                        InviteExpiryBar(fraction: model.expiryFraction).padding(.top, 10)
+                    }
+                    CopyText(Copy("txt.invite.remaining_format", String(Int(model.invites.value?["remaining"].number ?? 0)))).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(green).padding(.top, model.current == nil ? 24 : 8).accessibilityIdentifier("invite.remaining")
                     if let current = model.current {
-                        Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")).frame(width: 170, height: 35) }
-                            .buttonStyle(.glassProminent).tint(green).padding(.top, 29).disabled(model.busy || model.paused).accessibilityIdentifier("invite.act.reissue")
+                        Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity).multilineTextAlignment(.center) }
+                            .buttonStyle(.glassProminent).controlSize(.large).tint(green).frame(width: model.limited ? 300 : 196).padding(.top, 29).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                         CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(.gray).padding(.top, 8).accessibilityIdentifier("invite.expires")
                     } else if model.invites.value != nil {
-                        Button { Task { await model.issue() } } label: { CopyText(Copy("txt.invite.issue")).frame(width: 170, height: 35) }
-                            .buttonStyle(.glassProminent).tint(green).padding(.top, 29).disabled(model.busy || model.paused).accessibilityIdentifier("invite.act.issue")
+                        Button { Task { await model.issue() } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity).multilineTextAlignment(.center) }
+                            .buttonStyle(.glassProminent).controlSize(.large).tint(green).frame(width: model.limited ? 300 : 196).padding(.top, 29).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                         Color.clear.frame(height: 23)
                     } else { Color.clear.frame(height: 101) }
                     Group {
                         if model.paused { CopyText(Copy("txt.invite.paused")).accessibilityIdentifier("invite.st.paused") }
-                        else if model.result == "limit" { CopyText(model.limitCopy).accessibilityIdentifier("invite.st.limit") }
+                        else if model.limited { EmptyView() }
                         else { status }
                     }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(minHeight: 32).padding(.top, 13)
                     CopyText(Copy("txt.invite.history_title")).font(ComponentStyle.rounded(23, .semibold)).foregroundStyle(Color(white: 0.76)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 21).padding(.bottom, 10)
                     if model.history.isEmpty { CopyText(Copy("txt.invite.history_empty")).accessibilityIdentifier("invite.history.st.empty") }
                     else {
-                        VStack(spacing: 0) {
-                            ForEach(Array(model.history.enumerated()), id: \.offset) { index, row in historyRow(row); if index + 1 < model.history.count { Divider().padding(.leading, 16) } }
-                        }.clipShape(.rect(cornerRadius: 20))
+                        List {
+                            ForEach(Array(model.history.enumerated()), id: \.offset) { _, row in
+                                historyRow(row)
+                                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                        if SettingsPresentation.canRevoke(row) {
+                                            Button(role: .destructive) { model.askRevoke(row) } label: { CopyText(Copy("txt.invite.revoke")) }
+                                                .accessibilityIdentifier("invite.history.row.act.revoke")
+                                        }
+                                    }
+                            }
+                        }.listStyle(.plain).scrollDisabled(true).scrollContentBackground(.hidden)
+                            .environment(\.defaultMinListRowHeight, 44)
+                            .frame(height: CGFloat(model.history.count) * 44).clipShape(.rect(cornerRadius: 16))
+
                     }
                 }.padding(.horizontal, 25).padding(.bottom, 20)
             }.background(alignment: .topTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: 299).accessibilityHidden(true) }
         }.accessibilityIdentifier("invite")
     }
     func historyRow(_ row: JSONValue) -> some View {
-        HStack(spacing: 4) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(verbatim: SettingsPresentation.date(row["created_at"])).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.gray).accessibilityIdentifier("invite.history.row.date")
-                CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).font(ComponentStyle.rounded(12, .semibold)).accessibilityIdentifier("invite.history.row.state")
-            }.frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .center, spacing: 4) {
             if row["recipient"] != .null {
-                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, nameColor: .black, onSelect: {}, person: row["recipient"]).accessibilityIdentifier("invite.history.row.recipient")
+                Text(verbatim: row["recipient"]["withdrawn"].bool ? Copy("txt.common.withdrawn_person").text : "@" + (row["recipient"]["name"].string ?? ""))
+                    .accessibilityIdentifier("invite.history.row.recipient")
+                Text(verbatim: "→").accessibilityHidden(true)
             }
+            CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).accessibilityIdentifier("invite.history.row.state")
+            Spacer(minLength: 4)
             if SettingsPresentation.canReissue(row) {
-                Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")) }.foregroundStyle(.blue).accessibilityIdentifier("invite.history.row.act.reissue")
+                Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")).font(.system(size: 13)).frame(width: 105, height: 32) }
+                    .buttonStyle(.borderless).foregroundStyle(.blue).disabled(model.issueDisabled).accessibilityIdentifier("invite.history.row.act.reissue")
             }
-            if SettingsPresentation.canRevoke(row) {
-                Button { model.askRevoke(row) } label: { CopyText(Copy("txt.invite.revoke")) }.foregroundStyle(.red).padding(.leading, 7).accessibilityIdentifier("invite.history.row.act.revoke")
-            }
-        }.font(.system(size: 13)).padding(.horizontal, 16).frame(minHeight: 68).background(.white).disabled(model.busy)
+        }.font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.black).frame(height: 44).background(.white).disabled(model.busy)
     }
     private var status: some View {
         VStack(spacing: 8) {

@@ -180,6 +180,23 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('InboxHeadingPositions.self', screens)
         self.assertIn('dayHeading(day).offset(x: 170, y: 13)', screens)
 
+    def test_owner_inbox_card_and_invite_history(self):
+        inbox = (SOURCES/'InboxScreens.swift').read_text()
+        card = inbox.split('struct InboxPushCard: View {')[1]
+        for part in ['bell.badge.fill', 'txt.inbox.enable_push', 'txt.inbox.enable_push_button', 'await push.enable()', '.disabled(push.working)']:
+            self.assertIn(part, card)
+        settings = (SOURCES/'SettingsScreens.swift').read_text()
+        row = settings.split('func historyRow(')[1].split('private var status:')[0]
+        self.assertNotIn('PersonChip', row)
+        self.assertNotIn('created_at', row)
+        self.assertNotIn('invite.history.row.date', settings)
+        self.assertIn('List {', settings)
+        self.assertIn('.swipeActions(edge: .trailing, allowsFullSwipe: false)', settings)
+        self.assertIn('model.askRevoke(row)', settings)
+        self.assertIn('ConfirmDialog(', settings)
+        self.assertIn('.disabled(model.issueDisabled)', settings)
+        self.assertIn('model.limited ? model.limitCopy', settings)
+
     def test_components_do_not_fetch_or_navigate(self):
         source=(SOURCES/'Components.swift').read_text()
         for forbidden in ['URLSession','StreetClient','NavigationLink','AccountRouter','AsyncImage']:
