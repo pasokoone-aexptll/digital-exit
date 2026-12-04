@@ -47,7 +47,6 @@ struct OnboardingScreens: View {
         }
         .overlay {
             if model.confirmingLogout {
-                Color.black.opacity(0.18).ignoresSafeArea()
                 ConfirmDialog(title: Copy("txt.settings.logout_confirm"), detail: Copy("txt.common.logout"),
                     yes: Copy("txt.common.logout"), destructive: true,
                     onConfirm: { Task { await model.confirmLogout() } }, onCancel: { model.confirmingLogout = false })
@@ -320,7 +319,6 @@ struct WithdrawScreen: View {
         }.accessibilityIdentifier("withdraw")
             .overlay {
                 if model.confirmingWithdraw {
-                    Color.black.opacity(0.18).ignoresSafeArea()
                     ConfirmDialog(title: Copy("txt.withdraw.title"), detail: Copy("txt.withdraw.detail"),
                         yes: Copy("txt.withdraw.confirm"), destructive: true,
                         onConfirm: { Task { await model.confirmWithdrawal() } }, onCancel: model.cancelWithdrawal)

@@ -3,6 +3,58 @@ import SwiftUI
 @testable import DigitalExit
 
 @MainActor struct P28PresentationTests {
+    @Test func bubbleHasOneClosedOutlineAndContinuousTail() {
+        for tail in [BubbleTail.marker, .section, .entry, .badge, .notice, .today, .iconPresence] {
+            let rect = CGRect(x: 0, y: 0, width: 151, height: 37 + tail.height)
+            let path = BubbleShape(tail: tail).path(in: rect)
+            var moves = 0, closes = 0
+            path.cgPath.applyWithBlock { element in
+                if element.pointee.type == .moveToPoint { moves += 1 }
+                if element.pointee.type == .closeSubpath { closes += 1 }
+            }
+            #expect(moves == 1); #expect(closes == 1)
+            let origin = tail.origin(in: rect)
+            #expect(path.contains(CGPoint(x: origin.x, y: origin.y - 0.5)))
+            #expect(path.contains(CGPoint(x: origin.x, y: origin.y + 0.5)))
+            #expect(path.boundingRect.maxY > rect.height - tail.height)
+            #expect(path.contains(CGPoint(x: rect.midX, y: 15)))
+        }
+    }
+    @Test func bubbleOriginFollowsTranslationAndDynamicWidth() {
+        for width: CGFloat in [80, 151, 300] {
+            let rect = CGRect(x: 13, y: 17, width: width, height: 44)
+            let origin = BubbleTail.marker.origin(in: rect)
+            #expect(origin.x == rect.midX)
+            #expect(origin.y == rect.maxY - BubbleTail.marker.height)
+        }
+        let narrow = BubbleTail.section.origin(in: CGRect(x: 0, y: 0, width: 100, height: 45))
+        let wide = BubbleTail.section.origin(in: CGRect(x: 0, y: 0, width: 200, height: 45))
+        #expect(narrow == wide)
+    }
+    @Test func oneLineToastHasNoExtraRetryHeight() throws {
+        let plain = ImageRenderer(content: Toast(copy: Copy("txt.common.saved")).frame(width: 363))
+        let retry = ImageRenderer(content: Toast(copy: Copy("txt.common.saved"), retry: {}).frame(width: 363))
+        let plainSize = try #require(plain.uiImage).size
+        let retrySize = try #require(retry.uiImage).size
+        #expect(plainSize.height < 30)
+        #expect(abs(plainSize.height - retrySize.height) <= 1)
+    }
+    @Test func ownerTabAssetsExistForEverySelection() throws {
+        for selected in MemberTab.allCases {
+            let bar = TabBar(selected: selected, hasNotifications: false, onSelect: { _ in })
+            for tab in MemberTab.allCases {
+                let image = try #require(UIImage(named: bar.asset(tab)))
+                #expect(image.size.width > 0 && image.size.height > 0)
+                #expect(bar.asset(tab).hasSuffix("-selected") == (tab == selected))
+            }
+        }
+    }
+    @Test func markerPhotoKeepsOuterBounds() throws {
+        let renderer = ImageRenderer(content: MarkerPhoto(photo: ComponentSamples.photo))
+        let image = try #require(renderer.uiImage)
+        #expect(image.size == CGSize(width: MarkerPhoto.outer, height: MarkerPhoto.outer))
+        #expect(MarkerPhoto.inner < MarkerPhoto.outer)
+    }
     @Test func allLoadStatesAndPreservedContent() {
         var state = LoadPresentation<[Int]>.loading
         #expect(state.stateKey == "st.loading")
