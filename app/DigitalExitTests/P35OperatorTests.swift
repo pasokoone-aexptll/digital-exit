@@ -7,6 +7,27 @@ import Testing
         OperatorPresentation(allowed: allowed, offline: offline, api: api, submit: submit, writer: writer, locate: locate)
     }
     var member: JSONValue { .object(["person": .object(["id": .string("member"), "name": .string("sample")]), "status": .string("active"), "weekly_limit": .number(3), "invite_paused": .bool(false)]) }
+    @Test(arguments: ["suspend", "unsuspend", "sticker_replace", "sticker_suspend", "sticker_delete", "area_publish", "policy_raise"])
+    func confirmationButtonNamesItsOperation(_ action: String) throws {
+        let m = model()
+        m.open(.op_member, row: member)
+        switch action {
+        case "suspend": m.askSuspend()
+        case "unsuspend":
+            m.selected = .object(["person": member["person"], "status": .string("suspended")])
+            m.askSuspend()
+        case "sticker_replace": m.askSticker(true)
+        case "sticker_suspend": m.askSticker(false)
+        case "sticker_delete": m.askStickerDelete()
+        case "area_publish":
+            m.preview = .object([:]); m.previewIDs = m.selectedIDs; m.askPublish()
+        default: m.newVersion = "2"; m.askPolicy()
+        }
+        let confirmation = try #require(m.confirmation)
+        #expect(confirmation.action.text == Copy("txt.op." + action).text)
+        #expect(confirmation.action.text != Copy("txt.common.done").text)
+        #expect(confirmation.destructive == (action != "unsuspend"))
+    }
     @Test func nonOperatorCannotEnterReadWriteOrNFC() async {
         var calls = 0
         let m = model(allowed: { false }, api: { _, _ in calls += 1; return .null }, submit: { _ in calls += 1; return .null }, writer: { calls += 1; return nil })

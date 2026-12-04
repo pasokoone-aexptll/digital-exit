@@ -23,7 +23,7 @@ struct OperatorScreens: View {
                         }
                     }
                     .alert(model.confirmation?.copy.text ?? "", isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 { model.cancelConfirm() } })) {
-                        Button(Copy("txt.common.done").text, role: model.confirmation?.destructive == true ? .destructive : nil) { Task { await model.confirm() } }
+                        Button(model.confirmation?.action.text ?? "", role: model.confirmation?.destructive == true ? .destructive : nil) { Task { await model.confirm() } }
                         Button(Copy("txt.common.cancel").text, role: .cancel, action: model.cancelConfirm)
                     }
             }.task(id: model.screen) { await model.refresh() }

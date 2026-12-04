@@ -20,6 +20,7 @@ enum OperatorRules {
         let operation: String
         let payload: [String: JSONValue]
         let copy: Copy
+        let action: Copy
         let destructive: Bool
     }
     var screen: Screen = .op_home
@@ -258,18 +259,18 @@ enum OperatorRules {
         do { let value = try await read("op_area_preview", ["ids": .array(ids.sorted().map(JSONValue.string))]); preview = value; previewIDs = ids }
         catch { message = OnboardingPresentation.failure(error, screen: .home) }
     }
-    func ask(_ operation: String, payload: [String: JSONValue], key: String, destructive: Bool) {
+    func ask(_ operation: String, payload: [String: JSONValue], key: String, action: String, destructive: Bool) {
         guard canSend else { return }
-        confirmation = Confirmation(operation: operation, payload: payload, copy: Copy(key), destructive: destructive)
+        confirmation = Confirmation(operation: operation, payload: payload, copy: Copy(key), action: Copy(action), destructive: destructive)
     }
-    func askSuspend() { guard canSuspendMember else { return }; ask("op_member_suspend", payload: ["id": selected["person"]["id"], "suspended": .bool(selected["status"].string != "suspended")], key: selected["status"].string == "suspended" ? "txt.op.unsuspend_confirm" : "txt.op.suspend_confirm", destructive: selected["status"].string != "suspended") }
-    func askSticker(_ replace: Bool) { ask(replace ? "op_sticker_replace" : "op_sticker_suspend", payload: ["id": selected["id"]], key: replace ? "txt.op.sticker_replace_confirm" : "txt.op.sticker_suspend_confirm", destructive: true) }
-    func askStickerDelete() { ask("op_sticker_delete", payload: ["id": selected["id"]], key: "txt.op.sticker_delete_confirm", destructive: true) }
+    func askSuspend() { guard canSuspendMember else { return }; ask("op_member_suspend", payload: ["id": selected["person"]["id"], "suspended": .bool(selected["status"].string != "suspended")], key: selected["status"].string == "suspended" ? "txt.op.unsuspend_confirm" : "txt.op.suspend_confirm", action: selected["status"].string == "suspended" ? "txt.op.unsuspend" : "txt.op.suspend", destructive: selected["status"].string != "suspended") }
+    func askSticker(_ replace: Bool) { ask(replace ? "op_sticker_replace" : "op_sticker_suspend", payload: ["id": selected["id"]], key: replace ? "txt.op.sticker_replace_confirm" : "txt.op.sticker_suspend_confirm", action: replace ? "txt.op.sticker_replace" : "txt.op.sticker_suspend", destructive: true) }
+    func askStickerDelete() { ask("op_sticker_delete", payload: ["id": selected["id"]], key: "txt.op.sticker_delete_confirm", action: "txt.op.sticker_delete", destructive: true) }
     func askPublish() {
         guard preview != nil, previewIDs == selectedIDs else { return }
-        ask("op_area_publish", payload: ["ids": .array(selectedIDs.sorted().map(JSONValue.string))], key: "txt.op.area_publish_confirm", destructive: true)
+        ask("op_area_publish", payload: ["ids": .array(selectedIDs.sorted().map(JSONValue.string))], key: "txt.op.area_publish_confirm", action: "txt.op.area_publish", destructive: true)
     }
-    func askPolicy() { guard !newVersion.isEmpty, newVersion.unicodeScalars.count <= OperatorRules.versionMaximum else { return }; ask("op_policy_raise", payload: ["version": .string(newVersion)], key: "txt.op.policy_raise_confirm", destructive: true) }
+    func askPolicy() { guard !newVersion.isEmpty, newVersion.unicodeScalars.count <= OperatorRules.versionMaximum else { return }; ask("op_policy_raise", payload: ["version": .string(newVersion)], key: "txt.op.policy_raise_confirm", action: "txt.op.policy_raise", destructive: true) }
     func cancelConfirm() { confirmation = nil }
     func confirm() async {
         guard let value = confirmation else { return }; confirmation = nil
