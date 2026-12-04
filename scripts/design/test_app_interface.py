@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
+SCOPES = ('home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,25 +18,28 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
+        expected.update({'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
-        for enum in ['MemberTab', 'GhostAppearance']:
+        for enum in ['MemberTab', 'GhostAppearance', 'HomeSection', 'PinMain']:
             body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
             actual.update(re.findall(r'"([^"]+)"', body))
+        actual.update(re.findall(r'identifier: "((?:pin|home)[a-z0-9_.]*)"', self.source))
+        empty = re.search(r'var emptyIdentifier: String \{(.*?)\n    \}', self.source, re.S)[1]
+        actual.update(re.findall(r'"([^"]+)"', empty))
         self.assertEqual(expected, actual)
         # 固定の識別子と、型から渡す識別子の双方を調べる。
         literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
         self.assertTrue(set(literal_ids) <= expected)
         for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
-            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey'})
+            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey'})
 
     def test_copy_keys_exist_and_no_inline_japanese(self):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         # Debug のサーバーデータ見本は固定文言ではない。ファイル全体の Debug ガードも確認する。
-        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift']
+        samples = [SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift']
         for sample in samples:
             self.assertTrue(sample.read_text().startswith('#if DEBUG\n'))
             self.assertTrue(sample.read_text().rstrip().endswith('#endif'))
@@ -49,6 +52,7 @@ class AppInterfaceTests(unittest.TestCase):
         for key,value in self.strings.items():
             if key.startswith('txt.tab.'): continue
             grouped = {
+                'txt.pin.state_planned': '参加予定', 'txt.pin.state_arrived': '現地にいます',
                 'txt.consent.age_under13': '13 歳未満', 'txt.consent.age_13_17': '13 ～ 17 歳',
                 'txt.consent.age_18_plus': '18 歳以上', 'txt.consent.read_terms': '利用規約を読む',
                 'txt.consent.read_privacy': 'プライバシーポリシーを読む'}
@@ -88,6 +92,21 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertNotIn('info[.originalImage]', picker)
         self.assertFalse((ROOT/'app/DigitalExit/Temp').exists())
         self.assertFalse((ROOT/'app/DigitalExitTests/Core/P22TempTests.swift').exists())
+
+    def test_pin_connections_and_accessible_actions(self):
+        screens=(SOURCES/'PinScreens.swift').read_text()
+        tabs=(SOURCES/'TabContainer.swift').read_text()
+        map_screen=(SOURCES/'MapScreen.swift').read_text()
+        for key in ['txt.common.close', 'txt.common.back', 'txt.pin.create_title']:
+            self.assertIn(key, screens)
+        self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
+        self.assertIn('.onTapGesture(perform: open)', screens)
+        self.assertIn('selection = .map; Task { await pins.beginCreate() }', tabs)
+        self.assertIn('selection = .map; Task { await pins.open(pin) }', tabs)
+        self.assertIn('session.openedHome()', tabs)
+        self.assertIn('model.selectPin()', map_screen)
+        self.assertIn('completionCriteria: .logicallyComplete', map_screen)
+        self.assertIn('await pins?.open(PinRecord(value: pin))', map_screen)
 
     def test_components_do_not_fetch_or_navigate(self):
         source=(SOURCES/'Components.swift').read_text()

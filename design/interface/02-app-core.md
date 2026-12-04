@@ -63,15 +63,15 @@ flowchart LR
   n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:233"| n_3a96cc32fc4c65ec
   n_88ba585c5fc51810("presence_mode_set<br>ゴーストの切り替え")
   n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:279"| n_88ba585c5fc51810
-  n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:84"| n_1ca562d386044ba7
+  n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:85"| n_1ca562d386044ba7
   n_54b75bd0c73da4dd("visit_observe<br>位置の観測")
-  n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:303"| n_54b75bd0c73da4dd
+  n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:304"| n_54b75bd0c73da4dd
   n_752efe447c80dbb4("op_stickers<br>ステッカーの一覧")
   n_1213155c1f48b136 -->|"呼び出し Core/Visit/NFCWriter.swift:163"| n_752efe447c80dbb4
   n_7f73d8a8d209eef1("op_sticker_step<br>照合・設置の確認")
   n_1213155c1f48b136 -->|"呼び出し Core/Visit/NFCWriter.swift:178"| n_7f73d8a8d209eef1
   n_507a41431125c645("push_registration<br>Push の登録")
-  n_2b0141c6abf4521b -->|"呼び出し Core/Push.swift:79"| n_507a41431125c645
+  n_2b0141c6abf4521b -->|"呼び出し Core/Push.swift:90"| n_507a41431125c645
   n_18ff203d04c541f9("Realtime<br>変わったことの合図")
   n_041fe5cf7cf0aa01 -->|"呼び出し Core/Realtime.swift:106"| n_18ff203d04c541f9
   n_49bcf95f81f076e2("street_api<br>操作の入口")

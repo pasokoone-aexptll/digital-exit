@@ -8,11 +8,13 @@ extension GeoCoordinate {
 struct MapScreen: View {
     @Bindable var model: MapPresentation
     var chat: ChatPresentation?
+    var pins: PinPresentation?
     var review = false
     var hiddenImages = false
     var externalToast: String?
     var offline = false
     var bottomBar: AnyView?
+    @State private var pressedPin: String?
     @State private var fullHeight: CGFloat = 0
     @State private var boundaryCoordinates: [CLLocationCoordinate2D] = []
     @State private var boundaryHighlight: [CLLocationCoordinate2D] = []
@@ -34,8 +36,8 @@ struct MapScreen: View {
                 }
                 header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
                 VStack(spacing: 9) {
-                    Button {} label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle) }
-                        .accessibilityIdentifier("map.act.create_pin")
+                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle) }
+                        .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task { await model.locate(review: review) } } label: {
                         Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
@@ -59,7 +61,7 @@ struct MapScreen: View {
                     }
                     if case .loading = model.load { ProgressView() }
                 }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
-                if let chat {
+                if let chat, pins?.surface != .place {
                     ChatPanel(model: chat)
                         .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
                         .padding(.bottom, chat.keyboard ? 0 : ComponentStyle.tabHeight)
@@ -67,7 +69,7 @@ struct MapScreen: View {
                         .modifier(OptionalIdentifier(identifier: chat.expanded ? "map.st.chat_expanded" : nil))
                         .modifier(OptionalIdentifier(identifier: chat.keyboard ? "map.st.keyboard" : nil))
                 }
-                if chat?.keyboard != true, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
+                if chat?.keyboard != true, pins?.surface == nil || pins?.surface == PinPresentation.Surface.none, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
                 if let chat, chat.blockTarget != nil {
                     Color.black.opacity(0.32).ignoresSafeArea()
                     ConfirmDialog(title: Copy("txt.block.confirm"), detail: Copy("txt.block.note"), yes: Copy("txt.block.block"), destructive: true,
@@ -80,6 +82,7 @@ struct MapScreen: View {
                                   onConfirm: { Task { await model.confirmExit() } }, onCancel: model.cancelExit)
                         .accessibilityIdentifier("exit_dialog").frame(maxHeight: .infinity)
                 }
+                if let pins { PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate) }
                 if model.entryVisible {
                     Color.black.opacity(0.32).ignoresSafeArea()
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
@@ -99,6 +102,19 @@ struct MapScreen: View {
                 .modifier(OptionalIdentifier(identifier: state == .otherDevice ? "map.st.other_device" : nil))
                 .modifier(OptionalIdentifier(identifier: offline || toast?.key == "txt.state.offline" ? "map.st.offline" : nil))
                 .accessibilityIdentifier("map")
+                .onChange(of: pins?.selected) { _, value in
+                    if let value {
+                        var values = model.pins?["pins"].list ?? []
+                        values.removeAll { $0["id"] == value.value["id"] }; values.append(value.value)
+                        model.pins = .object(["pins": .array(values)])
+                    } else { Task { await model.refresh(retry: true) } }
+                }
+                .onChange(of: pins?.focusRevision, initial: true) { _, _ in
+                    if let focus = pins?.focus {
+                        // 地図の表示領域の中央より上に置き、sheet のすぐ上を空ける。
+                        camera = .camera(MapCamera(centerCoordinate: focus.mapCoordinate, distance: 600, pitch: 50))
+                    }
+                }
                 .onChange(of: model.located) { _, value in
                     if let value { camera = .region(.init(center: value.mapCoordinate, span: .init(latitudeDelta: 0.005, longitudeDelta: 0.005))) }
                 }
@@ -144,12 +160,23 @@ struct MapScreen: View {
                         }
                     }
                 }
+                if let pins, pins.surface == .edit, let point = pins.draft.place {
+                    Annotation("", coordinate: point.mapCoordinate, anchor: .bottom) {
+                        PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {})
+                    }
+                }
                 ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
                     if let coordinate = pin["place"].coordinate {
                         Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
                             PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"]["avatar_path"]), host: pin["host"]["name"].string ?? "",
                                       bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0["avatar_path"]) },
-                                      count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: model.selectPin)
+                                      count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
+                                          model.selectPin()
+                                          withAnimation(.spring(), completionCriteria: .logicallyComplete) { pressedPin = pin["id"].string } completion: {
+                                              Task { await pins?.open(PinRecord(value: pin)); pressedPin = nil }
+                                          }
+                                      })
+                                .scaleEffect(pressedPin == pin["id"].string ? 1.08 : 1)
                                 .accessibilityIdentifier("map.pins")
                         }
                     }
@@ -258,13 +285,14 @@ struct LiveMapScreen: View {
     let session: AppSession
     @Binding var selection: MemberTab
     let hasNotifications: Bool
+    var pins: PinPresentation?
     @State private var model: MapPresentation?
     @State private var chat: ChatPresentation?
     @Environment(\.scenePhase) private var phase
     var body: some View {
         Group {
             if let model {
-                MapScreen(model: model, chat: chat, review: session.router.account?.review == true,
+                MapScreen(model: model, chat: chat, pins: pins, review: session.router.account?.review == true,
                           hiddenImages: !(session.router.account?.hiddenImages.isEmpty ?? true),
                           externalToast: session.push?.mapToastKey, offline: session.signals.offline,
                           bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))

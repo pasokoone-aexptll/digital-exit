@@ -47,6 +47,8 @@ import UserNotifications
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var valid = true
+    @ObservationIgnored private var permissionRequested = false
+    @ObservationIgnored private var pendingHome = false
     init(device: any PushDevice, api: any StreetCalling,
          sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.device = device; self.api = api; self.sleep = sleep
@@ -59,13 +61,22 @@ import UserNotifications
 #endif
     }
     func foreground(homeOpened: Bool) {
-        guard valid, work == nil else { return }
+        guard valid else { return }
+        if homeOpened { pendingHome = true }
+        guard work == nil else { return }
         let id = generation
         work = Task { [weak self] in
             guard let self else { return }
-            defer { if self.generation == id { self.work = nil } }
+            defer {
+                if self.generation == id {
+                    self.work = nil
+                    if self.pendingHome && !self.permissionRequested { self.foreground(homeOpened: true) }
+                }
+            }
             do {
-                let allowed = try await self.device.permission(request: homeOpened)
+                let request = homeOpened && !self.permissionRequested
+                if request { self.permissionRequested = true }
+                let allowed = try await self.device.permission(request: request)
                 guard self.valid, self.generation == id else { return }
                 if !allowed { try await self.remove(); return }
                 // 登録は利用中だけ。初期設定より前に OS が許可済みでも登録しない。
