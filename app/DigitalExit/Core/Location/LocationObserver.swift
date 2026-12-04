@@ -33,6 +33,7 @@ struct LocationHooks {
 @MainActor @Observable final class LocationObserver {
     private(set) var state: VisitLocationState = .notJoined
     private(set) var currentPoint: PlanePoint?
+    private(set) var latestCoordinate: GeoCoordinate?
     private(set) var area: StreetArea?
     private(set) var visit: ObservedVisit
     @ObservationIgnored private let api: any StreetCalling
@@ -199,7 +200,7 @@ struct LocationHooks {
         guard now.timeIntervalSince(measured) <= LocationRules.maximumAge, measured >= started,
               lastMeasurement.map({ measured >= $0 }) ?? true else { return }
         guard now < visit.expiresAt else { finish(.expired); return }
-        lastMeasurement = measured; lastUsable = now
+        lastMeasurement = measured; lastUsable = now; latestCoordinate = sample.coordinate
         state = visit.ghost ? .ghost : .observing
         guard !switchingToGhost else { state = .switchingToGhost; return }
         let token = generation

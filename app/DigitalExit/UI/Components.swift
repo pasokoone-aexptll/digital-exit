@@ -20,14 +20,16 @@ struct PersonChip: View {
     let name: String
     var withdrawn = false
     var isSelf = false
+    var nameOnly = false
+    var nameColor: Color = ComponentStyle.meta
     let onSelect: () -> Void
     var label: String { withdrawn ? Copy("txt.common.withdrawn_person").text : "@" + name }
     func select() { if !isSelf { onSelect() } }
     var body: some View {
         Button(action: select) {
             HStack(alignment: .top, spacing: 8) {
-                photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8))
-                Text(verbatim: label).font(ComponentStyle.rounded(13.62, .semibold)).foregroundStyle(ComponentStyle.meta)
+                if !nameOnly { photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8)) }
+                Text(verbatim: label).font(ComponentStyle.rounded(13.62, .semibold)).foregroundStyle(nameColor)
             }
             .accessibilityElement(children: .combine)
             .modifier(OptionalIdentifier(identifier: withdrawn ? "cmp.person_chip.st.withdrawn" : nil))
@@ -45,19 +47,20 @@ struct OptionalIdentifier: ViewModifier {
 struct AvatarStack: View {
     let photos: [Image]
     let total: Int
+    var light = false
     var more: Int { max(0, total - min(photos.count, ComponentStyle.avatarLimit)) }
     var body: some View {
         HStack(spacing: -15) {
             ForEach(0..<min(photos.count, ComponentStyle.avatarLimit), id: \.self) { index in
                 photos[index].resizable().scaledToFill().frame(width: 30, height: 30).clipShape(.circle)
-                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle)
+                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .circle)
             }
             if more > 0 {
-                Text(verbatim: "+\(more)").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
-                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle)
+                Text(verbatim: "+\(more)").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(light ? Color.gray : .white)
+                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .circle)
                     .accessibilityIdentifier("cmp.avatar_stack.more")
             }
-        }.frame(height: 37).environment(\.colorScheme, .dark)
+        }.frame(height: 37).environment(\.colorScheme, light ? .light : .dark)
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.avatar_stack")
     }
 }
@@ -84,6 +87,7 @@ struct GhostToggle: View {
     let state: GhostAppearance
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
+    var light = false
     @State private var menuPresented = false
     var body: some View {
         Button { menuPresented = true } label: {
@@ -91,9 +95,9 @@ struct GhostToggle: View {
                 Circle().fill(state == .public ? Color(red: 52/255, green: 199/255, blue: 89/255) :
                     state == .ghost ? ComponentStyle.meta : Color(red: 150/255, green: 79/255, blue: 232/255))
                     .frame(width: 14, height: 14)
-                Image(systemName: "chevron.down").font(.system(size: 16)).foregroundStyle(.white.opacity(0.72))
+                Image(systemName: "chevron.down").font(.system(size: 16)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
                     .frame(width: 19, height: 24)
-            }.frame(width: 58, height: 36).glassEffect(.regular.tint(Color(white: 0.04)), in: .capsule)
+            }.frame(width: 58, height: 36).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .capsule)
                 .accessibilityIdentifier(state.identifier)
         }.buttonStyle(.plain)
             .popover(isPresented: $menuPresented) {
@@ -101,7 +105,7 @@ struct GhostToggle: View {
                     menuPresented = false; onSelect(value)
                 }.presentationCompactAdaptation(.popover)
             }
-            .environment(\.colorScheme, .dark)
+            .environment(\.colorScheme, light ? .light : .dark)
             .accessibilityLabel(state == .switching ? Copy(currentGhost ? "txt.state.switching_to_ghost" : "txt.state.switching_to_public").text : state.label.text).accessibilityIdentifier("cmp.ghost_toggle")
     }
 }
@@ -136,6 +140,7 @@ struct GhostModeMenu: View {
 struct Toast: View {
     let copy: Copy
     var retry: (() -> Void)? = nil
+    var light = false
     var body: some View {
         HStack(spacing: 0) {
             CopyText(copy).font(ComponentStyle.rounded(12.71))
@@ -147,8 +152,8 @@ struct Toast: View {
             }
         }.foregroundStyle(retry == nil ? .white.opacity(0.78) : Color(white: 0.100473))
             .padding(.horizontal, 10).frame(minHeight: retry == nil ? 38 : 42)
-            .frame(maxWidth: 363).glassEffect(.regular.tint(Color(white: 0.04)), in: .capsule)
-            .environment(\.colorScheme, .dark)
+            .frame(maxWidth: 363).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .capsule)
+            .environment(\.colorScheme, light ? .light : .dark)
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
     }
 }

@@ -9,6 +9,7 @@ import Network
     let router: AccountRouter
     let connection: ConnectionState
     @ObservationIgnored private let networkMonitor = NWPathMonitor()
+    var homeWasOpened = false
     var push: PushCoordinator?
     let signals: SignalState
     private var realtime: RealtimeClient?
@@ -60,7 +61,7 @@ import Network
             PushDelegate.coordinator = push
             if PushDelegate.pendingTap { push?.tapped(); PushDelegate.pendingTap = false }
         }
-        push?.foreground(homeOpened: router.destination == .home)
+        push?.foreground(homeOpened: homeWasOpened && router.destination == .home)
         guard router.account?.status == .active else { await realtime?.foreground(false); return }
         if realtime == nil {
             guard !connectingSignals else { return }
@@ -86,6 +87,11 @@ import Network
         }
         await realtime?.foreground(foreground)
     }
+    func openedHome() {
+        guard router.destination == .home else { return }
+        homeWasOpened = true
+        push?.foreground(homeOpened: true)
+    }
     func resumeVisit() async throws {
         guard let credentials = await auth.current() else { visit?.invalidate(); visit = nil; return }
         if visitSession != credentials.sessionID {
@@ -99,6 +105,7 @@ import Network
                 store: intent, serverClock: clock, connection: connection, source: PhoneLocationSource(), nfc: PhoneNFCReader(),
                 account: { [weak self] in self?.router.account })
             router.identityChanged = { [weak self] in
+                self?.homeWasOpened = false
                 self?.stickerWriter?.invalidate(); self?.stickerWriter = nil
                 self?.visit?.invalidate(); self?.visit = nil; self?.visitSession = nil
                 self?.push?.invalidate(); self?.push = nil; self?.signalSession = nil
