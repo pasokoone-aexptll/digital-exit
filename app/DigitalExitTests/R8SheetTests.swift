@@ -24,6 +24,22 @@ import Testing
         #expect(fixture.model.mapNotice == nil)
         #expect(fixture.model.draft == draft)
     }
+    @Test func placementNoticeDismissesAndReturnsOnlyAfterMoving() async {
+        let fixture = PinFixture()
+        await fixture.editing()
+        fixture.model.beginPlace(current: fixture.center)
+        let outside = GeoCoordinate(latitude: fixture.center.latitude - 1, longitude: fixture.center.longitude)
+        fixture.model.candidate = outside
+        #expect(fixture.model.mapNotice?.key == "txt.pin.place_outside")
+        fixture.model.dismissMapNotice()
+        #expect(fixture.model.mapNotice == nil)
+        fixture.model.candidate = fixture.center
+        #expect(fixture.model.mapNotice == nil)
+        fixture.model.candidate = outside
+        #expect(fixture.model.mapNotice?.key == "txt.pin.place_outside")
+        fixture.model.backFromPlace()
+        #expect(fixture.model.mapNotice == nil)
+    }
     @Test func detailNoticeStaysInDetail() {
         let fixture = PinFixture()
         fixture.model.surface = .detail

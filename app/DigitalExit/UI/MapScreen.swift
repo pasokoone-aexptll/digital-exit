@@ -67,9 +67,19 @@ struct MapScreen: View {
                 if let pins { PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate) }
                 VStack(spacing: 8) {
                     if let toast {
-                        Toast(copy: toast, retry: model.notice?.key == "txt.state.offline" ? { Task { await model.refresh(retry: true); await model.visit?.resume() } } : nil)
+                        Toast(copy: toast, retry: model.notice?.key == "txt.state.offline" ? { Task { await model.refresh(retry: true); await model.visit?.resume() } } : nil,
+                              onClose: { if model.overlayToast != nil { pins?.dismissMapNotice(); model.overlayToast = nil } })
                             .modifier(OptionalIdentifier(identifier: model.locateFailed ? "map.act.locate_me.st.failed" : nil))
                             .accessibilityIdentifier("map.toast")
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.area == nil ? "pin_edit.st.area_unpublished" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "posting_restricted" ? "pin_edit.st.restricted" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "offline" ? "pin_edit.st.offline" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "daily_limit" ? "pin_edit.st.daily_limit" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "active_limit" ? "pin_edit.st.active_limit" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "recruit_limit" ? "pin_edit.st.recruit_limit" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "version_conflict" ? "pin_edit.st.version_conflict" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .edit && pins?.mapNotice != nil && pins?.errorWord == "invalid_input" ? "pin_edit.st.invalid" : nil))
+                            .modifier(OptionalIdentifier(identifier: pins?.surface == .place && pins?.mapNotice != nil ? "pin_place.st.outside" : nil))
                     }
                     if model.street?["area"] == .null {
                         Toast(copy: Copy("txt.map.area_unpublished")).accessibilityIdentifier("map.st.area_unpublished")

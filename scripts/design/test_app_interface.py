@@ -15,6 +15,19 @@ class AppInterfaceTests(unittest.TestCase):
         cls.source = '\n'.join(p.read_text() for p in SOURCES.glob('*.swift'))
         cls.strings = dict(re.findall(r'^"([^"]+)" = "(.*)";', (ROOT/'app/DigitalExit/ja.lproj/Localizable.strings').read_text(), re.M))
 
+    def test_pin_toast_uses_fixed_map_host_outside_sheet(self):
+        pin = (SOURCES / 'PinScreens.swift').read_text()
+        overlay = pin.split('struct PinOverlay: View {')[1].split('struct PinClose: View {')[0]
+        self.assertIn('@Environment(\\.mapToast)', overlay)
+        self.assertIn('.onChange(of: model.mapNotice, initial: true) { _, notice in mapToast(notice) }', overlay)
+        self.assertIn('.onDisappear { mapToast(nil) }', overlay)
+        self.assertNotRegex(pin.split('struct PinOverlay: View {')[1], r'\b(?:PinMapToast|Toast)\(')
+        self.assertNotIn('PinMapToast', self.source)
+        host = (SOURCES / 'MapScreen.swift').read_text()
+        self.assertLess(host.index('PinOverlay(model:'), host.index('if let toast {'))
+        self.assertIn('.padding(.top, max(geometry.safeAreaInsets.top + 58, 118))', host)
+        self.assertIn('pins?.dismissMapNotice(); model.overlayToast = nil', host)
+
     def test_owner_answer_copy_and_toast(self):
         toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
         self.assertIn('.foregroundStyle(.white.opacity(0.78))', toast)

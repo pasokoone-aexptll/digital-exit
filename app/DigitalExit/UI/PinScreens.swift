@@ -106,6 +106,7 @@ struct HomePinRow: View {
 }
 
 struct PinOverlay: View {
+    @Environment(\.mapToast) private var mapToast
     @Bindable var model: PinPresentation
     var currentLocation: GeoCoordinate?
     private var sheetPresented: Binding<Bool> {
@@ -117,22 +118,6 @@ struct PinOverlay: View {
         GeometryReader { geometry in
             ZStack {
                 if model.surface == .place { PinPlace(model: model) }
-                if model.surface == .edit {
-                    VStack {
-                        if let notice = model.mapNotice {
-                            PinMapToast(copy: notice, dismiss: model.dismissMapNotice)
-                                .modifier(OptionalIdentifier(identifier: model.area == nil ? "pin_edit.st.area_unpublished" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "posting_restricted" ? "pin_edit.st.restricted" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "offline" ? "pin_edit.st.offline" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "daily_limit" ? "pin_edit.st.daily_limit" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "active_limit" ? "pin_edit.st.active_limit" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "recruit_limit" ? "pin_edit.st.recruit_limit" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "version_conflict" ? "pin_edit.st.version_conflict" : nil))
-                                .modifier(OptionalIdentifier(identifier: model.errorWord == "invalid_input" ? "pin_edit.st.invalid" : nil))
-                        }
-                    }.padding(.horizontal, 15).frame(maxHeight: .infinity, alignment: .top).padding(.top, 125)
-                }
-
             }
             .sheet(isPresented: sheetPresented) {
                 let compact = PresentationDetent.height(model.counter != nil ? geometry.size.height - 276 : 386)
@@ -156,6 +141,8 @@ struct PinOverlay: View {
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
             }
         }.preferredColorScheme(.dark)
+            .onChange(of: model.mapNotice, initial: true) { _, notice in mapToast(notice) }
+            .onDisappear { mapToast(nil) }
     }
 }
 struct PinClose: View {
@@ -479,7 +466,6 @@ struct PinPlace: View {
                         }.accessibilityIdentifier("pin_place.map")
                     Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
-                    if let notice = model.mapNotice { PinMapToast(copy: notice, dismiss: model.dismissMapNotice).padding(.horizontal, 24).padding(.top, 125).accessibilityIdentifier("pin_place.st.outside") }
                     VStack(alignment: .leading, spacing: 12) {
                         Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
                             .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)
