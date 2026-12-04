@@ -75,7 +75,7 @@ struct ChatPanel: View {
                     ChatStatus(copy: error).modifier(OptionalIdentifier(identifier: error.key == "txt.common.offline_write" ? "map.chat.st.send_failed" : nil))
                 }
                 HStack(spacing: 4) {
-                    TextField(Copy("txt.chat.input_placeholder").text, text: $model.body, axis: .vertical)
+                    TextField(Copy("txt.chat.input_placeholder").text, text: $model.body, prompt: Text(Copy("txt.chat.input_placeholder").text).foregroundStyle(.white.opacity(0.32)), axis: .vertical)
                         .font(ComponentStyle.rounded(15.64)).focused($focused).lineLimit(1...4)
                         .accessibilityLabel(Copy("txt.chat.input_placeholder").text).accessibilityIdentifier("map.chat.act.input")
                     if model.body.isEmpty {
@@ -90,15 +90,6 @@ struct ChatPanel: View {
             }.padding(.horizontal, 14).padding(.bottom, 14)
         }
         .background {
-            // Figma 65:4992: 上端から背景をぼかし、高さ57.995%で #161515 に到達。
-            // yumegaoka と同じく背景だけを処理し、投稿の文字・写真はぼかさない。
-            ChatBackdrop()
-                .mask(alignment: .top) {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 24)
-                        Color.black
-                    }
-                }.padding(.top, -24)
             LinearGradient(stops: [.init(color: .clear, location: 0),
                                    .init(color: Color(red: 22/255, green: 21/255, blue: 21/255), location: 0.57995)],
                            startPoint: .top, endPoint: .bottom)
@@ -113,27 +104,6 @@ struct ChatPanel: View {
         PersonChip(photo: model.images[person["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
                    name: person["name"].string ?? "", withdrawn: person["id"] == .null, onSelect: onSelect)
     }
-}
-
-// UIKit の公開 API で背景だけにぼかしを適用する。Material の全面適用で
-// 地図を塗りつぶさないよう、効果の進行度を見比べ用の視覚値として固定する。
-private struct ChatBackdrop: UIViewRepresentable {
-    final class Surface: UIVisualEffectView {
-        private var animator: UIViewPropertyAnimator?
-        init() {
-            super.init(effect: nil)
-            isUserInteractionEnabled = false
-            let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
-                self?.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-            }
-            animator.fractionComplete = 0.35
-            self.animator = animator
-        }
-        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-        isolated deinit { animator?.stopAnimation(true) }
-    }
-    func makeUIView(context: Context) -> Surface { Surface() }
-    func updateUIView(_ uiView: Surface, context: Context) {}
 }
 
 struct ChatEmptyRow: View {

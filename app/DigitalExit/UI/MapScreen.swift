@@ -24,10 +24,16 @@ struct MapScreen: View {
     @Environment(\.openURL) private var openURL
 
     private var state: VisitLocationState { model.displayState }
-    private var toast: Copy? { chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
+    private var toast: Copy? { model.overlayToast ?? chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
+                MapBackdrop()
+                    .mask(alignment: .bottom) {
+                        Rectangle().frame(height: chat?.expanded == true ? max(geometry.size.height, fullHeight) : 0)
+                    }
+                    .ignoresSafeArea().allowsHitTesting(false)
+                    .animation(.easeInOut(duration: 0.35), value: chat?.expanded)
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
                 header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
@@ -39,24 +45,6 @@ struct MapScreen: View {
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true ? 0 : 1)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
-                VStack(spacing: 8) {
-                    if let toast {
-                        Toast(copy: toast, retry: model.notice?.key == "txt.state.offline" ? { Task { await model.refresh(retry: true); await model.visit?.resume() } } : nil)
-                            .modifier(OptionalIdentifier(identifier: model.locateFailed ? "map.act.locate_me.st.failed" : nil))
-                            .accessibilityIdentifier("map.toast")
-                    }
-                    if model.street?["area"] == .null {
-                        Toast(copy: Copy("txt.map.area_unpublished")).accessibilityIdentifier("map.st.area_unpublished")
-                    }
-                    if hiddenImages {
-                        VStack {
-                            CopyText(Copy("txt.icon.hidden_notice"))
-                            Button(action: replaceImage) { CopyText(Copy("txt.icon.replace")) }
-                                .accessibilityLabel(Copy("txt.icon.replace").text).accessibilityIdentifier("map.act.replace_image")
-                        }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
-                    }
-                    if case .loading = model.load { ProgressView() }
-                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
                 if let chat, pins?.surface != .place {
                     ChatPanel(model: chat)
                         .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
@@ -77,8 +65,28 @@ struct MapScreen: View {
                         .accessibilityIdentifier("exit_dialog").frame(maxHeight: .infinity)
                 }
                 if let pins { PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate) }
+                VStack(spacing: 8) {
+                    if let toast {
+                        Toast(copy: toast, retry: model.notice?.key == "txt.state.offline" ? { Task { await model.refresh(retry: true); await model.visit?.resume() } } : nil)
+                            .modifier(OptionalIdentifier(identifier: model.locateFailed ? "map.act.locate_me.st.failed" : nil))
+                            .accessibilityIdentifier("map.toast")
+                    }
+                    if model.street?["area"] == .null {
+                        Toast(copy: Copy("txt.map.area_unpublished")).accessibilityIdentifier("map.st.area_unpublished")
+                    }
+                    if hiddenImages {
+                        VStack {
+                            CopyText(Copy("txt.icon.hidden_notice"))
+                            Button(action: replaceImage) { CopyText(Copy("txt.icon.replace")) }
+                                .accessibilityLabel(Copy("txt.icon.replace").text).accessibilityIdentifier("map.act.replace_image")
+                        }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
+                    }
+                    if case .loading = model.load { ProgressView() }
+                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
+
 
             }
+            .environment(\.mapToast, MapToastAction { model.overlayToast = $0 })
             .sheet(isPresented: Binding(get: { model.entryVisible }, set: { if !$0 { model.closeEntry() } })) {
                 StandardSheet(close: model.closeEntry, identifier: "entry.act.close") {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
@@ -130,7 +138,9 @@ struct MapScreen: View {
     }
     private var header: some View {
         HStack(spacing: 14) {
-            DenshinLogo(dark: true).accessibilityIdentifier("map.logo")
+            DenshinLogo(dark: true)
+                .background { MapBackdrop().mask { Image("map-logo").resizable().scaledToFit() } }
+                .accessibilityIdentifier("map.logo")
             HStack(spacing: 2) {
                 Image("map-count").resizable().scaledToFit().frame(width: 21.5, height: 21.5)
                 if let count = model.presence?["count"].number { Text(verbatim: String(Int(count))) }
@@ -219,7 +229,7 @@ struct MapScreen: View {
                         ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
                             if let coordinate = group["center"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    PresenceGroup(icons: group["members"].list.map { image($0["icon_path"], streetIcon: true) }, count: group["members"].list.count,
+                                    MapPresenceGroup(icons: group["members"].list.map { image($0["icon_path"], streetIcon: true) }, count: group["members"].list.count,
                                                   opacity: model.opacity(group)) { model.presenceTapped(index) }
                                         .simultaneousGesture(LongPressGesture().onEnded { _ in model.presenceLongPressed(index) })
                                         .scaleEffect(objectScale)
@@ -525,5 +535,69 @@ private struct ExpandedPresence: View {
                     .position(unfolded ? CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2) : origin)
             }.onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { unfolded = true } }
         }.accessibilityIdentifier("map.st.presence_expanded")
+    }
+}
+
+// UIKit の公開 API で背景だけにぼかしを適用する。Material の全面適用で
+// 地図を塗りつぶさないよう、効果の進行度を見比べ用の視覚値として固定する。
+struct MapBackdrop: UIViewRepresentable {
+    final class Surface: UIVisualEffectView {
+        private var animator: UIViewPropertyAnimator?
+        init() {
+            super.init(effect: nil)
+            isUserInteractionEnabled = false
+            let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+                self?.effect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+            }
+            animator.fractionComplete = 0.35
+            self.animator = animator
+        }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+        isolated deinit { animator?.stopAnimation(true) }
+    }
+    func makeUIView(context: Context) -> Surface { Surface() }
+    func updateUIView(_ uiView: Surface, context: Context) {}
+}
+
+
+// R8 の sheet／場所選択も、この環境値を通して地図上の固定位置へ通知する。
+struct MapToastAction {
+    var call: @MainActor (Copy?) -> Void = { _ in }
+    @MainActor func callAsFunction(_ copy: Copy?) { call(copy) }
+}
+private struct MapToastKey: EnvironmentKey {
+    static let defaultValue = MapToastAction()
+}
+extension EnvironmentValues {
+    var mapToast: MapToastAction {
+        get { self[MapToastKey.self] }
+        set { self[MapToastKey.self] = newValue }
+    }
+}
+
+// オーナーの4人の見本：直径に対する中心間隔は約0.42、右の写真が手前。
+enum MapPresenceLayout {
+    static let side: CGFloat = 58
+    static let step: CGFloat = side * 0.42
+    static func width(count: Int) -> CGFloat { count > 0 ? side + CGFloat(count - 1) * step : 0 }
+}
+private struct MapPresenceGroup: View {
+    let icons: [Image]
+    let count: Int
+    let opacity: Double
+    let onSelect: () -> Void
+    var label: Copy { Copy("txt.map.presence_label", String(count)) }
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(spacing: 0) {
+                MarkerBubble(text: label.text, presence: true).accessibilityIdentifier("cmp.presence_group.label")
+                HStack(spacing: MapPresenceLayout.step - MapPresenceLayout.side) {
+                    ForEach(Array(icons.enumerated()), id: \.offset) { _, icon in
+                        PresenceIcon(image: icon, side: MapPresenceLayout.side)
+                    }
+                }.frame(width: MapPresenceLayout.width(count: icons.count))
+                    .accessibilityIdentifier("cmp.presence_group.icons")
+            }.fixedSize().opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
+        }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")
     }
 }

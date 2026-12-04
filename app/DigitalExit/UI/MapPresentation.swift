@@ -36,6 +36,7 @@ extension JSONValue {
     var exitVisible = false
     var located: GeoCoordinate?
     var locateFailed = false
+    var overlayToast: Copy?
     var notice: Copy?
     var now: Date
     var images: [String: UIImage] = [:]

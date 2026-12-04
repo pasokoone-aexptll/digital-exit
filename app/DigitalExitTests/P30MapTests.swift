@@ -379,3 +379,24 @@ actor MapTestSleeper {
         #expect(Copy("txt.entry.count_format", "3").text == "3回目")
     }
 }
+
+// 見比べの直し⑥：横一列の重なりと地図への通知経路。
+extension P30MapTests {
+    @Test func presenceRowKeepsEachAdditionalFaceVisible() {
+        #expect(MapPresenceLayout.width(count: 0) == 0)
+        #expect(MapPresenceLayout.width(count: 1) == MapPresenceLayout.side)
+        #expect(MapPresenceLayout.step > 0)
+        #expect(MapPresenceLayout.step < MapPresenceLayout.side)
+        #expect(MapPresenceLayout.width(count: 4) == MapPresenceLayout.side + 3 * MapPresenceLayout.step)
+    }
+    @Test func childSurfaceCanPublishReplaceAndClearMapToast() {
+        var received: Copy?
+        let action = MapToastAction { received = $0 }
+        action(Copy("txt.pin.place_outside"))
+        #expect(received?.key == "txt.pin.place_outside")
+        action(Copy("txt.common.failed"))
+        #expect(received?.key == "txt.common.failed")
+        action(nil)
+        #expect(received == nil)
+    }
+}

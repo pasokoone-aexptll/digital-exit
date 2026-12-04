@@ -39,6 +39,7 @@ import SwiftUI
         model.load = .ready(true)
         model.sampleState = sample == "map-ghost" ? .ghost : sample == "map-other_device" ? .otherDevice : sample == "map-not_joined" || sample == "map-off" ? .notJoined : .observing
         model.sampleJoined = !sample.hasPrefix("entry") && !["map-not_joined", "map-off", "map-other_device", "exit_dialog"].contains(sample)
+        if sample == "map-pin-toast" { model.overlayToast = Copy("txt.pin.place_outside") }
         if sample == "map-working" { model.entryBusy = true }
         if sample == "map-presence_expanded" { model.expand(0) }
         if sample == "map-offline" { model.notice = Copy("txt.state.offline"); model.load = .offline(true) }
