@@ -235,17 +235,18 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_op_sticker["op_sticker　運営の画面（§3-12）"]
-  n_d2a33eb22f9c5941["op_sticker.act.write<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_9f7ac7217307dc1d["op_sticker.act.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_68dfe9d17be3ed35["op_sticker.act.move<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_d2f0405da669e1ef["op_sticker.act.replace<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_2d4becacc244e9b8["op_sticker.act.suspend<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_87ab03632873c4f7["op_sticker.st.registered<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_7f052529f8c8a4fc["op_sticker.st.verified_locked<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_18510721434635a0["op_sticker.st.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_e64259d453d0cfa2["op_sticker.st.published<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_b782863a56d69494["op_sticker.st.suspended<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
-  n_d6839d3d0603a5ac["op_sticker.st.replaced<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す"]
+  n_d2a33eb22f9c5941["op_sticker.act.write<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_9f7ac7217307dc1d["op_sticker.act.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_68dfe9d17be3ed35["op_sticker.act.move<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_d2f0405da669e1ef["op_sticker.act.replace<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_2d4becacc244e9b8["op_sticker.act.suspend<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_852ab2cbf052cfdb["op_sticker.act.delete<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_87ab03632873c4f7["op_sticker.st.registered<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_7f052529f8c8a4fc["op_sticker.st.verified_locked<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_18510721434635a0["op_sticker.st.installed<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_e64259d453d0cfa2["op_sticker.st.published<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_b782863a56d69494["op_sticker.st.suspended<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
+  n_d6839d3d0603a5ac["op_sticker.st.replaced<br>op_sticker.act.write（書き込み・照合・ロック。6 §9-2）、.act.installed、.act.move（→ op_place）、.act.replace、.act.suspend、.act.delete（削除する。cmp.confirm_dialog で このステッカーを削除しますか？元に戻せません。。消したら一覧へ戻る）、.st.&lt;ステッカーの状態&gt;（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→.act.write、照合済み→.act.installed、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す"]
   end
   n_ce8d076ae58f1666("op_sticker_step<br>照合・設置の確認")
   n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
@@ -255,6 +256,8 @@ flowchart LR
   n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_931799f2629518ea("op_sticker_suspend<br>停止")
   n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_a47b1ff40f92b5f2("op_sticker_delete<br>操作")
+  n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
   n_ea3230f3d8d6ba3c("sticker_create<br>ステッカーの登録")
   n_d2a33eb22f9c5941 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_ef40fa17adee216f[["6 §9-2<br>書く・照合する・ロックする（運営）<br>StickerWriter / PhoneNFCWriter"]]
@@ -263,11 +266,13 @@ flowchart LR
   n_9f7ac7217307dc1d -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
   n_9f7ac7217307dc1d -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_9f7ac7217307dc1d -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_9f7ac7217307dc1d -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
   n_9f7ac7217307dc1d -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
   n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
   n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
   n_68dfe9d17be3ed35 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_5828ef7a7d77ac61{{"op_place<br>運営の画面（§3-12）"}}
   n_68dfe9d17be3ed35 -->|"押すと 運営の画面（§3-12）"| n_5828ef7a7d77ac61
@@ -275,41 +280,55 @@ flowchart LR
   n_d2f0405da669e1ef -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
   n_d2f0405da669e1ef -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_d2f0405da669e1ef -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_d2f0405da669e1ef -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
   n_d2f0405da669e1ef -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
   n_2d4becacc244e9b8 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ce8d076ae58f1666
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_1bf0a4612799b4d7
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_bd540e2e9bbf8147
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_931799f2629518ea
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_a47b1ff40f92b5f2
+  n_852ab2cbf052cfdb -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_ea3230f3d8d6ba3c
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_87ab03632873c4f7
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_7f052529f8c8a4fc
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_18510721434635a0
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_e64259d453d0cfa2
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_b782863a56d69494
   n_ce8d076ae58f1666 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
   n_1bf0a4612799b4d7 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
   n_bd540e2e9bbf8147 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
   n_931799f2629518ea -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
+  n_a47b1ff40f92b5f2 -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
   n_ea3230f3d8d6ba3c -->|"照合・設置・移設・交換・停止（op_sticker_）*、ステッカーの登録（sticker_create）"| n_d6839d3d0603a5ac
 ```
 

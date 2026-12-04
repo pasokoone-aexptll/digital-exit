@@ -32,7 +32,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 01-contract.md | spec/04 §9　招待・ブロック・通報 | 6 | 0 |
 | 01-contract.md | spec/04 §10　退会 | 2 | 0 |
 | 01-contract.md | spec/04 §12　Push の登録 | 1 | 0 |
-| 01-contract.md | spec/04 §14　運営 | 23 | 0 |
+| 01-contract.md | spec/04 §14　運営 | 24 | 0 |
 | 01-contract.md | spec/04 §1　Auth | 7 | 0 |
 | 01-contract.md | spec/04 §11　Storage | 6 | 0 |
 | 01-contract.md | spec/04 §13　Realtime | 9 | 0 |
@@ -80,6 +80,6 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 22-op_home.md | op_stickers　運営の画面（§3-12） | 10 | 19 |
 | 22-op_home.md | op_sticker_new　運営の画面（§3-12） | 5 | 4 |
 | 22-op_home.md | op_place　運営の画面（§3-12） | 6 | 6 |
-| 22-op_home.md | op_sticker　運営の画面（§3-12） | 18 | 57 |
+| 22-op_home.md | op_sticker　運営の画面（§3-12） | 20 | 74 |
 | 22-op_home.md | op_filter　運営の画面（§3-12） | 6 | 8 |
 | 22-op_home.md | op_policy　運営の画面（§3-12） | 4 | 3 |

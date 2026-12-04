@@ -60,7 +60,7 @@
 | `own_pin` | 409 | 自分の PIN には参加できない |
 | `version_conflict` | 409 | ほかで変わった（PIN の版など）。最新を取り直す |
 | `content_blocked` | 422 | 禁止語が入っている（3 の 1-8）。チャット・PIN・名前で返す |
-| `inactive_sticker` | 409 | ステッカーが公開中でない |
+| `inactive_sticker` | 409 | ステッカーが公開中でない（削除されたものを含む） |
 | `area_unpublished` | 409 | 街の範囲が公開されていない |
 | `attempt_expired` | 409 | 入街の試み・操作の受付の期限切れ、取り消し済み |
 | `inactive_visit` | 409 | 滞在がない・終わった |
@@ -480,12 +480,13 @@ Auth の設定：
 | `op_filter_words` | なし | `{words: [文字列]}` |
 | `op_filter_words_set` | `add`（文字列の並び）、`remove`（文字列の並び） | `{words}` |
 | `op_policy_raise` | `version`（これまでに使ったどの版とも違う1〜100文字。使ったことのある版は `invalid_input`） | `{version}`（3 の 2-1） |
-| `op_stickers` | なし | `{stickers: [{id, sticker_id, name, place, state, updated_at}], area_version}`。`state` は `registered`（登録）・`verified_locked`（照合済み）・`installed`（設置済み）・`published`（公開中）・`suspended`（停止）・`replaced`（交換済み）（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた） |
+| `op_stickers` | なし | `{stickers: [{id, sticker_id, name, place, state, updated_at}], area_version}`。`state` は `registered`（登録）・`verified_locked`（照合済み）・`installed`（設置済み）・`published`（公開中）・`suspended`（停止）・`replaced`（交換済み）（2026-11-30、オーナーが決定。P-12a で仮の決めを確かめた）。削除したステッカーは出さない |
 | `sticker_create`（受付） | `name`（3 の 1-8）、`place: {lat, lon}` | `{id, sticker_id}`（ID はサーバーが作る） |
 | `op_sticker_step` | `id`、`step`（`verified_locked`・`installed`） | 1行（3 の 2-8 の順でなければ `invalid_input`。もうその段まで進んでいれば、同じ1行を返す（再送）） |
 | `op_sticker_move` | `id`、`place` | 1行（場所を変える。範囲は作り直して公開するまで変わらない） |
 | `op_sticker_replace` | `id` | 新しい行 `{id, sticker_id}`（名前と場所を写し、「登録」から。古いものは交換済み。3 の 2-8） |
 | `op_sticker_suspend` | `id` | 1行 |
+| `op_sticker_delete` | `id` | `{deleted: true}`（3 の 2-8 の削除。もう削除済みなら同じ答え） |
 | `op_area_preview` | `ids`（公開中にするステッカー） | `{area: [{lat, lon}]}`。3つ未満・一直線なら `invalid_input` |
 | `op_area_publish` | `ids` | `{area_version, area}` |
 

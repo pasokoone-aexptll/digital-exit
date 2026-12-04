@@ -530,7 +530,7 @@
 | `op_stickers` | `op_stickers.list.row`（名前、状態、場所）、`.list.row.act.select`（範囲に入れるかの印。公開中・設置済みのものだけ選べる）、`.act.create`（→ `op_sticker_new`）、`.act.preview_area`、`.act.publish_area`、`op_stickers.area_map`（今の範囲と、変えたあとの範囲） | `op_stickers`、`op_area_*` |
 | `op_sticker_new` | `op_sticker_new.act.name`（名前の欄）、`.act.place`（→ `op_place`）、`.act.create` | `sticker_create` |
 | `op_place` | ステッカーの場所を選ぶ地図。`pin_place` と違い、街の範囲の外も選べる。開いたときの中央：範囲があればその頂点の平均、なければ現在地。`op_place.act.done`・`.act.back` | |
-| `op_sticker` | `op_sticker.act.write`（書き込み・照合・ロック。6 §9-2）、`.act.installed`、`.act.move`（→ `op_place`）、`.act.replace`、`.act.suspend`、`.st.<ステッカーの状態>`（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→`.act.write`、照合済み→`.act.installed`、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す | `op_sticker_*`、`sticker_create` |
+| `op_sticker` | `op_sticker.act.write`（書き込み・照合・ロック。6 §9-2）、`.act.installed`、`.act.move`（→ `op_place`）、`.act.replace`、`.act.suspend`、`.act.delete`（`txt.op.sticker_delete`。`cmp.confirm_dialog` で `txt.op.sticker_delete_confirm`。消したら一覧へ戻る）、`.st.<ステッカーの状態>`（3 の 2-8）。上に名前・状態・場所の地図、その下に今の状態で次にする操作を一番上に出す（登録→`.act.write`、照合済み→`.act.installed`、設置済み・公開中→なし）。移設・交換・停止は、できる状態のときだけ下にまとめて出す。削除はどの状態でも一番下に出す | `op_sticker_*`、`sticker_create` |
 | `op_filter` | `op_filter.words.row`（語）、`.words.row.act.remove`（行を左へスワイプ）、`.act.add`（語の欄）、`.act.save` | `op_filter_words`、`op_filter_words_set` |
 | `op_policy` | `op_policy.current_version`、`.act.new_version`、`.act.raise` | `op_policy_raise` |
 
@@ -930,6 +930,8 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.op.suspend_confirm` | 利用を停止しますか？ |
 | `txt.op.unsuspend_confirm` | 利用停止を解除しますか？ |
 | `txt.op.sticker_suspend_confirm` | このステッカーを停止しますか？ |
+| `txt.op.sticker_delete` | 削除する |
+| `txt.op.sticker_delete_confirm` | このステッカーを削除しますか？元に戻せません。 |
 | `txt.op.sticker_replace_confirm` | 交換用ステッカーを準備しますか？ |
 | `txt.op.area_publish_confirm` | この範囲を公開しますか？ |
 | `txt.op.write_guide` | ステッカーにiPhoneの上部を近づけてください（書き込み・照合・ロック） |
