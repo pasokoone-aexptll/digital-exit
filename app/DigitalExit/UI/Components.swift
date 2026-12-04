@@ -443,6 +443,7 @@ struct MarkerPhoto: View {
 // sheet の素材・幅・角丸・toolbar の閉じるボタンは OS に任せる。
 struct StandardSheet<Content: View>: View {
     let close: () -> Void
+    var beforeClose: AnyView? = nil
     var identifier: String
     var disabled = false
     @ViewBuilder let content: () -> Content
@@ -450,6 +451,9 @@ struct StandardSheet<Content: View>: View {
         NavigationStack {
             content()
                 .toolbar {
+                    if let beforeClose {
+                        ToolbarItem(placement: .topBarTrailing) { beforeClose }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(role: .close, action: close)
                             .disabled(disabled)

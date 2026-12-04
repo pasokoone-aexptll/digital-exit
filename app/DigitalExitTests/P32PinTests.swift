@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import DigitalExit
 
 @MainActor final class PinFixture {
@@ -47,6 +48,16 @@ import Testing
 }
 
 @MainActor struct P32PinTests {
+    @Test func numberPillsFitTheirContentWithoutExtraHeight() throws {
+        let capacity = ImageRenderer(content: PinNumberPill { Text(verbatim: String(PinRules.capacityInitial)) })
+        let duration = ImageRenderer(content: PinNumberPill { CopyText(Copy(PinRules.durationKeys.last!)) })
+        let capacitySize = try #require(capacity.uiImage).size
+        let durationSize = try #require(duration.uiImage).size
+        #expect(durationSize.width > capacitySize.width)
+        #expect(capacitySize.height == durationSize.height)
+        #expect(capacitySize.height == PinNumberPillStyle.height)
+    }
+
     @Test func homePartitionsWithoutDuplicatesAndSortsNewest() async {
         let f = PinFixture(); f.rows = [f.pin("a", state: "host"), f.pin("b"), f.pin("c", recruiting: false), f.pin("d", state: "planned"), f.pin("e", state: "arrived"), f.pin("f", created: 5)]
         await f.model.refreshHome()
