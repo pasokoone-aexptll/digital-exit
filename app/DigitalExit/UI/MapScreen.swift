@@ -6,6 +6,7 @@ extension GeoCoordinate {
 }
 
 struct MapScreen: View {
+    @Environment(\.safety) private var safety
     @Bindable var model: MapPresentation
     var chat: ChatPresentation?
     var pins: PinPresentation?
@@ -73,7 +74,7 @@ struct MapScreen: View {
                 if chat?.keyboard != true, pins?.surface == nil || pins?.surface == PinPresentation.Surface.none, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
                 if let chat, chat.blockTarget != nil {
                     Color.black.opacity(0.32).ignoresSafeArea()
-                    ConfirmDialog(title: Copy("txt.block.confirm"), detail: Copy("txt.block.note"), yes: Copy("txt.block.block"), destructive: true,
+                    ConfirmDialog(title: Copy("txt.block.confirm"), detail: nil, yes: Copy("txt.block.block"), destructive: true, stacked: true,
                                   onConfirm: { Task { await chat.confirmBlock() } }, onCancel: chat.cancelBlock)
                         .frame(maxHeight: .infinity)
                 }
@@ -194,7 +195,7 @@ struct MapScreen: View {
                                                 .accessibilityIdentifier("map.presence_icons.row")
                                                 .contextMenu {
                                                     if MapPresentation.reportable(member) {
-                                                        Button(role: .destructive) {} label: { CopyText(Copy("txt.report.report")) }
+                                                        Button(role: .destructive) { safety?.openReport(.icon(member)) } label: { CopyText(Copy("txt.report.report")) }
                                                             .accessibilityLabel(Copy("txt.report.report").text).accessibilityIdentifier("map.presence_icons.row.act.report")
                                                     }
                                                 }

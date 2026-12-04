@@ -156,6 +156,7 @@ actor RealtimeClient {
 // 画面は revision の変化で自分の権限で再取得する。気配のポーリングとは分離する。
 @MainActor @Observable final class SignalState {
     private(set) var revision = UUID()
+    func refreshVisibleContent() { lastChange = nil; revision = UUID() }
     private(set) var notificationRevision = UUID()
     private(set) var lastChange: ChangeSignal?
     private(set) var notifications: JSONValue?

@@ -1,0 +1,110 @@
+import SwiftUI
+
+struct CodeBoxes: View {
+    @Binding var code: String
+    let label: Copy
+    @FocusState private var focused: Bool
+    var body: some View {
+        ZStack {
+            HStack(spacing: 10) {
+                ForEach(0..<AuthRules.codeDigits, id: \.self) { index in
+                    let digits = Array(code)
+                    Text(verbatim: index < digits.count ? String(digits[index]) : "")
+                        .font(ComponentStyle.rounded(37.754, .heavy)).frame(width: 47, height: 54.833)
+                        .background(.black.opacity(0.04), in: .rect(cornerRadius: 11.686))
+                }
+            }.accessibilityHidden(true)
+            TextField("", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode).focused($focused)
+                .foregroundStyle(.clear).tint(.clear).opacity(0.025).accessibilityLabel(label.text)
+        }.contentShape(.rect).onTapGesture { focused = true }
+    }
+}
+struct AccountScreen: View {
+    @Bindable var model: AccountPresentation
+    @Bindable var settings: SettingsPresentation
+    let back: () -> Void
+    let withdraw: () -> Void
+    var bottomBar: AnyView
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                Color(white: 246/255)
+                VStack(spacing: 0) {
+                    ZStack(alignment: .topLeading) {
+                        if model.changing || model.pending { changeForm }
+                        else { account }
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    bottomBar
+                }
+                HStack {
+                    SafetyBack(cancel: model.changing || model.pending) { if model.changing || model.pending { model.cancel() } else { back() } }
+                        .modifier(OptionalIdentifier(identifier: model.changing || model.pending ? "account.change.act.cancel" : "account.act.back"))
+                    Spacer()
+                }.padding(.horizontal, 23).padding(.top, 62)
+                if settings.confirmingLogout {
+                    Color.black.opacity(0.32)
+                    ConfirmDialog(title: Copy("txt.settings.logout_confirm"), detail: nil, yes: Copy("txt.common.logout"), no: Copy("txt.common.cancel"), destructive: true,
+                        onConfirm: { Task { await settings.confirmLogout() } }, onCancel: settings.cancelLogout).frame(maxHeight: .infinity)
+                }
+            }.frame(width: geo.size.width, height: geo.size.height)
+        }.ignoresSafeArea().preferredColorScheme(.light).accessibilityIdentifier("account").task { await model.refresh() }.onDisappear { model.cancel() }
+    }
+    private var account: some View {
+        VStack(spacing: 0) {
+            CopyText(Copy("txt.settings.account")).font(ComponentStyle.rounded(17, .semibold)).padding(.leading, 42).frame(height: 54).padding(.top, 62)
+            Text(verbatim: model.email).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.top, 48).accessibilityIdentifier("account.email")
+            accountRow(Copy("txt.account.change_email"), asset: "settings-account", action: model.begin).padding(.top, 14).accessibilityIdentifier("account.act.change_email")
+            accountRow(Copy("txt.common.logout"), asset: "settings-logout") { settings.confirmingLogout = true }.padding(.top, 17).accessibilityIdentifier("account.act.logout")
+            LoadContent(state: model.user, retry: { Task { await model.refresh() } }) { _ in EmptyView() }
+            if let message = settings.message { CopyText(message).font(.footnote).foregroundStyle(.gray) }
+            Spacer(minLength: 24)
+            SafetyButton(copy: Copy("txt.account.delete"), tint: .red, action: withdraw).accessibilityIdentifier("account.act.delete").padding(.bottom, 135)
+        }.padding(.horizontal, 25)
+    }
+    private func accountRow(_ copy: Copy, asset: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Group {
+                    if asset == "settings-account" {
+                        Text(verbatim: "@").font(ComponentStyle.rounded(23.2, .bold)).foregroundStyle(.white.opacity(0.8)).frame(width: 29, height: 29)
+                            .background(LinearGradient(colors: [Color(red: 0, green: 165/255, blue: 1), Color(red: 166/255, green: 223/255, blue: 1)], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: 7.519))
+                    } else { Image(asset).resizable().frame(width: 29, height: 29) }
+                }
+                CopyText(copy).font(ComponentStyle.rounded(17, .semibold)); Spacer()
+                Image("settings-arrow").resizable().frame(width: 24, height: 24)
+            }.padding(.leading, 17).padding(.trailing, 12).frame(height: 53).background(.white, in: .capsule)
+        }.buttonStyle(.plain).accessibilityLabel(copy.text)
+    }
+    private var changeForm: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if model.result == "done" {
+                    Image("account-done").resizable().frame(width: 57, height: 57).frame(maxWidth: .infinity).padding(.top, 420)
+                    CopyText(Copy("txt.account.changed")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 33).accessibilityIdentifier("account.change.st.done")
+                } else {
+                    CopyText(Copy("txt.account.change_email")).font(ComponentStyle.rounded(25, .semibold)).frame(height: 34).padding(.top, 186)
+                    Group {
+                        if model.pending || model.step == .email {
+                            TextField("", text: $model.newEmail, prompt: Text(Copy("txt.account.new_email_label").text)).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                                .font(ComponentStyle.rounded(17, .semibold)).padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.top, 29)
+                                .accessibilityLabel(Copy("txt.account.new_email_label").text).accessibilityIdentifier("account.change.act.new_email").disabled(model.pending)
+                            if model.pending { CopyText(Copy("txt.account.change_pending")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.top, 48).accessibilityIdentifier("account.change.st.pending") }
+                            SafetyButton(copy: Copy("txt.common.next")) { if model.pending { model.resume() } else { Task { await model.submit() } } }.disabled(!model.pending && !model.canSubmit).frame(maxWidth: .infinity).padding(.top, model.pending ? 210 : 292).accessibilityIdentifier("account.change.act.submit")
+                        } else {
+                            CopyText(Copy("txt.account.codes_sent")).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.gray).frame(height: 42, alignment: .topLeading).padding(.top, 24).accessibilityIdentifier("account.change.st.sent")
+                            CopyText(Copy(model.step == .currentCode ? "txt.account.code_current_label" : "txt.account.code_new_label")).font(ComponentStyle.rounded(15, .semibold)).frame(height: 21).padding(.top, 24)
+                            CodeBoxes(code: Binding(get: { model.code }, set: { model.code = String($0.filter { $0.isASCII && $0.isNumber }.prefix(AuthRules.codeDigits)) }), label: Copy(model.step == .currentCode ? "txt.account.code_current_label" : "txt.account.code_new_label"))
+                                .padding(.top, 11).modifier(OptionalIdentifier(identifier: model.step == .currentCode ? "account.change.act.code_current" : "account.change.act.code_new"))
+                            Group {
+                                if model.step == .newCode { CopyText(Copy("txt.account.one_left")).accessibilityIdentifier("account.change.st.one_left") }
+                                else { Text(verbatim: "") }
+                            }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).frame(height: 19).padding(.top, 23)
+                            SafetyButton(copy: Copy("txt.common.next")) { Task { await model.submit() } }.disabled(!model.canSubmit).frame(maxWidth: .infinity).padding(.top, 31).accessibilityIdentifier("account.change.act.submit")
+                        }
+                    }.id(model.step).transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
+                    if let message = model.message { CopyText(message).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 31).accessibilityIdentifier("account.change.st.failed") }
+                }
+            }.padding(.horizontal, 25).padding(.bottom, 20).disabled(model.busy)
+        }.animation(.default, value: model.step)
+    }
+}

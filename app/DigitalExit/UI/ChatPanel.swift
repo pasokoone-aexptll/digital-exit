@@ -59,7 +59,7 @@ struct ChatPanel: View {
                     ScrollView(.horizontal) {
                         HStack { ForEach(Array(model.selected.enumerated()), id: \.offset) { _, person in
                             HStack {
-                                chip(person) {}
+                                PersonChip(photo: model.images[person["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: person["name"].string ?? "", onSelect: {}, person: person)
                                 Button { model.removeMention(person) } label: { Image(systemName: "xmark") }
                                     .accessibilityLabel(Copy("txt.common.delete").text)
                             }
@@ -114,6 +114,7 @@ struct ChatStatus: View {
 }
 
 struct ChatRow: View {
+    @Environment(\.safety) private var safety
     let message: ChatMessage
     @Bindable var model: ChatPresentation
     var body: some View {
@@ -123,7 +124,7 @@ struct ChatRow: View {
                     Image("chat-arrival").resizable().scaledToFit().frame(width: 35, height: 35)
                 } else {
                     PersonChip(photo: model.images[message.author["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
-                               name: message.author["name"].string ?? "", withdrawn: message.author["id"] == .null, isSelf: message.mine, onSelect: {})
+                               name: message.author["name"].string ?? "", withdrawn: message.author["id"] == .null, isSelf: message.mine, onSelect: {}, person: message.author)
                         .accessibilityIdentifier("map.chat.messages.row.author")
                 }
                 VStack(alignment: .leading, spacing: 3) {
@@ -153,7 +154,7 @@ struct ChatRow: View {
                 if message.mine && !message.arrival {
                     Button(role: .destructive) { Task { await model.delete(message) } } label: { CopyText(Copy("txt.common.delete")) }
                 } else if !message.mine {
-                    if !message.arrival { Button {} label: { CopyText(Copy("txt.report.report")) } }
+                    if !message.arrival { Button { safety?.openReport(.message(message)) } label: { CopyText(Copy("txt.report.report")) } }
                     Button(role: .destructive) { model.requestBlock(message) } label: { CopyText(Copy("txt.block.block")) }
                 }
             }.accessibilityIdentifier("map.chat.messages.row.act.long_press")

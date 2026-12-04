@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsScreens: View {
     @Bindable var model: SettingsPresentation
     var isOperator = false
+    var openSafety: (String) -> Void = { _ in }
     let back: () -> Void
     var bottomBar: AnyView
     @State private var picking = false
@@ -101,10 +102,10 @@ struct SettingsScreens: View {
                     }.clipShape(.rect(cornerRadius: 25))
                     VStack(spacing: 0) {
                         row(Copy("txt.settings.invite"), asset: "settings-invite") { model.open(.invite) }.accessibilityIdentifier("settings.act.invite")
-                        row(Copy("txt.settings.blocks"), asset: "settings-blocks") {}.accessibilityIdentifier("settings.act.blocks")
+                        row(Copy("txt.settings.blocks"), asset: "settings-blocks") { openSafety("blocks") }.accessibilityIdentifier("settings.act.blocks")
                     }.clipShape(.rect(cornerRadius: 25))
                     VStack(spacing: 0) {
-                        row(Copy("txt.settings.account"), asset: "settings-account") {}.accessibilityIdentifier("settings.act.account")
+                        row(Copy("txt.settings.account"), asset: "settings-account") { openSafety("account") }.accessibilityIdentifier("settings.act.account")
                         if isOperator { row(Copy("txt.settings.operator"), asset: "settings-operator") {}.accessibilityIdentifier("settings.act.operator") }
                     }.clipShape(.rect(cornerRadius: 25))
                     VStack(spacing: 0) {
@@ -216,7 +217,7 @@ struct SettingsScreens: View {
                 CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).font(ComponentStyle.rounded(12, .semibold)).accessibilityIdentifier("invite.history.row.state")
             }.frame(maxWidth: .infinity, alignment: .leading)
             if row["recipient"] != .null {
-                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, nameColor: .black, onSelect: {}).accessibilityIdentifier("invite.history.row.recipient")
+                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, nameColor: .black, onSelect: {}, person: row["recipient"]).accessibilityIdentifier("invite.history.row.recipient")
             }
             if SettingsPresentation.canReissue(row) {
                 Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")) }.foregroundStyle(.blue).accessibilityIdentifier("invite.history.row.act.reissue")
