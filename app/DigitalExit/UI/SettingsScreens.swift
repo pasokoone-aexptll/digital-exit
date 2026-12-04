@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsScreens: View {
     @Bindable var model: SettingsPresentation
     var isOperator = false
+    var openOperator: () -> Void = {}
     var openSafety: (String) -> Void = { _ in }
     let back: () -> Void
     var bottomBar: AnyView
@@ -106,7 +107,7 @@ struct SettingsScreens: View {
                     }.clipShape(.rect(cornerRadius: 25))
                     VStack(spacing: 0) {
                         row(Copy("txt.settings.account"), asset: "settings-account") { openSafety("account") }.accessibilityIdentifier("settings.act.account")
-                        if isOperator { row(Copy("txt.settings.operator"), asset: "settings-operator") {}.accessibilityIdentifier("settings.act.operator") }
+                        if isOperator { row(Copy("txt.settings.operator"), asset: "settings-operator") { openOperator() }.accessibilityIdentifier("settings.act.operator") }
                     }.clipShape(.rect(cornerRadius: 25))
                     VStack(spacing: 0) {
                         row(Copy("txt.settings.terms"), asset: "settings-terms") { external("terms") }.accessibilityIdentifier("settings.act.terms")

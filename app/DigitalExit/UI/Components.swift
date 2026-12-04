@@ -167,21 +167,23 @@ struct ConfirmDialog: View {
     var no = Copy("txt.common.cancel")
     let destructive: Bool
     var stacked = false
+    var compact = false
     let onConfirm: () -> Void
     let onCancel: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             CopyText(title).font(.system(size: 17, weight: .semibold))
-                .frame(width: stacked ? 230 : nil, height: stacked ? 50 : nil, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: stacked ? (compact ? 256 : 230) : nil, height: stacked && !compact ? 50 : nil, alignment: .topLeading)
                 .padding(.horizontal, stacked ? 10 : 0)
             if let detail { CopyText(detail).font(.system(size: 17)) }
             if stacked {
                 VStack(spacing: 8) {
-                    Button(action: onConfirm) { CopyText(yes).foregroundStyle(destructive ? .red : .blue).frame(maxWidth: .infinity, minHeight: 48) }
-                        .buttonStyle(.plain).background(.black.opacity(0.07), in: .capsule).accessibilityLabel(yes.text)
+                    Button(action: onConfirm) { CopyText(yes).foregroundStyle(destructive ? .red : (compact ? .white : .blue)).frame(maxWidth: .infinity, minHeight: 48) }
+                        .buttonStyle(.plain).background(compact && !destructive ? Color.blue : Color.black.opacity(0.07), in: .capsule).accessibilityLabel(yes.text)
                     Button(action: onCancel) { CopyText(no).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 48) }
                         .buttonStyle(.plain).background(.blue, in: .capsule).accessibilityLabel(no.text)
-                }.font(ComponentStyle.rounded(17, .semibold)).padding(.top, 10)
+                }.font(ComponentStyle.rounded(17, .semibold)).padding(.top, compact ? 0 : 10)
             } else { HStack {
                 Button(action: onCancel) { CopyText(no).frame(maxWidth: .infinity, minHeight: 48) }
                     .buttonStyle(.glass).accessibilityLabel(no.text)

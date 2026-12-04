@@ -37,10 +37,11 @@ struct SettingsSamples: View {
         if sample == "street_uploading" { model.busy = true }
         if sample == "street_failed" { model.result = "failed"; model.message = Copy("txt.profile.upload_failed") }
         if sample == "error" { model.invites = .error(Copy("txt.common.failed")) }
-        model.images["sample-avatar"] = UIImage(data: Data(base64Encoded: "")!)
+        model.images["sample-avatar"] = Self.sampleImage
         model.images["sample-recipient"] = UIImage(named: DefaultStreetIcon.asset)
         _model = State(initialValue: model)
     }
+    static var sampleImage: UIImage? { UIImage(data: Data(base64Encoded: "")!) }
     var body: some View {
         SettingsScreens(model: model, isOperator: true, back: { _ = model.back() }, bottomBar: AnyView(TabBar(selected: .settings, hasNotifications: false) { _ in }))
     }

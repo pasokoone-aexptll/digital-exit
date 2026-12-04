@@ -368,8 +368,6 @@ struct PinPlace: View {
     @State private var camera: MapCameraPosition = .automatic
     @State private var dragging = false
     @State private var landed = true
-    @State private var boundary: [CLLocationCoordinate2D] = []
-    @State private var highlight: [CLLocationCoordinate2D] = []
 #if DEBUG
     var sampleDragging = false
 #endif
@@ -384,12 +382,7 @@ struct PinPlace: View {
         MapReader { proxy in
             GeometryReader { geometry in
                 ZStack(alignment: .topLeading) {
-                    Map(position: $camera) {
-                        if let area = model.area {
-                            MapPolygon(coordinates: area.vertices.map(\.mapCoordinate)).foregroundStyle(.clear)
-                            MapPolyline(coordinates: boundary).stroke(Color(white: StreetBoundaryStyle.outerGray).opacity(StreetBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.outerWidth, lineCap: .round, lineJoin: .round))
-                            MapPolyline(coordinates: highlight).stroke(.white.opacity(StreetBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.innerWidth, lineCap: .round, lineJoin: .round))
-                        }
+                    PlacementMap(camera: $camera, area: model.area, proxy: proxy) {
                         ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
                             if let point = sticker.coordinate { Annotation("", coordinate: point.mapCoordinate, anchor: .bottom) { Image("map-sticker").resizable().frame(width: 28, height: 38) } }
                         }
@@ -408,17 +401,7 @@ struct PinPlace: View {
                                     }.onEnded { _ in withAnimation(.spring()) { dragging = false } })
                             }
                         }
-                    }.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .all, showsTraffic: false))
-                        .onMapCameraChange { _ in
-                            guard let area = model.area else { return }
-                            let points = area.vertices.compactMap { proxy.convert($0.mapCoordinate, to: .local) }
-                            let curve = StreetBoundaryStyle.samples(points)
-                            let next = curve.compactMap { proxy.convert($0, from: .local) }
-                            if next.count != boundary.count || zip(next, boundary).contains(where: { abs($0.latitude - $1.latitude) > 1e-8 || abs($0.longitude - $1.longitude) > 1e-8 }) {
-                                boundary = next
-                                highlight = curve.compactMap { proxy.convert(CGPoint(x: $0.x, y: $0.y + StreetBoundaryStyle.innerOffset), from: .local) }
-                            }
-                        }
+                    }
                         .onTapGesture { location in
                             if let coordinate = proxy.convert(location, from: .local) {
                                 landed = false; model.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
@@ -461,5 +444,35 @@ extension PinText {
         let formats = Copy("txt.format.remaining", String(minutes / 60), String(minutes % 60), String(minutes)).text.components(separatedBy: "\u{3002}")
         let index = minutes >= 60 ? 0 : minutes >= 1 ? 1 : 2
         return formats[index].components(separatedBy: "\u{ff1a}").last ?? ""
+    }
+}
+
+// PINと運営の場所選択で、同じMapKitと街の境界描画を使う。
+struct PlacementMap<Markers: MapContent>: View {
+    @Binding var camera: MapCameraPosition
+    let area: StreetArea?
+    let proxy: MapProxy
+    @MapContentBuilder let markers: () -> Markers
+    @State private var boundary: [CLLocationCoordinate2D] = []
+    @State private var highlight: [CLLocationCoordinate2D] = []
+    var body: some View {
+        Map(position: $camera) {
+            if let area {
+                MapPolygon(coordinates: area.vertices.map(\.mapCoordinate)).foregroundStyle(.clear)
+                MapPolyline(coordinates: boundary).stroke(Color(white: StreetBoundaryStyle.outerGray).opacity(StreetBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.outerWidth, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: highlight).stroke(.white.opacity(StreetBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.innerWidth, lineCap: .round, lineJoin: .round))
+            }
+            markers()
+        }.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .all, showsTraffic: false))
+            .onMapCameraChange { _ in
+                guard let area else { return }
+                let points = area.vertices.compactMap { proxy.convert($0.mapCoordinate, to: .local) }
+                let curve = StreetBoundaryStyle.samples(points)
+                let next = curve.compactMap { proxy.convert($0, from: .local) }
+                if next.count != boundary.count || zip(next, boundary).contains(where: { abs($0.latitude - $1.latitude) > 1e-8 || abs($0.longitude - $1.longitude) > 1e-8 }) {
+                    boundary = next
+                    highlight = curve.compactMap { proxy.convert(CGPoint(x: $0.x, y: $0.y + StreetBoundaryStyle.innerOffset), from: .local) }
+                }
+            }
     }
 }

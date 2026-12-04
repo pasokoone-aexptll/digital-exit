@@ -355,3 +355,23 @@
 "txt.report.sent" = "通報を受け付けました。";
 "txt.report.failed" = "送信できませんでした。通信を確認して、もう一度お試しください。";
 "txt.person.gone" = "このユーザーは表示できません。";
+
+"txt.op.reason_placeholder" = "理由（必須）";
+
+"txt.op.home_members" = "参加者・招待枠・利用停止";
+
+"txt.op.home_reports" = "通報対応";
+
+"txt.op.home_stickers" = "ステッカー管理";
+
+"txt.op.suspend_confirm" = "利用を停止しますか？";
+
+"txt.op.unsuspend_confirm" = "利用停止を解除しますか？";
+
+"txt.op.sticker_suspend_confirm" = "このステッカーを停止しますか？";
+
+"txt.op.sticker_replace_confirm" = "交換用ステッカーを準備しますか？";
+
+"txt.op.area_publish_confirm" = "この範囲を公開しますか？";
+
+"txt.op.policy_raise_confirm" = "規約の版を上げますか？会員は、同意し直すまで使えなくなります。";
