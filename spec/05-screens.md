@@ -78,7 +78,7 @@
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
 | `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
-| `cmp.toast` | 画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない | |
+| `cmp.toast` | 画面の上から出る帯（地図・Home・PIN を作る sheet・PIN の場所を選ぶ画面）。中は文言のキー1つ。閉じる操作はない。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
 | `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
 | `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す | |
 | `cmp.tab_bar` | 下のタブ：`tab.home`・`tab.map`・`tab.inbox`・`tab.settings`。アイコンだけで、文字は出さない（読み上げに `txt.tab.*`） | |
@@ -315,7 +315,7 @@
 | `entry.title` | `txt.entry.title`（Login city） | |
 | `entry.sticker_name` | ステッカーの名前（読めたあと） | `checkin_prepare.sticker_name` |
 | `entry.visit_count` | `txt.entry.count_format`（N回目） | `street_get.my_visit_count` |
-| `entry.act.close` | 右上の「×」。押したときの扱い（読み取りや入街の途中なら取り消すか）は、まだ決まっていない（`results/P-27a.md` の D07）。決まるまで、閉じる以外のことをしない | |
+| `entry.act.close` | 右上の「×」。入街の試みを受け付ける操作を呼ぶ前（6 §4 の1〜5：位置の許可・NFC の読み取りなど）なら、それを止め、入街しない。呼んだあと（6 §4 の6〜9）は sheet を閉じるだけで、入街の処理は続ける（結果は `map.act.entry_switch` に出る） | |
 | `entry.st.reading` | `txt.entry.reading`（「ログインしています…」） | |
 | `entry.st.success` | `txt.entry.success` | |
 | `entry.st.nfc_failed` | `txt.entry.nfc_failed` | 6 §9 |
@@ -374,12 +374,12 @@
 | `pin_edit.title` | 作る：`txt.pin.create_title`、直す：`txt.pin.edit_title` | |
 | `pin_edit.act.body` | 本文の欄（見本 `txt.pin.body_placeholder`） | |
 | `pin_edit.act.duration_switch` | 表示時間のスイッチ（`txt.pin.duration_label`） | |
-| `pin_edit.act.duration_minus` / `.act.duration_plus` / `.duration_value` | −／＋と、選んだ表示時間（`txt.pin.duration_*`） | 3 の 1-5 |
+| `pin_edit.act.duration_minus` / `.act.duration_plus` / `.duration_value` | −／＋と、選んだ表示時間（`txt.pin.duration_*`。行の見出し `txt.pin.number_label`） | 3 の 1-5 |
 | `pin_edit.act.duration_expand` | 選んだ表示時間を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.duration_fixed` | 直すとき：表示時間は変えられない（`txt.pin.duration_fixed`） | |
 | `pin_edit.act.recruit_switch` | `txt.pin.recruit_label` | |
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
-| `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員 | 3 の 1-5 |
+| `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員（行の見出し `txt.pin.number_label`） | 3 の 1-5 |
 | `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
 | `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く | `pin_create`、`pin_edit` |
@@ -436,7 +436,7 @@
 | `settings.act.operator` | `txt.settings.operator`（運営の人だけ）→ `op_home` | `account_access.operator` |
 | `settings.act.logout` | `txt.common.logout` → `cmp.confirm_dialog`（`txt.settings.logout_confirm`） | 6 §1 |
 
-**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`、`profile_edit.act.back`（左上の「‹」、読み上げに `txt.common.back` → `settings`）。
+**`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`（見本 `txt.profile.name_placeholder`）、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`、`profile_edit.act.back`（左上の「‹」、読み上げに `txt.common.back` → `settings`）。
 
 **`street_icon`**
 
@@ -485,7 +485,7 @@
 | `account.act.change_email` | `txt.account.change_email` → 新しいメールアドレスの欄 → 今のメールアドレスに届いたコードの画面 → 新しいメールアドレスに届いたコードの画面（コードは1つずつ、別の画面で入れる。画面は横へ移って進む） | Auth |
 | `account.change.act.new_email` / `.act.code_current` / `.act.code_new` / `.act.submit` | `txt.account.new_email_label` / `txt.account.code_current_label` / `txt.account.code_new_label` / `txt.common.next` | |
 | `account.change.act.cancel` | `txt.common.cancel`（変更をやめる。画面を閉じるだけで、サーバーには何も送らない。両方のコードがそろわない限り、今のメールアドレスのまま。残ったコードは期限で使えなくなる） | |
-| `account.change.st.pending` | 前に始めた変更が途中のとき、`account` を開くと出す：`txt.account.change_pending`（続けるか、やめるか） | Auth のユーザーの変更待ちのメール |
+| `account.change.st.pending` | 前に始めた変更が途中のとき、`account` を開くと出す：`txt.account.change_pending`（続けるか、やめるか）。「続ける」：アプリが途中の段階を覚えていれば、そのコードの画面へ戻る。覚えていなければ（アプリを閉じた、答えを失ったなど）、新しいメールアドレスの欄の画面へ戻り（欄には変更待ちのメールアドレスを入れておく）、「次へ」で変更を送り直して両方のコードを取り直す。自動では送り直さない | Auth のユーザーの変更待ちのメール |
 | `account.change.st.sent` / `.st.one_left` / `.st.done` / `.st.failed` | `txt.account.codes_sent` / `txt.account.one_left` / `txt.account.changed` / 誤りの文言 | |
 | `account.act.logout` | `txt.common.logout` | |
 | `account.act.delete` | `txt.account.delete` → `withdraw` | |
@@ -797,6 +797,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.pin.duration_fixed` | 表示時間は作成後に変更できません |
 | `txt.pin.recruit_label` | 募集モード |
 | `txt.pin.capacity_label` | 最大募集人数を設定 |
+| `txt.pin.number_label` | 数値 |
 | `txt.pin.insert_map` | マップを挿入 |
 | `txt.pin.change_map` | マップを変更する |
 | `txt.pin.create` | 作成 |

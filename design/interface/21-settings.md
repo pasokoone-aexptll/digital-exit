@@ -51,15 +51,15 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_profile_edit["profile_edit　プロフィールを直す"]
-  n_30058ba98bda4299["profile_edit.avatar<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_21a014ada693414b["profile_edit.act.pick<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_50dd1293b9f753cc["profile_edit.act.name<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_635e0cc9dc1e6267["profile_edit.act.save<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_ceafff331a93237e["profile_edit.st.saved<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_18e78375b522664c["profile_edit.st.taken<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_708f5b7c0a944e44["profile_edit.st.invalid<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_91d3494c5e726649["profile_edit.st.upload_failed<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
-  n_3ab0b3b2149684e1["profile_edit.act.back<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_30058ba98bda4299["profile_edit.avatar<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_21a014ada693414b["profile_edit.act.pick<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_50dd1293b9f753cc["profile_edit.act.name<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_635e0cc9dc1e6267["profile_edit.act.save<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_ceafff331a93237e["profile_edit.st.saved<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_18e78375b522664c["profile_edit.st.taken<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_708f5b7c0a944e44["profile_edit.st.invalid<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_91d3494c5e726649["profile_edit.st.upload_failed<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
+  n_3ab0b3b2149684e1["profile_edit.act.back<br>profile_edit.avatar、profile_edit.act.pick（写真を変更）、profile_edit.act.name（見本 名前を入力）、profile_edit.act.save（保存）、profile_edit.st.saved（保存しました）、.st.taken、.st.invalid、.st.upload_failed、profile_edit.act.back（左上の「‹」、読み上げに 戻る → settings）。"]
   end
   n_b582f9f6fe975427("profile_get<br>プロフィール")
   n_b582f9f6fe975427 -->|"プロフィール（profile_get） の プロフィール写真の場所（avatar_path）"| n_30058ba98bda4299
@@ -215,7 +215,7 @@ flowchart LR
   n_d647285e41c12834["account.change.act.code_new<br>新しいメールアドレスに届いたコード"]
   n_574408df06f56dce["account.change.act.submit<br>次へ"]
   n_a0ecfb6b51c76074["account.change.act.cancel<br>キャンセル（変更をやめる。画面を閉じるだけで、サーバーには何も送らない。両方のコードがそろわない限り、今のメールアドレスのまま。残ったコードは期限で使えなくなる）"]
-  n_d02abbf34db70eb8["account.change.st.pending<br>前に始めた変更が途中のとき、account を開くと出す：メールアドレスの変更が途中です。続けるか、やめるかを選んでください。（続けるか、やめるか）"]
+  n_d02abbf34db70eb8["account.change.st.pending<br>前に始めた変更が途中のとき、account を開くと出す：メールアドレスの変更が途中です。続けるか、やめるかを選んでください。（続けるか、やめるか）。「続ける」：アプリが途中の段階を覚えていれば、そのコードの画面へ戻る。覚えていなければ（アプリを閉じた、答えを失ったなど）、新しいメールアドレスの欄の画面へ戻り（欄には変更待ちのメールアドレスを入れておく）、「次へ」で変更を送り直して両方のコードを取り直す。自動では送り直さない"]
   n_4a3f73d7fda63c19["account.change.st.sent<br>今と新しいメールアドレスに、コードを送りました"]
   n_f0544c3994db5375["account.change.st.one_left<br>もう一方のメールのコードも入力してください"]
   n_3ce9065314a3ba1a["account.change.st.done<br>メールアドレスを変更しました"]
