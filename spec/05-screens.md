@@ -517,7 +517,7 @@
 
 運営の画面はオーナーだけが使う。項目キーは同じ決まりで付ける。
 
-**作り（2026-12-04、オーナーの決定）**：運営の画面は Apple 標準の部品（`NavigationStack`・`List`・`Section`・`Form`・`swipeActions`・`Menu`・`Toggle`・`DatePicker`・`alert`・`ContentUnavailableView`）だけで作り、独自の見た目を作らない。§6 の運営の Figma のフレームは、見た目の正本にしない（項目キーの対応だけ使う）。どの画面も、今の状態で押せない操作は出さない（押せないボタンを並べない）。理由の欄はない。
+**作り（2026-12-04、オーナーの決定）**：運営の画面は Apple 標準の部品（`NavigationStack`・`List`・`Section`・`Form`・`swipeActions`・`Menu`・`Toggle`・`DatePicker`・`alert`・`ContentUnavailableView`）だけで作り、独自の見た目を作らない。§6 の運営の Figma のフレームは、見た目の正本にしない（項目キーの対応だけ使う）。どの画面も、今の状態で押せない操作は出さない（押せないボタンを並べない）。理由の欄はない。確かめは標準の `alert` で、ボタンは標準のキャンセルと、その操作の文言（失うものがある操作は赤。例：削除は `txt.op.sticker_delete`、停止は `txt.op.sticker_suspend`、範囲の公開は `txt.op.area_publish`）。「完了」などの別の語にしない。
 
 | 画面のキー | 出すもの・押せるもの | 元 |
 | --- | --- | --- |

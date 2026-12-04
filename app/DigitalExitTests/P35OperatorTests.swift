@@ -6,7 +6,43 @@ import Testing
     func model(allowed: @escaping () -> Bool = { true }, offline: @escaping () -> Bool = { false }, api: @escaping (String, [String: JSONValue]) async throws -> JSONValue = { _, _ in .null }, submit: @escaping ([String: JSONValue]) async throws -> JSONValue = { _ in .null }, writer: @escaping () -> StickerWriter? = { nil }, locate: @escaping () async -> GeoCoordinate? = { nil }) -> OperatorPresentation {
         OperatorPresentation(allowed: allowed, offline: offline, api: api, submit: submit, writer: writer, locate: locate)
     }
+    @Test(arguments: ["op_member_suspend", "op_sticker_replace", "op_sticker_suspend", "op_sticker_delete", "op_area_publish", "op_policy_raise"])
+    func alertDismissesBeforeConfirmedTask(_ operation: String) async throws {
+        var calls: [(String, [String: JSONValue])] = []
+        let m = model(api: { op, payload in calls.append((op, payload)); return .null })
+        let payload: [String: JSONValue] = ["id": .string("confirmed-target")]
+        m.ask(operation, payload: payload, key: "txt.op.sticker_delete_confirm", action: "txt.op.sticker_delete", destructive: true)
+        let presented = try #require(m.confirmation)
+        // SwiftUI presenting がボタンに渡す値を捕捉 → Binding.set(false) → Task 実行。
+        m.cancelConfirm()
+        #expect(m.confirmation == nil)
+        await m.confirm(presented)
+        #expect(calls.filter { $0.0 == operation }.count == 1)
+        #expect(calls.first?.1 == payload)
+        if operation == "op_sticker_delete" { #expect(m.screen == .op_stickers) }
+    }
     var member: JSONValue { .object(["person": .object(["id": .string("member"), "name": .string("sample")]), "status": .string("active"), "weekly_limit": .number(3), "invite_paused": .bool(false)]) }
+    @Test(arguments: ["suspend", "unsuspend", "sticker_replace", "sticker_suspend", "sticker_delete", "area_publish", "policy_raise"])
+    func confirmationButtonNamesItsOperation(_ action: String) throws {
+        let m = model()
+        m.open(.op_member, row: member)
+        switch action {
+        case "suspend": m.askSuspend()
+        case "unsuspend":
+            m.selected = .object(["person": member["person"], "status": .string("suspended")])
+            m.askSuspend()
+        case "sticker_replace": m.askSticker(true)
+        case "sticker_suspend": m.askSticker(false)
+        case "sticker_delete": m.askStickerDelete()
+        case "area_publish":
+            m.preview = .object([:]); m.previewIDs = m.selectedIDs; m.askPublish()
+        default: m.newVersion = "2"; m.askPolicy()
+        }
+        let confirmation = try #require(m.confirmation)
+        #expect(confirmation.action.text == Copy("txt.op." + action).text)
+        #expect(confirmation.action.text != Copy("txt.common.done").text)
+        #expect(confirmation.destructive == (action != "unsuspend"))
+    }
     @Test func nonOperatorCannotEnterReadWriteOrNFC() async {
         var calls = 0
         let m = model(allowed: { false }, api: { _, _ in calls += 1; return .null }, submit: { _ in calls += 1; return .null }, writer: { calls += 1; return nil })
