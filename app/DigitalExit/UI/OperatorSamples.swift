@@ -47,7 +47,6 @@ struct OperatorSamples: View {
             model.candidate = model.placeCenter
         }
         if ["suspend", "unsuspend", "replace", "publish", "confirm"].contains(state) {
-            model.reason = "確認用"
             if screen == .op_member {
                 if state == "unsuspend" { model.selected = .object(["person": Self.person, "status": .string("suspended")]) }
                 model.askSuspend()
@@ -58,7 +57,7 @@ struct OperatorSamples: View {
         _model = State(initialValue: model)
     }
     var body: some View {
-        OperatorScreens(model: model, bottomBar: AnyView(TabBar(selected: .settings, hasNotifications: false) { _ in }))
+        OperatorScreens(model: model)
     }
 }
 #endif

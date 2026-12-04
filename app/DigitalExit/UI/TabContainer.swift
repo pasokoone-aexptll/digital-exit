@@ -16,7 +16,7 @@ struct TabContainer: View {
     var body: some View {
         Group {
             if let operations, operations.visible, session?.router.account?.isOperator == true {
-                OperatorScreens(model: operations, bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { operations.close(); selection = $0 }))
+                OperatorScreens(model: operations)
             } else if safetyPage == "blocks", let safety {
                 BlocksScreen(model: safety, back: { safetyPage = nil }, bottomBar: bar)
             } else if safetyPage == "account", let account, let settings {
@@ -56,6 +56,7 @@ struct TabContainer: View {
                         let locator = MapLocator(source: PhoneLocationSource())
                         if case .located(let point) = await locator.locate() { return point }; return nil
                     })
+                operations?.selfID = await session.auth.current()?.user.uuidString
                 operations?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
                 settings = SettingsPresentation(offline: { session.connection.offline }, api: { operation, payload in
                     if await visit.serverClock.needsSynchronization() { try await visit.serverClock.synchronize(using: visit.api, connection: session.connection) }

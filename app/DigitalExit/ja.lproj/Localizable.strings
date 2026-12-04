@@ -5,7 +5,6 @@
 
 "txt.op.write_guide" = "ステッカーにiPhoneの上部を近づけてください（書き込み・照合・ロック）";
 
-"txt.op.write_reason" = "書き込み・照合・ロック";
 
 "txt.op.write_done" = "書き込み・照合・ロックが完了しました";
 
@@ -357,7 +356,6 @@
 "txt.report.failed" = "送信できませんでした。通信を確認して、もう一度お試しください。";
 "txt.person.gone" = "このユーザーは表示できません。";
 
-"txt.op.reason_placeholder" = "理由（必須）";
 
 "txt.op.home_members" = "参加者・招待枠・利用停止";
 
@@ -378,3 +376,74 @@
 "txt.op.policy_raise_confirm" = "規約の版を上げますか？会員は、同意し直すまで使えなくなります。";
 
 "txt.inbox.enable_push_button" = "有効にする";
+"txt.op.home_title" = "運営";
+"txt.op.home_invites" = "招待の一覧";
+"txt.op.home_policy" = "規約の版";
+"txt.op.home_filter" = "禁止語";
+"txt.op.members_title" = "参加者";
+"txt.op.members_search" = "名前で探す";
+"txt.op.member_status_active" = "利用中";
+"txt.op.member_status_suspended" = "停止中";
+"txt.op.member_status_restricted" = "制限中";
+"txt.op.member_restricted_until_format" = "{0}まで制限";
+"txt.op.member_invites_format" = "招待の上限{0}件";
+"txt.op.member_invites_paused" = "招待を止めている";
+"txt.op.suspend" = "利用を停止";
+"txt.op.unsuspend" = "停止を解除";
+"txt.op.restrict" = "制限する";
+"txt.op.unrestrict" = "制限を解除";
+"txt.op.restrict_until" = "制限の終わり";
+"txt.op.invite_limit" = "招待の上限の数";
+"txt.op.invite_pause" = "招待を止める";
+"txt.op.reports_title" = "通報";
+"txt.op.reports_open" = "未対応";
+"txt.op.reports_closed" = "対応済み";
+"txt.op.report_kind_message" = "投稿";
+"txt.op.report_kind_pin" = "PIN";
+"txt.op.report_kind_avatar" = "プロフィール画像";
+"txt.op.report_kind_street_icon" = "街のアイコン";
+"txt.op.report_reporter" = "通報した人";
+"txt.op.report_target" = "対象の人";
+"txt.op.report_evidence" = "通報された内容";
+"txt.op.delete_message" = "投稿を消す";
+"txt.op.delete_pin" = "PIN を消す";
+"txt.op.hide_image" = "画像を非公開にする";
+"txt.op.resolve_handled" = "対応して完了";
+"txt.op.resolve_no_action" = "対応せず完了";
+"txt.op.invites_title" = "招待";
+"txt.op.invite_state_usable" = "未使用";
+"txt.op.invite_state_used" = "登録済み";
+"txt.op.invite_state_expired" = "期限切れ";
+"txt.op.invite_state_revoked" = "無効";
+"txt.op.invite_disable" = "無効にする";
+"txt.op.stickers_title" = "ステッカー";
+"txt.op.sticker_state_registered" = "登録";
+"txt.op.sticker_state_verified_locked" = "照合済み";
+"txt.op.sticker_state_installed" = "設置済み";
+"txt.op.sticker_state_published" = "公開中";
+"txt.op.sticker_state_suspended" = "停止";
+"txt.op.sticker_state_replaced" = "交換済み";
+"txt.op.sticker_create" = "ステッカーを登録";
+"txt.op.area_section" = "街の範囲";
+"txt.op.area_select_note" = "範囲に入れるステッカーを選ぶ（設置済み・公開中だけ）";
+"txt.op.area_preview" = "範囲を確かめる";
+"txt.op.area_publish" = "範囲を公開";
+"txt.op.area_current" = "今の範囲";
+"txt.op.area_next" = "公開したあとの範囲";
+"txt.op.sticker_new_title" = "新しいステッカー";
+"txt.op.sticker_name" = "名前";
+"txt.op.sticker_place" = "場所を選ぶ";
+"txt.op.sticker_register" = "登録する";
+"txt.op.place_done" = "この場所にする";
+"txt.op.sticker_write" = "書き込み・照合・ロック";
+"txt.op.sticker_installed" = "貼ったことを確かめた";
+"txt.op.sticker_move" = "移設する";
+"txt.op.sticker_replace" = "交換する";
+"txt.op.sticker_suspend" = "停止する";
+"txt.op.filter_title" = "禁止語";
+"txt.op.filter_add" = "語を足す";
+"txt.op.filter_save" = "保存";
+"txt.op.policy_title" = "規約の版";
+"txt.op.policy_current" = "今の版";
+"txt.op.policy_new_version" = "新しい版";
+"txt.op.policy_raise" = "版を上げる";

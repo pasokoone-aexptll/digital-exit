@@ -176,7 +176,7 @@ struct OperatorSticker: Identifiable, Sendable {
             try await nfc.write(id: sticker.stickerID)
             guard active else { throw ClientFailure.staleSession }
             let result = try await api.call("op_sticker_step", payload: ["id": .id(sticker.id),
-                "step": .string("verified_locked"), "reason": .string(NSLocalizedString("txt.op.write_reason", comment: ""))])
+                "step": .string("verified_locked")])
             guard active else { throw ClientFailure.staleSession }
             guard result["id"] == .id(sticker.id), result["sticker_id"] == .string(sticker.stickerID),
                   ["verified_locked", "installed", "published"].contains(result["state"].string ?? "") else { throw ClientFailure.invalidResponse }
