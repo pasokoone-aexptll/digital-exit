@@ -60,11 +60,16 @@ import ImageIO
     var logoutCount = 0
     var uploads: [(Data, Bool)] = []
     var next: JSONValue?
+    var consentWait: CheckedContinuation<Void, Never>?
+    var holdConsent = false
     lazy var model = makeModel()
     private func makeModel() -> OnboardingPresentation {
         OnboardingPresentation(router: router, connection: connection,
         api: { [unowned self] operation, payload in
             calls.append((operation, payload))
+            if operation == "consent_accept", holdConsent {
+                await withCheckedContinuation { consentWait = $0 }
+            }
             if readFailure { throw ClientFailure.offline }
             if let failure, operation != "policy_get" { throw failure }
             if let next { await server.set(next) }
@@ -277,5 +282,46 @@ extension P29bOnboardingTests {
         }
         let invalid = Copy("txt.profile.name_invalid", String(OnboardingRules.nameMinimum), String(OnboardingRules.nameMaximum)).text
         #expect(!invalid.contains("{0}") && !invalid.contains("{1}"))
+    }
+}
+
+
+extension P29bOnboardingTests {
+    @Test func consentChecksToggleIndependentlyAndAgeResetsGuardian() async throws {
+        let f = try await OnboardingFixture()
+        f.model.selectAge("13_17")
+        f.model.toggleAgreement()
+        #expect(f.model.agreed && !f.model.guardian)
+        f.model.toggleGuardian()
+        #expect(f.model.agreed && f.model.guardian)
+        f.model.toggleAgreement()
+        #expect(!f.model.agreed && f.model.guardian)
+        f.model.selectAge("18_plus")
+        #expect(!f.model.guardian)
+        f.model.toggleGuardian()
+        #expect(!f.model.guardian)
+    }
+
+    @Test func consentSavingPreventsEditsDeclineWithdrawalAndDuplicateSubmission() async throws {
+        let f = try await OnboardingFixture(status: "active", consented: false)
+        await f.consentReady()
+        f.holdConsent = true
+        let saving = Task { await f.model.acceptConsent() }
+        while f.consentWait == nil { await Task.yield() }
+        #expect(f.model.busy && !f.model.canConsent)
+        f.model.selectAge("13_17")
+        f.model.toggleAgreement()
+        f.model.toggleGuardian()
+        await f.model.decline()
+        f.model.beginWithdrawal()
+        await f.model.acceptConsent()
+        #expect(f.model.age == "18_plus" && f.model.agreed && !f.model.guardian)
+        #expect(!f.model.withdrawVisible && f.clearCount == 0)
+        #expect(f.calls.filter { $0.0 == "consent_accept" }.count == 1)
+        f.consentWait?.resume()
+        await saving.value
+        #expect(!f.model.busy)
+        f.model.toggleAgreement()
+        #expect(!f.model.agreed)
     }
 }

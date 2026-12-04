@@ -75,7 +75,7 @@ struct ConsentScreen: View {
                 CopyText(Copy("txt.consent.meetup_notice")).accessibilityIdentifier("consent.meetup_notice")
                 if model.age == "under13" {
                     CopyText(Copy("txt.consent.under13_blocked")).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.red)
-                        .padding(20).frame(maxWidth: .infinity, minHeight: 90, alignment: .topLeading)
+                        .padding(.horizontal, 18).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
                         .background(.white, in: .rect(cornerRadius: 25)).accessibilityIdentifier("consent.age.st.under13")
                 }
             }.font(ComponentStyle.rounded(14, .regular)).foregroundStyle(.black.opacity(0.22)).onboardingSlot(292)
@@ -87,14 +87,15 @@ struct ConsentScreen: View {
                         policyLink(Copy("txt.consent.read_privacy"), url: policy["privacy_url"].string).accessibilityIdentifier("consent.act.privacy")
                     }.background(.white, in: .rect(cornerRadius: 25))
                 }
-                Toggle(isOn: $model.agreed) { CopyText(Copy("txt.consent.agree_label")) }
-                    .accessibilityLabel(Copy("txt.consent.agree_label").text).accessibilityIdentifier("consent.act.agree_switch")
-                    .consentToggle()
-                if model.age == "13_17" {
-                    Toggle(isOn: $model.guardian) { CopyText(Copy("txt.consent.guardian")) }
-                        .accessibilityLabel(Copy("txt.consent.guardian").text).accessibilityIdentifier("consent.guardian.act.check")
-                        .consentToggle()
-                }
+                VStack(spacing: 0) {
+                    consentCheck(Copy("txt.consent.agree_label"), selected: model.agreed, action: model.toggleAgreement)
+                        .accessibilityLabel(Copy("txt.consent.agree_label").text).accessibilityIdentifier("consent.act.agree_switch")
+                    if model.age == "13_17" {
+                        Divider().padding(.horizontal, 18)
+                        consentCheck(Copy("txt.consent.guardian"), selected: model.guardian, action: model.toggleGuardian)
+                            .accessibilityLabel(Copy("txt.consent.guardian").text).accessibilityIdentifier("consent.guardian.act.check")
+                    }
+                }.background(.white, in: .rect(cornerRadius: 25))
 
                 if let error = model.error { OnboardingText(copy: error) }
                 HStack {
@@ -107,14 +108,36 @@ struct ConsentScreen: View {
                             .accessibilityLabel(Copy("txt.common.logout").text).accessibilityIdentifier("consent.act.logout")
                     }
                 }.padding(.horizontal, 14).padding(.top, 22)
-                AuthButton(copy: Copy("txt.consent.next")) { Task { await model.acceptConsent() } }
+                Button { Task { await model.acceptConsent() } } label: {
+                    HStack(spacing: 8) {
+                        if model.busy { ProgressView().controlSize(.small).tint(.white) }
+                        CopyText(Copy(model.busy ? "txt.common.saving" : "txt.consent.next"))
+                    }.font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity)
+                }.buttonStyle(.glassProminent).tint(.blue).controlSize(.large)
                     .disabled(!model.canConsent).accessibilityIdentifier("consent.act.next")
             }.onboardingSlot(426).disabled(model.busy)
-            if model.busy { OnboardingText(copy: Copy("txt.common.saving")).onboardingSlot(360).accessibilityIdentifier("consent.st.saving") }
-        }.accessibilityIdentifier("consent")
+        }.disabled(model.busy)
+            .overlay {
+                if model.busy {
+                    Color.black.opacity(0.3).ignoresSafeArea().contentShape(Rectangle())
+                        .accessibilityIdentifier("consent.st.saving")
+                }
+            }.accessibilityIdentifier("consent")
+    }
+    private func consentCheck(_ copy: Copy, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .center, spacing: 10) {
+                CopyText(copy).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image("onboarding-check").resizable().frame(width: 17.651, height: 13.5)
+                    .opacity(selected ? 1 : 0).accessibilityHidden(true)
+            }.font(ComponentStyle.rounded(14)).padding(.horizontal, 18).padding(.vertical, 12)
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).foregroundStyle(.black).accessibilityLabel(copy.text)
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
     func ageRow(_ value: String, _ copy: Copy) -> some View {
-        Button { model.age = value; model.guardian = false } label: {
+        Button { model.selectAge(value) } label: {
             HStack {
                 CopyText(copy); Spacer()
                 if model.age == value { Image("onboarding-check").resizable().frame(width: 17.651, height: 13.5) }
@@ -126,12 +149,6 @@ struct ConsentScreen: View {
             HStack { CopyText(copy); Spacer(); Image("onboarding-chevron").frame(width: 18, height: 24) }
                 .padding(.horizontal, 18).frame(height: 48)
         }.font(ComponentStyle.rounded(17, .regular)).foregroundStyle(.black.opacity(0.47)).accessibilityLabel(copy.text)
-    }
-}
-private extension View {
-    func consentToggle() -> some View {
-        font(ComponentStyle.rounded(14, .regular)).tint(.green).padding(.horizontal, 18).padding(.vertical, 12)
-            .background(.white, in: .rect(cornerRadius: 32))
     }
 }
 struct InviteScanScreen: View {

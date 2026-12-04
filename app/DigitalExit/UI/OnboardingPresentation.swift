@@ -53,6 +53,18 @@ enum OnboardingRules {
     var canConsent: Bool {
         Self.canConsent(age: age, guardian: guardian, agreed: agreed) && policy.value?["version"].string != nil && !busy
     }
+    func selectAge(_ value: String) {
+        guard !busy else { return }
+        age = value; guardian = false
+    }
+    func toggleAgreement() {
+        guard !busy else { return }
+        agreed.toggle()
+    }
+    func toggleGuardian() {
+        guard !busy, age == "13_17" else { return }
+        guardian.toggle()
+    }
     func resetScreen() {
         revision = UUID(); photo = nil; error = nil; errorWord = nil
         inviteState = .scanning; notInvite = false; busy = false
@@ -124,8 +136,9 @@ enum OnboardingRules {
             }
         }
     }
-    func beginWithdrawal() { error = nil; errorWord = nil; confirmingWithdraw = false; withdrawVisible = true }
+    func beginWithdrawal() { guard !busy else { return }; error = nil; errorWord = nil; confirmingWithdraw = false; withdrawVisible = true }
     func decline() async {
+        guard !busy else { return }
         if member { beginWithdrawal(); return }
         await perform { _ = try await api("consent_decline", [:]); try await clear() }
     }
