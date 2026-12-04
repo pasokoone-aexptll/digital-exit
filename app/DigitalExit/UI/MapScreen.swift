@@ -267,7 +267,7 @@ struct EntrySheet: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 124, height: 124).padding(.top, 18)
+                Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().foregroundStyle(.white).scaledToFit().frame(width: 124, height: 124).padding(.top, 18)
                 CurvedBubble {
                     HStack(spacing: 8) {
                         Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
