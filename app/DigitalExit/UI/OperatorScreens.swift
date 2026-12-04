@@ -22,8 +22,8 @@ struct OperatorScreens: View {
                             }
                         }
                     }
-                    .alert(model.confirmation?.copy.text ?? "", isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 { model.cancelConfirm() } })) {
-                        Button(model.confirmation?.action.text ?? "", role: model.confirmation?.destructive == true ? .destructive : nil) { Task { await model.confirm() } }
+                    .alert(model.confirmation?.copy.text ?? "", isPresented: Binding(get: { model.confirmation != nil }, set: { if !$0 { model.cancelConfirm() } }), presenting: model.confirmation) { request in
+                        Button(request.action.text, role: request.destructive ? .destructive : nil) { Task { await model.confirm(request) } }
                         Button(Copy("txt.common.cancel").text, role: .cancel, action: model.cancelConfirm)
                     }
             }.task(id: model.screen) { await model.refresh() }

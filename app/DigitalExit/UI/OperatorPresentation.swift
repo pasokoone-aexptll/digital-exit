@@ -274,6 +274,11 @@ enum OperatorRules {
     func cancelConfirm() { confirmation = nil }
     func confirm() async {
         guard let value = confirmation else { return }; confirmation = nil
+        await confirm(value)
+    }
+    // alert の表示時に捕捉した内容を使う。閉じる Binding が先に nil にしても失わない。
+    func confirm(_ value: Confirmation) async {
+        confirmation = nil
         await mutate(value.operation, payload: value.payload)
     }
     func mutate(_ operation: String, payload: [String: JSONValue]) async {

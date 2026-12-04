@@ -347,6 +347,30 @@ import SwiftUI
             color.setFill(); context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
         }.jpegData(compressionQuality: 1)!
     }
+    @Test func twoPhotoSavesDisplayNewImageBytes() async throws {
+        var version = old
+        var bytes = jpeg(.white)
+        var uploads: [Data] = []
+        let m = P34SettingsTests().model(api: { _, _ in .object([
+            "name": .string("sample"), "avatar_path": .string("sample/photo.jpg"),
+            "avatar_version": .string(version)]) }, upload: { data, avatar in
+                #expect(avatar)
+                uploads.append(data); bytes = data; version = String(uploads.count)
+            })
+        m.fetchImage = { _ in bytes }
+        m.open(.profile_edit); await m.refresh()
+        for color in [UIColor.red, UIColor.blue] {
+            await m.selectedPhoto(.success(jpeg(color)))
+            let selected = try #require(m.photo)
+            await m.saveProfile()
+            let key = try #require(m.profile.value?.storageImage())
+            let displayed = try #require(m.images[key])
+            #expect(key.version == String(uploads.count))
+            #expect(displayed.pngData() == UIImage(data: selected)?.pngData())
+            #expect(m.result == "saved")
+        }
+        #expect(uploads.count == 2 && uploads[0] != uploads[1])
+    }
     @Test func authenticatedURLIncludesExactVersion() throws {
         for bucket in ["avatars", "street-icons"] {
             let a = StorageImage(bucket: bucket, path: "sample/photo.jpg", version: old)

@@ -6,6 +6,21 @@ import Testing
     func model(allowed: @escaping () -> Bool = { true }, offline: @escaping () -> Bool = { false }, api: @escaping (String, [String: JSONValue]) async throws -> JSONValue = { _, _ in .null }, submit: @escaping ([String: JSONValue]) async throws -> JSONValue = { _ in .null }, writer: @escaping () -> StickerWriter? = { nil }, locate: @escaping () async -> GeoCoordinate? = { nil }) -> OperatorPresentation {
         OperatorPresentation(allowed: allowed, offline: offline, api: api, submit: submit, writer: writer, locate: locate)
     }
+    @Test(arguments: ["op_member_suspend", "op_sticker_replace", "op_sticker_suspend", "op_sticker_delete", "op_area_publish", "op_policy_raise"])
+    func alertDismissesBeforeConfirmedTask(_ operation: String) async throws {
+        var calls: [(String, [String: JSONValue])] = []
+        let m = model(api: { op, payload in calls.append((op, payload)); return .null })
+        let payload: [String: JSONValue] = ["id": .string("confirmed-target")]
+        m.ask(operation, payload: payload, key: "txt.op.sticker_delete_confirm", action: "txt.op.sticker_delete", destructive: true)
+        let presented = try #require(m.confirmation)
+        // SwiftUI presenting がボタンに渡す値を捕捉 → Binding.set(false) → Task 実行。
+        m.cancelConfirm()
+        #expect(m.confirmation == nil)
+        await m.confirm(presented)
+        #expect(calls.filter { $0.0 == operation }.count == 1)
+        #expect(calls.first?.1 == payload)
+        if operation == "op_sticker_delete" { #expect(m.screen == .op_stickers) }
+    }
     var member: JSONValue { .object(["person": .object(["id": .string("member"), "name": .string("sample")]), "status": .string("active"), "weekly_limit": .number(3), "invite_paused": .bool(false)]) }
     @Test(arguments: ["suspend", "unsuspend", "sticker_replace", "sticker_suspend", "sticker_delete", "area_publish", "policy_raise"])
     func confirmationButtonNamesItsOperation(_ action: String) throws {
