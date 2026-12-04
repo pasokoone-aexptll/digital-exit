@@ -117,6 +117,22 @@ struct PinOverlay: View {
         GeometryReader { geometry in
             ZStack {
                 if model.surface == .place { PinPlace(model: model) }
+                if model.surface == .edit {
+                    VStack {
+                        if let notice = model.mapNotice {
+                            PinMapToast(copy: notice, dismiss: model.dismissMapNotice)
+                                .modifier(OptionalIdentifier(identifier: model.area == nil ? "pin_edit.st.area_unpublished" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "posting_restricted" ? "pin_edit.st.restricted" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "offline" ? "pin_edit.st.offline" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "daily_limit" ? "pin_edit.st.daily_limit" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "active_limit" ? "pin_edit.st.active_limit" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "recruit_limit" ? "pin_edit.st.recruit_limit" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "version_conflict" ? "pin_edit.st.version_conflict" : nil))
+                                .modifier(OptionalIdentifier(identifier: model.errorWord == "invalid_input" ? "pin_edit.st.invalid" : nil))
+                        }
+                    }.padding(.horizontal, 15).frame(maxHeight: .infinity, alignment: .top).padding(.top, 125)
+                }
+
             }
             .sheet(isPresented: sheetPresented) {
                 let compact = PresentationDetent.height(model.counter != nil ? geometry.size.height - 276 : 386)
@@ -124,21 +140,6 @@ struct PinOverlay: View {
                     ZStack(alignment: .top) {
                         if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation) }
                         else { PinDetail(model: model) }
-                        if model.surface == .edit {
-                            VStack {
-                                if let notice = model.notice {
-                                    Toast(copy: notice)
-                                        .modifier(OptionalIdentifier(identifier: model.area == nil ? "pin_edit.st.area_unpublished" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "posting_restricted" ? "pin_edit.st.restricted" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "offline" ? "pin_edit.st.offline" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "daily_limit" ? "pin_edit.st.daily_limit" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "active_limit" ? "pin_edit.st.active_limit" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "recruit_limit" ? "pin_edit.st.recruit_limit" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "version_conflict" ? "pin_edit.st.version_conflict" : nil))
-                                        .modifier(OptionalIdentifier(identifier: model.errorWord == "invalid_input" ? "pin_edit.st.invalid" : nil))
-                                }
-                            }.padding(.horizontal, 15)
-                        }
                         if model.deleteVisible || model.blockTarget != nil {
                             ConfirmDialog(title: Copy(model.deleteVisible ? "txt.pin.delete_confirm" : "txt.block.confirm"), detail: nil,
                                 yes: Copy(model.deleteVisible ? "txt.pin.delete" : "txt.block.block"), destructive: true,
@@ -149,6 +150,7 @@ struct PinOverlay: View {
                 }
                 .presentationDetents([compact, .large], selection: Binding(get: { model.expanded ? .large : compact }, set: { model.expanded = $0 == .large }))
                 .presentationDragIndicator(.visible)
+                .presentationBackgroundInteraction(.enabled(upThrough: compact))
                 .interactiveDismissDisabled(model.working)
                 .preferredColorScheme(.dark)
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
@@ -171,11 +173,11 @@ struct PinDetail: View {
             ScrollView {
                 if let notice = model.notice {
                     VStack(spacing: 0) {
-                        Button { Task { await model.refreshDetail() } } label: {
-                            Image(systemName: "arrow.trianglehead.clockwise")
+                        Button { if model.errorWord == "not_found" { model.close() } else { Task { await model.refreshDetail() } } } label: {
+                            Image(systemName: model.errorWord == "not_found" ? "xmark" : "arrow.trianglehead.clockwise")
                                 .font(.system(size: 64, weight: .regular))
                                 .foregroundStyle(ComponentStyle.meta)
-                        }.buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
+                        }.buttonStyle(.plain).accessibilityLabel(Copy(model.errorWord == "not_found" ? "txt.common.close" : "txt.common.retry").text)
                             .padding(.top, 70)
                         CopyText(notice).font(ComponentStyle.rounded(12))
                             .foregroundStyle(.white.opacity(0.61)).multilineTextAlignment(.center)
@@ -191,6 +193,7 @@ struct PinDetail: View {
                             if pin.recruiting { PinBadge().accessibilityIdentifier("pin.recruiting_badge") }
                             Spacer()
                         }
+                        HStack(alignment: .center, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: pin.body).font(ComponentStyle.rounded(20, .semibold)).accessibilityIdentifier("pin.body")
                         HStack(spacing: 8) {
@@ -200,15 +203,13 @@ struct PinDetail: View {
                             Spacer(minLength: 0)
                         }.font(ComponentStyle.rounded(12)).foregroundStyle(ComponentStyle.meta)
                             .frame(height: 22)
-                            .padding(.trailing, 88)
-                            .overlay(alignment: .trailing) {
-                                AvatarStack(photos: pin.arrived.map(model.photo), total: pin.arrivedCount)
-                                    .scaleEffect(0.88, anchor: .trailing)
-                            }
+                        }
+                            Spacer(minLength: 8)
+                            AvatarStack(photos: pin.arrived.map(model.photo), total: pin.arrivedCount)
                         }
                         if pin.mine {
                             Toggle(isOn: Binding(get: { pin.recruiting }, set: { value in Task { await model.setRecruiting(value) } })) {
-                                Label { CopyText(Copy("txt.pin.recruit_label")) } icon: { Image("pin-recruit-switch").resizable().frame(width: 20, height: 20) }
+                                Label { CopyText(Copy("txt.pin.recruit_label")).foregroundStyle(.white.opacity(0.29)) } icon: { Image("pin-recruit-switch").resizable().frame(width: 20, height: 20) }
                             }.font(ComponentStyle.rounded(14, .semibold))
                                 .padding(.leading, 16).padding(.trailing, 12).frame(height: 49)
                                 .background(.white.opacity(0.13), in: .capsule)
@@ -229,20 +230,16 @@ struct PinDetail: View {
                 }
             }.padding(.horizontal, 22)
             if model.notice == nil {
-            HStack {
-                Spacer()
-                if model.main == .arrive {
-                    Button { Task { await model.attend("cancel") } } label: { CopyText(Copy("txt.pin.cancel")) }.accessibilityIdentifier("pin.act.cancel")
-                }
+            SheetCornerActions {
                 PinMainButton(model: model).accessibilityIdentifier("pin.act.main")
-            }.padding(22)
+            }
             }
         }.modifier(OptionalIdentifier(identifier: model.expanded ? "pin.st.expanded" : nil))
             .accessibilityIdentifier("pin.act.expand").accessibilityIdentifier(model.detailLoad.stateKey).accessibilityIdentifier("pin")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 10) {
-                        Image("pin-logo").resizable().scaledToFit().frame(width: 62, height: 24)
+                        SheetPinLogo().frame(width: 62, height: 24)
                         Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                             .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
                     }.fixedSize()
@@ -256,6 +253,9 @@ struct PinMore: View {
     @Bindable var model: PinPresentation
     var body: some View {
         Menu {
+            if model.canCancelAttendance {
+                Button { Task { await model.attend("cancel") } } label: { CopyText(Copy("txt.pin.cancel")) }.accessibilityIdentifier("pin.act.cancel")
+            }
             if model.selected?.mine == false {
                 Button { if let pin = model.selected { safety?.openReport(.pin(pin)) } } label: { CopyText(Copy("txt.report.report")) }
                 Button(action: model.requestBlock) { CopyText(Copy("txt.block.block")) }
@@ -276,7 +276,7 @@ struct PinMainButton: View {
                 Button { Task { if model.main == .edit { await model.beginEdit() } else { await model.attend(model.main.rawValue) } } } label: {
                     if model.main == .edit { Image("pin-edit-icon").resizable().scaledToFit().frame(width: 23, height: 23).frame(width: 49, height: 48) }
                     else { HStack { if model.main == .arrive { Image("pin-check").resizable().frame(width: 18, height: 14) }; CopyText(model.main.copy) }.font(ComponentStyle.rounded(16, .semibold)).padding(.horizontal, 22).frame(height: 48) }
-                }.buttonStyle(.plain).glassEffect(.regular.tint(model.main == .arrive ? .green : model.main == .leave ? .red : model.main == .join ? .black : .clear), in: .capsule).disabled(model.main == .full)
+                }.buttonStyle(.plain).modifier(SheetActionGlass(tint: model.main == .arrive ? .green : model.main == .leave ? .red : .clear)).disabled(model.main == .full)
                     .accessibilityLabel(model.main.copy.text)
             }
         }.accessibilityIdentifier(model.main.identifier)
@@ -286,28 +286,40 @@ struct PinBadge: View {
     var body: some View {
         HStack(spacing: 10) { Image("pin-badge").resizable().frame(width: 21, height: 21); CopyText(Copy("txt.pin.recruiting")) }
             .font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255))
-            .padding(.horizontal, 14).frame(height: 37).bubbleSurface(tail: .section).fixedSize()
+            .padding(.horizontal, 14).frame(height: 35).background(.white, in: .capsule)
+            .background(alignment: .topLeading) { Image("pin-recruiting-tail").offset(x: 4, y: 29) }.fixedSize()
     }
 }
 struct PinJoined: View {
     @Bindable var model: PinPresentation
     var body: some View {
+        NavigationStack {
         VStack(spacing: 0) {
-            HStack { Image("pin-logo").resizable().scaledToFit().frame(width: 70, height: 28); Spacer(); PinClose(identifier: "pin_joined.act.close") { model.joined = false } }.padding(.top, 86)
             if let pin = model.selected {
                 model.photo(pin.host).resizable().scaledToFill().frame(width: 94, height: 94).clipShape(.rect(cornerRadius: 18))
-                    .overlay(alignment: .topTrailing) { PinBadge().scaleEffect(0.8).offset(x: 50, y: -22) }.padding(.top, 75).accessibilityIdentifier("pin_joined.host_avatar")
+                    .overlay(alignment: .topLeading) { PinBadge().scaleEffect(0.8, anchor: .topLeading).offset(x: 53, y: -17) }.padding(.top, 97).accessibilityIdentifier("pin_joined.host_avatar")
             }
             Spacer().frame(height: model.joinedUnknown ? 72 : 118)
             if !model.joinedUnknown {
                 Image("pin-joined-check").resizable().scaledToFit().frame(width: 58, height: 58).accessibilityIdentifier("pin_joined.check")
-                CopyText(Copy("txt.pin.joined_title")).font(ComponentStyle.rounded(20, .semibold)).padding(.top, 25).accessibilityIdentifier("pin_joined.title")
+                CopyText(Copy("txt.pin.joined_title")).font(ComponentStyle.rounded(20, .semibold)).foregroundStyle(.white.opacity(0.61)).padding(.top, 25).accessibilityIdentifier("pin_joined.title")
             }
-            CopyText(Copy(model.joinedUnknown ? "txt.pin.joined_unknown" : "txt.pin.joined_message")).font(ComponentStyle.rounded(13, .semibold)).multilineTextAlignment(.center).lineSpacing(8).padding(.top, 30)
+            CopyText(Copy(model.joinedUnknown ? "txt.pin.joined_unknown" : "txt.pin.joined_message")).font(ComponentStyle.rounded(13, .semibold)).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.48)).lineSpacing(8).padding(.top, 30)
                 .modifier(OptionalIdentifier(identifier: model.joinedUnknown ? "pin_joined.st.unknown" : nil)).accessibilityIdentifier("pin_joined.message")
             Spacer()
         }.padding(.horizontal, 30).foregroundStyle(.white.opacity(0.6)).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.ultraThinMaterial).accessibilityIdentifier("pin_joined")
+            .accessibilityIdentifier("pin_joined")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 10) {
+                        SheetPinLogo().frame(width: 62, height: 24)
+                        Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
+                            .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
+                    }.fixedSize()
+                }.sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) { PinClose(identifier: "pin_joined.act.close") { model.joined = false } }
+            }
+        }.presentationBackground(.ultraThinMaterial)
     }
 }
 
@@ -322,16 +334,11 @@ struct PinNumberPill<Value: View>: View {
     @ViewBuilder let value: () -> Value
     var body: some View {
         HStack(spacing: 4) {
-            value()
-            VStack(spacing: -4) {
-                Image("pin-number-chevron").resizable().renderingMode(.template)
-                    .frame(width: 12, height: 12).rotationEffect(.degrees(-90))
-                Image("pin-number-chevron").resizable().renderingMode(.template)
-                    .frame(width: 12, height: 12).rotationEffect(.degrees(90))
-            }.foregroundStyle(.white.opacity(0.65))
+            value().foregroundStyle(.white.opacity(0.74))
+            Image("pin-number-arrows").rotationEffect(.degrees(-45)).frame(width: 12.021, height: 12.021)
         }.font(ComponentStyle.rounded(20, .semibold)).padding(.horizontal, PinNumberPillStyle.horizontalPadding)
             .frame(minWidth: PinNumberPillStyle.minimumWidth, minHeight: PinNumberPillStyle.height)
-            .background(.black.opacity(0.15), in: .capsule).fixedSize()
+            .background(.black.opacity(0.13), in: .capsule).fixedSize()
     }
 }
 
@@ -394,7 +401,7 @@ struct PinEditor: View {
                         CopyText(Copy("txt.pin.duration_fixed")).font(ComponentStyle.rounded(12)).accessibilityIdentifier("pin_edit.duration_fixed")
                         Button { model.deleteVisible = true } label: { CopyText(Copy("txt.pin.delete")) }.foregroundStyle(.red).accessibilityIdentifier("pin_edit.act.delete")
                     }
-                    CopyText(Copy("txt.pin.limits_note", String(PinRules.daily), String(PinRules.active))).font(ComponentStyle.rounded(10)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("pin_edit.limits_note")
+                    CopyText(Copy("txt.pin.limits_note", String(PinRules.daily), String(PinRules.active))).font(ComponentStyle.rounded(10)).foregroundStyle(.white.opacity(0.48)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("pin_edit.limits_note")
                 }.disabled(model.working).padding(.horizontal, 22).padding(.top, 30).padding(.bottom, 30)
             }.scrollDismissesKeyboard(.interactively)
             if model.working {
@@ -405,15 +412,15 @@ struct PinEditor: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 4) {
-                    Image("pin-logo").resizable().scaledToFit().frame(width: 62, height: 24)
-                    Text(verbatim: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2)))
+                    SheetPinLogo().frame(width: 62, height: 24)
+                    Text(verbatim: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2))).foregroundStyle(.white.opacity(0.72))
                     }.font(ComponentStyle.rounded(17.6)).fixedSize().accessibilityIdentifier("pin_edit.title")
                 }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint(.green), in: .circle).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassEffect(.regular.tint(.green).interactive(), in: .circle).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
-                }
+                }.sharedBackgroundVisibility(.hidden)
             }
     }
     private func toggle(_ key: String, asset: String, value: Binding<Bool>) -> some View {
@@ -447,12 +454,12 @@ struct PinPlace: View {
                         }
                         if let candidate = model.candidate {
                             Annotation("", coordinate: candidate.mapCoordinate, anchor: .center) {
-                                PinPlacementRing(landed: landed).offset(y: 22).allowsHitTesting(false)
+                                PinPlacementRing(landed: landed, dragging: isDragging).offset(y: 16).allowsHitTesting(false)
                             }
                             Annotation("", coordinate: candidate.mapCoordinate, anchor: .bottom) {
                                 PinMarker(recruiting: model.draft.recruiting, photo: model.photo(model.draftHost), host: model.draftHost["name"].string ?? "", bodyText: model.draft.body,
                                           arrived: [], count: 0, capacity: model.draft.capacityEnabled ? model.draft.capacity : nil, onSelect: {})
-                                    .scaleEffect(isDragging ? 0.943 : 0.82, anchor: .bottom).opacity(isDragging ? 0.7 : 1).offset(y: landed ? 0 : -150)
+                                    .scaleEffect(0.82, anchor: .bottom).opacity(0.55).offset(y: landed ? 0 : -64)
 
                                     .gesture(DragGesture(coordinateSpace: .named("pin-place-map")).onChanged { value in
                                         dragging = true
@@ -466,20 +473,22 @@ struct PinPlace: View {
                                 landed = false; model.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
                                 Task { @MainActor in
                                     await Task.yield()
-                                    withAnimation(.spring()) { landed = true }
+                                    withAnimation(.easeOut(duration: 0.46)) { landed = true }
                                 }
                             }
                         }.accessibilityIdentifier("pin_place.map")
                     Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
-                    if model.outside { Toast(copy: Copy("txt.pin.place_outside")).padding(.horizontal, 24).padding(.top, 125).accessibilityIdentifier("pin_place.st.outside") }
+                    if let notice = model.mapNotice { PinMapToast(copy: notice, dismiss: model.dismissMapNotice).padding(.horizontal, 24).padding(.top, 125).accessibilityIdentifier("pin_place.st.outside") }
                     VStack(alignment: .leading, spacing: 12) {
-                        CopyText(Copy("txt.pin.place_guide")).font(ComponentStyle.rounded(13, .semibold)).foregroundStyle(ComponentStyle.meta).accessibilityIdentifier("pin_place.guide")
-                        Button(action: model.finishPlace) { HStack { Image("pin-check").resizable().frame(width: 18, height: 14); CopyText(Copy("txt.common.done")) }.font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity).frame(height: 48) }
-                            .buttonStyle(.plain).background(Color.green, in: .capsule).disabled(!model.canPlace).opacity(model.canPlace ? 1 : 0.4).accessibilityIdentifier("pin_place.act.done")
-                    }.padding(.horizontal, 24).padding(.bottom, 26).padding(.top, 62).background(LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)).frame(maxHeight: .infinity, alignment: .bottom)
+                        Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
+                            .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)
+                        CopyText(Copy("txt.pin.place_guide")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.white.opacity(0.53)).accessibilityIdentifier("pin_place.guide")
+                        Button(action: model.finishPlace) { CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54) }
+                            .buttonStyle(.plain).background(.white.opacity(0.8), in: .rect(cornerRadius: 28)).disabled(!model.canPlace).opacity(model.canPlace ? 1 : 0.45).accessibilityIdentifier("pin_place.act.done")
+                    }.padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 150).background { Image("pin-place-shade").resizable().frame(height: 324).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false) }.frame(maxHeight: .infinity, alignment: .bottom)
                 }.coordinateSpace(name: "pin-place-map").onAppear {
-                    if let center = model.placeCenter { camera = .camera(MapCamera(centerCoordinate: center.mapCoordinate, distance: 600, pitch: 50)) }
+                    if let center = model.placeCenter { camera = .camera(MapCamera(centerCoordinate: center.mapCoordinate, distance: 600, pitch: 55)) }
                 }
             }
         }.accessibilityIdentifier("pin_place")
@@ -488,12 +497,19 @@ struct PinPlace: View {
 
 private struct PinPlacementRing: View {
     let landed: Bool
+    let dragging: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rotating = false
     var body: some View {
-        Image("pin-place-ring").resizable().frame(width: 62, height: 62)
-            .rotationEffect(.degrees(rotating ? 360 : 0))
-            .scaleEffect(x: landed ? 1 : 2, y: landed ? 22.0/62.0 : 44.0/62.0).opacity(landed ? 1 : 0)
-            .onAppear { withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) { rotating = true } }
+        ZStack {
+            Circle().fill(.ultraThinMaterial).frame(width: 44, height: 44)
+            Circle().fill(.white.opacity(0.13)).overlay { Circle().stroke(.white.opacity(0.6), lineWidth: 4.5) }.frame(width: 44, height: 44)
+            Circle().stroke(.white.opacity(0.22), style: StrokeStyle(lineWidth: 5.5, lineCap: .round, dash: [34, 20.978]))
+                .frame(width: 70, height: 70).rotationEffect(.degrees(rotating ? 360 : 0))
+        }.frame(width: 80, height: 65).scaleEffect(x: 1, y: cos(55 * .pi / 180))
+            .scaleEffect(dragging ? 1.5 : landed ? 1 : 1.8).opacity(dragging ? 0.55 : landed ? 1 : 0.2)
+            .animation(.easeOut(duration: 0.22), value: dragging)
+            .onAppear { if !reduceMotion { withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) { rotating = true } } }
     }
 }
 
