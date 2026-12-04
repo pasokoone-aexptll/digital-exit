@@ -65,7 +65,7 @@ struct InboxScreen: View {
                 AuthLogo(width: 94).offset(x: 23, y: 9)
                 VStack(alignment: .leading, spacing: 0) {
                     CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
-                        .frame(width: 70, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 9)
+                        .fixedSize().padding(.horizontal, 18).padding(.vertical, 9)
                         .bubbleSurface(tail: .notice).accessibilityIdentifier("inbox.title")
                 }.offset(x: 76, y: 26)
                 if let day = pinnedDay {
@@ -73,11 +73,7 @@ struct InboxScreen: View {
                 }
             }.frame(maxWidth: .infinity, alignment: .topLeading).frame(height: 80, alignment: .topLeading).padding(.top, 52)
             if push.showEnable {
-                Button { Task { await push.enable() } } label: {
-                    CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 22).frame(height: 38)
-                        .background(.white, in: .capsule)
-                }.disabled(push.working).accessibilityIdentifier("inbox.act.enable_push").padding(.horizontal, 25)
+                InboxPushCard(push: push).padding(.horizontal, 25)
             }
             if !push.showEnable, !model.items.isEmpty { Color.clear.frame(height: 48) }
             if let notice = push.notice { CopyText(notice) }
@@ -153,16 +149,14 @@ struct InboxRow: View {
                     VStack(alignment: .leading, spacing: 0) {
                         CopyText(item.text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
                         if item.isPin { Text(verbatim: item.body).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }
-                    }.frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading).accessibilityIdentifier("inbox.items.row.text")
+                    }.frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("inbox.items.row.text")
                     Text(verbatim: ChatDate.text(item.created, key: "txt.format.time", now: now))
                         .font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(Color(white: 158/255)).accessibilityIdentifier("inbox.items.row.time")
-                    Spacer(minLength: 0)
-                }.frame(minHeight: 103)
+                }
                 Group {
                     if let image { Image(uiImage: image).resizable().scaledToFill() }
                     else { Image(systemName: item.kind == "mention" ? "at" : item.kind == "report_handled" ? "checkmark" : "mappin").foregroundStyle(.gray) }
-                }.frame(width: 30, height: 30).clipShape(.circle).padding(9).background(.white, in: .circle)
-                    .shadow(color: .black.opacity(0.1), radius: 8, y: 5).frame(width: 30).accessibilityIdentifier("inbox.items.row.icon")
+                }.frame(width: 30, height: 30).clipShape(.circle).accessibilityIdentifier("inbox.items.row.icon")
             }.contentShape(.rect)
         }.buttonStyle(.plain).accessibilityIdentifier("inbox.items.row.act.open")
     }
@@ -179,11 +173,11 @@ struct InboxDetail: View {
                 .padding(.leading, 23).padding(.top, 62)
             ScrollView {
                 VStack(spacing: 0) {
-                    CopyText(item.text).font(ComponentStyle.rounded(26, .semibold)).frame(maxWidth: .infinity, minHeight: 85, alignment: .topLeading)
+                    CopyText(item.text).font(ComponentStyle.rounded(26, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 40).accessibilityIdentifier("inbox_detail.text")
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .center, spacing: 12) {
                         Text(verbatim: item.body).font(ComponentStyle.rounded(17, .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading).accessibilityIdentifier("inbox_detail.pin_body")
+                            .frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("inbox_detail.pin_body")
                         if model.canOpenTarget {
                             AuthButton(copy: Copy("txt.inbox.open_target"), tint: .green, action: openTarget).frame(width: 80).disabled(model.working)
                                 .accessibilityIdentifier("inbox_detail.act.open_target")
@@ -196,5 +190,20 @@ struct InboxDetail: View {
             }.scrollIndicators(.hidden)
         }.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityIdentifier("inbox_detail")
             .task(id: item.value) { await model.checkTarget() }
+    }
+}
+
+struct InboxPushCard: View {
+    @Bindable var push: InboxPushPresentation
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Image(systemName: "bell.badge.fill").foregroundStyle(.blue).accessibilityHidden(true)
+            CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { Task { await push.enable() } } label: {
+                CopyText(Copy("txt.inbox.enable_push_button")).font(ComponentStyle.rounded(14, .semibold))
+            }.buttonStyle(.bordered).buttonBorderShape(.capsule).disabled(push.working)
+                .accessibilityIdentifier("inbox.act.enable_push")
+        }.padding(.horizontal, 12).padding(.vertical, 8).background(.white, in: .rect(cornerRadius: 19))
     }
 }

@@ -72,7 +72,7 @@ struct BlocksScreen: View {
                         if model.blocks.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
                         if model.blocks.stateKey == "st.error" {
                             VStack(spacing: 32) {
-                                CopyText(Copy("txt.common.failed")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).frame(height: 38)
+                                CopyText(Copy("txt.common.failed")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                                 SafetyButton(copy: Copy("txt.common.retry")) { Task { await model.refreshBlocks(); await model.search() } }
                             }.padding(.top, 175)
                         }
@@ -90,7 +90,7 @@ struct BlocksScreen: View {
                         TextField(Copy("txt.block.search_placeholder").text, text: $model.query).textInputAutocapitalization(.never).autocorrectionDisabled()
                             .accessibilityLabel(Copy("txt.block.search_placeholder").text).accessibilityIdentifier("blocks.act.search")
                     }.font(ComponentStyle.rounded(17, .semibold)).padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.top, 1)
-                    CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).frame(height: 62).accessibilityIdentifier("blocks.note")
+                    CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.vertical, 12).accessibilityIdentifier("blocks.note")
                     if let message = model.message { CopyText(message).font(.footnote) }
                     bottomBar.padding(.horizontal, -25)
                 }.padding(.horizontal, 25).accessibilityIdentifier(model.blocksLoad.stateKey)

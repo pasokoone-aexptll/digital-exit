@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import DigitalExit
 
 @MainActor struct P33InboxTests {
@@ -108,6 +109,19 @@ import Testing
         let model = await setup([item(kind: "report_handled")])
         model.open(model.items[0]); await model.openTarget(pin: { _ in Issue.record("pin") }, chat: { Issue.record("chat") })
         #expect(model.selected != nil)
+    }
+    @Test func pushCardRendersCompactlyAndIgnoresRepeatedEnable() async throws {
+        var requests = 0
+        let push = InboxPushPresentation(status: { .notDetermined }, request: {
+            requests += 1; await Task.yield(); return false
+        }, settings: {}, register: {})
+        await push.refresh()
+        let renderer = ImageRenderer(content: InboxPushCard(push: push).frame(width: 343))
+        let image = try #require(renderer.cgImage)
+        #expect(image.height < 80)
+        let first = Task { await push.enable() }; await Task.yield()
+        await push.enable(); await first.value
+        #expect(requests == 1); #expect(push.showEnable)
     }
     @Test func pushPermissionRoutesAndRefreshes() async {
         var status: InboxPushPresentation.Permission = .notDetermined

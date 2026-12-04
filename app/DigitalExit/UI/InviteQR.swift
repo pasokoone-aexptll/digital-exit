@@ -12,6 +12,8 @@ enum InviteQR {
     static let mask = 0
     static let quietModules: CGFloat = 1.25
     static let logoModules: CGFloat = 57.66 / (195.455 / 25)
+    static let moduleRadius: CGFloat = 0.28
+    static let expiryTicks = 43
     static let displaySide: CGFloat = 215
     static let matrixSide: CGFloat = 195.455
     static let quietSide = matrixSide / CGFloat(size) * CGFloat(quietModules)
@@ -93,14 +95,56 @@ struct InviteQRView: View {
         if let matrix = try? InviteQR.modules(code) {
             Canvas { context, size in
                 let unit = size.width / CGFloat(InviteQR.size)
+                let finders = [(0, 0), (InviteQR.size - 7, 0), (0, InviteQR.size - 7)]
                 for y in 0..<InviteQR.size { for x in 0..<InviteQR.size where matrix[y][x] {
-                    context.fill(Path(CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: unit, height: unit)), with: .color(.white), style: FillStyle(antialiased: false))
+                    if finders.contains(where: { x >= $0.0 && x < $0.0 + 7 && y >= $0.1 && y < $0.1 + 7 }) { continue }
+                    let rect = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: unit, height: unit)
+                    let radius = unit * InviteQR.moduleRadius
+                    var path = Path(roundedRect: rect, cornerRadius: radius)
+                    func filled(_ xx: Int, _ yy: Int) -> Bool { (0..<InviteQR.size).contains(xx) && (0..<InviteQR.size).contains(yy) && matrix[yy][xx] }
+                    if filled(x-1, y) { path.addRect(CGRect(x: rect.minX, y: rect.minY, width: unit/2, height: unit)) }
+                    if filled(x+1, y) { path.addRect(CGRect(x: rect.midX, y: rect.minY, width: unit/2, height: unit)) }
+                    if filled(x, y-1) { path.addRect(CGRect(x: rect.minX, y: rect.minY, width: unit, height: unit/2)) }
+                    if filled(x, y+1) { path.addRect(CGRect(x: rect.minX, y: rect.midY, width: unit, height: unit/2)) }
+                    context.fill(path, with: .color(.white))
                 } }
+                for (x, y) in finders {
+                    let outer = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: 7*unit, height: 7*unit)
+                    var ring = Path(roundedRect: outer, cornerRadius: unit)
+                    ring.addRoundedRect(in: outer.insetBy(dx: unit, dy: unit), cornerSize: CGSize(width: unit * 0.7, height: unit * 0.7))
+                    context.fill(ring, with: .color(.white), style: FillStyle(eoFill: true))
+                    context.fill(Path(roundedRect: outer.insetBy(dx: 2*unit, dy: 2*unit), cornerRadius: unit * 0.5), with: .color(.white))
+                }
             }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
                 .background(Color(red: 0, green: 175/255, blue: 107/255), in: .rect(cornerRadius: 22.477))
-                .overlay { Image("invite-logo").resizable().scaledToFit().frame(width: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules, height: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules).background(.white, in: .rect(cornerRadius: 4)) }
+                .overlay { Image("invite-exit-rounded").resizable().scaledToFit().frame(width: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules, height: InviteQR.matrixSide / CGFloat(InviteQR.size) * InviteQR.logoModules).background(.white, in: .rect(cornerRadius: 4)) }
                 .scaleEffect(InviteQR.displaySide / InviteQR.renderedSide)
                 .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
         }
+    }
+}
+
+// 取得前の飾りは読み取れる招待を作らない。通信失敗時だけ再試行の背面に置く。
+struct InviteQRPlaceholder: View {
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / CGFloat(InviteQR.size)
+            for y in 0..<InviteQR.size { for x in 0..<InviteQR.size where (x * 3 + y * 7) % 5 < 3 {
+                context.fill(Path(roundedRect: CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: unit, height: unit), cornerRadius: unit * InviteQR.moduleRadius), with: .color(.white))
+            } }
+        }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
+            .background(.gray, in: .rect(cornerRadius: 22.477))
+            .overlay { Image("invite-exit-rounded").resizable().scaledToFit().frame(width: 57.66, height: 57.66).background(.white, in: .rect(cornerRadius: 4)) }
+            .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
+    }
+}
+struct InviteExpiryBar: View {
+    let fraction: Double
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
+                Capsule().fill(Color(red: 0, green: 175/255, blue: 107/255).opacity(Double(index) / Double(InviteQR.expiryTicks) < fraction ? 1 : 0.15)).frame(width: 2, height: 12)
+            }
+        }.frame(width: InviteQR.displaySide).accessibilityHidden(true)
     }
 }

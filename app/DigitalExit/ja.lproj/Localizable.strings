@@ -376,3 +376,5 @@
 "txt.op.area_publish_confirm" = "この範囲を公開しますか？";
 
 "txt.op.policy_raise_confirm" = "規約の版を上げますか？会員は、同意し直すまで使えなくなります。";
+
+"txt.inbox.enable_push_button" = "有効にする";
