@@ -264,6 +264,7 @@ enum OperatorRules {
     }
     func askSuspend() { guard canSuspendMember else { return }; ask("op_member_suspend", payload: ["id": selected["person"]["id"], "suspended": .bool(selected["status"].string != "suspended")], key: selected["status"].string == "suspended" ? "txt.op.unsuspend_confirm" : "txt.op.suspend_confirm", destructive: selected["status"].string != "suspended") }
     func askSticker(_ replace: Bool) { ask(replace ? "op_sticker_replace" : "op_sticker_suspend", payload: ["id": selected["id"]], key: replace ? "txt.op.sticker_replace_confirm" : "txt.op.sticker_suspend_confirm", destructive: true) }
+    func askStickerDelete() { ask("op_sticker_delete", payload: ["id": selected["id"]], key: "txt.op.sticker_delete_confirm", destructive: true) }
     func askPublish() {
         guard preview != nil, previewIDs == selectedIDs else { return }
         ask("op_area_publish", payload: ["ids": .array(selectedIDs.sorted().map(JSONValue.string))], key: "txt.op.area_publish_confirm", destructive: true)
@@ -285,6 +286,8 @@ enum OperatorRules {
             guard revision == generation, allowed() else { return }
             message = Copy("txt.common.saved"); editing = nil
             switch operation {
+            case "op_sticker_delete":
+                busy = false; open(.op_stickers); await refresh()
             case "sticker_create", "op_sticker_replace":
                 busy = false; open(.op_sticker, row: value); await refresh()
             case "op_sticker_step", "op_sticker_move", "op_sticker_suspend": selected = value; place = nil; await refresh()

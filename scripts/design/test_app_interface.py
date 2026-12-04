@@ -197,6 +197,15 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertNotIn('?? key', screens)
         self.assertNotIn('model.screen.rawValue', screens)
 
+    def test_sticker_delete_is_last_native_destructive_row(self):
+        screens = (SOURCES/'OperatorScreens.swift').read_text()
+        detail = screens.split('private var sticker: some View {', 1)[1].split('struct OperatorPlace:', 1)[0]
+        self.assertIn('List {', detail)
+        self.assertIn('Button(Copy("txt.op.sticker_delete").text, role: .destructive, action: model.askStickerDelete)', detail)
+        self.assertGreater(detail.index('op_sticker.act.delete'), detail.index('op_sticker.act.suspend'))
+        self.assertNotIn('stickerActions.contains', detail[detail.index('status'):])
+        self.assertIn('.alert(', screens)
+
     def test_settings_connections_and_shared_photo(self):
         tabs = (SOURCES/'TabContainer.swift').read_text()
         model = (SOURCES/'SettingsPresentation.swift').read_text()

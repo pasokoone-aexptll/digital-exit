@@ -447,3 +447,6 @@
 "txt.op.policy_current" = "今の版";
 "txt.op.policy_new_version" = "新しい版";
 "txt.op.policy_raise" = "版を上げる";
+
+"txt.op.sticker_delete" = "削除する";
+"txt.op.sticker_delete_confirm" = "このステッカーを削除しますか？元に戻せません。";

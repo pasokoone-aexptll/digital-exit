@@ -263,6 +263,12 @@ struct OperatorScreens: View {
                 }
             }
             status
+            if model.canSend {
+                Section {
+                    Button(Copy("txt.op.sticker_delete").text, role: .destructive, action: model.askStickerDelete)
+                        .accessibilityIdentifier("op_sticker.act.delete")
+                }
+            }
         }
     }
 }

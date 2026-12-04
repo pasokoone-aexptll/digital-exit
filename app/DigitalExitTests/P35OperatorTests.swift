@@ -70,14 +70,14 @@ import Testing
             #expect(!text.hasPrefix("txt.")); #expect(!text.hasPrefix("op_"))
         }
     }
-    @Test(arguments: ["op_member_suspend", "op_member_restrict", "op_invite_policy", "op_invite_disable", "op_report_resolve", "op_message_delete", "op_pin_delete", "op_image_hide", "op_filter_words_set", "op_policy_raise", "op_sticker_step", "op_sticker_move", "op_sticker_replace", "op_sticker_suspend", "op_area_publish", "sticker_create"])
+    @Test(arguments: ["op_member_suspend", "op_member_restrict", "op_invite_policy", "op_invite_disable", "op_report_resolve", "op_message_delete", "op_pin_delete", "op_image_hide", "op_filter_words_set", "op_policy_raise", "op_sticker_step", "op_sticker_move", "op_sticker_replace", "op_sticker_suspend", "op_sticker_delete", "op_area_publish", "sticker_create"])
     func allWritesOfflineNeverAutoRetry(_ operation: String) async {
         var calls = 0, offline = true
         let m = model(offline: { offline }, api: { _, _ in calls += 1; return .null }, submit: { _ in calls += 1; return .null })
         await m.mutate(operation, payload: [:]); #expect(m.message?.key == "txt.common.offline_write")
         offline = false; await Task.yield(); #expect(calls == 0)
     }
-    @Test(arguments: ["suspend", "unsuspend", "replace", "sticker_suspend", "publish", "policy"])
+    @Test(arguments: ["suspend", "unsuspend", "replace", "sticker_suspend", "delete", "publish", "policy"])
     func everyConfirmationCancelHasNoEffect(_ action: String) async {
         var calls = 0; let m = model(api: { _, _ in calls += 1; return .null })
         m.open(.op_member, row: member)
@@ -86,6 +86,7 @@ import Testing
         case "unsuspend": m.selected = .object(["status": .string("suspended"), "person": member["person"]]); m.askSuspend()
         case "replace": m.askSticker(true)
         case "sticker_suspend": m.askSticker(false)
+        case "delete": m.askStickerDelete()
         case "publish": m.preview = .object([:]); m.previewIDs = m.selectedIDs; m.askPublish()
         default: m.newVersion = "next"; m.askPolicy()
         }
@@ -255,6 +256,38 @@ import Testing
         let m = model(api: { _, body in sent = body; return .object(["version": body["version"]!]) })
         m.open(.op_policy); m.newVersion = "next"; m.askPolicy(); await m.confirm()
         #expect(sent == ["version": .string("next")]); #expect(m.load.value?["version"] == .string("next"))
+    }
+
+    @Test(arguments: ["registered", "verified_locked", "installed", "published", "suspended", "replaced"])
+    func deleteStickerReturnsToRefreshedList(_ state: String) async {
+        let row = JSONValue.object(["id": .string("remove"), "state": .string(state)])
+        let remaining = JSONValue.object(["id": .string("keep"), "state": .string("installed")])
+        var deleted = false
+        let street = PinFixture().street
+        let m = model(api: { op, body in
+            if op == "op_sticker_delete" {
+                #expect(body == ["id": row["id"]]); deleted = true
+                return .object(["deleted": .bool(true)])
+            }
+            if op == "street_get" { return street }
+            #expect(op == "op_stickers")
+            return .object(["stickers": .array(deleted ? [remaining] : [row, remaining])])
+        })
+        m.open(.op_sticker, row: row); m.street = street; m.askStickerDelete()
+        #expect(!deleted); #expect(m.confirmation?.destructive == true)
+        #expect(m.confirmation?.copy.key == "txt.op.sticker_delete_confirm")
+        #expect(Copy("txt.op.sticker_delete").text != "txt.op.sticker_delete")
+        await m.confirm()
+        #expect(deleted); #expect(m.screen == .op_stickers); #expect(m.selected == .null)
+        #expect(m.rows == [remaining]); #expect(m.street == street); #expect(m.confirmation == nil)
+    }
+    @Test(arguments: ["not_found", "request_failed", "operator_required"])
+    func deleteFailureKeepsDetailForRetry(_ word: String) async {
+        let row = JSONValue.object(["id": .string("remove"), "state": .string("published")])
+        let m = model(api: { _, _ in throw APIError(word) })
+        m.open(.op_sticker, row: row); m.askStickerDelete(); await m.confirm()
+        #expect(m.screen == .op_sticker); #expect(m.selected == row); #expect(m.message != nil)
+        #expect(!m.busy); m.askStickerDelete(); #expect(m.confirmation != nil)
     }
 
 }

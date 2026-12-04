@@ -46,11 +46,11 @@ struct OperatorSamples: View {
             model.placeCenter = try? StreetArea(response: Self.street).reviewCoordinate
             model.candidate = model.placeCenter
         }
-        if ["suspend", "unsuspend", "replace", "publish", "confirm"].contains(state) {
+        if ["suspend", "unsuspend", "replace", "publish", "confirm", "delete"].contains(state) {
             if screen == .op_member {
                 if state == "unsuspend" { model.selected = .object(["person": Self.person, "status": .string("suspended")]) }
                 model.askSuspend()
-            } else if screen == .op_sticker { model.askSticker(state == "replace") }
+            } else if screen == .op_sticker { if state == "delete" { model.askStickerDelete() } else { model.askSticker(state == "replace") } }
             else if screen == .op_stickers { model.preview = .object(["area": Self.street["area"]]); model.previewIDs = model.selectedIDs; model.askPublish() }
             else { model.newVersion = "2"; model.askPolicy() }
         }
