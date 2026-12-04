@@ -209,14 +209,14 @@ struct SettingsScreens: View {
             }.background(alignment: .topTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: 299).accessibilityHidden(true) }
         }.accessibilityIdentifier("invite")
     }
-    private func historyRow(_ row: JSONValue) -> some View {
+    func historyRow(_ row: JSONValue) -> some View {
         HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 5) {
                 Text(verbatim: SettingsPresentation.date(row["created_at"])).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.gray).accessibilityIdentifier("invite.history.row.date")
                 CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).font(ComponentStyle.rounded(12, .semibold)).accessibilityIdentifier("invite.history.row.state")
             }.frame(maxWidth: .infinity, alignment: .leading)
             if row["recipient"] != .null {
-                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, onSelect: {}).accessibilityIdentifier("invite.history.row.recipient")
+                PersonChip(photo: row["recipient"]["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: row["recipient"]["name"].string ?? "", withdrawn: row["recipient"]["withdrawn"].bool, isSelf: false, nameColor: .black, onSelect: {}).accessibilityIdentifier("invite.history.row.recipient")
             }
             if SettingsPresentation.canReissue(row) {
                 Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")) }.foregroundStyle(.blue).accessibilityIdentifier("invite.history.row.act.reissue")
