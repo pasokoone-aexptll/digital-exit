@@ -49,95 +49,193 @@ struct BlockConfirmation: View {
         }
     }
 }
+// blocks / person 専用。見本の中央揃えを、戻るボタンの幅から独立させる。
+private struct BlockHeader: View {
+    let back: () -> Void
+    var body: some View {
+        ZStack {
+            CopyText(Copy("txt.settings.blocks")).font(ComponentStyle.rounded(17, .semibold))
+            HStack { SafetyBack(action: back); Spacer() }
+        }.frame(height: 48).padding(.horizontal, 23)
+    }
+}
+
+enum BlockLayout {
+    static let rowHeight: CGFloat = 74
+    static let photoSide: CGFloat = 48
+    static let photoRadius: CGFloat = 12
+    static let rowRadius: CGFloat = 24
+    static let unblockWidth: CGFloat = 60
+    static let unblockHeight: CGFloat = 38
+}
+
 struct BlocksScreen: View {
     @Bindable var model: SafetyPresentation
     let back: () -> Void
     var bottomBar: AnyView
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .top) {
-                Color(white: 246/255)
-                VStack(spacing: 0) {
-                    HStack { SafetyBack(action: back).accessibilityIdentifier("blocks.act.back"); CopyText(Copy("txt.settings.blocks")).font(ComponentStyle.rounded(17, .semibold)).frame(maxWidth: .infinity) }.padding(.horizontal, -2).padding(.top, 62)
-                    ScrollView {
-                        if model.blocks.value?["people"].list.isEmpty == true {
-                            VStack(spacing: 0) {
-                                ExitArtwork(width: 264, height: 317).padding(.top, 106)
-                                CopyText(Copy("txt.block.list_empty")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity, alignment: .leading).offset(y: -8).accessibilityIdentifier("blocks.list.st.empty")
-                            }
-                        } else if model.blocks.value != nil {
-                            LazyVStack { ForEach(Array((model.blocks.value?["people"].list ?? []).enumerated()), id: \.offset) { _, row in personRow(row, blocked: true).accessibilityIdentifier("blocks.list.row") } }.padding(.top, 44)
-                        }
-                        if model.blocks.stateKey == "st.loading" { ProgressView() }
-                        if model.blocks.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
-                        if model.blocks.stateKey == "st.error" {
-                            VStack(spacing: 32) {
-                                CopyText(Copy("txt.common.failed")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                                SafetyButton(copy: Copy("txt.common.retry")) { Task { await model.refreshBlocks(); await model.search() } }
-                            }.padding(.top, 175)
-                        }
-                    }
-                    ScrollView {
-                        if model.results.value?["people"].list.isEmpty == true && !model.query.isEmpty {
-                            CopyText(Copy("txt.block.not_found")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 29).accessibilityIdentifier("blocks.results.st.empty")
+        GeometryReader { safe in
+            GeometryReader { geo in
+                ZStack(alignment: .top) {
+                    Color(white: 246/255)
+                    VStack(spacing: 0) {
+                        BlockHeader {
+                            if model.blockSearchPerson != nil { model.query = "" } else { back() }
+                        }.accessibilityIdentifier("blocks.act.back")
+                        if let person = model.blockSearchPerson {
+                            BlockPersonDetails(model: model, person: person, blocked: false, searchResult: true)
+                                .padding(.top, 139)
+                            Spacer(minLength: 0)
                         } else {
-                            LazyVStack { ForEach(Array((model.results.value?["people"].list ?? []).enumerated()), id: \.offset) { _, row in personRow(row, blocked: false).accessibilityIdentifier("blocks.results.row") } }
+                            ScrollView {
+                                if model.blocks.value?["people"].list.isEmpty == true {
+                                    VStack(spacing: 0) {
+                                        ExitArtwork(width: 264, height: 317).padding(.top, 106)
+                                        CopyText(Copy("txt.block.list_empty")).font(ComponentStyle.rounded(14, .semibold))
+                                            .foregroundStyle(Color(white: 0.75)).frame(maxWidth: .infinity)
+                                            .accessibilityIdentifier("blocks.list.st.empty")
+                                    }
+                                } else if model.blocks.value != nil {
+                                    LazyVStack { ForEach(Array((model.blocks.value?["people"].list ?? []).enumerated()), id: \.offset) { _, person in
+                                        blockedRow(person).accessibilityIdentifier("blocks.list.row")
+                                    } }.padding(.horizontal, 30).padding(.top, 46)
+                                }
+                                if model.blocks.stateKey == "st.loading" { ProgressView() }
+                                if model.blocks.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
+                                if model.blocks.stateKey == "st.error" {
+                                    VStack(spacing: 0) {
+                                        CopyText(Copy("txt.common.failed")).font(ComponentStyle.rounded(14, .semibold))
+                                            .foregroundStyle(Color(white: 158/255)).multilineTextAlignment(.center)
+                                            .frame(maxWidth: .infinity).frame(minHeight: 38, alignment: .top)
+                                        SafetyButton(copy: Copy("txt.common.retry")) { Task { await model.refreshBlocks(); await model.search() } }
+                                            .padding(.top, 32)
+                                    }.padding(.horizontal, 30).padding(.top, 175)
+                                }
+                            }
+                            if model.results.value?["people"].list.isEmpty == true && !model.query.isEmpty {
+                                CopyText(Copy("txt.block.not_found")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray)
+                                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 25)
+                                    .frame(height: 86).accessibilityIdentifier("blocks.results.st.empty")
+                            }
+                            if !model.query.isEmpty, let people = model.results.value?["people"].list, people.count > 1 {
+                                ScrollView {
+                                    LazyVStack {
+                                        ForEach(Array(people.enumerated()), id: \.offset) { _, person in
+                                            HStack {
+                                                PersonChip(photo: person["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
+                                                    name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, nameColor: .black,
+                                                    onSelect: { model.openPerson(person) })
+                                                Spacer()
+                                                SafetyButton(copy: Copy("txt.block.block"), tint: .red, width: 92, height: 38) {
+                                                    if let id = person["id"].string { model.askBlock(id: id, blocked: true) }
+                                                }.accessibilityIdentifier("blocks.results.row.act.block")
+                                            }.padding(.horizontal, 13).frame(height: 74).background(.white, in: .rect(cornerRadius: 24))
+                                                .accessibilityIdentifier("blocks.results.row")
+                                        }
+                                    }
+                                }.frame(maxHeight: 86).padding(.horizontal, 25)
+                            }
+                            HStack(spacing: 8) {
+                                Text(verbatim: "@").foregroundStyle(Color(white: 168/255))
+                                TextField(Copy("txt.block.search_placeholder").text, text: $model.query)
+                                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                    .accessibilityLabel(Copy("txt.block.search_placeholder").text).accessibilityIdentifier("blocks.act.search")
+                            }.font(ComponentStyle.rounded(17, .semibold)).padding(.horizontal, 18).frame(height: 53)
+                                .background(.white, in: .capsule).padding(.horizontal, 25)
+                            CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold))
+                                .foregroundStyle(Color(white: 158/255)).multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 30).padding(.vertical, 16)
+                                .accessibilityIdentifier("blocks.note")
                         }
                         if model.results.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
-                    }.frame(maxHeight: 86)
-                    HStack(spacing: 8) {
-                        Text(verbatim: "@").foregroundStyle(.gray)
-                        TextField(Copy("txt.block.search_placeholder").text, text: $model.query).textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .accessibilityLabel(Copy("txt.block.search_placeholder").text).accessibilityIdentifier("blocks.act.search")
-                    }.font(ComponentStyle.rounded(17, .semibold)).padding(.horizontal, 18).frame(height: 53).background(.white, in: .capsule).padding(.top, 1)
-                    CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.vertical, 12).accessibilityIdentifier("blocks.note")
-                    if let message = model.message { CopyText(message).font(.footnote) }
-                    bottomBar.padding(.horizontal, -25)
-                }.padding(.horizontal, 25).accessibilityIdentifier(model.blocksLoad.stateKey)
-                BlockConfirmation(model: model)
-            }.frame(width: geo.size.width, height: geo.size.height)
-        }.ignoresSafeArea().preferredColorScheme(.light).accessibilityIdentifier("blocks")
+                        if let message = model.message { CopyText(message).font(.footnote) }
+                        bottomBar
+                    }.padding(.top, safe.safeAreaInsets.top).accessibilityIdentifier(model.blocksLoad.stateKey)
+                    BlockConfirmation(model: model)
+                }.frame(width: geo.size.width, height: geo.size.height)
+            }.ignoresSafeArea()
+        }.preferredColorScheme(.light).accessibilityIdentifier("blocks")
             .task { await model.refreshBlocks(); await model.search() }
             .task(id: model.query) { await model.search() }
     }
-    private func personRow(_ person: JSONValue, blocked: Bool) -> some View {
-        HStack {
-            PersonChip(photo: person["avatar_path"].string.flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
-                name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, nameColor: .black, onSelect: { model.openPerson(person) })
-            Spacer()
-            SafetyButton(copy: Copy(blocked ? "txt.block.unblock" : "txt.block.block"), tint: blocked ? .green : .red, width: blocked ? 68 : 92, height: 38) {
-                if let id = person["id"].string { model.askBlock(id: id, blocked: !blocked) }
-            }.modifier(OptionalIdentifier(identifier: blocked ? "blocks.list.row.act.unblock" : "blocks.results.row.act.block"))
-        }.padding(.horizontal, 13).frame(height: 74).background(.white, in: .rect(cornerRadius: 24)).disabled(model.busy)
+    private func blockedRow(_ person: JSONValue) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Button { model.openPerson(person) } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    Group {
+                        if let path = person["avatar_path"].string, let photo = model.images[path] {
+                            Image(uiImage: photo).resizable().scaledToFill()
+                        } else { Color(white: 0.88) }
+                    }.frame(width: BlockLayout.photoSide, height: BlockLayout.photoSide)
+                        .clipShape(.rect(cornerRadius: BlockLayout.photoRadius))
+                    Text(verbatim: SafetyPresentation.blockListName(person)).font(ComponentStyle.rounded(20, .bold)).foregroundStyle(Color(white: 38/255))
+                        .lineLimit(1)
+                }
+            }.buttonStyle(.plain)
+            Spacer(minLength: 0)
+            SafetyButton(copy: Copy("txt.block.unblock"), tint: .green, width: BlockLayout.unblockWidth, height: BlockLayout.unblockHeight) {
+                if let id = person["id"].string { model.askBlock(id: id, blocked: false) }
+            }.accessibilityIdentifier("blocks.list.row.act.unblock")
+        }.padding(.leading, 14).padding(.trailing, 18).frame(height: BlockLayout.rowHeight)
+            .background(.white, in: .rect(cornerRadius: BlockLayout.rowRadius)).disabled(model.busy)
     }
 }
+
+private struct BlockPersonDetails: View {
+    @Bindable var model: SafetyPresentation
+    let person: JSONValue
+    let blocked: Bool
+    var searchResult = false
+    var body: some View {
+        VStack(spacing: 0) {
+            SafetyPhoto(image: person["avatar_path"].string.flatMap { model.images[$0] })
+                .overlay {
+                    if searchResult { RoundedRectangle(cornerRadius: 30).stroke(.white, lineWidth: 8).padding(-4) }
+                }
+                .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.avatar"))
+            Text(verbatim: "@" + (person["name"].string ?? "")).font(ComponentStyle.rounded(searchResult ? 27 : 25, .heavy))
+                .frame(height: 34).padding(.top, 25)
+                .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.name"))
+            SafetyButton(copy: Copy(blocked ? "txt.block.unblock" : "txt.block.block"), tint: .red) {
+                if let id = person["id"].string { model.askBlock(id: id, blocked: !blocked) }
+            }.padding(.top, 79)
+                .modifier(OptionalIdentifier(identifier: searchResult ? "blocks.results.row.act.block" : "person.act.block"))
+            Button { model.openReport(.avatar(person)) } label: {
+                CopyText(Copy("txt.report.report")).font(ComponentStyle.rounded(16, .semibold))
+                    .foregroundStyle(Color(white: 158/255)).frame(height: 44, alignment: .top)
+            }.padding(.top, 19).disabled(ReportTarget.avatar(person) == nil)
+                .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.act.report"))
+        }.modifier(OptionalIdentifier(identifier: searchResult ? "blocks.results.row" : nil))
+    }
+}
+
 struct PersonScreen: View {
     @Bindable var model: SafetyPresentation
     var bottomBar: AnyView = AnyView(EmptyView())
     var body: some View {
-        ZStack(alignment: .top) {
-            Color(white: 246/255)
-            VStack(spacing: 0) {
-                HStack { SafetyBack(action: model.closePerson); Spacer() }.padding(.horizontal, 23).padding(.top, 62)
-                if model.gone { CopyText(Copy("txt.person.gone")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).padding(.top, 290).accessibilityIdentifier("person.st.gone") }
-                else {
-                    LoadContent(state: model.person, retry: { Task { await model.refreshPerson() } }) { value in
-                        VStack(spacing: 0) {
-                            SafetyPhoto(image: value["person"]["avatar_path"].string.flatMap { model.images[$0] }).accessibilityIdentifier("person.avatar")
-                            Text(verbatim: "@" + (value["person"]["name"].string ?? "")).font(ComponentStyle.rounded(27, .heavy)).padding(.top, 25).accessibilityIdentifier("person.name")
-                            SafetyButton(copy: Copy(value["blocked_by_me"].bool ? "txt.block.unblock" : "txt.block.block"), tint: .red) {
-                                if let id = model.personID { model.askBlock(id: id, blocked: !value["blocked_by_me"].bool) }
-                            }.padding(.top, 80).accessibilityIdentifier("person.act.block")
-                            Button { model.openReport(.avatar(value["person"])) } label: { CopyText(Copy("txt.report.report")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(.gray).frame(height: 44) }
-                                .padding(.top, 9).disabled(ReportTarget.avatar(value["person"]) == nil).accessibilityIdentifier("person.act.report")
+        GeometryReader { safe in
+            GeometryReader { geo in
+                ZStack(alignment: .top) {
+                    Color(white: 246/255)
+                    VStack(spacing: 0) {
+                        BlockHeader(back: model.closePerson)
+                        if model.gone {
+                            CopyText(Copy("txt.person.gone")).font(ComponentStyle.rounded(14, .semibold))
+                                .foregroundStyle(Color(white: 158/255)).padding(.top, 290).accessibilityIdentifier("person.st.gone")
+                        } else {
+                            LoadContent(state: model.person, retry: { Task { await model.refreshPerson() } }) { value in
+                                BlockPersonDetails(model: model, person: value["person"], blocked: value["blocked_by_me"].bool)
+                            }.padding(.top, 149)
                         }
-                    }.padding(.top, 149)
-                }
-                if let message = model.message, model.target == nil { CopyText(message).font(.footnote) }
-                Spacer(minLength: 0); bottomBar
-            }
-            BlockConfirmation(model: model)
-        }.ignoresSafeArea().preferredColorScheme(.light).accessibilityIdentifier("person").task(id: model.personID) { await model.refreshPerson() }
+                        if let message = model.message, model.target == nil { CopyText(message).font(.footnote) }
+                        Spacer(minLength: 0)
+                        bottomBar
+                    }.padding(.top, safe.safeAreaInsets.top)
+                    BlockConfirmation(model: model)
+                }.frame(width: geo.size.width, height: geo.size.height)
+            }.ignoresSafeArea()
+        }.preferredColorScheme(.light).accessibilityIdentifier("person")
+            .task(id: model.personID) { await model.refreshPerson() }
     }
 }
 struct ReportScreen: View {

@@ -84,6 +84,14 @@ struct ReportTarget: Equatable {
             else { person.failed() }
         }
     }
+    static func blockListName(_ person: JSONValue) -> String {
+        person["withdrawn"].bool ? Copy("txt.common.withdrawn_person").text : (person["name"].string ?? "")
+    }
+    var blockSearchPerson: JSONValue? {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let people = results.value?["people"].list ?? []
+        return people.count == 1 ? people.first : nil
+    }
     var blocksLoad: LoadPresentation<JSONValue> {
         if blocks.stateKey == "st.ready", blocks.value?["people"].list.isEmpty == true { return .empty(Copy("txt.block.list_empty")) }
         return blocks

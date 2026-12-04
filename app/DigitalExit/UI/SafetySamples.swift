@@ -15,7 +15,7 @@ struct SafetySamples: View {
     static let person: JSONValue = .object(["id": .string("sample"), "name": .string("あおい"), "avatar_path": .string("avatar"), "avatar_version": .number(1)])
     init(sample: String) {
         self.sample = sample
-        let person = Self.person
+        let person: JSONValue = sample.hasPrefix("blocks") ? .object(["id": .string("sample"), "name": .string("nyan_x"), "avatar_path": .string("avatar"), "avatar_version": .number(1)]) : Self.person
         let value: JSONValue = .object(["person": person, "blocked_by_me": .bool(false)])
         let model = SafetyPresentation(offline: { false }, api: { op, _ in
             if sample == "blocks_error" { throw ClientFailure.offline }
@@ -25,8 +25,8 @@ struct SafetySamples: View {
             if op == "member_search" { return .object(["people": .array(["blocks_empty", "blocks_results_empty"].contains(sample) ? [] : [person])]) }
             return .object(["id": .string("report")])
         })
-        if sample == "blocks_results_empty" { model.query = "sample" }
-        model.images["avatar"] = Self.sampleImage(block: sample.hasPrefix("blocks"))
+        if ["blocks_results_empty", "blocks_found"].contains(sample) { model.query = "sample" }
+        model.images["avatar"] = Self.sampleImage(block: false)
         if sample.hasPrefix("person") { model.openPerson(person); model.person = .ready(value); model.gone = sample == "person_gone" }
         if sample.hasPrefix("report") {
             model.openReport(.avatar(person))

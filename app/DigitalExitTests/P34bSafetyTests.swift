@@ -7,6 +7,23 @@ import Testing
     func safety(offline: @escaping () -> Bool = { false }, api: @escaping (String, [String: JSONValue]) async throws -> JSONValue = { _, _ in .null }) -> SafetyPresentation {
         SafetyPresentation(offline: offline, selfID: { "self" }, api: api)
     }
+    @Test func blockListNameOmitsAtAndPreservesWithdrawnCopy() {
+        #expect(SafetyPresentation.blockListName(person) == "sample")
+        #expect(SafetyPresentation.blockListName(.object(["withdrawn": .bool(true)])) == Copy("txt.common.withdrawn_person").text)
+    }
+    @Test func foundProfileOnlyForOneResultAndNonemptyQuery() {
+        let m = safety()
+        m.results = .ready(.object(["people": .array([person])]))
+        #expect(m.blockSearchPerson == nil)
+        m.query = "sample"
+        #expect(m.blockSearchPerson == person)
+        m.results = .ready(.object(["people": .array([person, person])]))
+        #expect(m.blockSearchPerson == nil)
+        m.results = .ready(.object(["people": .array([])]))
+        #expect(m.blockSearchPerson == nil)
+        m.results = .loading; m.results.failed()
+        #expect(m.blockSearchPerson == nil)
+    }
     @Test func selfChipDoesNotOpenAndOtherOpens() {
         let m = safety(); m.openPerson(.object(["id": .string("self")])); #expect(m.personID == nil)
         m.openPerson(person); #expect(m.personID == "other")
