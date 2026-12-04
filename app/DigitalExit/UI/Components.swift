@@ -29,7 +29,7 @@ struct PersonChip: View {
     func select() { if !isSelf { if let person { safety?.openPerson(person) } else { onSelect() } } }
     var body: some View {
         Button(action: select) {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 if !nameOnly { photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8)) }
                 Text(verbatim: label).font(ComponentStyle.rounded(13.62, .semibold)).foregroundStyle(nameColor)
             }
@@ -50,19 +50,34 @@ struct AvatarStack: View {
     let photos: [Image]
     let total: Int
     var light = false
+    // nil は地図の Glass。Home は置く面と同じ色で縁を描き、影を付けない。
+    var surfaceColor: Color? = nil
     var more: Int { max(0, total - min(photos.count, ComponentStyle.avatarLimit)) }
+    private var side: CGFloat { surfaceColor == nil ? 35 : 33.971 }
     var body: some View {
-        HStack(spacing: -15) {
+        HStack(spacing: surfaceColor == nil ? -15 : -16.356) {
             ForEach(0..<min(photos.count, ComponentStyle.avatarLimit), id: \.self) { index in
-                photos[index].resizable().scaledToFill().frame(width: 30, height: 30).clipShape(.circle)
-                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .circle)
+                if let surfaceColor {
+                    photos[index].resizable().scaledToFill().frame(width: side, height: side).clipShape(.circle)
+                        .overlay { Circle().strokeBorder(surfaceColor, lineWidth: 2.516) }
+                } else {
+                    photos[index].resizable().scaledToFill().frame(width: 30, height: 30).clipShape(.circle)
+                        .frame(width: side, height: side).glassEffect(.regular, in: .circle)
+                }
             }
             if more > 0 {
-                Text(verbatim: "+\(more)").font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(light ? Color.gray : .white)
-                    .frame(width: 35, height: 35).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .circle)
+                Text(verbatim: "+\(more)").font(ComponentStyle.rounded(surfaceColor == nil ? 14.66 : 17.526, .semibold))
+                    .foregroundStyle(.white.opacity(surfaceColor == nil ? 1 : 0.9))
+                    .frame(width: side, height: side)
+                    .background {
+                        if let surfaceColor {
+                            Circle().fill(.ultraThinMaterial).overlay { Circle().fill(.black.opacity(0.09)) }
+                                .overlay { Circle().strokeBorder(surfaceColor, lineWidth: 2.516) }
+                        } else { Circle().fill(.clear).glassEffect(.regular, in: .circle) }
+                    }
                     .accessibilityIdentifier("cmp.avatar_stack.more")
             }
-        }.frame(height: 37).environment(\.colorScheme, light ? .light : .dark)
+        }.environment(\.colorScheme, light ? .light : .dark)
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.avatar_stack")
     }
 }
@@ -97,9 +112,9 @@ struct GhostToggle: View {
                 Circle().fill(state == .public ? Color(red: 52/255, green: 199/255, blue: 89/255) :
                     state == .ghost ? ComponentStyle.meta : Color(red: 150/255, green: 79/255, blue: 232/255))
                     .frame(width: 14, height: 14)
-                Image(systemName: "chevron.down").font(.system(size: 16)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
+                Image(systemName: "chevron.down").font(.system(size: 17, weight: .semibold)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
                     .frame(width: 19, height: 24)
-            }.frame(width: 58, height: 36).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .capsule)
+            }.frame(width: 58, height: 36).glassEffect(.regular, in: .capsule)
                 .accessibilityIdentifier(state.identifier)
         }.buttonStyle(.plain)
             .popover(isPresented: $menuPresented) {
@@ -144,17 +159,17 @@ struct Toast: View {
     var retry: (() -> Void)? = nil
     var light = false
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .center, spacing: 6) {
             CopyText(copy).font(ComponentStyle.rounded(12.71))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
-                Button(action: retry) { Text(verbatim: "↻").font(ComponentStyle.rounded(25)).frame(width: 36, height: 36) }
+                Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)).fixedSize() }
                     .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.retry").text)
                     .accessibilityIdentifier("cmp.toast.act.retry")
             }
         }.foregroundStyle(.white.opacity(0.78))
-            .padding(.horizontal, 10).frame(minHeight: retry == nil ? 38 : 42)
-            .frame(maxWidth: 363).glassEffect(.regular.tint(Color(white: light ? 1 : 0.04)), in: .capsule)
+            .padding(.horizontal, 10).padding(.vertical, 3)
+            .frame(maxWidth: 363).glassEffect(.regular, in: .capsule)
             .environment(\.colorScheme, light ? .light : .dark)
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
     }
@@ -166,34 +181,22 @@ struct ConfirmDialog: View {
     let yes: Copy
     var no = Copy("txt.common.cancel")
     let destructive: Bool
+    // 旧呼び出し側の配置指定は受け取るが、標準 alert の配置には適用しない。
     var stacked = false
     var compact = false
     let onConfirm: () -> Void
     let onCancel: () -> Void
+    @State private var presented = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            CopyText(title).font(.system(size: 17, weight: .semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: stacked ? (compact ? 256 : 230) : nil, height: stacked && !compact ? 50 : nil, alignment: .topLeading)
-                .padding(.horizontal, stacked ? 10 : 0)
-            if let detail { CopyText(detail).font(.system(size: 17)) }
-            if stacked {
-                VStack(spacing: 8) {
-                    Button(action: onConfirm) { CopyText(yes).foregroundStyle(destructive ? .red : (compact ? .white : .blue)).frame(maxWidth: .infinity, minHeight: 48) }
-                        .buttonStyle(.plain).background(compact && !destructive ? Color.blue : Color.black.opacity(0.07), in: .capsule).accessibilityLabel(yes.text)
-                    Button(action: onCancel) { CopyText(no).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 48) }
-                        .buttonStyle(.plain).background(.blue, in: .capsule).accessibilityLabel(no.text)
-                }.font(ComponentStyle.rounded(17, .semibold)).padding(.top, compact ? 0 : 10)
-            } else { HStack {
-                Button(action: onCancel) { CopyText(no).frame(maxWidth: .infinity, minHeight: 48) }
-                    .buttonStyle(.glass).accessibilityLabel(no.text)
-                Button(role: destructive ? .destructive : nil, action: onConfirm) {
-                    CopyText(yes).frame(maxWidth: .infinity, minHeight: 48)
-                }.buttonStyle(.glassProminent).tint(destructive ? .red : .blue).accessibilityLabel(yes.text)
-            } }
-        }.padding(14).frame(width: 300).glassEffect(.regular, in: .rect(cornerRadius: 34))
-            .environment(\.colorScheme, .light)
-            .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.confirm_dialog")
+        Color.clear
+            .accessibilityIdentifier("cmp.confirm_dialog")
+            .alert(title.text, isPresented: $presented) {
+                Button(no.text, role: .cancel, action: onCancel)
+                Button(yes.text, role: .destructive, action: onConfirm)
+            } message: {
+                if let detail { CopyText(detail) }
+            }
+            .onAppear { presented = true }
     }
 }
 
@@ -203,13 +206,13 @@ struct TabBar: View {
     let onSelect: (MemberTab) -> Void
     var dark: Bool { selected == .map }
     func asset(_ tab: MemberTab) -> String {
-        "tab-" + tab.rawValue + (dark ? "-dark" : "") + (tab == selected ? "-selected" : "")
+        "tab-" + tab.rawValue + (tab == selected ? "-selected" : "")
     }
     var body: some View {
         HStack(spacing: ComponentStyle.tabGap) {
             ForEach(MemberTab.allCases, id: \.self) { tab in
                 Button { onSelect(tab) } label: {
-                    Image(asset(tab)).resizable().frame(width: ComponentStyle.tabIcon, height: ComponentStyle.tabIcon * (tab == .map && tab == selected ? 1.014 : 1))
+                    Image(asset(tab)).renderingMode(.template).resizable().scaledToFit().foregroundStyle(dark ? .white : Color(white: 38/255).opacity(tab == selected ? 1 : 0.28 / 0.7)).frame(width: ComponentStyle.tabIcon, height: ComponentStyle.tabIcon * (tab == .map && tab == selected ? 1.014 : 1))
                         .overlay(alignment: .topLeading) {
                             if tab == .inbox && hasNotifications {
                                 RoundedRectangle(cornerRadius: ComponentStyle.badgeSize / 2).fill(ComponentStyle.badge).frame(width: ComponentStyle.badgeSize, height: ComponentStyle.badgeSize)
@@ -233,15 +236,13 @@ struct MarkerBubble: View {
     var recruiting = false
     var presence = false
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
-                Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
-                    .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), .gray], startPoint: .top, endPoint: .bottom)) :
-                        recruiting ? AnyShapeStyle(Color.purple) : AnyShapeStyle(Color(white: 89/255)))
-            }.padding(.horizontal, 7).padding(.vertical, 5).background(.white.opacity(0.86), in: .capsule)
-            Image("bubble-tail").resizable().scaledToFit().frame(width: 13, height: 11, alignment: .top)
-        }.shadow(color: .black.opacity(0.35), radius: 2, y: 3)
+        HStack(spacing: 4) {
+            if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
+            Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
+                .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
+                    recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
+        }.padding(.horizontal, 7).padding(.vertical, 5)
+            .bubbleSurface(tail: .marker, color: .white.opacity(0.86), shadow: true)
     }
 }
 
@@ -265,7 +266,7 @@ struct PinMarker: View {
                             Image("pin-recruiting").resizable().scaledToFill().frame(width: 101, height: 99).clipped()
                                 .offset(x: 4, y: -3)
                         }.frame(width: 112, height: 106, alignment: .topLeading).clipped().offset(x: 24, y: 65)
-                        MarkerBubble(text: bodyText, recruiting: true).offset(x: 5, y: 36)
+                        MarkerBubble(text: bodyText, recruiting: true).bubblePosition(x: 87.5, y: 65)
                             .accessibilityIdentifier("cmp.pin_marker.bubble")
                         AvatarStack(photos: arrived, total: count).offset(x: 120, y: 54)
                             .accessibilityIdentifier("cmp.pin_marker.arrived")
@@ -273,8 +274,7 @@ struct PinMarker: View {
                 } else {
                     VStack(spacing: 5) {
                         MarkerBubble(text: bodyText).accessibilityIdentifier("cmp.pin_marker.bubble")
-                        photo.resizable().scaledToFill().frame(width: 78, height: 78).clipShape(.rect(cornerRadius: 20))
-                            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.46), lineWidth: 7).padding(6) }
+                        MarkerPhoto(photo: photo)
                             .accessibilityIdentifier("cmp.pin_marker.photo")
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }
@@ -302,8 +302,128 @@ struct PresenceGroup: View {
                             .offset(x: CGFloat(index) * 26 - 13, y: CGFloat(index) * 10 - 5).zIndex(Double(icons.count - index))
                     }
                 }.frame(width: 94, height: 65).offset(x: 16, y: 42).accessibilityIdentifier("cmp.presence_group.icons")
-                MarkerBubble(text: label.text, presence: true).accessibilityIdentifier("cmp.presence_group.label")
+                MarkerBubble(text: label.text, presence: true).bubblePosition(x: 69.5, y: 32).accessibilityIdentifier("cmp.presence_group.label")
             }.frame(width: 139, height: 112).opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
         }.buttonStyle(.plain).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")
+    }
+}
+
+// 原点は尾の付け根の中心。配置する側は Alignment.bubbleOrigin を使える。
+struct BubbleTail: Equatable {
+    let width: CGFloat
+    let height: CGFloat
+    let leading: CGFloat?
+    var curved = false
+    static let marker = BubbleTail(width: 13, height: 11, leading: nil)
+    static let section = BubbleTail(width: 22.5, height: 8.578, leading: 18.5, curved: true)
+    static let entry = BubbleTail(width: 20.078, height: 7.564, leading: 16.51, curved: true)
+    static let badge = BubbleTail(width: 15, height: 10, leading: 18.5, curved: true)
+    static let notice = BubbleTail(width: 29.033, height: 12.296, leading: 18.5, curved: true)
+    static let today = BubbleTail(width: 28.949, height: 11.038, leading: 18.5, curved: true)
+    static let iconPresence = BubbleTail(width: 21.201, height: 15.733, leading: 34.02)
+    func origin(in rect: CGRect) -> CGPoint {
+        if curved {
+            let radius = min((rect.height - height) / 2, rect.width / 2)
+            return CGPoint(x: rect.minX + (radius * (5.69086 / 18.5) + radius + 8 * height / 9) / 2,
+                           y: rect.maxY - height - radius * (2.5 / 18.5))
+        }
+        return CGPoint(x: rect.minX + (leading ?? rect.width / 2), y: rect.maxY - height)
+    }
+}
+
+struct BubbleShape: Shape {
+    var tail: BubbleTail = .marker
+    func path(in rect: CGRect) -> Path {
+        let origin = tail.origin(in: rect)
+        let bottom = rect.maxY - tail.height, radius = min((bottom - rect.minY) / 2, rect.width / 2)
+        guard radius > 0 else { return Path() }
+        let half = min(tail.width / 2, rect.width / 2)
+        let x = min(max(origin.x, rect.minX + half), rect.maxX - radius - half)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
+        path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.minY + radius), radius: radius, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+        if tail.curved {
+            let scale = tail.height / 9
+            let join = rect.minX + radius + 8 * scale
+            path.addLine(to: CGPoint(x: join, y: bottom))
+            path.addCurve(to: CGPoint(x: join - 9.5 * scale, y: bottom + 4 * scale), control1: CGPoint(x: join - 3.5 * scale, y: bottom), control2: CGPoint(x: join - 6.5 * scale, y: bottom + 1.8571 * scale))
+            path.addCurve(to: CGPoint(x: join - 19 * scale, y: bottom + 8.5 * scale), control1: CGPoint(x: join - 16.5 * scale, y: bottom + 9 * scale), control2: CGPoint(x: join - 18.5 * scale, y: bottom + 9 * scale))
+            path.addQuadCurve(to: CGPoint(x: join - 19 * scale, y: bottom + 6.5 * scale), control: CGPoint(x: join - 20 * scale, y: bottom + 7.5 * scale))
+            let corner = CGPoint(x: rect.minX + radius * (5.69086 / 18.5), y: bottom - radius * (5 / 18.5))
+            path.addCurve(to: corner, control1: CGPoint(x: join - 14.6 * scale, y: bottom + 0.5 * scale), control2: CGPoint(x: rect.minX + 8.5 * radius / 18.5, y: bottom - 2.292 * radius / 18.5))
+            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .radians(atan2(corner.y - rect.minY - radius, corner.x - rect.minX - radius)), endAngle: .degrees(270), clockwise: false)
+        } else {
+            path.addLine(to: CGPoint(x: x + half, y: bottom))
+            path.addCurve(to: CGPoint(x: x - half, y: rect.maxY), control1: CGPoint(x: x + half / 3, y: bottom), control2: CGPoint(x: x - half, y: rect.maxY + 1))
+            path.addQuadCurve(to: CGPoint(x: x - half, y: bottom), control: CGPoint(x: x, y: bottom + tail.height / 2))
+            path.addLine(to: CGPoint(x: rect.minX + radius, y: bottom))
+            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+private enum BubbleX: AlignmentID { static func defaultValue(in context: ViewDimensions) -> CGFloat { context.width / 2 } }
+private enum BubbleY: AlignmentID { static func defaultValue(in context: ViewDimensions) -> CGFloat { context.height } }
+extension Alignment {
+    static let bubbleOrigin = Alignment(horizontal: HorizontalAlignment(BubbleX.self), vertical: VerticalAlignment(BubbleY.self))
+}
+extension View {
+    func bubblePosition(x: CGFloat, y: CGFloat) -> some View {
+        fixedSize().frame(width: 0, height: 0, alignment: .bubbleOrigin).offset(x: x, y: y)
+    }
+    func bubbleSurface(tail: BubbleTail, color: Color = .white, shadow: Bool = false) -> some View {
+        padding(.bottom, tail.height)
+            .background {
+                BubbleShape(tail: tail).fill(color.shadow(.inner(color: .white.opacity(shadow ? 0.72 : 0), radius: 4, y: 4)))
+                    .shadow(color: .black.opacity(shadow ? 0.35 : 0), radius: 2, y: 3)
+            }
+            .alignmentGuide(HorizontalAlignment(BubbleX.self)) { tail.origin(in: CGRect(x: 0, y: 0, width: $0.width, height: $0.height)).x }
+            .alignmentGuide(VerticalAlignment(BubbleY.self)) { tail.origin(in: CGRect(x: 0, y: 0, width: $0.width, height: $0.height)).y }
+    }
+}
+
+struct MarkerPhoto: View {
+    let photo: Image
+    static let outer: CGFloat = 78
+    static let inner: CGFloat = 66
+    static let blur: CGFloat = 5.9
+    var body: some View {
+        ZStack {
+            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer)
+            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer).blur(radius: Self.blur)
+                .overlay(.white.opacity(0.46))
+            photo.resizable().scaledToFill().frame(width: Self.inner, height: Self.inner).clipShape(.rect(cornerRadius: 14))
+        }.frame(width: Self.outer, height: Self.outer).clipShape(.rect(cornerRadius: 20))
+    }
+}
+
+// sheet の素材・幅・角丸・toolbar の閉じるボタンは OS に任せる。
+struct StandardSheet<Content: View>: View {
+    let close: () -> Void
+    var identifier: String
+    var disabled = false
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        NavigationStack {
+            content()
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(role: .close, action: close)
+                            .disabled(disabled)
+                            .accessibilityLabel(Copy("txt.common.close").text)
+                            .accessibilityIdentifier(identifier)
+                    }
+                }
+        }
+    }
+}
+
+struct DenshinLogo: View {
+    var dark = false
+    var body: some View {
+        Image(dark ? "map-logo" : "home-logo").resizable().scaledToFit()
+            .opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
     }
 }

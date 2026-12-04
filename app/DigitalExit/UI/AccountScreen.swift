@@ -42,7 +42,6 @@ struct AccountScreen: View {
                     Spacer()
                 }.padding(.horizontal, 23).padding(.top, 62)
                 if settings.confirmingLogout {
-                    Color.black.opacity(0.32)
                     ConfirmDialog(title: Copy("txt.settings.logout_confirm"), detail: nil, yes: Copy("txt.common.logout"), no: Copy("txt.common.cancel"), destructive: true,
                         onConfirm: { Task { await settings.confirmLogout() } }, onCancel: settings.cancelLogout).frame(maxHeight: .infinity)
                 }

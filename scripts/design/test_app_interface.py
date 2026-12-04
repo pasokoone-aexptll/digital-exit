@@ -35,7 +35,8 @@ class AppInterfaceTests(unittest.TestCase):
         for enum in ['MemberTab', 'GhostAppearance', 'HomeSection', 'PinMain']:
             body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
             actual.update(re.findall(r'"([^"]+)"', body))
-        actual.update(re.findall(r'identifier: "((?:pin|home)[a-z0-9_.]*)"', self.source))
+        actual.update(re.findall(r'StandardSheet[^\n]*?identifier: [^\n]*? : "([a-z0-9_.]+)"', self.source))
+        actual.update(re.findall(r'identifier: (?:[^\n]*?\? )?"((?:pin|home|entry)[a-z0-9_.]*)"', self.source))
         empty = re.search(r'var emptyIdentifier: String \{(.*?)\n    \}', self.source, re.S)[1]
         actual.update(re.findall(r'"([^"]+)"', empty))
         self.assertEqual(expected, actual)

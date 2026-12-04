@@ -27,7 +27,6 @@ struct OperatorScreens: View {
                             bottomBar
                         }
                         if let confirmation = model.confirmation {
-                            Color.black.opacity(0.25)
                             ConfirmDialog(title: confirmation.copy, detail: nil, yes: Copy("txt.common.done"), no: Copy("txt.common.cancel"), destructive: confirmation.destructive, stacked: true, compact: true,
                                           onConfirm: { Task { await model.confirm() } }, onCancel: model.cancelConfirm).offset(y: -20)
                         }

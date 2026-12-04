@@ -38,10 +38,10 @@ struct MapScreen: View {
                 }
                 header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
                 VStack(spacing: 9) {
-                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle) }
+                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task { await model.locate(review: review) } } label: {
-                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular.tint(Color(white: 0.04)), in: .circle)
+                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular, in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true ? 0 : 1)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
@@ -73,23 +73,25 @@ struct MapScreen: View {
                 }
                 if chat?.keyboard != true, pins?.surface == nil || pins?.surface == PinPresentation.Surface.none, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
                 if let chat, chat.blockTarget != nil {
-                    Color.black.opacity(0.32).ignoresSafeArea()
                     ConfirmDialog(title: Copy("txt.block.confirm"), detail: nil, yes: Copy("txt.block.block"), destructive: true, stacked: true,
                                   onConfirm: { Task { await chat.confirmBlock() } }, onCancel: chat.cancelBlock)
                         .frame(maxHeight: .infinity)
                 }
                 if model.exitVisible {
-                    Color.black.opacity(0.32).ignoresSafeArea()
                     ConfirmDialog(title: Copy("txt.exit.title"), detail: Copy("txt.exit.detail"), yes: Copy("txt.exit.confirm"), destructive: true,
                                   onConfirm: { Task { await model.confirmExit() } }, onCancel: model.cancelExit)
                         .accessibilityIdentifier("exit_dialog").frame(maxHeight: .infinity)
                 }
                 if let pins { PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate) }
-                if model.entryVisible {
-                    Color.black.opacity(0.32).ignoresSafeArea()
+
+            }
+            .sheet(isPresented: Binding(get: { model.entryVisible }, set: { if !$0 { model.closeEntry() } })) {
+                StandardSheet(close: model.closeEntry, identifier: "entry.act.close") {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
-                        .padding(.horizontal, 6).padding(.bottom, 5).frame(maxHeight: .infinity, alignment: .bottom)
                 }
+                .presentationDetents([.height(387.134)])
+                .presentationDragIndicator(.visible)
+                .preferredColorScheme(.dark)
             }.frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                 .background(alignment: .top) {
                     map.frame(height: max(geometry.size.height, fullHeight) * 0.82).blur(radius: chat?.expanded == true ? 25 : 0)
@@ -124,19 +126,19 @@ struct MapScreen: View {
     }
     private var header: some View {
         HStack(spacing: 14) {
-            Image("map-logo").resizable().scaledToFit().frame(width: 94, height: 39).accessibilityIdentifier("map.logo")
+            DenshinLogo(dark: true).accessibilityIdentifier("map.logo")
             HStack(spacing: 2) {
                 Image("map-count").resizable().scaledToFit().frame(width: 21.5, height: 21.5)
                 if let count = model.presence?["count"].number { Text(verbatim: String(Int(count))) }
                 else { Text(verbatim: "—").accessibilityIdentifier("map.street_count.st.unknown") }
             }.font(ComponentStyle.rounded(19.55, .semibold)).padding(.horizontal, 10).frame(height: 37)
-                .background(Color(red: 150/255, green: 79/255, blue: 232/255), in: .capsule).accessibilityIdentifier("map.street_count")
+                .glassEffect(.regular.tint(Color(red: 150/255, green: 79/255, blue: 232/255)), in: .capsule).accessibilityIdentifier("map.street_count")
             Spacer(minLength: 0)
             GhostToggle(state: [.switchingToGhost, .switchingToPublic].contains(state) ? .switching : model.ghost ? .ghost : .public,
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
                 .accessibilityIdentifier("map.ghost_toggle")
             Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
-                .labelsHidden().tint(.green).frame(width: 72, height: 37).disabled(model.entryBusy || state == .exiting)
+                .labelsHidden().tint(.green).frame(width: 72, height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -235,21 +237,13 @@ struct EntrySheet: View {
     let openSettings: () -> Void
     var body: some View {
         VStack(spacing: 0) {
-            Capsule().fill(.white.opacity(0.5)).frame(width: 58, height: 4).padding(.top, 6)
-            HStack(spacing: 12) {
-                Image("entry-symbol").resizable().scaledToFit().frame(width: 26, height: 21)
-                CopyText(Copy("txt.entry.title")).font(ComponentStyle.rounded(21, .semibold)).accessibilityIdentifier("entry.title")
-                Spacer()
-                Button(action: model.closeEntry) { Image(systemName: "xmark").font(.system(size: 23)).frame(width: 40, height: 40).glassEffect(.regular, in: .circle) }
-                    .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("entry.act.close")
-            }.foregroundStyle(.white.opacity(0.7)).padding(.horizontal, 32).padding(.top, 12)
             ZStack(alignment: .topTrailing) {
                 Image(model.entryStatus == "entry.st.success" ? "entry-success-exit" : "entry-exit").resizable().scaledToFit().frame(width: 113, height: 113).padding(.top, 18)
                 HStack(spacing: 8) {
                     Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
                     CopyText(Copy("txt.entry.count_format", String(model.visit?.visitCount ?? Int(model.street?["my_visit_count"].number ?? 0))))
                 }.font(ComponentStyle.rounded(14)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255)).padding(.horizontal, 12).frame(height: 33)
-                    .background(.white, in: .capsule).offset(x: 34).accessibilityIdentifier("entry.visit_count")
+                    .bubbleSurface(tail: .entry).offset(x: 34).accessibilityIdentifier("entry.visit_count")
             }.padding(.top, 20)
             if let name = model.stickerName { Text(verbatim: name).font(ComponentStyle.rounded(15)).accessibilityIdentifier("entry.sticker_name") }
             Spacer().frame(height: model.stickerName == nil ? 55 : 35)
@@ -278,8 +272,16 @@ struct EntrySheet: View {
                     .frame(width: 55, height: 55).clipShape(.circle).padding(.top, 20)
             }
             Spacer(minLength: 0)
-        }.frame(height: 387).background(Color(white: 31/255).opacity(0.92), in: .rect(cornerRadius: 44))
-            .glassEffect(.regular, in: .rect(cornerRadius: 44)).accessibilityIdentifier("entry")
+        }.accessibilityIdentifier("entry")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+            HStack(spacing: 12) {
+                Image("entry-symbol").resizable().scaledToFit().frame(width: 26, height: 21)
+                CopyText(Copy("txt.entry.title")).font(ComponentStyle.rounded(21, .semibold)).accessibilityIdentifier("entry.title")
+
+            }.foregroundStyle(.white.opacity(0.7)).fixedSize()
+                }.sharedBackgroundVisibility(.hidden)
+            }
     }
 }
 

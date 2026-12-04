@@ -66,8 +66,7 @@ struct InboxScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
                         .frame(width: 70, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 9)
-                        .background(.white, in: .capsule).accessibilityIdentifier("inbox.title")
-                    Image("inbox-title-tail").frame(width: 27, height: 18).offset(x: 22, y: -6)
+                        .bubbleSurface(tail: .notice).accessibilityIdentifier("inbox.title")
                 }.offset(x: 76, y: 26)
                 if let day = pinnedDay {
                     dayHeading(day).offset(x: 170, y: 13)

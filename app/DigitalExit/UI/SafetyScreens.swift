@@ -41,7 +41,6 @@ struct BlockConfirmation: View {
     var body: some View {
         if let request = model.confirmation {
             ZStack {
-                Color.black.opacity(0.18).ignoresSafeArea()
                 ConfirmDialog(title: Copy(request.blocked ? "txt.block.confirm" : "txt.block.unblock_confirm"),
                     detail: nil,
                     yes: Copy(request.blocked ? "txt.block.block" : "txt.block.unblock"), destructive: true, stacked: true,
