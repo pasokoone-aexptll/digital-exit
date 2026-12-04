@@ -5,7 +5,7 @@ import re
 import unittest
 from interface_map import read_model, ROOT
 
-SCOPES = ('blocks.', 'account.', 'person.', 'report.', 'settings.', 'profile_edit.', 'street_icon.', 'invite.', 'inbox.', 'inbox_detail.', 'home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
+SCOPES = ('op_home.', 'op_members.', 'op_member.', 'op_reports.', 'op_report.', 'op_invites.', 'op_stickers.', 'op_sticker_new.', 'op_place.', 'op_sticker.', 'op_filter.', 'op_policy.', 'blocks.', 'account.', 'person.', 'report.', 'settings.', 'profile_edit.', 'street_icon.', 'invite.', 'inbox.', 'inbox_detail.', 'home.', 'pin.', 'pin_joined.', 'pin_edit.', 'pin_place.', 'cmp.', 'tab.', 'launch.', 'welcome.', 'auth_email.', 'auth_code.', 'review_login.', 'blocked_access.', 'consent.', 'withdraw.', 'invite_scan.', 'invite_checking.', 'setup_name.', 'setup_avatar.', 'setup_icon.', 'welcome_done.', 'map.', 'entry.')
 SOURCES = ROOT / 'app/DigitalExit/UI'
 
 class AppInterfaceTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class AppInterfaceTests(unittest.TestCase):
     def test_implemented_identifiers_equal_spec_scope(self):
         expected = {r['key'] for r in self.model['rows'] if r['key'].startswith(SCOPES)}
         # tab キーは共通部品の中身の列にある。
-        expected.update({'blocks', 'account', 'person', 'report', 'settings', 'profile_edit', 'street_icon', 'invite', 'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
+        expected.update({'op_home', 'op_members', 'op_member', 'op_reports', 'op_report', 'op_invites', 'op_stickers', 'op_sticker_new', 'op_place', 'op_sticker', 'op_filter', 'op_policy', 'blocks', 'account', 'person', 'report', 'settings', 'profile_edit', 'street_icon', 'invite', 'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
         actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
@@ -39,7 +39,7 @@ class AppInterfaceTests(unittest.TestCase):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
         self.assertTrue(keys <= self.strings.keys(), keys - self.strings.keys())
         # Debug のサーバーデータ見本は固定文言ではない。ファイル全体の Debug ガードも確認する。
-        samples = [SOURCES / 'SafetySamples.swift', SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift', SOURCES / 'InboxSamples.swift', SOURCES / 'SettingsSamples.swift']
+        samples = [SOURCES / 'OperatorSamples.swift', SOURCES / 'SafetySamples.swift', SOURCES / 'MapSamples.swift', SOURCES / 'ChatSamples.swift', SOURCES / 'PinSamples.swift', SOURCES / 'InboxSamples.swift', SOURCES / 'SettingsSamples.swift']
         for sample in samples:
             self.assertTrue(sample.read_text().startswith('#if DEBUG\n'))
             self.assertTrue(sample.read_text().rstrip().endswith('#endif'))
@@ -86,6 +86,21 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('safety?.openReport(.icon(member))', (SOURCES/'MapScreen.swift').read_text())
         self.assertIn('safety?.openPerson(person)', (SOURCES/'Components.swift').read_text())
         self.assertIn('settings.confirmLogout()', (SOURCES/'AccountScreen.swift').read_text())
+
+    def test_operator_gate_core_map_and_accessible_actions(self):
+        tabs = (SOURCES/'TabContainer.swift').read_text()
+        screens = (SOURCES/'OperatorScreens.swift').read_text()
+        model = (SOURCES/'OperatorPresentation.swift').read_text()
+        self.assertIn('openOperator()', (SOURCES/'SettingsScreens.swift').read_text())
+        self.assertIn('operations.visible, session?.router.account?.isOperator == true', tabs)
+        self.assertIn('commands.submit(kind: .stickerCreate', tabs)
+        self.assertIn('writer: { session.stickerWriter }', tabs)
+        self.assertIn('await writer.write(row)', model)
+        self.assertIn('PlacementMap(camera:', screens)
+        self.assertIn('PlacementMap(camera:', (SOURCES/'PinScreens.swift').read_text())
+        self.assertIn('ConfirmDialog(', screens)
+        self.assertIn('onCancel: model.cancelConfirm', screens)
+        self.assertIn('.accessibilityLabel(copy.map', screens)
 
     def test_settings_connections_and_shared_photo(self):
         tabs = (SOURCES/'TabContainer.swift').read_text()

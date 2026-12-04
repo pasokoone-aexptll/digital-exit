@@ -4,6 +4,7 @@ struct TabContainer: View {
     @Binding var selection: MemberTab
     let hasNotifications: Bool
     var session: AppSession? = nil
+    @State private var operations: OperatorPresentation?
     @State private var pins: PinPresentation?
     @State private var settings: SettingsPresentation?
     @State private var settingsVisible = false
@@ -14,12 +15,14 @@ struct TabContainer: View {
     private var bar: AnyView { AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { safety?.closeReport(); safety?.closePerson(); selection = $0; safetyPage = nil }) }
     var body: some View {
         Group {
-            if safetyPage == "blocks", let safety {
+            if let operations, operations.visible, session?.router.account?.isOperator == true {
+                OperatorScreens(model: operations, bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { operations.close(); selection = $0 }))
+            } else if safetyPage == "blocks", let safety {
                 BlocksScreen(model: safety, back: { safetyPage = nil }, bottomBar: bar)
             } else if safetyPage == "account", let account, let settings {
                 AccountScreen(model: account, settings: settings, back: { safetyPage = nil }, withdraw: { withdrawal?.beginWithdrawal() }, bottomBar: bar)
             } else if let settings, selection == .settings || settingsVisible {
-                SettingsScreens(model: settings, isOperator: session?.router.account?.isOperator == true, openSafety: { safetyPage = $0 }, back: { selection = settings.back(); settingsVisible = false },
+                SettingsScreens(model: settings, isOperator: session?.router.account?.isOperator == true, openOperator: { operations?.open(.op_home) }, openSafety: { safetyPage = $0 }, back: { selection = settings.back(); settingsVisible = false },
                     bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0; settingsVisible = false; settings.open(.settings) }))
             } else if selection == .map, let session {
                 LiveMapScreen(session: session, selection: $selection, hasNotifications: hasNotifications, pins: pins, replaceImage: {
@@ -45,6 +48,15 @@ struct TabContainer: View {
         }.task(id: session?.visit != nil) {
             if pins == nil, let session, let visit = session.visit {
                 let commands = CommandClient(api: visit.api, intent: visit.store, connection: session.connection, clock: visit.serverClock)
+                operations = OperatorPresentation(allowed: { session.router.account?.isOperator == true }, offline: { session.connection.offline }, api: session.api,
+                    submit: { payload in
+                        if await visit.serverClock.needsSynchronization() { try await visit.serverClock.synchronize(using: visit.api, connection: session.connection) }
+                        return try await commands.submit(kind: .stickerCreate, body: payload)
+                    }, writer: { session.stickerWriter }, locate: {
+                        let locator = MapLocator(source: PhoneLocationSource())
+                        if case .located(let point) = await locator.locate() { return point }; return nil
+                    })
+                operations?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
                 settings = SettingsPresentation(offline: { session.connection.offline }, api: { operation, payload in
                     if await visit.serverClock.needsSynchronization() { try await visit.serverClock.synchronize(using: visit.api, connection: session.connection) }
                     settings?.now = try await visit.serverClock.now()
@@ -81,7 +93,7 @@ struct TabContainer: View {
         .fullScreenCover(isPresented: Binding(get: { withdrawal?.withdrawVisible == true }, set: { withdrawal?.withdrawVisible = $0 })) {
             if let withdrawal { WithdrawScreen(model: withdrawal, cancel: { withdrawal.withdrawVisible = false }) }
         }
-        .onChange(of: selection) { _, _ in safetyPage = nil; settingsVisible = false; settings?.open(.settings) }
+        .onChange(of: selection) { _, _ in operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings) }
         .onChange(of: session?.signals.revision) { _, _ in Task { await pins?.refreshSignal() } }
         .task {
             while !Task.isCancelled {
