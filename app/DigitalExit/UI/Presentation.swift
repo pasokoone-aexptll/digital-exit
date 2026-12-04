@@ -127,3 +127,30 @@ struct MemberTabsView: View {
             .task(id: push != nil) { await signals.refreshNotifications() }
     }
 }
+
+// Storage の同じパスを上書きしても、版ごとに取得・表示を分ける。
+struct StorageImage: Hashable {
+    let bucket: String
+    let path: String
+    let version: String?
+
+    init(bucket: String = "avatars", path: String, version: String? = nil) {
+        self.bucket = bucket; self.path = path; self.version = version
+    }
+
+    func url(base: URL) -> URL {
+        var components = URLComponents(url: base.appendingPathComponent("storage/v1/object/authenticated/\(bucket)/\(path)"), resolvingAgainstBaseURL: false)!
+        components.queryItems = [URLQueryItem(name: "v", value: version ?? "")]
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return components.url!
+    }
+}
+
+extension JSONValue {
+    func storageImage(_ prefix: String = "avatar", bucket: String = "avatars") -> StorageImage? {
+        let pathKey = prefix.isEmpty ? "path" : prefix + "_path"
+        let versionKey = prefix.isEmpty ? "version" : prefix + "_version"
+        guard let path = self[pathKey].string else { return nil }
+        return StorageImage(bucket: bucket, path: path, version: self[versionKey].string)
+    }
+}

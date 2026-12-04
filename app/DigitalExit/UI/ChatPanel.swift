@@ -60,7 +60,7 @@ struct ChatPanel: View {
                     ScrollView(.horizontal) {
                         HStack { ForEach(Array(model.selected.enumerated()), id: \.offset) { _, person in
                             HStack {
-                                PersonChip(photo: model.images[person["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: person["name"].string ?? "", onSelect: {}, person: person)
+                                PersonChip(photo: person.storageImage().flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()), name: person["name"].string ?? "", onSelect: {}, person: person)
                                 Button { model.removeMention(person) } label: { Image(systemName: "xmark") }
                                     .accessibilityLabel(Copy("txt.common.delete").text)
                             }
@@ -101,7 +101,7 @@ struct ChatPanel: View {
         .onAppear { focused = model.keyboard }
     }
     private func chip(_ person: JSONValue, onSelect: @escaping () -> Void) -> some View {
-        PersonChip(photo: model.images[person["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
+        PersonChip(photo: person.storageImage().flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
                    name: person["name"].string ?? "", withdrawn: person["id"] == .null, onSelect: onSelect)
     }
 }
@@ -132,7 +132,7 @@ struct ChatRow: View {
                     Image("chat-arrival").resizable().scaledToFit().frame(width: 35, height: 35)
                 } else {
                     Button { if !message.mine { safety?.openPerson(message.author) } } label: {
-                        (model.images[message.author["avatar_path"].string ?? ""].map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()))
+                        (message.author.storageImage().flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()))
                             .resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8))
                     }.buttonStyle(.plain).accessibilityLabel(message.author["name"].string ?? Copy("txt.common.withdrawn_person").text)
                 }

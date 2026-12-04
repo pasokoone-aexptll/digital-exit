@@ -40,7 +40,7 @@ struct OperatorSamples: View {
             }
         }, submit: { _ in .null }, writer: { nil })
         model.open(screen, row: screen == .op_member ? Self.member : screen == .op_report ? Self.report : row)
-        model.images["avatar"] = SettingsSamples.sampleImage
+        model.images[StorageImage(path: "avatar")] = SettingsSamples.sampleImage
         if state != "error" { model.street = Self.street }
         if screen == .op_place {
             model.placeCenter = try? StreetArea(response: Self.street).reviewCoordinate

@@ -235,8 +235,16 @@ import SwiftUI
     }
     @Test func concurrentSaveIsSuppressed() async {
         var calls = 0
-        let m = model(api: { _, _ in calls += 1; await Task.yield(); return .object([:]) }); m.open(.profile_edit); m.name = "sample"
-        let first = Task { await m.saveProfile() }; await Task.yield(); await m.saveProfile(); await first.value
+        var release: CheckedContinuation<Void, Never>?
+        let m = model(api: { operation, _ in
+            calls += 1
+            if operation == "profile_save" { await withCheckedContinuation { release = $0 } }
+            return .object([:])
+        }); m.open(.profile_edit); m.name = "sample"
+        let first = Task { await m.saveProfile() }
+        while release == nil { await Task.yield() }
+        await m.saveProfile()
+        release?.resume(); await first.value
         #expect(calls == 2)
     }
     @Test func historyNewestFirstAndServerRemaining() async {
@@ -326,4 +334,137 @@ import SwiftUI
 1000001001111001010100111
 1111111000001110101100101
 """
+}
+
+@MainActor struct R19ImageVersionTests {
+    let old = "2026-12-04T10:00:00.123456+09:00"
+    let new = "2026-12-04T10:01:00.123456+09:00"
+    func person(_ version: String) -> JSONValue {
+        .object(["id": .string("sample"), "name": .string("sample"), "avatar_path": .string("sample/photo.jpg"), "avatar_version": .string(version)])
+    }
+    func jpeg(_ color: UIColor) -> Data {
+        UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+            color.setFill(); context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }.jpegData(compressionQuality: 1)!
+    }
+    @Test func authenticatedURLIncludesExactVersion() throws {
+        for bucket in ["avatars", "street-icons"] {
+            let a = StorageImage(bucket: bucket, path: "sample/photo.jpg", version: old)
+            let b = StorageImage(bucket: bucket, path: a.path, version: new)
+            let base = try #require(URL(string: "https://example.invalid"))
+            let url = a.url(base: base)
+            #expect(url.path == "/storage/v1/object/authenticated/\(bucket)/sample/photo.jpg")
+            #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems == [URLQueryItem(name: "v", value: old)])
+            #expect(url.absoluteString.contains("%2B09:00"))
+            #expect(url != b.url(base: base))
+        }
+    }
+    @Test func profileSaveImmediatelyLoadsNewVersion() async throws {
+        var version = old
+        var fetched: [StorageImage] = []
+        let m = P34SettingsTests().model(api: { _, _ in self.person(version) }, upload: { _, _ in version = self.new })
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(image.version == self.old ? .red : .blue) }
+        m.open(.profile_edit); await m.refresh(); await m.refresh()
+        let first = try #require(m.images[person(old).storageImage()!])
+        #expect(fetched.count == 1)
+        m.photo = jpeg(.blue); await m.saveProfile()
+        let current = try #require(m.profile.value?.storageImage())
+        #expect(current.version == new)
+        #expect(m.images[current] != nil && m.images[current] !== first)
+        #expect(fetched.map(\.version) == [old, new])
+        #expect(m.photo == nil && m.result == "saved")
+        m.open(.settings); await m.refresh()
+        #expect(m.profile.value?.storageImage() == current && fetched.count == 2)
+    }
+    @Test func streetIconsReloadBothVersions() async throws {
+        var version = old
+        let m = P34SettingsTests().model(api: { _, _ in .object([
+            "today_path": .string("sample/today.jpg"), "today_version": .string(version),
+            "contribution_path": .string("sample/mine.jpg"), "contribution_version": .string(version)]) })
+        var fetched: [StorageImage] = []
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        m.open(.street_icon); await m.refresh(); await m.refresh()
+        #expect(fetched.count == 2)
+        version = new; await m.refresh()
+        #expect(fetched.count == 4)
+        #expect(fetched.allSatisfy { $0.bucket == "street-icons" })
+        for prefix in ["today", "contribution"] {
+            let key = try #require(m.icon.value?.storageImage(prefix, bucket: "street-icons"))
+            #expect(key.version == new && m.images[key] != nil)
+        }
+    }
+    @Test func chatRefreshReloadsSamePathWithNewVersion() async throws {
+        let f = ChatFixture(); var fetched: [StorageImage] = []
+        func row(_ version: String) -> JSONValue { .object(["id": .string("post"), "kind": .string("post"), "created_at": f.date(0), "author": person(version)]) }
+        f.rows = [row(old)]
+        f.model.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        await f.model.show(); await f.model.refresh(force: true)
+        #expect(fetched.count == 1)
+        f.rows = [row(new)]; await f.model.refresh(force: true)
+        #expect(fetched.map(\.version) == [old, new])
+        #expect(f.model.images[person(new).storageImage()!] != nil)
+        #expect(f.model.images[person(old).storageImage()!] == nil)
+    }
+    @MainActor final class VersionState { var value: String; init(_ value: String) { self.value = value } }
+    @Test func inboxRefreshReloadsActorVersion() async {
+        let version = VersionState(old)
+        var fetched: [StorageImage] = []
+        let signals = SignalState()
+        signals.fetchNotifications = { .object(["items": .array([.object(["id": .string("notice"), "actor": self.person(version.value)])])]) }
+        let m = InboxPresentation(signals: signals, api: { _, _ in .null })
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        await m.refresh(); await m.refresh(); #expect(fetched.count == 1)
+        version.value = new; await m.refresh()
+        #expect(fetched.map(\.version) == [old, new])
+        #expect(m.images[person(new).storageImage()!] != nil)
+    }
+
+    @Test func pinReloadsHostVersion() async {
+        let m = PinPresentation(api: { _, _ in .null }, submit: { _, _ in .null })
+        var fetched: [StorageImage] = []
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        m.draftHost = person(old); await m.loadImages(); await m.loadImages()
+        #expect(fetched.count == 1)
+        m.draftHost = person(new); await m.loadImages()
+        #expect(fetched.map(\.version) == [old, new])
+        #expect(m.images[person(new).storageImage()!] != nil)
+    }
+    @Test func blocksReloadPersonVersion() async {
+        var version = old, fetched: [StorageImage] = []
+        let m = SafetyPresentation(offline: { false }, api: { _, _ in .object(["people": .array([self.person(version)])]) })
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        await m.refreshBlocks(); await m.refreshBlocks(); #expect(fetched.count == 1)
+        version = new; await m.refreshBlocks()
+        #expect(fetched.map(\.version) == [old, new])
+        #expect(m.images[person(new).storageImage()!] != nil)
+    }
+    @Test func reportEvidenceReloadsVersionAndSeparatesBuckets() async {
+        var version = old, bucket = "avatars", fetched: [StorageImage] = []
+        let m = OperatorPresentation(allowed: { true }, offline: { false }, api: { _, _ in
+            .object(["evidence": .object(["path": .string("sample/photo.jpg"), "version": .string(version), "bucket": .string(bucket)])])
+        }, submit: { _ in .null }, writer: { nil })
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        m.open(.op_report); await m.refresh(); await m.refresh(); #expect(fetched.count == 1)
+        version = new; await m.refresh()
+        bucket = "street-icons"; await m.refresh()
+        #expect(fetched.map(\.version) == [old, new, new])
+        #expect(fetched.map(\.bucket) == ["avatars", "avatars", "street-icons"])
+        #expect(m.images[m.selected["evidence"].storageImage("", bucket: bucket)!] != nil)
+    }
+
+    @Test func mapReloadsIconAndAvatarVersions() async {
+        let m = P30MapTests().model(); m.visible = true
+        var fetched: [StorageImage] = []
+        m.fetchImage = { image in fetched.append(image); return self.jpeg(.red) }
+        func update(_ version: String) {
+            m.presence = .object(["groups": .array([.object(["members": .array([.object([
+                "icon_path": .string("sample/icon.jpg"), "icon_version": .string(version), "expires_at": .string("2099-01-01T00:00:00.000Z")])])])])])
+            m.pins = .object(["pins": .array([.object(["host": person(version), "expires_at": .string("2099-01-01T00:00:00.000Z")])])])
+        }
+        update(old); await m.loadImages(); await m.loadImages(); #expect(fetched.count == 2)
+        update(new); await m.loadImages()
+        #expect(fetched.count == 4)
+        #expect(fetched.filter { $0.version == new }.count == 2)
+        #expect(m.images.count == 2 && m.images.keys.allSatisfy { $0.version == new })
+    }
 }

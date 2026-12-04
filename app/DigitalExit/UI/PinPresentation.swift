@@ -119,8 +119,8 @@ extension GeoCoordinate {
     var deleteVisible = false
     var blockTarget: String?
     var now: Date
-    var images: [String: UIImage] = [:]
-    var fetchImage: (@MainActor (String, String) async throws -> Data)?
+    var images: [StorageImage: UIImage] = [:]
+    var fetchImage: (@MainActor (StorageImage) async throws -> Data)?
     var homeVisible = false
     private let api: @MainActor (String, [String: JSONValue]) async throws -> JSONValue
     private let submit: @MainActor (CommandKind, [String: JSONValue]) async throws -> JSONValue
@@ -317,10 +317,10 @@ extension GeoCoordinate {
     func loadImages() async {
         guard let fetchImage else { return }
         let people = [draftHost] + (pins + (selected.map { [$0] } ?? [])).flatMap { [$0.host] + $0.arrived + $0.planned }
-        let paths = Set(people.compactMap { $0["avatar_path"].string })
+        let paths = Set(people.compactMap { $0.storageImage() })
         images = images.filter { paths.contains($0.key) }
         for path in paths where images[path] == nil {
-            if let data = try? await fetchImage("avatars", path), let image = UIImage(data: data) { images[path] = image }
+            if let data = try? await fetchImage(path), let image = UIImage(data: data) { images[path] = image }
         }
     }
 }

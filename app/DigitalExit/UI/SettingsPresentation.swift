@@ -18,9 +18,9 @@ enum InviteRules { static let windowDays = 7 }
     var result: String?
     var confirmingLogout = false
     var revokeID: String?
-    var images: [String: UIImage] = [:]
+    var images: [StorageImage: UIImage] = [:]
     var now = Date()
-    @ObservationIgnored var fetchImage: (String, String) async throws -> Data = { _, _ in throw ClientFailure.invalidResponse }
+    @ObservationIgnored var fetchImage: (StorageImage) async throws -> Data = { _ in throw ClientFailure.invalidResponse }
     @ObservationIgnored let offline: () -> Bool
     @ObservationIgnored let api: (String, [String: JSONValue]) async throws -> JSONValue
     @ObservationIgnored let submit: ([String: JSONValue]) async throws -> JSONValue
@@ -66,11 +66,11 @@ enum InviteRules { static let windowDays = 7 }
                 let old = profile.value?["name"].string ?? ""
                 profile = .ready(value)
                 if name == old { name = value["name"].string ?? "" }
-                await image(value["avatar_path"], bucket: "avatars")
+                await image(value.storageImage("avatar", bucket: "avatars"))
             case .street_icon:
                 icon = .ready(value)
-                await image(value["today_path"], bucket: "street-icons")
-                await image(value["contribution_path"], bucket: "street-icons")
+                await image(value.storageImage("today", bucket: "street-icons"))
+                await image(value.storageImage("contribution", bucket: "street-icons"))
             case .invite:
                 invites = .ready(value)
                 if (result == "paused" && !value["paused"].bool) || (result == "limit" && (value["remaining"].number ?? 0) > 0) { result = nil; message = nil }
@@ -80,10 +80,10 @@ enum InviteRules { static let windowDays = 7 }
             switch target { case .settings, .profile_edit: profile.failed(); case .street_icon: icon.failed(); case .invite: invites.failed() }
         }
     }
-    private func image(_ path: JSONValue, bucket: String) async {
-        guard let path = path.string, images[path] == nil else { return }
+    private func image(_ path: StorageImage?) async {
+        guard let path, images[path] == nil else { return }
         let generation = revision
-        if let data = try? await fetchImage(bucket, path), generation == revision { images[path] = UIImage(data: data) }
+        if let data = try? await fetchImage(path), generation == revision { images[path] = UIImage(data: data) }
     }
     func externalURL(_ kind: String) async -> URL? {
         if kind == "support" { return URL(string: "https://hello.dreamcloud.sh/support/") }

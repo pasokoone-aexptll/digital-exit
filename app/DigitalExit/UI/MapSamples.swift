@@ -31,11 +31,11 @@ import SwiftUI
             .object(["id": .id(UUID()), "place": point(.init(latitude: center.latitude - 0.0009, longitude: center.longitude - 0.0011)), "body": .string("警察なんか多い"),
                      "host": .object(["name": .string("momo"), "avatar_path": .string("sample-photo")]), "recruiting": .bool(false), "expires_at": .string(expiry)])
         ])])
-        model.images["sample-photo"] = Self.hostPhoto
+        model.images[StorageImage(path: "sample-photo")] = Self.hostPhoto
         for (index, photo) in [ChatSamples.photos["9080c"], Self.hostPhoto, ChatSamples.photos["13b99"], ChatSamples.photos["d70da"]].enumerated() {
-            model.images["sample-presence-\(index)"] = photo
+            model.images[StorageImage(bucket: "street-icons", path: "sample-presence-\(index)")] = photo
         }
-        for (index, name) in ["9080c", "13b99", "9080c"].enumerated() { model.images["sample-arrived-\(index)"] = ChatSamples.photos[name] }
+        for (index, name) in ["9080c", "13b99", "9080c"].enumerated() { model.images[StorageImage(path: "sample-arrived-\(index)")] = ChatSamples.photos[name] }
         model.load = .ready(true)
         model.sampleState = sample == "map-ghost" ? .ghost : sample == "map-other_device" ? .otherDevice : sample == "map-not_joined" || sample == "map-off" ? .notJoined : .observing
         model.sampleJoined = !sample.hasPrefix("entry") && !["map-not_joined", "map-off", "map-other_device", "exit_dialog"].contains(sample)

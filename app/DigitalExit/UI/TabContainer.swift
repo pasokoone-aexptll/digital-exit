@@ -57,7 +57,7 @@ struct TabContainer: View {
                         if case .located(let point) = await locator.locate() { return point }; return nil
                     })
                 operations?.selfID = await session.auth.current()?.user.uuidString
-                operations?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+                operations?.fetchImage = { try await session.mapImage($0) }
                 settings = SettingsPresentation(offline: { session.connection.offline }, api: { operation, payload in
                     if await visit.serverClock.needsSynchronization() { try await visit.serverClock.synchronize(using: visit.api, connection: session.connection) }
                     settings?.now = try await visit.serverClock.now()
@@ -70,17 +70,17 @@ struct TabContainer: View {
                 account = AccountPresentation(offline: { session.connection.offline }, fetch: { try await session.auth.user() }, change: { try await session.auth.changeEmail($0) }, verify: { try await session.auth.verifyEmailChange(email: $0, code: $1) })
                 let userID = await session.auth.current()?.user.uuidString
                 safety = SafetyPresentation(offline: { session.connection.offline }, selfID: { userID }, api: session.api)
-                safety?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+                safety?.fetchImage = { try await session.mapImage($0) }
                 safety?.changed = { await pins?.refreshSignal(); session.signals.refreshVisibleContent() }
                 withdrawal = OnboardingPresentation(router: session.router, connection: session.connection, api: session.api, upload: session.upload,
                     clear: { try await session.auth.clear(); await session.router.refresh() }, logout: { try await session.logout() })
-                settings?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+                settings?.fetchImage = { try await session.mapImage($0) }
                 pins = PinPresentation(offline: { session.connection.offline }, restrictedUntil: { session.router.account?.restrictedUntil }, refreshAccount: { await session.router.refresh() },
                     api: { try await session.api($0, $1) }, submit: { kind, payload in
                         if await visit.serverClock.needsSynchronization() { try await visit.serverClock.synchronize(using: visit.api, connection: session.connection) }
                         return try await commands.submit(kind: kind, body: payload)
                     })
-                pins?.fetchImage = { try await session.mapImage(bucket: $0, path: $1) }
+                pins?.fetchImage = { try await session.mapImage($0) }
             }
         }.environment(\.safety, safety)
         .sheet(isPresented: Binding(get: { safety?.personID != nil || safety?.target != nil }, set: { if !$0 { safety?.closeReport(); safety?.closePerson() } })) {

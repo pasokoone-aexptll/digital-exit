@@ -39,7 +39,7 @@ extension JSONValue {
     var overlayToast: Copy?
     var notice: Copy?
     var now: Date
-    var images: [String: UIImage] = [:]
+    var images: [StorageImage: UIImage] = [:]
 #if DEBUG
     var sampleState: VisitLocationState?
     var sampleJoined: Bool?
@@ -71,7 +71,7 @@ extension JSONValue {
     }
     let visit: VisitCoordinator?
     private let fetch: @MainActor (String) async throws -> JSONValue
-    var fetchImage: (@MainActor (String, String) async throws -> Data)?
+    var fetchImage: (@MainActor (StorageImage) async throws -> Data)?
     private let locator: MapLocator
     private let clock: ClockSource
     private let sleep: @Sendable (TimeInterval) async throws -> Void
@@ -139,18 +139,18 @@ extension JSONValue {
     func loadImages() async {
         guard visible, let fetchImage else { return }
         let id = generation
-        var paths: [String: String] = [:]
+        var paths: Set<StorageImage> = []
         for member in groups.flatMap({ $0["members"].list }) {
-            if let path = member["icon_path"].string { paths[path] = "street-icons" }
+            if let path = member.storageImage("icon", bucket: "street-icons") { paths.insert(path) }
         }
         for pin in activePins {
             for person in [pin["host"]] + pin["arrived"].list {
-                if let path = person["avatar_path"].string { paths[path] = "avatars" }
+                if let path = person.storageImage() { paths.insert(path) }
             }
         }
-        images = images.filter { paths[$0.key] != nil }
-        for (path, bucket) in paths where images[path] == nil {
-            guard let data = try? await fetchImage(bucket, path), let image = UIImage(data: data) else { continue }
+        images = images.filter { paths.contains($0.key) }
+        for path in paths where images[path] == nil {
+            guard let data = try? await fetchImage(path), let image = UIImage(data: data) else { continue }
             guard visible, id == generation else { return }
             images[path] = image
         }

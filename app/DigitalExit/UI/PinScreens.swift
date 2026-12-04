@@ -3,7 +3,7 @@ import MapKit
 
 extension PinPresentation {
     func photo(_ person: JSONValue) -> Image {
-        person["avatar_path"].string.flatMap { images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage())
+        person.storageImage().flatMap { images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage())
     }
     func chip(_ person: JSONValue, mine: Bool = false, nameOnly: Bool = false, light: Bool = false) -> some View {
         PersonChip(photo: photo(person), name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, isSelf: mine, nameOnly: nameOnly, nameColor: light ? .gray : ComponentStyle.meta, onSelect: {}, person: person)

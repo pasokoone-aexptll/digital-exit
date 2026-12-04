@@ -40,8 +40,8 @@ struct InboxDay: Identifiable {
     var selected: InboxItem?
     var notice: Copy?
     private(set) var working = false
-    var images: [String: UIImage] = [:]
-    var fetchImage: (@MainActor (String, String) async throws -> Data)?
+    var images: [StorageImage: UIImage] = [:]
+    var fetchImage: (@MainActor (StorageImage) async throws -> Data)?
     private let offline: @MainActor () -> Bool
     private let api: @MainActor (String, [String: JSONValue]) async throws -> JSONValue
     private var hiddenTargets = Set<String>()
@@ -74,10 +74,10 @@ struct InboxDay: Identifiable {
             self.selected = items.first { $0.id == selected.id }
         }
         guard let fetchImage else { return }
-        let paths = Set(items.compactMap { $0.value["actor"]["avatar_path"].string })
+        let paths = Set(items.compactMap { $0.value["actor"].storageImage() })
         images = images.filter { paths.contains($0.key) }
         for path in paths where images[path] == nil {
-            if let data = try? await fetchImage("avatars", path), let image = UIImage(data: data) { images[path] = image }
+            if let data = try? await fetchImage(path), let image = UIImage(data: data) { images[path] = image }
         }
     }
     func open(_ item: InboxItem) { guard !working else { return }; selected = item; notice = nil }

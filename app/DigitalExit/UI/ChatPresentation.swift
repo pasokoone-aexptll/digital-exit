@@ -49,8 +49,8 @@ struct ChatMessage: Identifiable, Equatable {
     var visible = false
     var visibleAuthors: Set<String> = []
     var now: Date
-    var images: [String: UIImage] = [:]
-    var fetchImage: (@MainActor (String, String) async throws -> Data)?
+    var images: [StorageImage: UIImage] = [:]
+    var fetchImage: (@MainActor (StorageImage) async throws -> Data)?
     private let api: @MainActor (String, [String: JSONValue]) async throws -> JSONValue
     private let submit: @MainActor ([String: JSONValue]) async throws -> JSONValue
     private let offline: @MainActor () -> Bool
@@ -251,11 +251,11 @@ struct ChatMessage: Identifiable, Equatable {
     func loadImages() async {
         guard let fetchImage else { return }
         let id = generation
-        let paths = Set((messages.map(\.author) + candidates + selected).compactMap { $0["avatar_path"].string })
+        let paths = Set((messages.map(\.author) + candidates + selected).compactMap { $0.storageImage() })
         images = images.filter { paths.contains($0.key) }
         for path in paths where images[path] == nil {
             guard visible, id == generation else { return }
-            guard let data = try? await fetchImage("avatars", path), let image = UIImage(data: data), id == generation else { continue }
+            guard let data = try? await fetchImage(path), let image = UIImage(data: data), id == generation else { continue }
             images[path] = image
         }
     }
