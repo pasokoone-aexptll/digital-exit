@@ -41,13 +41,14 @@ struct AuthLogo: View {
 struct ExitArtwork: View {
     let width: CGFloat
     var animated = false
+    var height: CGFloat = 180
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Image("auth-exit").resizable().frame(width: width * 0.7451, height: 180 * 0.9815)
-                .offset(x: width * 0.2549, y: 180 * 0.0185)
+            Image("auth-exit").resizable().frame(width: width * 0.7451, height: height * 0.9815)
+                .offset(x: width * 0.2549, y: height * 0.0185)
             // Figma の Vector の元の変換を、部品の寸法へ合わせる。
             let boxWidth = width * 0.5227
-            let boxHeight: CGFloat = 180 * 0.4436
+            let boxHeight: CGFloat = height * 0.4436
             let vectorWidth = hypot(0.606944 * boxWidth, 0.357944 * boxHeight)
             let vectorHeight = hypot(0.393056 * boxWidth, 0.642056 * boxHeight)
             Image("auth-person").resizable().frame(width: vectorWidth, height: vectorHeight)
@@ -62,7 +63,7 @@ struct ExitArtwork: View {
                     KeyframeTrack(\.y) { LinearKeyframe(-27.304834, duration: 1.82434); LinearKeyframe(-8.635194, duration: 0.17566) }
                     KeyframeTrack(\.opacity) { LinearKeyframe(0, duration: 1.82434); CubicKeyframe(0.81947, duration: 0.17566) }
                 }
-        }.frame(width: width, height: 180, alignment: .topLeading).accessibilityHidden(true)
+        }.frame(width: width, height: height, alignment: .topLeading).accessibilityHidden(true)
     }
 }
 
@@ -175,21 +176,8 @@ struct AuthCodeScreen: View {
             AuthLogo(width: 112).authSlot(95)
             CopyText(Copy("txt.auth.code_sent", String(AuthRules.codeDigits))).font(ComponentStyle.rounded(22, .semibold))
                 .authSlot(190).accessibilityIdentifier("auth_code.sent")
-            ZStack(alignment: .leading) {
-                HStack(spacing: 10) {
-                    ForEach(0..<AuthRules.codeDigits, id: \.self) { index in
-                        let digits = Array(model.code)
-                        Text(verbatim: index < digits.count ? String(digits[index]) : "")
-                            .font(ComponentStyle.rounded(37.754, .heavy)).frame(width: 47, height: 54.833)
-                            .background(.black.opacity(0.04), in: .rect(cornerRadius: 11.686))
-                    }
-                }.accessibilityHidden(true)
-                TextField("", text: Binding(get: { model.code }, set: { value in Task { await model.editCode(value) } }))
-                    .keyboardType(.numberPad).textContentType(.oneTimeCode).focused($focused)
-                    .foregroundStyle(.clear).tint(.clear).opacity(0.025)
-                    .accessibilityLabel(Copy("txt.auth.code_sent", String(AuthRules.codeDigits)).text)
-                    .accessibilityIdentifier("auth_code.act.code")
-            }.contentShape(.rect).onTapGesture { focused = true }.authSlot(243)
+            CodeBoxes(code: Binding(get: { model.code }, set: { value in Task { await model.editCode(value) } }), label: Copy("txt.auth.code_sent", String(AuthRules.codeDigits)))
+                .authSlot(243).accessibilityIdentifier("auth_code.act.code")
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 let remaining = sampleState == nil ? model.remaining : Int(DeviceRules.codeResendInterval)
                 ZStack(alignment: .topLeading) {

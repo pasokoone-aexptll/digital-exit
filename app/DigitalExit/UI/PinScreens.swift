@@ -6,7 +6,7 @@ extension PinPresentation {
         person["avatar_path"].string.flatMap { images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage())
     }
     func chip(_ person: JSONValue, mine: Bool = false, nameOnly: Bool = false, light: Bool = false) -> some View {
-        PersonChip(photo: photo(person), name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, isSelf: mine, nameOnly: nameOnly, nameColor: light ? .gray : ComponentStyle.meta, onSelect: {})
+        PersonChip(photo: photo(person), name: person["name"].string ?? "", withdrawn: person["withdrawn"].bool, isSelf: mine, nameOnly: nameOnly, nameColor: light ? .gray : ComponentStyle.meta, onSelect: {}, person: person)
     }
 }
 
@@ -144,8 +144,8 @@ struct PinOverlay: View {
                 if model.deleteVisible || model.blockTarget != nil {
                     Color.black.opacity(0.35)
                     ConfirmDialog(title: Copy(model.deleteVisible ? "txt.pin.delete_confirm" : "txt.block.confirm"),
-                                  detail: Copy(model.deleteVisible ? "" : "txt.block.note"),
-                                  yes: Copy(model.deleteVisible ? "txt.pin.delete" : "txt.block.block"), destructive: true,
+                                  detail: nil,
+                                  yes: Copy(model.deleteVisible ? "txt.pin.delete" : "txt.block.block"), destructive: true, stacked: !model.deleteVisible,
                                   onConfirm: { Task { if model.deleteVisible { await model.confirmDelete() } else { await model.confirmBlock() } } },
                                   onCancel: { if model.deleteVisible { model.cancelDelete() } else { model.cancelBlock() } })
                 }
@@ -171,6 +171,7 @@ struct PinClose: View {
     }
 }
 struct PinDetail: View {
+    @Environment(\.safety) private var safety
     @Bindable var model: PinPresentation
     var body: some View {
         VStack(spacing: 0) {
@@ -180,7 +181,7 @@ struct PinDetail: View {
                 Spacer()
                 if model.selected?.mine == false {
                     Menu {
-                        Button {} label: { CopyText(Copy("txt.report.report")) }
+                        Button { if let pin = model.selected { safety?.openReport(.pin(pin)) } } label: { CopyText(Copy("txt.report.report")) }
                         Button(action: model.requestBlock) { CopyText(Copy("txt.block.block")) }
                     } label: { Image("pin-more").resizable().scaledToFit().frame(width: 42, height: 42) }
                         .accessibilityIdentifier("pin.act.more")

@@ -23,8 +23,10 @@ struct PersonChip: View {
     var nameOnly = false
     var nameColor: Color = ComponentStyle.meta
     let onSelect: () -> Void
+    var person: JSONValue? = nil
+    @Environment(\.safety) private var safety
     var label: String { withdrawn ? Copy("txt.common.withdrawn_person").text : "@" + name }
-    func select() { if !isSelf { onSelect() } }
+    func select() { if !isSelf { if let person { safety?.openPerson(person) } else { onSelect() } } }
     var body: some View {
         Button(action: select) {
             HStack(alignment: .top, spacing: 8) {
@@ -164,19 +166,29 @@ struct ConfirmDialog: View {
     let yes: Copy
     var no = Copy("txt.common.cancel")
     let destructive: Bool
+    var stacked = false
     let onConfirm: () -> Void
     let onCancel: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             CopyText(title).font(.system(size: 17, weight: .semibold))
+                .frame(width: stacked ? 230 : nil, height: stacked ? 50 : nil, alignment: .topLeading)
+                .padding(.horizontal, stacked ? 10 : 0)
             if let detail { CopyText(detail).font(.system(size: 17)) }
-            HStack {
+            if stacked {
+                VStack(spacing: 8) {
+                    Button(action: onConfirm) { CopyText(yes).foregroundStyle(destructive ? .red : .blue).frame(maxWidth: .infinity, minHeight: 48) }
+                        .buttonStyle(.plain).background(.black.opacity(0.07), in: .capsule).accessibilityLabel(yes.text)
+                    Button(action: onCancel) { CopyText(no).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 48) }
+                        .buttonStyle(.plain).background(.blue, in: .capsule).accessibilityLabel(no.text)
+                }.font(ComponentStyle.rounded(17, .semibold)).padding(.top, 10)
+            } else { HStack {
                 Button(action: onCancel) { CopyText(no).frame(maxWidth: .infinity, minHeight: 48) }
                     .buttonStyle(.glass).accessibilityLabel(no.text)
                 Button(role: destructive ? .destructive : nil, action: onConfirm) {
                     CopyText(yes).frame(maxWidth: .infinity, minHeight: 48)
                 }.buttonStyle(.glassProminent).tint(destructive ? .red : .blue).accessibilityLabel(yes.text)
-            }
+            } }
         }.padding(14).frame(width: 300).glassEffect(.regular, in: .rect(cornerRadius: 34))
             .environment(\.colorScheme, .light)
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.confirm_dialog")
@@ -274,6 +286,8 @@ struct PresenceGroup: View {
     let count: Int
     let opacity: Double
     let onSelect: () -> Void
+    var person: JSONValue? = nil
+    @Environment(\.safety) private var safety
     var label: Copy { Copy("txt.map.presence_label", String(count)) }
     var body: some View {
         Button(action: onSelect) {

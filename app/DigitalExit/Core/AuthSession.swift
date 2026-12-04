@@ -158,6 +158,12 @@ actor AuthSession {
         try validate(expected)
         try await install(LoginCredentials.parse(value, review: review))
     }
+    func user() async throws -> JSONValue {
+        let lease = try await authorize()
+        let value = try await transport.request("auth/v1/user", method: "GET", token: lease.token)
+        try validate(lease.generation)
+        return value
+    }
     func changeEmail(_ email: String) async throws {
         let lease = try await authorize()
         _ = try await transport.request("auth/v1/user", method: "PUT", body: .object(["email": .string(email)]), token: lease.token)
@@ -170,9 +176,13 @@ actor AuthSession {
         // 最初のコードの答えはセッションを含まない。両方がそろった時だけ更新する。
         if result["access_token"].string != nil {
             let next = try LoginCredentials.parse(result, review: credentials!.review)
-            guard next.user == credentials?.user, next.sessionID == credentials?.sessionID else { throw ClientFailure.staleSession }
-            if !next.review { try store.write(next) }; credentials = next
-            await tokenObserver?(next.accessToken)
+            guard next.user == credentials?.user else { throw ClientFailure.staleSession }
+            // email_change の verify は別のセッションを発行する場合もある。
+            // 元のログインは有効なので、滞在と受付を結び付けたセッションを保つ。
+            if next.sessionID == credentials?.sessionID {
+                if !next.review { try store.write(next) }; credentials = next
+                await tokenObserver?(next.accessToken)
+            }
         }
     }
     func serverLogout() async throws {

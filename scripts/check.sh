@@ -56,3 +56,5 @@ SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p24-test.py
 SIMULATOR_DESTINATION="$DESTINATION" python3 scripts/p25-test.py
 
 SIMULATOR_DESTINATION="$DESTINATION" python3 -B scripts/p26-test.py
+
+SIMULATOR_DESTINATION="$DESTINATION" python3 -B scripts/p34b-test.py

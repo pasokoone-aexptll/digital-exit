@@ -129,7 +129,7 @@ struct HTTPTransport: Sendable {
         request.setValue(configuration.publicKey, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        request.httpBody = try JSONEncoder().encode(body)
+        if method != "GET" { request.httpBody = try JSONEncoder().encode(body) }
         let data: Data
         let response: URLResponse
         do { (data, response) = try await session.data(for: request) }

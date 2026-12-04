@@ -11,7 +11,8 @@ struct DigitalExitApp: App {
     var body: some Scene {
         WindowGroup {
 #if DEBUG
-            if let sample = SettingsSamples.requested { SettingsSamples(sample: sample) }
+            if let sample = SafetySamples.requested { SafetySamples(sample: sample) }
+            else if let sample = SettingsSamples.requested { SettingsSamples(sample: sample) }
             else if let sample = InboxSamples.requested { InboxSamples(sample: sample) }
             else if let sample = PinSamples.requested { PinSamples(sample: sample) }
             else if let sample = ChatSamples.requested { ChatSamples(sample: sample) }
