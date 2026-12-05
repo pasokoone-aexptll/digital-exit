@@ -464,6 +464,28 @@ extension P30MapTests {
         #expect(MapViewport.locateDistance < MapViewport.minimumDistance)
         #expect(viewport.position.camera?.pitch == MapViewport.pitch)
     }
+    @Test func boundarySnapshotKeepsInputsUntilDistanceStepOrAreaChanges() {
+        let origin = MKMapPoint(x: MKMapRect.world.midX, y: MKMapRect.world.midY)
+        let vertices = [origin, MKMapPoint(x: origin.x + 1000, y: origin.y),
+                        MKMapPoint(x: origin.x + 1000, y: origin.y + 1000)]
+        var snapshot = MapBoundarySnapshot()
+        let distance = MapObjectStyle.referenceDistance
+        snapshot.update(vertices: vertices, distance: distance)
+        let points = snapshot.points, scale = snapshot.scale
+        snapshot.update(vertices: vertices, distance: distance * pow(MapBoundarySnapshot.distanceRatio, 0.25))
+        #expect(snapshot.points.map(\.x) == points.map(\.x))
+        #expect(snapshot.points.map(\.y) == points.map(\.y))
+        #expect(snapshot.scale == scale)
+        snapshot.update(vertices: vertices, distance: distance * MapBoundarySnapshot.distanceRatio)
+        #expect(snapshot.points.map(\.x) != points.map(\.x))
+        #expect(snapshot.scale < scale)
+        snapshot.update(vertices: [], distance: distance * MapBoundarySnapshot.distanceRatio)
+        #expect(snapshot.points.isEmpty)
+        snapshot.update(vertices: vertices, distance: distance)
+        #expect(snapshot.points.map(\.x) == points.map(\.x))
+        #expect(snapshot.points.map(\.y) == points.map(\.y))
+        #expect(snapshot.scale == scale)
+    }
     @Test func groundBoundaryClosesAndRoundingShrinksWhenZoomingIn() {
         let center = MKMapPoint(x: MKMapRect.world.midX, y: MKMapRect.world.midY)
         let vertices = [center, MKMapPoint(x: center.x + 1000, y: center.y),

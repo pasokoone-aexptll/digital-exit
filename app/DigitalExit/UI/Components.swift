@@ -106,9 +106,10 @@ struct GhostToggle: View {
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
     var light = false
-    @State private var menuPresented = false
     var body: some View {
-        Button { menuPresented = true } label: {
+        Menu {
+            GhostModeMenu(currentGhost: currentGhost, onSelect: onSelect)
+        } label: {
             HStack(spacing: 5) {
                 Circle().fill(state == .public ? Color(red: 52/255, green: 199/255, blue: 89/255) :
                     state == .ghost ? ComponentStyle.meta : Color(red: 150/255, green: 79/255, blue: 232/255))
@@ -118,11 +119,6 @@ struct GhostToggle: View {
             }.frame(width: 58, height: 36).glassEffect(.regular, in: .capsule)
                 .accessibilityIdentifier(state.identifier)
         }.buttonStyle(.plain)
-            .popover(isPresented: $menuPresented) {
-                GhostModeMenu(currentGhost: currentGhost) { value in
-                    menuPresented = false; onSelect(value)
-                }.presentationCompactAdaptation(.popover)
-            }
             .environment(\.colorScheme, light ? .light : .dark)
             .accessibilityLabel(state == .switching ? Copy(currentGhost ? "txt.state.switching_to_ghost" : "txt.state.switching_to_public").text : state.label.text).accessibilityIdentifier("cmp.ghost_toggle")
     }
@@ -133,25 +129,15 @@ struct GhostModeMenu: View {
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        Section {
+            Picker(selection: Binding(get: { currentGhost }, set: { onSelect($0) })) {
+                CopyText(Copy("txt.map.mode_public")).tag(false)
+                CopyText(Copy("txt.map.mode_ghost")).tag(true)
+            } label: { CopyText(Copy("txt.map.mode_public")) }
+                .pickerStyle(.inline)
+        } header: {
             CopyText(Copy("txt.map.ghost_note"))
-                .font(ComponentStyle.rounded(11.73)).foregroundStyle(ComponentStyle.meta)
-                .fixedSize(horizontal: false, vertical: true)
-            choice(false, Copy("txt.map.mode_public"))
-            choice(true, Copy("txt.map.mode_ghost"))
-        }.frame(width: 206).padding(.horizontal, 18).frame(height: 190)
-            .glassEffect(.regular.tint(Color(white: 0.04)), in: .rect(cornerRadius: 32))
-            .environment(\.colorScheme, .dark)
-    }
-    private func choice(_ ghost: Bool, _ copy: Copy) -> some View {
-        Button { onSelect(ghost) } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "checkmark").opacity(currentGhost == ghost ? 1 : 0).frame(width: 14)
-                CopyText(copy)
-                Spacer(minLength: 0)
-            }.font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white).frame(height: 32)
-        }.buttonStyle(.plain).accessibilityLabel(copy.text)
-            .accessibilityAddTraits(currentGhost == ghost ? .isSelected : [])
+        }
     }
 }
 
