@@ -92,7 +92,9 @@ struct MapScreen: View {
                         }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
                     }
                     if case .loading = model.load { ProgressView() }
-                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
+                }.animation(ToastMotion.animation, value: toast)
+                    .animation(ToastMotion.animation, value: model.street?["area"] == .null)
+                    .font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
 
 
             }
@@ -149,7 +151,7 @@ struct MapScreen: View {
     private var header: some View {
         HStack(spacing: 14) {
             DenshinLogo(dark: true)
-                .background { MapBackdrop().mask { Image("map-logo").resizable().scaledToFit() } }
+                .background { MapBackdrop().mask { DenshinCutout() } }
                 .accessibilityIdentifier("map.logo")
             HStack(spacing: 2) {
                 Image("map-count").resizable().scaledToFit().frame(width: 21.5, height: 21.5)
@@ -257,7 +259,7 @@ struct MapScreen: View {
     }
     private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
         if let path, let value = model.images[path] { return Image(uiImage: value) }
-        return streetIcon ? Image(DefaultStreetIcon.asset) : Image(uiImage: UIImage())
+        return streetIcon ? DefaultStreetIcon.image : Image(uiImage: UIImage())
     }
 }
 

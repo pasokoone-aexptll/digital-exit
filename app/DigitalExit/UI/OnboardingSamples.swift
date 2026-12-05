@@ -30,7 +30,7 @@ import SwiftUI
         if sample.hasSuffix("taken") { model.errorWord = "name_taken"; model.error = Copy("txt.profile.name_taken") }
         if sample.hasSuffix("invalid") { model.errorWord = "invalid_input"; model.error = Copy("txt.profile.name_invalid", String(OnboardingRules.nameMinimum), String(OnboardingRules.nameMaximum)) }
         if sample.hasSuffix("failed") { model.error = Copy("txt.profile.upload_failed") }
-        if sample.hasPrefix("setup_avatar") || sample.hasPrefix("setup_icon") {
+        if sample.hasPrefix("setup_avatar") || (sample.hasPrefix("setup_icon") && sample != "setup_icon-default") {
             let format = UIGraphicsImageRendererFormat(); format.scale = 1
             model.photo = UIGraphicsImageRenderer(size: CGSize(width: DeviceRules.imageMaxSide, height: DeviceRules.imageMaxSide), format: format).image { c in
                 UIColor.systemTeal.setFill(); c.fill(CGRect(x: 0, y: 0, width: DeviceRules.imageMaxSide, height: DeviceRules.imageMaxSide))

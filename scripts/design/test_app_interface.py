@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """実装済み範囲を正本と照合。画面追加時は SCOPES とソースの範囲を広げる。"""
 from pathlib import Path
+import json
 import re
 import unittest
 from interface_map import read_model, ROOT
@@ -42,7 +43,7 @@ class AppInterfaceTests(unittest.TestCase):
             body = components.split('struct ' + name + '<')[1].split('\n}')[0]
             self.assertIn('.padding(.horizontal, BubbleStyle.', body)
             self.assertIn('.padding(.vertical, BubbleStyle.', body)
-            self.assertIn('shadow: true', body)
+            self.assertIn('shadow: false' if name == 'CurvedBubble' else 'shadow: true', body)
         expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (1, 0),
                     'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
         for filename, counts in expected.items():
@@ -71,19 +72,39 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(toast.count('Button('), 2)
         self.assertEqual(toast.count('.buttonBorderShape(.circle).controlSize(.mini)'), 2)
 
+    def test_toast_uses_asymmetric_fade_and_animated_hosts(self):
+        source = (SOURCES / 'Components.swift').read_text()
+        motion = source.split('enum ToastMotion {')[1].split('struct ToastPresentation')[0]
+        self.assertIn('.asymmetric(', motion)
+        self.assertIn('insertion: .offset(y: offset(appearing: true)).combined(with: .opacity)', motion)
+        self.assertIn('removal: .offset(y: offset(appearing: false)).combined(with: .opacity)', motion)
+        self.assertIn('withAnimation(ToastMotion.animation)', source)
+        self.assertIn('.animation(ToastMotion.animation, value: toast)', (SOURCES / 'MapScreen.swift').read_text())
+        self.assertIn('.animation(ToastMotion.animation, value: model.homeNotice)', (SOURCES / 'PinScreens.swift').read_text())
+
     def test_pin_heading_uses_original_mask_artwork(self):
         components = (SOURCES / 'Components.swift').read_text()
         logo = components.split('struct PinBrandLogo: View {')[1]
-        self.assertIn('.renderingMode(.original)', logo)
+        self.assertIn('DenshinCutout(asset: "pin-logo")', logo)
         self.assertIn('.opacity(0.65)', logo)
         self.assertNotIn('.foregroundStyle', logo)
         pin = (SOURCES / 'PinScreens.swift').read_text()
         self.assertEqual(pin.count('PinBrandLogo().frame(width: 62, height: 24)'), 3)
         self.assertNotIn('SheetPinLogo()', pin)
         asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()
-        self.assertIn('<mask id="outlineCutout"', asset)
-        self.assertIn('mask="url(#outlineCutout)"', asset)
+        self.assertIn('<mask ', asset)
+        catalog = ROOT / 'app/DigitalExit/Assets.xcassets'
+        for name in ('home-logo', 'map-logo', 'auth-logo', 'pin-logo'):
+            folder = catalog / (name + '.imageset')
+            metadata = json.loads((folder / 'Contents.json').read_text())
+            self.assertTrue(metadata['properties']['preserves-vector-representation'])
+            self.assertEqual((folder / metadata['images'][0]['filename']).read_text(), asset)
+        self.assertFalse((catalog / 'onboarding-default-icon.imageset').exists())
         self.assertNotIn('#575C6D', asset)
+        mask = (catalog / 'denshin-cutout-mask.imageset/mask.svg').read_text()
+        self.assertIn('<mask id="outlineCutout"', mask)
+        self.assertIn('mask="url(#outlineCutout)"', mask)
+        self.assertIn('MapBackdrop().mask { DenshinCutout() }', (SOURCES / 'MapScreen.swift').read_text())
 
     def test_owner_answer_copy_and_toast(self):
         toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]

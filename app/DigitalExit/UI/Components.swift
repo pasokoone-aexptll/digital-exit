@@ -163,6 +163,16 @@ enum ToastStyle {
     static let actionSide: CGFloat = 22
 }
 
+enum ToastMotion {
+    static let distance: CGFloat = 12
+    static let duration: TimeInterval = 0.25
+    static let animation = Animation.easeInOut(duration: duration)
+    static func offset(appearing: Bool) -> CGFloat { appearing ? -distance : distance }
+    static var transition: AnyTransition { .asymmetric(
+        insertion: .offset(y: offset(appearing: true)).combined(with: .opacity),
+        removal: .offset(y: offset(appearing: false)).combined(with: .opacity)) }
+}
+
 struct ToastPresentation {
     private(set) var dismissedCopy: Copy?
     func isVisible(_ copy: Copy) -> Bool { dismissedCopy != copy }
@@ -176,6 +186,7 @@ struct Toast: View {
     var light = false
     var onClose: (() -> Void)? = nil
     @State private var presentation = ToastPresentation()
+    @State private var appeared = false
     var body: some View {
         Group {
             if presentation.isVisible(copy) {
@@ -191,8 +202,10 @@ struct Toast: View {
                             .accessibilityIdentifier("cmp.toast.act.retry")
                     } else {
                         Button(role: .close) {
-                            presentation.dismiss(copy)
-                            onClose?()
+                            withAnimation(ToastMotion.animation) {
+                                presentation.dismiss(copy)
+                                onClose?()
+                            }
                         }.buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
                             .frame(width: ToastStyle.actionSide, height: ToastStyle.actionSide)
                             .accessibilityLabel(Copy("txt.common.close").text)
@@ -203,8 +216,15 @@ struct Toast: View {
                     .frame(maxWidth: ToastStyle.maximumWidth).glassEffect(.regular, in: .capsule)
                     .environment(\.colorScheme, .dark)
                     .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
+                    .transition(ToastMotion.transition)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : ToastMotion.offset(appearing: true))
+                    .onAppear { withAnimation(ToastMotion.animation) { appeared = true } }
             }
-        }.onChange(of: copy) { _, _ in presentation.reset() }
+        }.onChange(of: copy) { _, _ in
+            withAnimation(ToastMotion.animation) { presentation.reset() }
+        }
+        .transition(ToastMotion.transition)
     }
 }
 
@@ -341,7 +361,7 @@ struct PresenceIcon: View {
             image.resizable().scaledToFill().frame(width: side, height: side)
                 .blur(radius: 2.194).overlay(.white.opacity(0.46))
             image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
-        }.frame(width: side, height: side).clipShape(.circle)
+        }.foregroundStyle(DefaultStreetIcon.color).frame(width: side, height: side).clipShape(.circle)
             .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
     }
 }
@@ -395,7 +415,7 @@ struct CurvedBubble<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         content().padding(.horizontal, BubbleStyle.curvedHorizontal).padding(.vertical, BubbleStyle.curvedVertical)
-            .bubbleSurface(tail: .curved, color: color, shadow: true)
+            .bubbleSurface(tail: .curved, color: color, shadow: false)
     }
 }
 struct TriangleBubble<Content: View>: View {
@@ -520,17 +540,29 @@ struct StandardSheet<Content: View>: View {
     }
 }
 
-struct DenshinLogo: View {
-    var dark = false
+// 既存の減算マスクは素材から分離し、オーナー SVG に重ねる。
+struct DenshinCutout: View {
+    var asset = "map-logo"
     var body: some View {
-        Image(dark ? "map-logo" : "home-logo").resizable().scaledToFit()
-            .opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
+        Image(asset).renderingMode(.template).resizable().scaledToFit()
+            .foregroundStyle(.white)
+            .mask { Image("denshin-cutout-mask").resizable().scaledToFit() }
     }
 }
 
-// yumegaoka の DenshinLogo(dark: true) と同じ透過マスク素材・合成濃度。
+struct DenshinLogo: View {
+    var dark = false
+    var body: some View {
+        Group {
+            if dark { DenshinCutout() }
+            else { Image("home-logo").resizable().scaledToFit() }
+        }.opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
+    }
+}
+
+// オーナーの電信 SVG を、既存の寸法・合成濃度で描く。
 struct PinBrandLogo: View {
     var body: some View {
-        Image("pin-logo").renderingMode(.original).resizable().scaledToFit().opacity(0.65)
+        DenshinCutout(asset: "pin-logo").opacity(0.65)
     }
 }

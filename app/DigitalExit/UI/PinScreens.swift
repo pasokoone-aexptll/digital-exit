@@ -76,7 +76,7 @@ struct HomeScreen: View {
                         Toast(copy: notice, retry: { Task { await model.refreshHome() } }, light: true).padding(.top, 105).padding(.horizontal, 16)
                             .modifier(OptionalIdentifier(identifier: model.homeLoad.stateKey == "st.error" ? "home.st.error" : nil))
                     }
-                }.accessibilityIdentifier(model.homeLoad.stateKey).accessibilityIdentifier("home")
+                }.animation(ToastMotion.animation, value: model.homeNotice).accessibilityIdentifier(model.homeLoad.stateKey).accessibilityIdentifier("home")
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
 }
