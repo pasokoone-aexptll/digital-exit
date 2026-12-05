@@ -1116,6 +1116,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin_edit.capacity_value` | → `pin_create.capacity`、→ `pin_edit.capacity` |
 | `pin_edit.act.place` | → 画面 `pin_place` |
 | `pin_edit.act.close` | 画面だけ |
+| `pin_edit.preview` | 画面だけ |
 | `pin_edit.act.expand` | 画面だけ |
 | `pin_edit.act.duration_expand` | 画面だけ |
 | `pin_edit.act.capacity_expand` | 画面だけ |
