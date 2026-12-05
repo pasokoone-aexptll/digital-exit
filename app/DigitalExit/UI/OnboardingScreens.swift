@@ -227,7 +227,18 @@ struct SetupNameScreen: View {
     }
 }
 // 仮：Figma §6-3 の街のアイコン。正式な素材への差し替え口はここだけ。
-enum DefaultStreetIcon { static let asset = "onboarding-default-icon" }
+enum DefaultStreetIcon {
+    static let symbol = "person.fill"
+    static var uiImage: UIImage { UIImage(systemName: symbol)!.withTintColor(.systemGray, renderingMode: .alwaysOriginal) }
+    static let color = Color.gray
+    static var image: Image { Image(systemName: symbol) }
+}
+struct DefaultStreetIconView: View {
+    var body: some View {
+        DefaultStreetIcon.image.resizable().scaledToFit().foregroundStyle(DefaultStreetIcon.color)
+    }
+}
+
 struct SetupPhotoScreen: View {
     @Bindable var model: OnboardingPresentation
     let avatar: Bool
@@ -286,7 +297,7 @@ struct SetupPhotoScreen: View {
     var preview: some View {
         Group {
             if let data = model.photo, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
-            else if !avatar { Image(DefaultStreetIcon.asset).resizable().scaledToFill() }
+            else if !avatar { DefaultStreetIconView() }
             else { Color.white }
         }.frame(width: 180, height: 180).clipShape(.rect(cornerRadius: avatar ? 21 : 27.125))
             .padding(avatar ? 0 : 9.042)

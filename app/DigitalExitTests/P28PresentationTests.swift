@@ -3,6 +3,38 @@ import SwiftUI
 @testable import DigitalExit
 
 @MainActor struct P28PresentationTests {
+    @Test func toastEntersFromAboveAndLeavesBelow() {
+        #expect(ToastMotion.offset(appearing: true) < 0)
+        #expect(ToastMotion.offset(appearing: false) > 0)
+        #expect(abs(ToastMotion.offset(appearing: true)) == ToastMotion.distance)
+        #expect(ToastMotion.offset(appearing: false) == ToastMotion.distance)
+    }
+    @Test func defaultStreetIconIsAnOriginalGraySystemSymbol() {
+        #expect(DefaultStreetIcon.uiImage.isSymbolImage)
+        #expect(DefaultStreetIcon.uiImage.renderingMode == .alwaysOriginal)
+        #expect(DefaultStreetIcon.uiImage.size.width > 0)
+    }
+    @Test func defaultStreetIconRendersGrayInsteadOfBlack() throws {
+        let renderer = ImageRenderer(content: DefaultStreetIconView().frame(width: 180, height: 180))
+        let image = try #require(renderer.cgImage)
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = try #require(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8,
+            bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.translateBy(x: -90, y: -45)
+        context.draw(image, in: CGRect(x: 0, y: 0, width: 180, height: 180))
+        #expect(pixel[3] == 255)
+        #expect(pixel[0] > 0 && pixel[0] < 255)
+        // Apple の標準グレーにはわずかに青みがある。
+        #expect(abs(Int(pixel[0]) - Int(pixel[1])) <= 8)
+        #expect(abs(Int(pixel[1]) - Int(pixel[2])) <= 8)
+    }
+    @Test func allDenshinLogosHaveTheSameVectorCanvas() throws {
+        let owner = try #require(UIImage(named: "home-logo"))
+        for name in ["map-logo", "auth-logo", "pin-logo"] {
+            #expect(try #require(UIImage(named: name)).size == owner.size)
+        }
+    }
+
     @Test func sharedBubblePaddingAndTailKeepContentCentered() throws {
         let content = Color.clear.frame(width: 70, height: 21)
         let curved = try #require(ImageRenderer(content: CurvedBubble { content }).uiImage).size
