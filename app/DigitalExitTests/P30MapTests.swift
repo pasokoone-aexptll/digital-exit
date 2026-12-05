@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import SwiftUI
+import MapKit
 @testable import DigitalExit
 
 actor MapTestAPI {
@@ -98,14 +99,14 @@ actor MapTestSleeper {
         var impacts: [Bool] = []
         let screen = model(feedback: { impacts.append($0) })
         var press = MapPressState()
-        for _ in 0..<4 { // PIN・気配・範囲・ステッカーの共通入力経路。
+        for _ in 0..<3 { // PIN・気配・ステッカーの共通入力経路。
             press.update(true, feedback: screen.touchDown)
             #expect(press.scale == MapObjectStyle.pressedScale)
             press.update(true, feedback: screen.touchDown)
             press.update(false, feedback: screen.touchDown)
             #expect(press.scale == 1)
         }
-        #expect(impacts == [false, false, false, false])
+        #expect(impacts == [false, false, false])
     }
     @Test func presenceShortPressDoesNotExpandAndLongPressDoes() {
         let screen = model()
@@ -425,5 +426,124 @@ extension P30MapTests {
         #expect(received?.key == "txt.common.failed")
         action(nil)
         #expect(received == nil)
+    }
+}
+
+
+extension P30MapTests {
+    @Test func repeatedLocateAtSamePointStillRequestsCameraMove() async {
+        let screen = model()
+        screen.street = .object(["area_version": .number(1), "area": .array(LocationAPI.vertices.map {
+            .object(["lat": .number($0.latitude), "lon": .number($0.longitude)])
+        })])
+        await screen.locate(review: true)
+        let first = screen.located
+        let revision = screen.locateRevision
+        #expect(first != nil)
+        await screen.locate(review: true)
+        #expect(screen.located == first)
+        #expect(screen.locateRevision == revision + 1)
+    }
+    @Test func viewportWaitsForStreetAndNeverRefitsAfterRefresh() throws {
+        var viewport = MapViewport()
+        viewport.initialize(points: [])
+        #expect(!viewport.initialized)
+        let origin = MKMapRect.world.origin
+        let points = [origin, MKMapPoint(x: origin.x + 1000, y: origin.y + 1000)]
+        viewport.initialize(points: points)
+        #expect(viewport.initialized)
+        let initial = try #require(viewport.position.camera)
+        #expect(initial.pitch == MapViewport.pitch)
+        #expect(initial.distance >= MapViewport.minimumDistance)
+        viewport.focus(initial.centerCoordinate, distance: MapViewport.locateDistance)
+        let focused = viewport.position
+        viewport.initialize(points: points.reversed())
+        viewport.initialize(points: [])
+        #expect(viewport.position == focused)
+        #expect(viewport.position.camera?.distance == MapViewport.locateDistance)
+        #expect(MapViewport.locateDistance < MapViewport.minimumDistance)
+        #expect(viewport.position.camera?.pitch == MapViewport.pitch)
+    }
+    @Test func groundBoundaryClosesAndRoundingShrinksWhenZoomingIn() {
+        let center = MKMapPoint(x: MKMapRect.world.midX, y: MKMapRect.world.midY)
+        let vertices = [center, MKMapPoint(x: center.x + 1000, y: center.y),
+                        MKMapPoint(x: center.x + 1000, y: center.y + 1000), MKMapPoint(x: center.x, y: center.y + 1000)]
+        let near = MapBoundaryStyle.points(vertices, distance: MapViewport.locateDistance)
+        let far = MapBoundaryStyle.points(vertices, distance: MapObjectStyle.referenceDistance)
+        #expect(near.first?.x == near.last?.x && near.first?.y == near.last?.y)
+        #expect(far.first?.x == far.last?.x && far.first?.y == far.last?.y)
+        func nearest(_ points: [MKMapPoint]) -> Double { points.map { hypot($0.x - center.x, $0.y - center.y) }.min()! }
+        #expect(nearest(near) < nearest(far))
+        #expect(MapBoundaryStyle.radius(distance: MapViewport.locateDistance) < MapBoundaryStyle.radius(distance: MapObjectStyle.referenceDistance))
+        #expect(MapBoundaryStyle.points([], distance: 0).isEmpty)
+        #expect(MapBoundaryStyle.outerWidth < StreetBoundaryStyle.outerWidth)
+        #expect(MapBoundaryStyle.innerWidth < MapBoundaryStyle.outerWidth)
+        #expect(MapObjectStyle.markerScale < 1)
+    }
+    @Test func mapRetainsNativeViewAcrossStateChanges() async throws {
+        let screen = model()
+        let host = UIHostingController(rootView: MapScreen(model: screen))
+        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = host; window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        func map(in view: UIView) -> MKMapView? {
+            if let value = view as? MKMapView { return value }
+            return view.subviews.lazy.compactMap { map(in: $0) }.first
+        }
+        try await Task.sleep(for: .milliseconds(200))
+        let original = try #require(map(in: host.view))
+        for state in [VisitLocationState.observing, .ghost, .otherDevice, .notJoined] {
+            screen.sampleState = state
+            screen.notice = state == .ghost ? Copy("txt.state.offline") : nil
+            screen.load = .ready(true)
+            try await Task.sleep(for: .milliseconds(100))
+            #expect(map(in: host.view) === original)
+            #expect(original.traitCollection.userInterfaceStyle == .dark)
+        }
+    }
+}
+
+
+extension P30MapTests {
+    @Test func photoRimsSampleBackdropInsteadOfPhoto() async throws {
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 80)).image { context in
+            UIColor.green.setFill(); context.fill(CGRect(x: 0, y: 0, width: 80, height: 80))
+        }
+        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: AnyView(Color.clear))
+        window.rootViewController = host; window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        for presence in [true, false] {
+            func content(_ color: Color) -> AnyView {
+                AnyView(ZStack {
+                    color
+                    if presence { PresenceIcon(image: Image(uiImage: source), side: PresenceStackGeometry.side) }
+                    else { MarkerPhoto(photo: Image(uiImage: source)) }
+                }.ignoresSafeArea().environment(\.colorScheme, .dark))
+            }
+            var samples: [[UInt8]] = []
+            for color in [Color.red, Color.blue] {
+                host.rootView = content(color)
+                try await Task.sleep(for: .milliseconds(150))
+                window.layoutIfNeeded()
+                let format = UIGraphicsImageRendererFormat(); format.scale = 1
+                let rendered = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                let cg = try #require(rendered.cgImage)
+                var pixels = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+                let context = try #require(CGContext(data: &pixels, width: cg.width, height: cg.height, bitsPerComponent: 8,
+                    bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+                let radius = (presence ? PresenceStackGeometry.side : MarkerPhoto.outer) / 2
+                let index = ((cg.height / 2 - Int(radius) + 3) * cg.width + cg.width / 2) * 4
+                samples.append(Array(pixels[index..<(index + 3)]))
+            }
+            // 同じ緑の写真でも、縁は背後の赤／青に追従する。写真自身をぼかす旧実装では一致する。
+            #expect(Int(samples[0][0]) > Int(samples[1][0]) + 20)
+            #expect(Int(samples[1][2]) > Int(samples[0][2]) + 20)
+        }
     }
 }

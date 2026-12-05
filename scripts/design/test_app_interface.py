@@ -101,7 +101,7 @@ class AppInterfaceTests(unittest.TestCase):
         expected.update({'op_home', 'op_members', 'op_member', 'op_reports', 'op_report', 'op_invites', 'op_stickers', 'op_sticker_new', 'op_place', 'op_sticker', 'op_filter', 'op_policy', 'blocks', 'account', 'person', 'report', 'settings', 'profile_edit', 'street_icon', 'invite', 'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
-        actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
+        actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'(?:OptionalIdentifier|MapStateIdentifier)\(identifier:([^\n]+)', self.source))))
         for enum in ['MemberTab', 'GhostAppearance', 'HomeSection', 'PinMain']:
             body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
             actual.update(re.findall(r'"([^"]+)"', body))

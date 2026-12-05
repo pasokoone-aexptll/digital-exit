@@ -338,8 +338,8 @@ struct PresenceIcon: View {
     var body: some View {
         ZStack {
             // Figma の BACKGROUND_BLUR はリングの背面だけ。顔そのものはぼかさない。
-            image.resizable().scaledToFill().frame(width: side, height: side)
-                .blur(radius: 2.194).overlay(.white.opacity(0.46))
+            Circle().fill(.ultraThinMaterial)
+                .overlay { Circle().fill(.white.opacity(0.46)) }
             image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
         }.frame(width: side, height: side).clipShape(.circle)
             .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
@@ -484,12 +484,10 @@ struct MarkerPhoto: View {
     let photo: Image
     static let outer: CGFloat = 78
     static let inner: CGFloat = 66
-    static let blur: CGFloat = 5.9
     var body: some View {
         ZStack {
-            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer)
-            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer).blur(radius: Self.blur)
-                .overlay(.white.opacity(0.46))
+            RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial)
+                .overlay { RoundedRectangle(cornerRadius: 20).fill(.white.opacity(0.46)) }
             photo.resizable().scaledToFill().frame(width: Self.inner, height: Self.inner).clipShape(.rect(cornerRadius: 14))
         }.frame(width: Self.outer, height: Self.outer).clipShape(.rect(cornerRadius: 20))
     }
