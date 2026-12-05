@@ -186,7 +186,14 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('writer: { session.stickerWriter }', tabs)
         self.assertIn('await writer.write(row)', model)
         self.assertIn('Map(position: $camera)', screens)
-        self.assertIn('PlacementMap(camera:', (SOURCES/'PinScreens.swift').read_text())
+        pin_screens = (SOURCES/'PinScreens.swift').read_text()
+        place = pin_screens.split('struct PinPlace: View {')[1].split('struct PinPlacementRing:')[0]
+        self.assertNotIn('MapReader', place)
+        self.assertNotIn('PlacementMap(camera:', place)
+        map_screen = (SOURCES/'MapScreen.swift').read_text()
+        self.assertIn('pins.previewPlace', map_screen)
+        self.assertIn('.accessibilityIdentifier("pin_edit.preview")', map_screen)
+        self.assertIn('value.translation', map_screen)
         self.assertIn('.alert(', screens)
         self.assertIn('action: model.cancelConfirm', screens)
         for component in ['NavigationStack', 'List {', 'Form {', 'Section', '.swipeActions(', '.searchable(', 'DatePicker(', 'ContentUnavailableView(']:

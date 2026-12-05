@@ -20,6 +20,10 @@ struct MapScreen: View {
     @State private var boundaryPoints: [CGPoint] = []
     @State private var objectScale: CGFloat = 1
     @State private var presenceCenters: [Int: CGPoint] = [:]
+    @State private var liftPinAboveSheet = false
+    @State private var pinLanded = true
+    @State private var pinDragOrigin: CGPoint?
+    @Environment(\.accessibilityReduceMotion) private var reducePinMotion
     @State private var camera: MapCameraPosition = .automatic
     @Environment(\.openURL) private var openURL
 
@@ -30,20 +34,20 @@ struct MapScreen: View {
             ZStack(alignment: .top) {
                 MapBackdrop()
                     .mask(alignment: .bottom) {
-                        Rectangle().frame(height: chat?.expanded == true ? max(geometry.size.height, fullHeight) : 0)
+                        Rectangle().frame(height: chat?.expanded == true && pins?.surface != .place ? max(geometry.size.height, fullHeight) : 0)
                     }
                     .ignoresSafeArea().allowsHitTesting(false)
                     .animation(.easeInOut(duration: 0.35), value: chat?.expanded)
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
-                header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
+                header.opacity(pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place).padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
                 VStack(spacing: 9) {
                     Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task { await model.locate(review: review) } } label: {
                         Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular, in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
-                }.buttonStyle(.plain).opacity(chat?.expanded == true ? 0 : 1)
+                }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
                 if let chat, pins?.surface != .place {
                     ChatPanel(model: chat)
@@ -137,8 +141,14 @@ struct MapScreen: View {
                 }
                 .onChange(of: pins?.focusRevision, initial: true) { _, _ in
                     if let focus = pins?.focus {
-                        // 地図の表示領域の中央より上に置き、sheet のすぐ上を空ける。
+                        liftPinAboveSheet = pins?.surface == .edit
+                        // 場所決定後は同じ地図で sheet の上へ接地点を移す。
                         camera = .camera(MapCamera(centerCoordinate: focus.mapCoordinate, distance: 600, pitch: 50))
+                    }
+                }
+                .onChange(of: pins?.surface, initial: true) { _, surface in
+                    if surface == .place, let center = pins?.placeCenter {
+                        camera = .camera(MapCamera(centerCoordinate: center.mapCoordinate, distance: 600, pitch: 55))
                     }
                 }
                 .onChange(of: model.located) { _, value in
@@ -182,6 +192,15 @@ struct MapScreen: View {
                     }
                 }
             }.mapStyle(.standard(elevation: .realistic))
+                .modifier(OptionalIdentifier(identifier: pins?.surface == .place ? "pin_place.map" : nil))
+                .onMapCameraChange(frequency: .onEnd) { context in
+                    guard liftPinAboveSheet, let focus = pins?.draft.place,
+                          let point = proxy.convert(focus.mapCoordinate, to: .local),
+                          let center = proxy.convert(CGPoint(x: point.x, y: point.y + point.y - (fullHeight - 386 - 50)), from: .local) else { return }
+                    liftPinAboveSheet = false
+                    camera = .camera(MapCamera(centerCoordinate: center, distance: context.camera.distance,
+                                               heading: context.camera.heading, pitch: context.camera.pitch))
+                }
                 .onMapCameraChange(frequency: .continuous) { context in
                     objectScale = MapObjectStyle.scale(distance: context.camera.distance)
                     let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
@@ -215,14 +234,33 @@ struct MapScreen: View {
                                 }
                             }
                         }
-                        if let pins, pins.surface == .edit, let place = pins.draft.place,
+                        if let pins, let place = pins.previewPlace,
                            let point = proxy.convert(place.mapCoordinate, to: .local) {
-                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {})
-                                .scaleEffect(objectScale, anchor: .bottom)
-                                .fixedSize().frame(width: 0, height: 0, alignment: .bottom).position(point)
+                            if pins.surface == .place {
+                                PinPlacementRing(landed: pinLanded, dragging: pinDragOrigin != nil)
+                                    .position(x: point.x, y: point.y + 16).allowsHitTesting(false)
+                            }
+                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.previewCapacity, onSelect: {})
+                                .scaleEffect(objectScale, anchor: pins.draft.recruiting ? MapPinGeometry.contactAnchor : .bottom)
+                                .opacity(0.55).offset(y: pinLanded ? 0 : -64)
+                                .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
+                                .position(x: point.x, y: point.y + (pins.draft.recruiting ? MapPinGeometry.contactInset * objectScale : 0))
+                                .accessibilityIdentifier("pin_edit.preview")
+                                .allowsHitTesting(pins.surface == .place)
+                                .highPriorityGesture(DragGesture(coordinateSpace: .named("pin-place-map"))
+                                    .onChanged { value in
+                                        guard pins.surface == .place else { return }
+                                        if pinDragOrigin == nil { pinDragOrigin = point }
+                                        guard let origin = pinDragOrigin else { return }
+                                        let target = CGPoint(x: origin.x + value.translation.width, y: origin.y + value.translation.height)
+                                        if let coordinate = proxy.convert(target, from: .local) {
+                                            pins.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                                        }
+                                    }.onEnded { _ in pinDragOrigin = nil })
                         }
                         ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
-                            if let coordinate = pin["place"].coordinate {
+                            if pin["id"] != pins?.draft.original?.value["id"] || pins?.previewPlace == nil,
+                               let coordinate = pin["place"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
                                     PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
                                               bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0.storageImage()) },
@@ -232,7 +270,7 @@ struct MapScreen: View {
                                         .scaleEffect(objectScale, anchor: pin["recruiting"].bool ? MapPinGeometry.contactAnchor : .bottom)
                                         .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
                                         .position(x: point.x, y: point.y + (pin["recruiting"].bool ? MapPinGeometry.contactInset * objectScale : 0))
-                                        .accessibilityIdentifier("map.pins")
+                                        .accessibilityIdentifier("map.pins").allowsHitTesting(pins?.surface != .place)
                                 }
                             }
                         }
@@ -245,14 +283,26 @@ struct MapScreen: View {
                                         .scaleEffect(objectScale)
                                         .opacity(model.expanded == index ? 0 : 1)
                                         .fixedSize().position(point)
-                                        .accessibilityIdentifier("map.presence_groups")
+                                        .accessibilityIdentifier("map.presence_groups").allowsHitTesting(pins?.surface != .place)
                                 }
                             }
                         }
                     }
                 }
                 .environment(\.mapTouchDown, model.touchDown)
-                .onTapGesture { model.backgroundTapped() }.accessibilityIdentifier("map.map")
+                .onTapGesture { location in
+                    model.backgroundTapped()
+                    guard let pins, pins.surface == .place,
+                          let coordinate = proxy.convert(location, from: .local) else { return }
+                    pinLanded = reducePinMotion
+                    pins.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                    Task { @MainActor in
+                        await Task.yield()
+                        withAnimation(.timingCurve(0.215, 0.61, 0.355, 1, duration: 0.46)) { pinLanded = true }
+                    }
+                }
+                .coordinateSpace(name: "pin-place-map")
+                .accessibilityIdentifier("map.map")
         }
     }
     private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
