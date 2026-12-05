@@ -49,13 +49,13 @@ flowchart LR
   n_31510fa638ffe9b5["map.chat.messages.row.act.long_press<br>長押しのメニュー。投稿：自分なら 削除、ほかの人なら 通報・ブロック。入街の行：ほかの人なら ブロック だけ、自分なら出さない"]
   n_24b5ec5361fc5ba0["map.chat.act.load_older<br>上へスクロールで前を読む"]
   n_934d081019054cc7["map.chat.st.empty<br>まだ会話はありません"]
-  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 入力…）"]
+  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 入力…）。入力中に入力の欄の外を押すと、キーボードを閉じる"]
   n_7dfcaa922f8d683c["map.chat.mention_candidates<br>「@」を打つと出る候補（cmp.person_chip の並び）"]
   n_560e34e055fa50a8["map.chat.mention_selected<br>選んだメンションの相手（外す「×」付き）"]
   n_f22dc301035f7d76["map.chat.act.send<br>送信"]
-  n_d31903d3d2d5b3f0["map.chat.st.sending<br>送信中"]
+  n_d31903d3d2d5b3f0["map.chat.st.sending<br>送信中（toast は出さない）"]
   n_658fd1ad5ee25aa0["map.chat.st.send_failed<br>通信できません。接続を確認して、もう一度お試しください。"]
-  n_4b45a1a0b3b5398e["map.chat.st.restricted<br>投稿が制限されています（（日時）まで）。"]
+  n_4b45a1a0b3b5398e["map.chat.st.restricted<br>投稿が制限されています（（日時）まで）。（送れなかったときの知らせだけ cmp.toast で出す）"]
   n_b805d8587dc60e36["map.chat.st.mention_limit<br>一度にメンションできるのは（数）人までです。"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")

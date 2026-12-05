@@ -10,11 +10,12 @@ A: 全キーの接続先、B: 入出力の各段、C: 誤りの語、D: アカ�
 
 §5 にあるキーは §5 を使い、§5 にないキーは元の列を使う。省略された操作名は推測しない。D はアカウントの状態を照合し、本人・ホスト・同じセッション・投稿制限・審査用など実行時の条件を満たすかは未確認。Core 図はコメントを除いた直接呼び出しだけを載せ、注入された処理の呼出先は推測しない。Mermaid は生成構文と参照整合性をテストする。外部レンダラーでの表示は未確認。
 
-A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
+A: 1 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 
 | 番号 | 確かめ | キー | つながる先 | 何が合わないか | spec のどこ |
 | --- | --- | --- | --- | --- | --- |
 | 1 | D | auth_code.st.registered_notice | account_access | 画面の状態 signed_out は呼べる人「ログイン」に含まれない | spec/05 §3-2・§5 / spec/04 §2 / spec/05 §2 / AccountRouter |
+| 2 | A | pin_edit.preview | なし | 元・§5 に接続先がない | spec/05 §1・§3・§5 |
 
 ## 図の数
 
@@ -59,7 +60,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
 | 19-pin.md | pin　PIN の sheet | 30 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |
-| 19-pin.md | pin_edit　PIN を作る・直す sheet | 38 | 44 |
+| 19-pin.md | pin_edit　PIN を作る・直す sheet | 39 | 44 |
 | 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 8 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
 | 20-inbox.md | inbox_detail　お知らせの詳細 | 10 | 12 |

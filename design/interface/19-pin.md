@@ -123,7 +123,8 @@ flowchart LR
   n_bccdc922c848c371["pin_edit.act.capacity_plus<br>定員（行の見出し 数値）"]
   n_288ff02081afff82["pin_edit.capacity_value<br>定員（行の見出し 数値）"]
   n_a7fdf8878346fade["pin_edit.act.capacity_expand<br>選んだ定員を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
-  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
+  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（別の画面を開かない。sheet を下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
+  n_e513e85db718ceb8["pin_edit.preview<br>場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる"]
   n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存。成功したら、その PIN の pin を開く"]
   n_9564847c33d9325d["pin_edit.act.delete<br>電信PINを削除（直すときだけ）→ cmp.confirm_dialog（電信PINを削除しますか？参加者に通知されます。）"]
   n_b908c97aedba5529["pin_edit.act.close<br>閉じる。保存していない変更は、確かめずに捨てる"]
@@ -199,7 +200,7 @@ flowchart LR
 flowchart LR
   subgraph screen_pin_place["pin_place　PIN の場所を選ぶ"]
   n_9e76060733b8d1c8["pin_place.guide<br>ピンをドラッグして場所を調整"]
-  n_10bca5157325aa7f["pin_place.map<br>地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
+  n_10bca5157325aa7f["pin_place.map<br>map.map と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
   n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください を cmp.toast で出す（決められない）"]
   n_64a0288a2207165d["pin_place.act.done<br>完了。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
   n_5fbf572eece9e310["pin_place.act.back<br>戻る。選びかけの場所だけを捨て、入る前の下書きのまま pin_edit に戻る"]

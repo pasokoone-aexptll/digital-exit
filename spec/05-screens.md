@@ -301,11 +301,11 @@
 | `map.chat.act.load_older` | 上へスクロールで前を読む | `chat_list.before` |
 | `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはチャットが広がっているとき（`map.st.chat_expanded`）に出す | |
 | `map.chat.st.empty` | `txt.chat.empty` | |
-| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`） | |
+| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`）。入力中に入力の欄の外を押すと、キーボードを閉じる | |
 | `map.chat.mention_candidates` | 「@」を打つと出る候補（`cmp.person_chip` の並び） | `member_search`（`for: mention`） |
 | `map.chat.mention_selected` | 選んだメンションの相手（外す「×」付き） | |
 | `map.chat.act.send` | `txt.chat.send` | `chat_send` |
-| `map.chat.st.sending` / `.st.send_failed` / `.st.restricted` | 送信中 / `txt.common.offline_write` / `txt.common.restricted` | |
+| `map.chat.st.sending` / `.st.send_failed` / `.st.restricted` | 送信中（toast は出さない） / `txt.common.offline_write` / `txt.common.restricted`（送れなかったときの知らせだけ `cmp.toast` で出す） | |
 | `map.chat.st.mention_limit` | `txt.chat.mention_limit` | 3 の 1-6 |
 
 **入街の sheet（`entry`）**
@@ -381,7 +381,8 @@
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員（行の見出し `txt.pin.number_label`） | 3 の 1-5 |
 | `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
-| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（sheet を閉じ、チャットを隠して地図だけにする）。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
+| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（別の画面を開かない。sheet を下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
+| `pin_edit.preview` | 場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close`。保存していない変更は、確かめずに捨てる | |
@@ -397,7 +398,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `pin_place.guide` | `txt.pin.place_guide` | |
-| `pin_place.map` | 地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
+| `pin_place.map` | `map.map` と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
 | `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
 | `pin_place.act.done` | `txt.common.done`。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
 | `pin_place.act.back` | `txt.common.back`。選びかけの場所だけを捨て、入る前の下書きのまま `pin_edit` に戻る | |
@@ -1324,6 +1325,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | アプリのロゴ | [部品 / Home / ロゴ](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4119) |
 | 招待QR の中央のロゴ | [部品 / お知らせ設定 / 中央ロゴ付きQR](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=110-10633) |
 | 入街ステッカーポイント（地図のステッカーの印） | [入街ステッカーポイント](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-27351)（オーナーの素材。地図の部品の中で使う） |
-| 既定の街のアイコン | 仮：[部品 / お知らせ設定 / 街のアイコン](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=112-11534)（オーナーの素材を待つ） |
+| 既定の街のアイコン | 仮：Apple 標準の人の形のアイコン（グレー）。Figma の仮の素材は使わない（オーナーの素材を待つ） |
 | 起動の演出 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
 | 審査の見本の画像 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
