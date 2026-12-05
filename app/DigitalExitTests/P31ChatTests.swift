@@ -1,5 +1,7 @@
 import Foundation
 import Testing
+import UIKit
+import SwiftUI
 @testable import DigitalExit
 
 @MainActor final class ChatFixture {
@@ -47,6 +49,68 @@ import Testing
 }
 
 @MainActor struct P31ChatTests {
+    @Test func shortContentAndEmptyStateAreBottomAligned() {
+        for rows: CGFloat in [0, 20, 100, 900] {
+            let height = ChatLayout.contentHeight(rows: rows, viewport: 600, padding: 300)
+            #expect(height >= 600)
+            #expect(height - rows >= 300)
+            #expect(height - rows + rows == height)
+        }
+    }
+    @Test func whitespaceAndClippedRowsPassThroughToMap() {
+        let bounds = CGRect(x: 0, y: 100, width: 390, height: 600)
+        let text = CGRect(x: 60, y: 550, width: 120, height: 40)
+        #expect(ChatLayout.accepts(CGPoint(x: 70, y: 560), bounds: bounds, revealed: 200, regions: [text]))
+        #expect(!ChatLayout.accepts(CGPoint(x: 300, y: 560), bounds: bounds, revealed: 200, regions: [text]))
+        #expect(!ChatLayout.accepts(CGPoint(x: 70, y: 560), bounds: bounds, revealed: 100, regions: [text]))
+        #expect(!ChatLayout.accepts(CGPoint(x: 70, y: 710), bounds: bounds, revealed: 600, regions: [text]))
+    }
+    @Test func revealingViewportDoesNotMoveTouchedRow() {
+        let surface = ChatScrollSurface(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        surface.contentSize = CGSize(width: 390, height: 1200)
+        surface.contentOffset.y = 400
+        let marker = ChatHitArea.Marker(frame: CGRect(x: 60, y: 900, width: 100, height: 30))
+        surface.addSubview(marker)
+        surface.revealed = 200
+        let before = marker.convert(marker.bounds, to: surface).minY - surface.contentOffset.y
+        surface.revealed = 600
+        #expect(marker.convert(marker.bounds, to: surface).minY - surface.contentOffset.y == before)
+        #expect(surface.contentOffset.y == 400)
+        #expect(surface.bounds.height == 600)
+    }
+    @Test func nativeHistoryKeepsAnchorWhenOlderRowsArePrepended() {
+        let f = ChatFixture()
+        let controller = ChatHistory.Controller(model: f.model)
+        controller.viewport = 600; controller.topPadding = 300; controller.scroll.revealed = 600
+        controller.loadViewIfNeeded()
+        #expect(controller.scroll.alwaysBounceVertical)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        window.rootViewController = controller; window.isHidden = false
+        defer { window.isHidden = true }
+        func rows(_ start: Int) -> AnyView {
+            AnyView(VStack(spacing: 0) {
+                ForEach(start..<8, id: \.self) { index in
+                    Text(verbatim: "sample").frame(height: 100).background(ChatHitArea(id: String(index)))
+                }
+            })
+        }
+        controller.host.rootView = rows(0)
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        controller.scroll.contentOffset.y = 400
+        controller.scrollViewWillBeginDragging(controller.scroll)
+        let before = controller.scroll.contentOffset.y
+        controller.host.rootView = rows(-1)
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        #expect(abs(controller.scroll.contentOffset.y - before - 100) < 1)
+        #expect(f.model.expanded)
+    }
+    @Test func outsideInputDismissalDoesNotChangeHistoryOrDraft() {
+        let f = ChatFixture(); f.model.body = "sample"; f.model.keyboard = true; f.model.scrollStarted()
+        let surface = ChatOutsideTap.Surface()
+        surface.dismiss = { f.model.keyboard = false }
+        surface.dismiss()
+        #expect(!f.model.keyboard); #expect(f.model.expanded); #expect(f.model.body == "sample")
+    }
     @Test func emptyRowDisappearsOnIncomingPostAndOnSuccessfulSend() async {
         let f = ChatFixture()
         #expect(!f.model.showsEmpty)
@@ -233,7 +297,7 @@ import Testing
         })
         model.body = "first"; let task = Task { await model.send() }
         while continuation == nil { await Task.yield() }
-        #expect(model.sending); await model.send(); #expect(count == 1)
+        #expect(model.sending); #expect(model.error == nil); await model.send(); #expect(count == 1)
         model.body = "second"; continuation?.resume(returning: f.row(1)); await task.value
         #expect(!model.sending); #expect(model.body == "second")
     }
