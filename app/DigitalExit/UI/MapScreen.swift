@@ -17,7 +17,7 @@ struct MapScreen: View {
     var offline = false
     var bottomBar: AnyView?
     @State private var fullHeight: CGFloat = 0
-    @State private var cameraDistance = MapObjectStyle.referenceDistance
+    @State private var boundary = MapBoundarySnapshot()
     @State private var objectScale: CGFloat = 1
     @State private var presenceCenters: [Int: CGPoint] = [:]
     @State private var viewport = MapViewport()
@@ -144,21 +144,24 @@ struct MapScreen: View {
                     if let focus = pins?.focus {
                         liftPinAboveSheet = pins?.surface == .edit
                         // 地図の表示領域の中央より上に置き、sheet のすぐ上を空ける。
-                        viewport.focus(focus.mapCoordinate, distance: 600, pitch: 50)
+                        withAnimation(MapViewport.focusAnimation) { viewport.focus(focus.mapCoordinate, distance: 600, pitch: 50) }
                     }
                 }
                 .onChange(of: pins?.surface, initial: true) { _, surface in
                     if surface == .place, let center = pins?.placeCenter {
-                        viewport.focus(center.mapCoordinate, distance: 600)
+                        withAnimation(MapViewport.focusAnimation) { viewport.focus(center.mapCoordinate, distance: 600) }
                     }
                 }
                 .onChange(of: model.locateRevision) { _, _ in
-                    if let value = model.located { viewport.focus(value.mapCoordinate, distance: MapViewport.locateDistance) }
+                    if let value = model.located {
+                        withAnimation(MapViewport.focusAnimation) { viewport.focus(value.mapCoordinate, distance: MapViewport.locateDistance) }
+                    }
                 }
                 .onChange(of: model.street, initial: true) { _, street in
                     let area = street?["area"].list.compactMap(\.coordinate) ?? []
                     let stickers = street?["stickers"].list.compactMap(\.coordinate) ?? []
                     viewport.initialize(points: (area.isEmpty ? stickers : area).map { MKMapPoint($0.mapCoordinate) })
+                    boundary.update(vertices: area.map { MKMapPoint($0.mapCoordinate) }, distance: viewport.position.camera?.distance ?? MapObjectStyle.referenceDistance)
                 }
         }.preferredColorScheme(.dark)
     }
@@ -178,7 +181,7 @@ struct MapScreen: View {
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
                 .accessibilityIdentifier("map.ghost_toggle")
             Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
-                .labelsHidden().tint(.green).frame(width: 72, height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+                .labelsHidden().tint(.green).fixedSize().frame(width: 72, height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -189,30 +192,31 @@ struct MapScreen: View {
         MapReader { proxy in
             Map(position: $viewport.position, interactionModes: .all) {
                 UserAnnotation()
-                let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
-                let boundary = MapBoundaryStyle.points(area.map { MKMapPoint($0.mapCoordinate) }, distance: cameraDistance)
-                if !boundary.isEmpty {
-                    MapPolyline(points: boundary)
-                        .stroke(Color(white: MapBoundaryStyle.outerGray).opacity(MapBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.outerWidth * objectScale, lineCap: .round, lineJoin: .round))
+                if !boundary.points.isEmpty {
+                    MapPolyline(points: boundary.points)
+                        .stroke(Color(white: MapBoundaryStyle.outerGray).opacity(MapBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.outerWidth * boundary.scale, lineCap: .round, lineJoin: .round))
                         .mapOverlayLevel(level: .aboveRoads)
-                    MapPolyline(points: boundary)
-                        .stroke(.white.opacity(MapBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.innerWidth * objectScale, lineCap: .round, lineJoin: .round))
+                    MapPolyline(points: boundary.points)
+                        .stroke(.white.opacity(MapBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.innerWidth * boundary.scale, lineCap: .round, lineJoin: .round))
                         .mapOverlayLevel(level: .aboveRoads)
                 }
             }.mapStyle(.standard(elevation: .realistic))
                 .environment(\.colorScheme, .dark)
                 .modifier(OptionalIdentifier(identifier: pins?.surface == .place ? "pin_place.map" : nil))
                 .onMapCameraChange(frequency: .onEnd) { context in
+                    let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
+                    boundary.update(vertices: area.map { MKMapPoint($0.mapCoordinate) }, distance: context.camera.distance)
                     guard liftPinAboveSheet, let focus = pins?.draft.place,
                           let point = proxy.convert(focus.mapCoordinate, to: .local),
                           let center = proxy.convert(CGPoint(x: point.x, y: point.y + point.y - (fullHeight - 386 - 50)), from: .local) else { return }
                     liftPinAboveSheet = false
-                    viewport.position = .camera(MapCamera(centerCoordinate: center, distance: context.camera.distance,
-                                               heading: context.camera.heading, pitch: context.camera.pitch))
+                    withAnimation(MapViewport.focusAnimation) {
+                        viewport.position = .camera(MapCamera(centerCoordinate: center, distance: context.camera.distance,
+                                                   heading: context.camera.heading, pitch: context.camera.pitch))
+                    }
                 }
                 .onMapCameraChange(frequency: .continuous) { context in
                     objectScale = MapObjectStyle.scale(distance: context.camera.distance)
-                    cameraDistance = context.camera.distance
                     presenceCenters = Dictionary(uniqueKeysWithValues: model.groups.enumerated().compactMap { index, group in
                         guard let point = group["center"].coordinate, let screen = proxy.convert(point.mapCoordinate, to: .local) else { return nil }
                         return (index, screen)
@@ -735,6 +739,7 @@ private struct MapStateIdentifier: ViewModifier {
 }
 
 struct MapViewport {
+    static let focusAnimation = Animation.smooth(duration: 0.6)
     static let pitch = 55.0
     static let locateDistance = 350.0
     static let minimumDistance = 700.0
@@ -774,5 +779,24 @@ enum MapBoundaryStyle {
         let local = vertices.map { CGPoint(x: $0.x - origin.x, y: $0.y - origin.y) }
         let radius = radius(distance: distance) * MKMapPointsPerMeterAtLatitude(origin.coordinate.latitude)
         return StreetBoundaryStyle.samples(local, radius: radius).map { MKMapPoint(x: $0.x + origin.x, y: $0.y + origin.y) }
+    }
+}
+
+// 操作終了時だけ段階的に更新し、同じ段階・頂点なら点配列と線幅を保持する。
+struct MapBoundarySnapshot {
+    static let distanceRatio = 1.25
+    private var vertices: [MKMapPoint] = []
+    private var distanceStep: Int?
+    private(set) var points: [MKMapPoint] = []
+    private(set) var scale: CGFloat = 1
+
+    mutating func update(vertices: [MKMapPoint], distance: Double) {
+        let step = Int((log(max(1, distance) / MapObjectStyle.referenceDistance) / log(Self.distanceRatio)).rounded())
+        guard !self.vertices.elementsEqual(vertices, by: { $0.x == $1.x && $0.y == $1.y }) || distanceStep != step else { return }
+        self.vertices = vertices
+        distanceStep = step
+        let settledDistance = MapObjectStyle.referenceDistance * pow(Self.distanceRatio, Double(step))
+        points = MapBoundaryStyle.points(vertices, distance: settledDistance)
+        scale = MapObjectStyle.scale(distance: settledDistance)
     }
 }
