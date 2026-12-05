@@ -32,12 +32,11 @@ struct MapScreen: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                MapBackdrop()
-                    .mask(alignment: .bottom) {
-                        Rectangle().frame(height: chat?.expanded == true && pins?.surface != .place ? max(geometry.size.height, fullHeight) : 0)
-                    }
-                    .ignoresSafeArea().allowsHitTesting(false)
-                    .animation(.easeInOut(duration: 0.35), value: chat?.expanded)
+                if let chat, pins?.surface != .place {
+                    ChatBackground(expanded: chat.expanded,
+                                   shadeHeight: min(max(fullHeight, geometry.size.height) * 0.45, geometry.size.height))
+                        .ignoresSafeArea(.container).allowsHitTesting(false)
+                }
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
                 header.opacity(pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place).padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
@@ -50,7 +49,7 @@ struct MapScreen: View {
                 }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
                 if let chat, pins?.surface != .place {
-                    ChatPanel(model: chat)
+                    ChatPanel(model: chat, availableHeight: max(0, max(fullHeight, geometry.size.height) - 132 - ComponentStyle.tabHeight))
                         .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
                         .padding(.bottom, chat.keyboard ? 0 : ComponentStyle.tabHeight)
                         .frame(maxHeight: .infinity, alignment: .bottom)

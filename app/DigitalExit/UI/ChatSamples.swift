@@ -22,7 +22,7 @@ import SwiftUI
         let format = ISO8601DateFormatter(); format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let date = JSONValue.string(format.string(from: now))
         let since = JSONValue.string(format.string(from: now.addingTimeInterval(-ChatRules.levelInterval)))
-        let count = sample == "expanded" ? 13 : 5
+        let count = sample == "short" ? 1 : sample == "expanded" ? 13 : 5
         for index in 0..<count {
             let arrival = sample == "arrival" || (sample != "post" && sample != "mine" && index % 5 == 2)
             let person: JSONValue = .object(["id": .string("sample-\(index)"), "name": .string("あおい"), "avatar_path": .string("sample-\(index % 5)")])
@@ -44,7 +44,7 @@ import SwiftUI
         return model
     }
     var body: some View {
-        if ["map", "expanded", "keyboard"].contains(sample) {
+        if ["map", "expanded", "keyboard", "empty", "sending", "short"].contains(sample) {
             MapSamples(sample: "map", chat: model)
         } else {
             ZStack {
@@ -60,7 +60,6 @@ import SwiftUI
     }
     private var statusCopy: Copy {
         switch sample {
-        case "sending": Copy("txt.common.saving")
         case "send_failed": Copy("txt.common.offline_write")
         case "restricted": model.restrictionCopy
         case "mention_limit": Copy("txt.chat.mention_limit", String(ChatRules.mentionLimit))
