@@ -76,7 +76,7 @@
 | `cmp.person_chip.st.withdrawn` | 退会した人（`txt.common.withdrawn_person`） | |
 | `cmp.avatar_stack` | プロフィール写真を重ねたもの。重ねきれない人数は `+N`（何人まで重ねるかは Figma） | `pin.arrived` |
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
-| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。押すとメニューが開き、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
+| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
 | `cmp.toast` | 画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに `txt.common.close`）があり、押すと消える。`cmp.toast.act.retry` のあるときは、× の代わりに同じ場所へ再読み込みのボタンを出す（ボタンは1つだけ）。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
 | `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右端（× の代わり）に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
@@ -114,7 +114,7 @@
 | `welcome_done` | 「○○さん 利用を始めましょう！」 | 初期設定が済んだとき |
 | `blocked_access` | 利用停止・退会済み | `account_access` |
 | `home` | Home（タブ1） | |
-| `map` | 地図（タブ2）とチャット | |
+| `map` | 地図（タブ2）とチャット。アプリが視点を動かすとき（PIN を押す・現在地・PIN を置く）は、瞬時に変えずアニメーションで移る | |
 | `entry` | 入街の sheet | `map.act.entry_switch` |
 | `exit_dialog` | 「出ますか？」 | `map.act.entry_switch`（入っているとき） |
 | `pin` | PIN の sheet | 地図の印、Home の行、お知らせ |
