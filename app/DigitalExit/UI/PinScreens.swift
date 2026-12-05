@@ -419,70 +419,22 @@ struct PinEditor: View {
 
 struct PinPlace: View {
     @Bindable var model: PinPresentation
-    @State private var camera: MapCameraPosition = .automatic
-    @State private var dragging = false
-    @State private var landed = true
-#if DEBUG
-    var sampleDragging = false
-#endif
-    private var isDragging: Bool {
-#if DEBUG
-        dragging || sampleDragging
-#else
-        dragging
-#endif
-    }
     var body: some View {
-        MapReader { proxy in
-            GeometryReader { geometry in
-                ZStack(alignment: .topLeading) {
-                    PlacementMap(camera: $camera, area: model.area, proxy: proxy) {
-                        ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
-                            if let point = sticker.coordinate { Annotation("", coordinate: point.mapCoordinate, anchor: .bottom) { Image("map-sticker").resizable().frame(width: 28, height: 38) } }
-                        }
-                        if let candidate = model.candidate {
-                            Annotation("", coordinate: candidate.mapCoordinate, anchor: .center) {
-                                PinPlacementRing(landed: landed, dragging: isDragging).offset(y: 16).allowsHitTesting(false)
-                            }
-                            Annotation("", coordinate: candidate.mapCoordinate, anchor: .bottom) {
-                                PinMarker(recruiting: model.draft.recruiting, photo: model.photo(model.draftHost), host: model.draftHost["name"].string ?? "", bodyText: model.draft.body,
-                                          arrived: [], count: 0, capacity: model.draft.capacityEnabled ? model.draft.capacity : nil, onSelect: {})
-                                    .scaleEffect(0.82, anchor: .bottom).opacity(0.55).offset(y: landed ? 0 : -64)
-
-                                    .gesture(DragGesture(coordinateSpace: .named("pin-place-map")).onChanged { value in
-                                        dragging = true
-                                        if let coordinate = proxy.convert(value.location, from: .local) { model.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude) }
-                                    }.onEnded { _ in withAnimation(.spring()) { dragging = false } })
-                            }
-                        }
-                    }
-                        .onTapGesture { location in
-                            if let coordinate = proxy.convert(location, from: .local) {
-                                landed = false; model.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
-                                Task { @MainActor in
-                                    await Task.yield()
-                                    withAnimation(.easeOut(duration: 0.46)) { landed = true }
-                                }
-                            }
-                        }.accessibilityIdentifier("pin_place.map")
-                    Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
-                        .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
-                    VStack(alignment: .leading, spacing: 12) {
-                        Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
-                            .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)
-                        CopyText(Copy("txt.pin.place_guide")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.white.opacity(0.53)).accessibilityIdentifier("pin_place.guide")
-                        Button(action: model.finishPlace) { CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54) }
-                            .buttonStyle(.plain).background(.white.opacity(0.8), in: .rect(cornerRadius: 28)).disabled(!model.canPlace).opacity(model.canPlace ? 1 : 0.45).accessibilityIdentifier("pin_place.act.done")
-                    }.padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 150).background { Image("pin-place-shade").resizable().frame(height: 324).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false) }.frame(maxHeight: .infinity, alignment: .bottom)
-                }.coordinateSpace(name: "pin-place-map").onAppear {
-                    if let center = model.placeCenter { camera = .camera(MapCamera(centerCoordinate: center.mapCoordinate, distance: 600, pitch: 55)) }
-                }
-            }
+        ZStack(alignment: .topLeading) {
+            Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
+                .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
+            VStack(alignment: .leading, spacing: 12) {
+                Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
+                    .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)
+                CopyText(Copy("txt.pin.place_guide")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.white.opacity(0.53)).accessibilityIdentifier("pin_place.guide")
+                Button(action: model.finishPlace) { CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54) }
+                    .buttonStyle(.plain).background(.white.opacity(0.8), in: .rect(cornerRadius: 28)).disabled(!model.canPlace).opacity(model.canPlace ? 1 : 0.45).accessibilityIdentifier("pin_place.act.done")
+            }.padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 150).background { Image("pin-place-shade").resizable().frame(height: 324).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false) }.frame(maxHeight: .infinity, alignment: .bottom)
         }.accessibilityIdentifier("pin_place")
     }
 }
 
-private struct PinPlacementRing: View {
+struct PinPlacementRing: View {
     let landed: Bool
     let dragging: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -509,7 +461,7 @@ extension PinText {
     }
 }
 
-// PINと運営の場所選択で、同じMapKitと街の境界描画を使う。
+// 運営の場所選択用。PIN は MapScreen の地図を継続して使う。
 struct PlacementMap<Markers: MapContent>: View {
     @Binding var camera: MapCameraPosition
     let area: StreetArea?

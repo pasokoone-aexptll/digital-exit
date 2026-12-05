@@ -277,4 +277,27 @@ import SwiftUI
         #expect(f.model.rows(.recruiting).count == 1)
     }
 
+    @Test func previewTracksDraftAndPlacementWithoutSaving() async {
+        let f = PinFixture(); await f.editing()
+        #expect(f.model.previewPlace == f.model.draft.place)
+        f.model.draft.recruiting = true; f.model.draft.capacityEnabled = true
+        f.model.draft.capacity = PinRules.capacityMinimum
+        #expect(f.model.previewCapacity == PinRules.capacityMinimum)
+        f.model.draft.recruiting = false
+        #expect(f.model.previewCapacity == nil)
+        let before = f.model.draft
+        f.model.beginPlace(current: nil)
+        #expect(f.model.surface == .place)
+        #expect(f.model.candidate == before.place)
+        f.model.candidate = try! StreetArea(response: f.street).vertices.first
+        #expect(f.model.previewPlace == f.model.candidate)
+        #expect(f.model.draft == before)
+        f.model.backFromPlace()
+        #expect(f.model.previewPlace == before.place)
+        #expect(f.model.surface == .edit)
+        f.model.close()
+        #expect(f.model.previewPlace == nil)
+        #expect(f.writes.isEmpty)
+    }
+
 }

@@ -149,6 +149,10 @@ extension GeoCoordinate {
         if surface == .place { outsideNoticeDismissed = true } else { notice = nil }
     }
     var canCancelAttendance: Bool { main == .arrive && notice == nil }
+    var previewPlace: GeoCoordinate? {
+        surface == .place ? candidate : surface == .edit ? draft.place : nil
+    }
+    var previewCapacity: Int? { draft.recruiting && draft.capacityEnabled ? draft.capacity : nil }
     var canPlace: Bool { candidate != nil && !outside && area != nil }
     func contains(_ coordinate: GeoCoordinate) -> Bool {
         guard let area else { return false }

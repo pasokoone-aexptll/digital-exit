@@ -348,7 +348,33 @@ struct PinMarker: View {
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }
             }
-        }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
+        }.buttonStyle(PinMarkerButtonStyle()).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
+    }
+}
+
+// yumegaoka/useTapPulse: 押し始めに100msで1.14倍、その後ばねで戻す。
+enum PinTapMotion {
+    static let peak = 1.14
+    static let rise = 0.1
+}
+struct PinMarkerButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.modifier(PinMarkerPulse(pressed: configuration.isPressed))
+    }
+}
+private struct PinMarkerPulse: ViewModifier {
+    let pressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revision = 0
+    func body(content: Content) -> some View {
+        content.phaseAnimator([false, true, false], trigger: revision) { view, enlarged in
+            view.scaleEffect(reduceMotion ? 1 : enlarged ? PinTapMotion.peak : 1)
+        } animation: { enlarged in
+            enlarged ? .easeInOut(duration: PinTapMotion.rise) : .spring(response: 0.3, dampingFraction: 0.7)
+        }
+        .onChange(of: pressed) { _, value in
+            if value { UISelectionFeedbackGenerator().selectionChanged(); revision += 1 }
+        }
     }
 }
 
