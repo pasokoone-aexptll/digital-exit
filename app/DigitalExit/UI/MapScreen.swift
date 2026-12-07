@@ -107,6 +107,7 @@ struct MapScreen: View {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
                 }
                 .presentationDetents([.height(387.134)])
+                .presentationBackgroundInteraction(.enabled)
                 .presentationDragIndicator(.visible)
                 .preferredColorScheme(.dark)
             }.frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
@@ -180,8 +181,8 @@ struct MapScreen: View {
             GhostToggle(state: [.switchingToGhost, .switchingToPublic].contains(state) ? .switching : model.ghost ? .ghost : .public,
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
                 .accessibilityIdentifier("map.ghost_toggle")
-            Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
-                .labelsHidden().tint(.green).fixedSize().frame(width: 72, height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+            EntrySwitch(isOn: model.showsJoined, changed: { model.requestSwitch(review: review) })
+                .fixedSize().padding(.horizontal, 8).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -798,5 +799,32 @@ struct MapBoundarySnapshot {
         let settledDistance = MapObjectStyle.referenceDistance * pow(Self.distanceRatio, Double(step))
         points = MapBoundaryStyle.points(vertices, distance: settledDistance)
         scale = MapObjectStyle.scale(distance: settledDistance)
+    }
+}
+
+// 標準 UISwitch の実寸をレイアウトへ返し、外側の Glass は左右同じ余白で包む。
+struct EntrySwitch: UIViewRepresentable {
+    let isOn: Bool
+    let changed: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeCoordinator() -> Coordinator { Coordinator(changed: changed) }
+    func makeUIView(context: Context) -> UISwitch {
+        let control = UISwitch()
+        control.addTarget(context.coordinator, action: #selector(Coordinator.valueChanged), for: .valueChanged)
+        return control
+    }
+    func updateUIView(_ control: UISwitch, context: Context) {
+        context.coordinator.changed = changed
+        control.setOn(isOn, animated: control.window != nil)
+        control.isEnabled = isEnabled
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? {
+        uiView.sizeThatFits(.zero)
+    }
+    final class Coordinator {
+        var changed: () -> Void
+        init(changed: @escaping () -> Void) { self.changed = changed }
+        @objc func valueChanged() { changed() }
     }
 }

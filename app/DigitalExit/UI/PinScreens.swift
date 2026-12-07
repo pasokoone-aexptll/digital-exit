@@ -25,7 +25,8 @@ struct HomeScreen: View {
                     DenshinLogo().accessibilityIdentifier("home.logo")
                     GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
                     Spacer()
-                    Button(action: create) { Image("home-plus").resizable().frame(width: 49, height: 49) }
+                    Button(action: create) { Image(systemName: "plus").font(.system(size: 24, weight: .medium)).frame(width: 33, height: 33) }
+                        .buttonStyle(.glass).buttonBorderShape(.circle)
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
                 }.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top, 53))
                 ScrollView {
@@ -136,7 +137,7 @@ struct PinOverlay: View {
                 }
                 .presentationDetents([compact, .large], selection: Binding(get: { model.expanded ? .large : compact }, set: { model.expanded = $0 == .large }))
                 .presentationDragIndicator(.visible)
-                .presentationBackgroundInteraction(.enabled(upThrough: compact))
+                .presentationBackgroundInteraction(.enabled)
                 .interactiveDismissDisabled(model.working)
                 .preferredColorScheme(.dark)
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
