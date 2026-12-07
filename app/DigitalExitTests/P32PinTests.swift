@@ -53,9 +53,62 @@ import SwiftUI
         let duration = ImageRenderer(content: PinNumberPill { CopyText(Copy(PinRules.durationKeys.last!)) })
         let capacitySize = try #require(capacity.uiImage).size
         let durationSize = try #require(duration.uiImage).size
-        #expect(durationSize.width > capacitySize.width)
+        #expect(durationSize.width >= PinNumberPillStyle.minimumWidth)
+        #expect(capacitySize.width >= PinNumberPillStyle.minimumWidth)
         #expect(capacitySize.height == durationSize.height)
         #expect(capacitySize.height == PinNumberPillStyle.height)
+    }
+
+    @Test func blankBodyShowsMapToastWithoutSubmittingCreateOrEdit() async {
+        for editing in [false, true] {
+            for body in ["", " ", "\n\t　"] {
+                let f = PinFixture()
+                await f.editing()
+                if editing { f.model.draft = PinDraft(pin: f.pin(state: "host")) }
+                f.model.draft.body = body
+                #expect(f.model.draft.bodyIsEmpty)
+                let draft = f.model.draft
+                await f.model.save()
+                #expect(f.writes.isEmpty)
+                #expect(f.model.mapNotice?.key == "txt.pin.body_required")
+                #expect(f.model.draft == draft)
+                #expect(!f.model.working)
+            }
+        }
+    }
+    @Test func nonblankBodyIsTrimmedAndSubmitted() async {
+        let f = PinFixture(); await f.editing()
+        f.model.draft.body = " \n sample　"
+        f.model.bodyFocused = true
+        f.model.counter = "duration"
+        #expect(!f.model.draft.bodyIsEmpty)
+        await f.model.save()
+        #expect(f.writes.count == 1)
+        #expect(f.writes.first?.1["body"] == .string("sample"))
+        #expect(!f.model.bodyFocused)
+        #expect(f.model.counter == nil)
+        #expect(f.model.sheetHeight == .half)
+    }
+    @Test func countersAreExclusiveAndCanCollapseWithoutForcingHeight() {
+        let f = PinFixture()
+        #expect(f.model.sheetHeight == .half)
+        f.model.selectCounter("duration")
+        #expect(f.model.counter == "duration")
+        #expect(f.model.sheetHeight == .threeQuarters)
+        f.model.selectCounter("capacity")
+        #expect(f.model.counter == "capacity")
+        f.model.selectCounter(nil)
+        #expect(f.model.counter == nil)
+        #expect(f.model.sheetHeight == .threeQuarters)
+        f.model.sheetHeight = .half
+        #expect(!f.model.expanded)
+        f.model.sheetHeight = .full
+        f.model.selectCounter("duration")
+        #expect(f.model.expanded)
+    }
+    @Test func durationCopiesUseCompactNotation() {
+        #expect(PinRules.durationKeys.map { Copy($0).text } == ["15m", "30m", "01h", "03h", "06h", "12h", "24h"])
+        #expect(Copy("txt.pin.body_required").text == "ステータスメッセージの入力が必要です")
     }
 
     @Test func homePartitionsWithoutDuplicatesAndSortsNewest() async {
