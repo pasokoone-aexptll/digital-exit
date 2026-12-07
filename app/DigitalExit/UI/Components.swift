@@ -274,14 +274,20 @@ struct MarkerBubble: View {
     let text: String
     var recruiting = false
     var presence = false
+    var preview = false
     var body: some View {
         TriangleBubble(color: .white.opacity(0.86)) {
             HStack(spacing: 4) {
-                if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
+                if recruiting {
+                    Image("pin-recruiting-icon").renderingMode(preview ? .template : .original)
+                        .resizable().frame(width: 19, height: 19).foregroundStyle(.white)
+                }
                 Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
                     .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
                         recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
             }
+        }.overlay {
+            if preview { BubbleShape(tail: .triangle).stroke(.white, style: StrokeStyle(lineWidth: 1, dash: [3, 3])) }
         }
     }
 }
@@ -302,34 +308,43 @@ struct PinMarker: View {
     let count: Int
     let capacity: Int?
     let onSelect: () -> Void
+    var preview = false
+    private var markerOpacity: Double { preview ? 0.55 : 1 }
+    var showsBubble: Bool { !preview || !bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var body: some View {
         Button(action: onSelect) {
             Group {
                 if recruiting {
                     // 素材の下中央の3pt上が接地点。ラベルの寸法は地図の anchor に影響させない。
                     Image("pin-recruiting").resizable().frame(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight)
+                        .opacity(markerOpacity)
                         .overlay(alignment: .top) {
-                            MarkerBubble(text: bodyText, recruiting: true)
-                                .overlay(alignment: .topLeading) {
-                                    Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
-                                        .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
-                                        .fixedSize().offset(x: 19, y: -25)
-                                        .accessibilityIdentifier("cmp.pin_marker.header")
-                                }
-                                .overlay(alignment: .bottomTrailing) {
-                                    AvatarStack(photos: arrived, total: count)
-                                        .alignmentGuide(.trailing) { _ in 43 }
-                                        .alignmentGuide(.bottom) { _ in 21 }
-                                        .accessibilityIdentifier("cmp.pin_marker.arrived")
-                                }
-                                .bubblePosition(x: 0, y: MapPinGeometry.contactInset)
-                                .accessibilityIdentifier("cmp.pin_marker.bubble")
+                            if showsBubble {
+                                MarkerBubble(text: bodyText, recruiting: true, preview: preview)
+                                    .overlay(alignment: .topLeading) {
+                                        GeometryReader { geometry in
+                                            Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
+                                                .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
+                                                .fixedSize().offset(x: (geometry.size.height - BubbleTail.triangle.height) / 2, y: -25)
+                                                .opacity(markerOpacity)
+                                                .accessibilityIdentifier("cmp.pin_marker.header")
+                                        }
+                                    }
+                                    .overlay(alignment: .bottomTrailing) {
+                                        AvatarStack(photos: arrived, total: count).opacity(markerOpacity)
+                                            .alignmentGuide(.trailing) { _ in 43 }
+                                            .alignmentGuide(.bottom) { _ in 21 }
+                                            .accessibilityIdentifier("cmp.pin_marker.arrived")
+                                    }
+                                    .bubblePosition(x: 0, y: MapPinGeometry.contactInset)
+                                    .accessibilityIdentifier("cmp.pin_marker.bubble")
+                            }
                         }
                         .accessibilityIdentifier("cmp.pin_marker.st.recruiting")
                 } else {
                     VStack(spacing: 5) {
-                        MarkerBubble(text: bodyText).accessibilityIdentifier("cmp.pin_marker.bubble")
-                        MarkerPhoto(photo: photo)
+                        if showsBubble { MarkerBubble(text: bodyText, preview: preview).accessibilityIdentifier("cmp.pin_marker.bubble") }
+                        MarkerPhoto(photo: photo).opacity(markerOpacity)
                             .accessibilityIdentifier("cmp.pin_marker.photo")
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }

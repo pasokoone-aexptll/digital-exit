@@ -215,6 +215,18 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('pins.previewPlace', map_screen)
         self.assertIn('.accessibilityIdentifier("pin_edit.preview")', map_screen)
         self.assertIn('value.translation', map_screen)
+        # 場所選びで地図を作り直さず、実寸の印でパンより先にドラッグを受ける。
+        self.assertIn('MapStateIdentifier(identifier: pins?.surface == .place', map_screen)
+        self.assertNotIn('OptionalIdentifier(identifier: pins?.surface == .place ? "pin_place.map"', map_screen)
+        self.assertIn('DragGesture(minimumDistance: 0', map_screen)
+        self.assertIn('interactionModes: pinDragOrigin == nil ? .all : []', map_screen)
+        preview = map_screen.split('PinMarker(recruiting: pins.draft.recruiting', 1)[1].split('ForEach', 1)[0]
+        self.assertNotIn('frame(width: 0, height: 0', preview)
+        self.assertIn('.keyframeAnimator(', preview)
+        self.assertNotIn('Task.yield()', map_screen)
+        self.assertNotIn('model.backFromPlace()', place)
+        self.assertIn('.buttonStyle(.glass)', place)
+        self.assertIn('.contentShape(.capsule)', place)
         self.assertIn('.alert(', screens)
         self.assertIn('action: model.cancelConfirm', screens)
         for component in ['NavigationStack', 'List {', 'Form {', 'Section', '.swipeActions(', '.searchable(', 'DatePicker(', 'ContentUnavailableView(']:
@@ -273,7 +285,7 @@ class AppInterfaceTests(unittest.TestCase):
         screens=(SOURCES/'PinScreens.swift').read_text()
         tabs=(SOURCES/'TabContainer.swift').read_text()
         map_screen=(SOURCES/'MapScreen.swift').read_text()
-        for key in ['txt.common.close', 'txt.common.back', 'txt.pin.create_title']:
+        for key in ['txt.common.close', 'txt.common.done', 'txt.pin.create_title']:
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
         self.assertIn('.onTapGesture(perform: open)', screens)

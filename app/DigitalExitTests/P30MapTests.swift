@@ -32,6 +32,47 @@ actor MapTestSleeper {
     func count() -> Int { durations.count }
 }
 @MainActor struct P30MapTests {
+    @Test(arguments: [false, true]) func draftMarkerHidesEmptyBubble(recruiting: Bool) throws {
+        func marker(_ text: String, preview: Bool = true) -> PinMarker {
+            PinMarker(recruiting: recruiting, photo: Image(systemName: "person"), host: "sample", bodyText: text,
+                      arrived: [], count: 0, capacity: nil, onSelect: {}, preview: preview)
+        }
+        #expect(!marker("").showsBubble)
+        #expect(!marker(" \n ").showsBubble)
+        #expect(marker("本文").showsBubble)
+        #expect(marker("", preview: false).showsBubble)
+        // 空の通常 PIN は写真だけの高さ。募集 PIN も吹き出しで接地点を動かさない。
+        let empty = try #require(ImageRenderer(content: marker("")).uiImage)
+        if recruiting { #expect(empty.size.height == MapPinGeometry.materialHeight) }
+        else { #expect(empty.size.height == MarkerPhoto.outer) }
+    }
+
+    @Test func previewBubbleRetainsNormalOpacityAndOutlineIncludesTail() throws {
+        func pixels(preview: Bool) throws -> (Int, Int, [UInt8]) {
+            let renderer = ImageRenderer(content: MarkerBubble(text: "本文", recruiting: true, preview: preview))
+            renderer.scale = 2
+            let image = try #require(renderer.uiImage?.cgImage)
+            var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+            let context = try #require(CGContext(data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8,
+                bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return (image.width, image.height, bytes)
+        }
+        let normal = try pixels(preview: false), preview = try pixels(preview: true)
+        #expect(normal.0 == preview.0 && normal.1 == preview.1)
+        // 内部の塗りの alpha は通常と一致し、薄い印の alpha を継承しない。
+        let interior = (normal.0 * 14 + normal.0 / 2) * 4 + 3
+        #expect(normal.2[interior] == preview.2[interior])
+        #expect(preview.2[interior] > 200)
+        let tailRows = 0..<Int(BubbleTail.triangle.height * 2)
+        #expect(tailRows.contains { y in
+            (0..<normal.0).contains { x in
+                let index = (y * normal.0 + x) * 4 + 3
+                return preview.2[index] > normal.2[index]
+            }
+        })
+    }
+
     @Test(arguments: [false, true]) func entryExitRetainsFillInnerShadowAndWhiteRim(success: Bool) throws {
         let renderer = ImageRenderer(content: EntryExitIcon(success: success).background(.black))
         renderer.scale = 3
