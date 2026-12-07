@@ -20,7 +20,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 
 | ファイル | 図 | ノード | 線 |
 | --- | --- | --- | --- |
-| 00-flow.md | 画面の流れ | 67 | 134 |
+| 00-flow.md | 画面の流れ | 67 | 133 |
 | 01-contract.md | spec/04 §0　共通の決まり | 5 | 0 |
 | 01-contract.md | spec/04 §2　時刻・アカウント・同意 | 6 | 0 |
 | 01-contract.md | spec/04 §3　プロフィール・街のアイコン | 7 | 0 |
@@ -60,7 +60,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 19-pin.md | pin　PIN の sheet | 30 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |
 | 19-pin.md | pin_edit　PIN を作る・直す sheet | 39 | 44 |
-| 19-pin.md | pin_place　PIN の場所を選ぶ | 10 | 8 |
+| 19-pin.md | pin_place　PIN の場所を選ぶ | 9 | 7 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
 | 20-inbox.md | inbox_detail　お知らせの詳細 | 10 | 12 |
 | 21-settings.md | settings　設定（タブ4） | 22 | 12 |

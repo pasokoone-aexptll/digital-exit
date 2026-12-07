@@ -70,6 +70,9 @@
 
 ## 1. 共通の部品
 
+- どの sheet も、広げても後ろを黒く暗くしない（後ろの画面が見えたまま）。
+- PIN の sheet（`pin`・`pin_edit`）の上の電信ロゴは、どれも同じ大きさ・同じ余白で置く。
+
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `cmp.person_chip` | 人のプロフィール写真と名前（`@名前`）。押すとプロフィールの sheet（`person`）。自分のときは、押しても何も開かない | 4 の `person` |
@@ -77,7 +80,7 @@
 | `cmp.avatar_stack` | プロフィール写真を重ねたもの。重ねきれない人数は `+N`（何人まで重ねるかは Figma） | `pin.arrived` |
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
 | `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
-| `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト / 切り替えの途中 | 6 の状態の名前 |
+| `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト（点の色は #c9c9c9。home の白い背景でも見える） / 切り替えの途中 | 6 の状態の名前 |
 | `cmp.toast` | 画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに `txt.common.close`）があり、押すと消える。`cmp.toast.act.retry` のあるときは、× の代わりに同じ場所へ再読み込みのボタンを出す（ボタンは1つだけ）。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
 | `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右端（× の代わり）に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
 | `cmp.confirm_dialog` | 「〜しますか？」の dialog。題・説明・はい・いいえ。ログアウト・削除・ブロック・退会・停止のように、失うものがある操作の「はい」は赤で出す | |
@@ -243,7 +246,7 @@
 | --- | --- | --- |
 | `home.logo` | ロゴ | |
 | `home.ghost_toggle` | `cmp.ghost_toggle` | |
-| `home.act.create_pin` | 「＋」→ 地図へ移って `pin_edit` | |
+| `home.act.create_pin` | 「＋」（Liquid Glass のボタン）→ 地図へ移って `pin_edit` | |
 | `home.act.refresh` | 一覧を下へ引いて取り直す（取れていた内容は出したまま） | `pin_list`、`invite_list` |
 | `home.section.mine` / `.recruiting` / `.plain` / `.joined` | 区分の見出し `txt.home.section_mine` / `_recruiting` / `_plain` / `_joined` | 2. 要件 8-1 |
 | `home.section.*.st.empty` | その区分が0件：見出しごと出さない | |
@@ -284,7 +287,7 @@
 | `map.hidden_image_notice` | 本人の画像の公開が止められたとき：`txt.icon.hidden_notice` と `map.act.replace_image`（→ `profile_edit` か `street_icon`） | `account_access.hidden_images` |
 | `map.st.not_joined` / `.st.observing` / `.st.ghost` / `.st.other_device` / `.st.offline` | 6 の状態の名前ごとの見え方（toast の文言は §4-5） | 6 |
 | `map.st.area_unpublished` | 範囲がまだない（`txt.map.area_unpublished`） | `street_get.area` が null |
-| `map.st.chat_expanded` | チャットが全画面に広がった見え方。チャットをスクロールし始めると広がる。`map.chat.act.jump_latest` を押すと、いちばん新しい投稿へ戻り、下半分に戻る。広がっている間に新しい投稿が来ても、読んでいる位置を動かさない（`map.chat.act.jump_latest` を出す） | |
+| `map.st.chat_expanded` | チャットが上へ広がった見え方。指でチャットをスクロールしている間だけ、下から上へ広がる（ディゾルブにしない）。投稿は指に吸いついて動く。指を離したら、その位置でスクロールを止め（慣性で流さない）、広がりを閉じて下半分に戻る。新しい投稿が来ても、読んでいる位置を動かさない（`map.chat.act.jump_latest` を出す） | |
 | `map.st.keyboard` | 入力の欄を押して、キーボードが出ている見え方。チャットの広がり方は今のまま（入力だけでは広げない）。入力の欄がキーボードの上に動き、タブは隠れる。キーボードを閉じると元に戻る | |
 
 **チャット（地図の下半分）**
@@ -299,9 +302,9 @@
 | `map.chat.messages.row.st.post` / `.st.arrival` / `.st.mine` | 投稿 / 入街の行（`txt.chat.arrival_format`） / 自分の投稿 | `message.kind`、`message.mine` |
 | `map.chat.messages.row.act.long_press` | 長押しのメニュー。投稿：自分なら `txt.common.delete`、ほかの人なら `txt.report.report`・`txt.block.block`。入街の行：ほかの人なら `txt.block.block` だけ、自分なら出さない | `chat_delete`、`report`、`block_set` |
 | `map.chat.act.load_older` | 上へスクロールで前を読む | `chat_list.before` |
-| `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはチャットが広がっているとき（`map.st.chat_expanded`）に出す | |
+| `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはいちばん新しい投稿が見えていないときに出す。押すと、いちばん新しい投稿までアニメーションでスクロールする（瞬時に飛ばない） | |
 | `map.chat.st.empty` | `txt.chat.empty` | |
-| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`）。入力中に入力の欄の外を押すと、キーボードを閉じる | |
+| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`）。入力中に入力の欄の外を押すと、キーボードを閉じる。改行して2行以上になったら、欄の角の丸みを小さくし、送るボタンを欄の右下に置く | |
 | `map.chat.mention_candidates` | 「@」を打つと出る候補（`cmp.person_chip` の並び） | `member_search`（`for: mention`） |
 | `map.chat.mention_selected` | 選んだメンションの相手（外す「×」付き） | |
 | `map.chat.act.send` | `txt.chat.send` | `chat_send` |
@@ -337,13 +340,13 @@
 | `pin.counts` | 現地の人数/定員 | |
 | `pin.expires` | `txt.pin.remaining_format`（残り時間。`txt.format.remaining`） | `pin.expires_at` |
 | `pin.arrived_list` | 見出し `txt.pin.arrived_heading`。先頭にホスト（`txt.pin.host_mark`）、続けて `cmp.person_chip` | `pin.arrived` |
-| `pin.planned_list` | 見出し `txt.pin.planned_heading`、`cmp.person_chip` の並び | `pin.planned` |
+| `pin.planned_list` | 見出し `txt.pin.planned_heading`、`cmp.person_chip` の並び。参加予定の人がいないときは、見出しも出さない。`pin.arrived_list` とともに、sheet を開いた高さでスクロールせずに見える | `pin.planned` |
 | `pin.act.main` | 右下に浮いたボタン | `pin_attend`、`pin_edit` |
 | `pin.act.main.st.join` | `txt.pin.join`（参加する！） | `action: join` |
 | `pin.act.main.st.full` | `txt.pin.full`（押せない） | |
 | `pin.act.main.st.arrive` | `txt.pin.arrive`（緑の「現地につきました」）。取り消し（`pin.act.cancel`）はこの横に出さず、`pin.act.more` の中 | `arrive` / `cancel` |
 | `pin.act.main.st.leave` | `txt.pin.leave`（現地を離れる） | `leave` |
-| `pin.act.main.st.edit` | `txt.pin.edit`（ホストのとき） | → `pin_edit` |
+| `pin.act.main.st.edit` | `txt.pin.edit`（ホストのとき）。押すと、アニメーションで `pin_edit` の中身に切り替わる | → `pin_edit` |
 | `pin.act.main.st.none` | 募集モードでない PIN でホストでない（ボタンなし） | |
 | `pin.act.main.st.working` | 送っている | |
 | `pin.act.more` | その他：`txt.report.report`、`txt.block.block`（ホストでないとき）、`txt.pin.cancel`（`pin.act.main.st.arrive` のとき。`pin.act.cancel`） | |
@@ -371,7 +374,7 @@
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `pin_edit.title` | 作る：`txt.pin.create_title`、直す：`txt.pin.edit_title` | |
+| `pin_edit.title` | 作る：`txt.pin.create_title`、直す：`txt.pin.edit_title`。電信ロゴの右に、ロゴと下揃えで並べる（Figma のとおり） | |
 | `pin_edit.act.body` | 本文の欄（見本 `txt.pin.body_placeholder`） | |
 | `pin_edit.act.duration_switch` | 表示時間のスイッチ（`txt.pin.duration_label`） | |
 | `pin_edit.act.duration_minus` / `.act.duration_plus` / `.duration_value` | −／＋と、選んだ表示時間（`txt.pin.duration_*`。行の見出し `txt.pin.number_label`） | 3 の 1-5 |
@@ -381,17 +384,17 @@
 | `pin_edit.act.capacity_switch` | `txt.pin.capacity_label`（募集モードのときだけ出す） | |
 | `pin_edit.act.capacity_minus` / `.act.capacity_plus` / `.capacity_value` | 定員（行の見出し `txt.pin.number_label`） | 3 の 1-5 |
 | `pin_edit.act.capacity_expand` | 選んだ定員を押すと、−／＋が大きく広がる（`pin_edit.st.expanded`） | |
-| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（別の画面を開かない。sheet を下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
-| `pin_edit.preview` | 場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる | |
-| `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く | `pin_create`、`pin_edit` |
+| `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（別の画面を開かない・画面が移ったように見せない。sheet を一時的に下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
+| `pin_edit.preview` | 場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる。ただし吹き出しは不透明度を下げず、吹き出しの形に沿った点線で囲む。吹き出しの出口のアイコンは緑でなく白の単色。本文が空の間は吹き出しを出さない。吹き出しの上の名前は、角の丸みの分だけあけて左に寄せる | |
+| `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く。本文が空（3 の 1-5 を満たさない）の間は、押せない見た目にし、押したら `txt.pin.body_required` を `cmp.toast` で出して送らない。送っている間（`pin_edit.st.saving`）は、sheet の中央で回る印を出し、sheet のほかの要素の不透明度を下げる | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close`。保存していない変更は、確かめずに捨てる | |
-| `pin_edit.act.expand` | 上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る | |
+| `pin_edit.act.expand` | 上端のつまみ。sheet の高さは、下半分・75%・全画面の3つ。高さはアニメーションで変える（瞬時に変えない）。本文の欄でキーボードを出したときは、sheet を広げず、本文の欄のすぐ下にキーボードが来る高さにする（地図を見ながら書ける） | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
 | `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言を `cmp.toast` で出す | 4 の誤りの語 |
-| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方 | |
+| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方。一度に広げるのは1つ。もう一方を押すと、今のものは下へフェードアウトし、新しいものは上からフェードインする。広げた数の外（sheet のほかの所）を押すと、小さい表示に戻る。−を押すと、今の数は小さくなりながら上へ動いて消え、新しい数は下から大きくなりながら出る。＋はその逆（今の数は大きくなりながら下へ消え、新しい数は上から出る）。見出しと数の間に線を引かない。sheet の行と行の間には線を引く（Figma のとおり） | |
 
 **場所を選ぶ（`pin_place`）**
 
@@ -400,8 +403,7 @@
 | `pin_place.guide` | `txt.pin.place_guide` | |
 | `pin_place.map` | `map.map` と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
 | `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
-| `pin_place.act.done` | `txt.common.done`。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
-| `pin_place.act.back` | `txt.common.back`。選びかけの場所だけを捨て、入る前の下書きのまま `pin_edit` に戻る | |
+| `pin_place.act.done` | `txt.common.done`（Liquid Glass のボタン。ボタン全体で押せる）。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
 
 ### 3-10. `inbox`・`inbox_detail`
 
@@ -791,13 +793,14 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.pin.edit_title` | 電信PINを編集 |
 | `txt.pin.body_placeholder` | ステータスメッセージ |
 | `txt.pin.duration_label` | 表示時間を設定 |
-| `txt.pin.duration_15m` | 15分 |
-| `txt.pin.duration_30m` | 30分 |
-| `txt.pin.duration_1h` | 1時間 |
-| `txt.pin.duration_3h` | 3時間 |
-| `txt.pin.duration_6h` | 6時間 |
-| `txt.pin.duration_12h` | 12時間 |
-| `txt.pin.duration_24h` | 24時間 |
+| `txt.pin.duration_15m` | 15m |
+| `txt.pin.duration_30m` | 30m |
+| `txt.pin.duration_1h` | 01h |
+| `txt.pin.duration_3h` | 03h |
+| `txt.pin.duration_6h` | 06h |
+| `txt.pin.duration_12h` | 12h |
+| `txt.pin.duration_24h` | 24h |
+| `txt.pin.body_required` | ステータスメッセージの入力が必要です |
 | `txt.pin.duration_fixed` | 表示時間は作成後に変更できません |
 | `txt.pin.recruit_label` | 募集モード |
 | `txt.pin.capacity_label` | 最大募集人数を設定 |
@@ -1133,7 +1136,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin_place.guide` | 画面だけ |
 | `pin_place.st.outside` | ← `street_get.area`（選んだ場所が範囲外）、← 3 の 2-5（場所の条件） |
 | `pin_place.act.done` | → `pin_create.place`、→ `pin_edit.place`、→ 画面 `pin_edit` |
-| `pin_place.act.back` | → 画面 `pin_edit` |
 | `inbox.title` | 画面だけ |
 | `inbox.day_heading` | ← `notification_list.items.created_at` |
 | `inbox.items.row.icon` | ← `notification_list.items.kind`、← `notification_list.items.actor` |

@@ -11,7 +11,7 @@ flowchart LR
   subgraph screen_home["home　Home（タブ1）"]
   n_2d1870346872c681["home.logo<br>ロゴ"]
   n_4412886ddffa4dc9["home.ghost_toggle<br>cmp.ghost_toggle"]
-  n_e0bc08be3ea3fbe9["home.act.create_pin<br>「＋」→ 地図へ移って pin_edit"]
+  n_e0bc08be3ea3fbe9["home.act.create_pin<br>「＋」（Liquid Glass のボタン）→ 地図へ移って pin_edit"]
   n_570d36d497d16be6["home.act.refresh<br>一覧を下へ引いて取り直す（取れていた内容は出したまま）"]
   n_fe820cc07145b48b["home.section.mine<br>区分の見出し 自分が作ったPIN"]
   n_149cc29798b0c438["home.section.recruiting<br>募集中"]

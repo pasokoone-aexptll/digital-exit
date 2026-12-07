@@ -167,7 +167,6 @@ flowchart TB
   n_0db4657ae7c9adf8 -->|"pin_joined.act.close / 画面 PIN（pin）"| n_64f46a7526a186d2
   n_0c446de7c28ee8c2 -->|"pin_edit.act.place / 画面 pin_place"| n_32972c52c180b8c9
   n_32972c52c180b8c9 -->|"pin_place.act.done / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
-  n_32972c52c180b8c9 -->|"pin_place.act.back / 画面 PIN を直す（pin_edit）"| n_0c446de7c28ee8c2
   n_caadbcffec903811 -->|"inbox.items.row.act.open / 画面 inbox_detail"| n_7a68cf2791b99dba
   n_7a68cf2791b99dba -->|"inbox_detail.act.open_target / 画面 map（PIN（PIN） の 場所（place） へ）"| n_60be9861750facbf
   n_7a68cf2791b99dba -->|"inbox_detail.act.open_target / 画面 PIN（pin）（PIN（PIN））"| n_64f46a7526a186d2

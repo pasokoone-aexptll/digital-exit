@@ -15,7 +15,7 @@ flowchart LR
   n_4aa7f7622ac65709["cmp.avatar_stack.more<br>重ねきれない人数（+N）"]
   n_067b378c79b496a1["cmp.ghost_toggle<br>上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。）と、選ぶもの（通常モード・ゴーストモード。今の方に印）が出る。選ぶとゴースト／通常が切り替わる"]
   n_e6553c9f446fa291["cmp.ghost_toggle.st.public<br>通常"]
-  n_f2e52cc73c7e32e8["cmp.ghost_toggle.st.ghost<br>ゴースト"]
+  n_f2e52cc73c7e32e8["cmp.ghost_toggle.st.ghost<br>ゴースト（点の色は #c9c9c9。home の白い背景でも見える）"]
   n_0f1d4c10ff60420e["cmp.ghost_toggle.st.switching<br>切り替えの途中"]
   n_cae38faa0f13e14c["cmp.toast<br>画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに 閉じる）があり、押すと消える。cmp.toast.act.retry のあるときは、× の代わりに同じ場所へ再読み込みのボタンを出す（ボタンは1つだけ）。文字は、cmp.toast.act.retry のあるときも白（Figma の暗い文字は使わない）"]
   n_9fa4338673941fde["cmp.toast.act.retry<br>画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに 閉じる）があり、押すと消える。cmp.toast.act.retry のあるときは、× の代わりに同じ場所へ再読み込みのボタンを出す（ボタンは1つだけ）。文字は、cmp.toast.act.retry のあるときも白（Figma の暗い文字は使わない）"]

@@ -15,7 +15,7 @@ flowchart LR
   n_737fc332309ff38a["pin.counts<br>現地の人数/定員"]
   n_38ccbac2c0264c52["pin.expires<br>残り（時間）（残り時間。1時間以上：（時間）時間（分）分。1分以上：（分）分。1分未満：1分未満。分は切り捨て）"]
   n_c9becc09577fd3e0["pin.arrived_list<br>見出し 現地にいる人。先頭にホスト（(ホスト)）、続けて cmp.person_chip"]
-  n_20f7abe09591b8c7["pin.planned_list<br>見出し 参加予定の人、cmp.person_chip の並び"]
+  n_20f7abe09591b8c7["pin.planned_list<br>見出し 参加予定の人、cmp.person_chip の並び。参加予定の人がいないときは、見出しも出さない。pin.arrived_list とともに、sheet を開いた高さでスクロールせずに見える"]
   n_aa3ef57ee71527e3["pin.act.main<br>右下に浮いたボタン"]
   n_de36278b7d58218a["pin.act.main.st.join<br>参加する！（参加する！）"]
   n_91d0106943f8b0b8["pin.act.main.st.full<br>満員です（押せない）"]
@@ -23,7 +23,7 @@ flowchart LR
   n_fbfbf39f990516f3["pin.act.cancel<br>現地につきました（緑の「現地につきました」）。取り消し（pin.act.cancel）はこの横に出さず、pin.act.more の中"]
   n_ace053874f3f9ccd["pin.act.more<br>現地につきました（緑の「現地につきました」）。取り消し（pin.act.cancel）はこの横に出さず、pin.act.more の中"]
   n_d577d0d3b5b8232a["pin.act.main.st.leave<br>現地を離れる（現地を離れる）"]
-  n_7ca7b602be28e6d8["pin.act.main.st.edit<br>編集（ホストのとき）"]
+  n_7ca7b602be28e6d8["pin.act.main.st.edit<br>編集（ホストのとき）。押すと、アニメーションで pin_edit の中身に切り替わる"]
   n_c196a8182da2b6af["pin.act.main.st.none<br>募集モードでない PIN でホストでない（ボタンなし）"]
   n_f3547d9a54aacb36["pin.act.main.st.working<br>送っている"]
   n_fdf07bd9bf52466c["pin.act.close<br>右上の「×」（読み上げに 閉じる）。sheet を閉じる"]
@@ -108,7 +108,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_pin_edit["pin_edit　PIN を作る・直す sheet"]
-  n_2829f46e5f3fd2a2["pin_edit.title<br>作る：電信PINを作成、直す：電信PINを編集"]
+  n_2829f46e5f3fd2a2["pin_edit.title<br>作る：電信PINを作成、直す：電信PINを編集。電信ロゴの右に、ロゴと下揃えで並べる（Figma のとおり）"]
   n_3451f71cb59963a7["pin_edit.act.body<br>本文の欄（見本 ステータスメッセージ）"]
   n_5782fc861c3fa87c["pin_edit.act.duration_switch<br>表示時間のスイッチ（表示時間を設定）"]
   n_b206423d9ef78e56["pin_edit.act.duration_minus<br>−／＋と、選んだ表示時間（txt.pin.duration_*。行の見出し 数値）"]
@@ -123,15 +123,15 @@ flowchart LR
   n_bccdc922c848c371["pin_edit.act.capacity_plus<br>定員（行の見出し 数値）"]
   n_288ff02081afff82["pin_edit.capacity_value<br>定員（行の見出し 数値）"]
   n_a7fdf8878346fade["pin_edit.act.capacity_expand<br>選んだ定員を押すと、−／＋が大きく広がる（pin_edit.st.expanded）"]
-  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（別の画面を開かない。sheet を下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
-  n_e513e85db718ceb8["pin_edit.preview<br>場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる"]
-  n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存。成功したら、その PIN の pin を開く"]
+  n_0fa6206d2763a0c4["pin_edit.act.place<br>作る：マップを挿入、場所があれば マップを変更する → pin_place（別の画面を開かない・画面が移ったように見せない。sheet を一時的に下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす"]
+  n_e513e85db718ceb8["pin_edit.preview<br>場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる。ただし吹き出しは不透明度を下げず、吹き出しの形に沿った点線で囲む。吹き出しの出口のアイコンは緑でなく白の単色。本文が空の間は吹き出しを出さない。吹き出しの上の名前は、角の丸みの分だけあけて左に寄せる"]
+  n_2121d68b46abc077["pin_edit.act.save<br>作る：作成、直す：保存。成功したら、その PIN の pin を開く。本文が空（3 の 1-5 を満たさない）の間は、押せない見た目にし、押したら ステータスメッセージの入力が必要です を cmp.toast で出して送らない。送っている間（pin_edit.st.saving）は、sheet の中央で回る印を出し、sheet のほかの要素の不透明度を下げる"]
+  n_5ac7b09e92fc73c8["pin_edit.st.saving<br>作る：作成、直す：保存。成功したら、その PIN の pin を開く。本文が空（3 の 1-5 を満たさない）の間は、押せない見た目にし、押したら ステータスメッセージの入力が必要です を cmp.toast で出して送らない。送っている間（pin_edit.st.saving）は、sheet の中央で回る印を出し、sheet のほかの要素の不透明度を下げる"]
   n_9564847c33d9325d["pin_edit.act.delete<br>電信PINを削除（直すときだけ）→ cmp.confirm_dialog（電信PINを削除しますか？参加者に通知されます。）"]
   n_b908c97aedba5529["pin_edit.act.close<br>閉じる。保存していない変更は、確かめずに捨てる"]
-  n_53a014dbd5f4580b["pin_edit.act.expand<br>上端のつまみ。上へ引くと sheet が広がり、下へ引くと戻る"]
+  n_53a014dbd5f4580b["pin_edit.act.expand<br>上端のつまみ。sheet の高さは、下半分・75%・全画面の3つ。高さはアニメーションで変える（瞬時に変えない）。本文の欄でキーボードを出したときは、sheet を広げず、本文の欄のすぐ下にキーボードが来る高さにする（地図を見ながら書ける）"]
   n_29903f05ae936c38["pin_edit.limits_note<br>1日（数）個まで・同時に（数）個まで（募集は1つまで）"]
   n_737ef48775e5039f["pin_edit.st.area_unpublished<br>街の範囲がまだないとき：この街の範囲はまだ準備中です。（場所を選べず、作れない）"]
-  n_5ac7b09e92fc73c8["pin_edit.st.saving<br>送信中"]
   n_8fd05a61f3f32610["pin_edit.st.restricted<br>投稿が制限されています（（日時）まで）。"]
   n_4a44e0de2961c7c1["pin_edit.st.offline<br>通信できません。接続を確認して、もう一度お試しください。"]
   n_8847e6d26a101d26["pin_edit.st.daily_limit<br>§4-2 の文言を cmp.toast で出す"]
@@ -170,13 +170,13 @@ flowchart LR
   n_0fa6206d2763a0c4 -->|"画面 pin_place"| n_7a2749cd28e5e69d
   n_2121d68b46abc077 -->|"PIN を作る（pin_create）、PIN を直す（pin_edit）"| n_0109dda17b22ed66
   n_2121d68b46abc077 -->|"PIN を作る（pin_create）、PIN を直す（pin_edit）"| n_fe9b12413bfcb637
+  n_0109dda17b22ed66 -->|"PIN を作る（pin_create）・PIN を直す（pin_edit）（受付）を送っている間"| n_5ac7b09e92fc73c8
+  n_fe9b12413bfcb637 -->|"PIN を作る（pin_create）・PIN を直す（pin_edit）（受付）を送っている間"| n_5ac7b09e92fc73c8
   n_f8e879d21608e4ad("pin_delete<br>PIN を消す")
   n_9564847c33d9325d -->|"PIN を消す（pin_delete）"| n_f8e879d21608e4ad
   n_618d027cca1b8c7a -->|"3 の 1-5（1日の作成数・同時の数・募集の数）"| n_29903f05ae936c38
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
   n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）"| n_737ef48775e5039f
-  n_0109dda17b22ed66 -->|"PIN を作る（pin_create）・PIN を直す（pin_edit）（受付）を送っている間"| n_5ac7b09e92fc73c8
-  n_fe9b12413bfcb637 -->|"PIN を作る（pin_create）・PIN を直す（pin_edit）（受付）を送っている間"| n_5ac7b09e92fc73c8
   n_0109dda17b22ed66 -->|"PIN を作る（pin_create） の誤り 投稿の制限中（3 の §3）（posting_restricted）"| n_8fd05a61f3f32610
   n_fe9b12413bfcb637 -->|"PIN を直す（pin_edit） の誤り 投稿の制限中（3 の §3）（posting_restricted）"| n_8fd05a61f3f32610
   n_63373acb9f9582c5("account_access<br>アカウントの状態を取り直す")
@@ -202,8 +202,7 @@ flowchart LR
   n_9e76060733b8d1c8["pin_place.guide<br>ピンをドラッグして場所を調整"]
   n_10bca5157325aa7f["pin_place.map<br>map.map と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
   n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください を cmp.toast で出す（決められない）"]
-  n_64a0288a2207165d["pin_place.act.done<br>完了。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
-  n_5fbf572eece9e310["pin_place.act.back<br>戻る。選びかけの場所だけを捨て、入る前の下書きのまま pin_edit に戻る"]
+  n_64a0288a2207165d["pin_place.act.done<br>完了（Liquid Glass のボタン。ボタン全体で押せる）。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
   n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_10bca5157325aa7f
@@ -217,5 +216,4 @@ flowchart LR
   n_64a0288a2207165d -->|"PIN を直す（pin_edit） の 場所（place）"| n_fe9b12413bfcb637
   n_947e510f439467dd{{"pin_edit<br>PIN を作る・直す sheet"}}
   n_64a0288a2207165d -->|"画面 PIN を直す（pin_edit）"| n_947e510f439467dd
-  n_5fbf572eece9e310 -->|"画面 PIN を直す（pin_edit）"| n_947e510f439467dd
 ```
