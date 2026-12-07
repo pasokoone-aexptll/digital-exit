@@ -13,7 +13,7 @@ flowchart LR
   n_bf60eef8091e50cb["cmp.person_chip.st.withdrawn<br>退会した人（退会した人）"]
   n_833e6b112f666c00["cmp.avatar_stack<br>プロフィール写真を重ねたもの。重ねきれない人数は +N（何人まで重ねるかは Figma）"]
   n_4aa7f7622ac65709["cmp.avatar_stack.more<br>重ねきれない人数（+N）"]
-  n_067b378c79b496a1["cmp.ghost_toggle<br>上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。）と、選ぶもの（通常モード・ゴーストモード。今の方に印）が出る。選ぶとゴースト／通常が切り替わる"]
+  n_067b378c79b496a1["cmp.ghost_toggle<br>上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。。選ぶものより小さい文字）と、選ぶもの（通常モード・ゴーストモード。今の方に印）が出る。選ぶとゴースト／通常が切り替わる"]
   n_e6553c9f446fa291["cmp.ghost_toggle.st.public<br>通常"]
   n_f2e52cc73c7e32e8["cmp.ghost_toggle.st.ghost<br>ゴースト（点の色は #c9c9c9。home の白い背景でも見える）"]
   n_0f1d4c10ff60420e["cmp.ghost_toggle.st.switching<br>切り替えの途中"]

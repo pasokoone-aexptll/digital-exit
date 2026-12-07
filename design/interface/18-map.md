@@ -49,7 +49,7 @@ flowchart LR
   n_31510fa638ffe9b5["map.chat.messages.row.act.long_press<br>長押しのメニュー。投稿：自分なら 削除、ほかの人なら 通報・ブロック。入街の行：ほかの人なら ブロック だけ、自分なら出さない"]
   n_24b5ec5361fc5ba0["map.chat.act.load_older<br>上へスクロールで前を読む"]
   n_934d081019054cc7["map.chat.st.empty<br>まだ会話はありません"]
-  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 入力…）。入力中に入力の欄の外を押すと、キーボードを閉じる。改行して2行以上になったら、欄の角の丸みを小さくし、送るボタンを欄の右下に置く"]
+  n_a57e68ed87d63ebd["map.chat.act.input<br>入力の欄（見本 入力…）。入力中に入力の欄の外を押すと、キーボードを閉じる。改行して2行以上になったら、欄の角の丸みを小さくし、送るボタンを欄の右下に置く。文字を消して行が減ったら、欄もその行数まで縮める（下に空白を残さない）"]
   n_7dfcaa922f8d683c["map.chat.mention_candidates<br>「@」を打つと出る候補（cmp.person_chip の並び）"]
   n_560e34e055fa50a8["map.chat.mention_selected<br>選んだメンションの相手（外す「×」付き）"]
   n_f22dc301035f7d76["map.chat.act.send<br>送信"]

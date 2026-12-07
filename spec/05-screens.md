@@ -79,7 +79,7 @@
 | `cmp.person_chip.st.withdrawn` | 退会した人（`txt.common.withdrawn_person`） | |
 | `cmp.avatar_stack` | プロフィール写真を重ねたもの。重ねきれない人数は `+N`（何人まで重ねるかは Figma） | `pin.arrived` |
 | `cmp.avatar_stack.more` | 重ねきれない人数（`+N`） | |
-| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（`txt.map.ghost_note`）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
+| `cmp.ghost_toggle` | 上の段の「緑の点と ▾」。Apple 標準の Liquid Glass のメニューで、押すと pill がそのまま膨らんでメニューになる（黒い背景を敷かない）。メニューには、説明（`txt.map.ghost_note`。選ぶものより小さい文字）と、選ぶもの（`txt.map.mode_public`・`txt.map.mode_ghost`。今の方に印）が出る。選ぶとゴースト／通常が切り替わる | `visit_get`、`presence_mode_set` |
 | `cmp.ghost_toggle.st.public` / `.st.ghost` / `.st.switching` | 通常 / ゴースト（点の色は #c9c9c9。home の白い背景でも見える） / 切り替えの途中 | 6 の状態の名前 |
 | `cmp.toast` | 画面の上から出る帯（地図・Home）。PIN を作る sheet・PIN の場所を選ぶ画面で出すときも、sheet の中でなく、後ろの地図の画面の上の決まった位置に出す。中は文言のキー1つ。右端に閉じるボタン（×。読み上げに `txt.common.close`）があり、押すと消える。`cmp.toast.act.retry` のあるときは、× の代わりに同じ場所へ再読み込みのボタンを出す（ボタンは1つだけ）。文字は、`cmp.toast.act.retry` のあるときも白（Figma の暗い文字は使わない） | |
 | `cmp.toast.act.retry` | 取り直せる知らせのときだけ、帯の右端（× の代わり）に出す再読み込みのボタン（アイコンだけ。読み上げに `txt.common.retry`）。押すと、その画面の取り直しをする | |
@@ -304,7 +304,7 @@
 | `map.chat.act.load_older` | 上へスクロールで前を読む | `chat_list.before` |
 | `map.chat.act.jump_latest` | 「∨」のアイコンだけ（読み上げに `txt.chat.jump_latest`）。新しい投稿があるとき、またはいちばん新しい投稿が見えていないときに出す。押すと、いちばん新しい投稿までアニメーションでスクロールする（瞬時に飛ばない） | |
 | `map.chat.st.empty` | `txt.chat.empty` | |
-| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`）。入力中に入力の欄の外を押すと、キーボードを閉じる。改行して2行以上になったら、欄の角の丸みを小さくし、送るボタンを欄の右下に置く | |
+| `map.chat.act.input` | 入力の欄（見本 `txt.chat.input_placeholder`）。入力中に入力の欄の外を押すと、キーボードを閉じる。改行して2行以上になったら、欄の角の丸みを小さくし、送るボタンを欄の右下に置く。文字を消して行が減ったら、欄もその行数まで縮める（下に空白を残さない） | |
 | `map.chat.mention_candidates` | 「@」を打つと出る候補（`cmp.person_chip` の並び） | `member_search`（`for: mention`） |
 | `map.chat.mention_selected` | 選んだメンションの相手（外す「×」付き） | |
 | `map.chat.act.send` | `txt.chat.send` | `chat_send` |
@@ -394,7 +394,7 @@
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
 | `pin_edit.st.daily_limit` / `.st.active_limit` / `.st.recruit_limit` / `.st.version_conflict` / `.st.invalid` | §4-2 の文言を `cmp.toast` で出す | 4 の誤りの語 |
-| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方。一度に広げるのは1つ。もう一方を押すと、今のものは下へフェードアウトし、新しいものは上からフェードインする。広げた数の外（sheet のほかの所）を押すと、小さい表示に戻る。−を押すと、今の数は小さくなりながら上へ動いて消え、新しい数は下から大きくなりながら出る。＋はその逆（今の数は大きくなりながら下へ消え、新しい数は上から出る）。見出しと数の間に線を引かない。sheet の行と行の間には線を引く（Figma のとおり） | |
+| `pin_edit.st.expanded` | 表示時間か定員の数を押して、−／＋と数が大きく広がった見え方。一度に広げるのは1つ。もう一方を押すと、今のものは下へフェードアウトし、新しいものは上からフェードインする。広げた数の外（sheet のほかの所）を押すと、小さい表示に戻る。−／＋を押しても閉じない（広げた counter の中は「外」でない）。counter の見た目（−／＋のボタン・数）は Figma のとおりで、変えない。−を押すと、今の数は小さくなりながら上へ動いて消え、新しい数は下から大きくなりながら出る。＋はその逆（今の数は大きくなりながら下へ消え、新しい数は上から出る）。見出しと数の間に線を引かない。sheet の行と行の間には線を引く（Figma のとおり） | |
 
 **場所を選ぶ（`pin_place`）**
 
@@ -403,7 +403,7 @@
 | `pin_place.guide` | `txt.pin.place_guide` | |
 | `pin_place.map` | `map.map` と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は `map.map` と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均 | `street_get.area`、`street_get.stickers` |
 | `pin_place.st.outside` | 範囲の外：`txt.pin.place_outside` を `cmp.toast` で出す（決められない） | 3 の 2-5 |
-| `pin_place.act.done` | `txt.common.done`（Liquid Glass のボタン。ボタン全体で押せる）。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
+| `pin_place.act.done` | `txt.common.done`（Liquid Glass のボタン。ボタン全体で押せる。上下の余白は小さめ）。選んだ場所を下書きに入れて `pin_edit` に戻る（まだ保存しない。ほかの入力は保つ） | |
 
 ### 3-10. `inbox`・`inbox_detail`
 

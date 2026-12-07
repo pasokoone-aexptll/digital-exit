@@ -202,7 +202,7 @@ flowchart LR
   n_9e76060733b8d1c8["pin_place.guide<br>ピンをドラッグして場所を調整"]
   n_10bca5157325aa7f["pin_place.map<br>map.map と同じ地図の画面のまま、地図だけ（チャット・タブは隠す）。街の範囲とステッカーの印は map.map と同じ。地図を押した所に PIN の印を置き、印をドラッグして動かす。直すときは今の場所に置いた状態で開く。開いたときの中央：直すときは今の場所、作るときは現在地が街の中ならそこ、そうでなければ街の範囲の頂点の平均"]
   n_7ca527fa075b4249["pin_place.st.outside<br>範囲の外：街の範囲の中を選んでください を cmp.toast で出す（決められない）"]
-  n_64a0288a2207165d["pin_place.act.done<br>完了（Liquid Glass のボタン。ボタン全体で押せる）。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
+  n_64a0288a2207165d["pin_place.act.done<br>完了（Liquid Glass のボタン。ボタン全体で押せる。上下の余白は小さめ）。選んだ場所を下書きに入れて pin_edit に戻る（まだ保存しない。ほかの入力は保つ）"]
   end
   n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
   n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 街の範囲（area）、街の範囲を取る（street_get） の ステッカー（stickers）"| n_10bca5157325aa7f
