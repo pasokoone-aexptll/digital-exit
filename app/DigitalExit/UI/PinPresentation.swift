@@ -73,6 +73,7 @@ struct PinDraft: Equatable {
         original = pin
         if let pin { body = pin.body; recruiting = pin.recruiting; capacityEnabled = pin.capacity != nil; capacity = pin.capacity ?? PinRules.capacityInitial; place = pin.place }
     }
+    var bodyIsEmpty: Bool { body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var payload: [String: JSONValue] {
         var result: [String: JSONValue] = ["body": .string(body.trimmingCharacters(in: .whitespacesAndNewlines)), "recruiting": .bool(recruiting)]
         if let place { result["place"] = place.json }
@@ -112,7 +113,13 @@ extension GeoCoordinate {
     var notice: Copy?
     var errorWord: String?
     var working = false
-    var expanded = false
+    enum SheetHeight { case half, threeQuarters, full }
+    var sheetHeight: SheetHeight = .half
+    var bodyFocused = false
+    var expanded: Bool {
+        get { sheetHeight == .full }
+        set { sheetHeight = newValue ? .full : .half }
+    }
     var counter: String?
     var joined = false
     var joinedUnknown = false
@@ -177,7 +184,7 @@ extension GeoCoordinate {
     }
     func open(_ pin: PinRecord) async {
         guard !working else { return }
-        selected = pin; surface = .detail; expanded = false; joined = false; notice = nil; errorWord = nil
+        selected = pin; surface = .detail; bodyFocused = false; counter = nil; expanded = false; joined = false; notice = nil; errorWord = nil
         focus = pin.place; focusRevision = UUID(); detailLoad = .ready(true); detailGeneration = UUID()
         await refreshDetail()
     }
@@ -216,7 +223,7 @@ extension GeoCoordinate {
         guard let selected, selected.mine else { return }
         draftHost = selected.host; draft = PinDraft(pin: selected); surface = .edit; clearEditingState(); await fetchStreet()
     }
-    private func clearEditingState() { notice = nil; errorWord = nil; expanded = false; counter = nil; deleteVisible = false; detailGeneration = UUID() }
+    private func clearEditingState() { notice = nil; errorWord = nil; expanded = false; counter = nil; bodyFocused = false; deleteVisible = false; detailGeneration = UUID() }
     func fetchStreet() async {
         do { street = try await api("street_get", [:]); if area == nil { notice = Copy("txt.map.area_unpublished") } }
         catch { await failure(error, writing: false) }
@@ -226,24 +233,29 @@ extension GeoCoordinate {
         guard area != nil, !working else { return }
         candidate = draft.place
         placeCenter = draft.place ?? current.flatMap { contains($0) ? $0 : nil } ?? area?.reviewCoordinate
-        surface = .place; notice = nil
+        bodyFocused = false; surface = .place; notice = nil
     }
     func backFromPlace() { candidate = nil; surface = .edit }
     func finishPlace() {
         guard canPlace, let candidate else { return }
         draft.place = candidate; focus = candidate; focusRevision = UUID(); surface = .edit; self.candidate = nil; feedback()
     }
+    func selectCounter(_ value: String?) {
+        counter = value
+        if value != nil { bodyFocused = false; if sheetHeight == .half { sheetHeight = .threeQuarters } }
+    }
     func stepDuration(_ delta: Int) { draft.durationIndex = max(0, min(PinRules.durations.count - 1, draft.durationIndex + delta)) }
     func stepCapacity(_ delta: Int) { draft.capacity = max(PinRules.capacityMinimum, min(PinRules.capacityMaximum, draft.capacity + delta)) }
     func save() async {
         guard surface == .edit, !working else { return }
+        guard !draft.bodyIsEmpty else { notice = Copy("txt.pin.body_required"); return }
         guard await writable(restricted: true) else { return }
         guard area != nil else { notice = Copy("txt.map.area_unpublished"); return }
         guard draft.place != nil else { errorWord = "invalid_input"; notice = Copy("txt.common.failed"); return }
         working = true; detailGeneration = UUID(); defer { working = false }
         do {
             let value = try await submit(draft.original == nil ? .pinCreate : .pinEdit, draft.payload)
-            try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); expanded = false
+            try accept(value); draft = PinDraft(); surface = .detail; bodyFocused = false; counter = nil; detailLoad = .ready(true); expanded = false
             focus = selected?.place; focusRevision = UUID(); notice = nil; errorWord = nil; await loadImages()
         } catch { await failure(error) }
     }

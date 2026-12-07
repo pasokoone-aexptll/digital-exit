@@ -45,6 +45,12 @@ import SwiftUI
         model.surface = sample.hasPrefix("home") ? .none : sample.hasPrefix("pin_edit") ? .edit : sample.hasPrefix("pin_place") ? .place : .detail
         model.joined = sample.hasPrefix("pin_joined"); model.joinedUnknown = sample == "pin_joined-unknown"
         model.expanded = sample == "pin-expanded"
+        if sample == "pin-no-planned", case .object(var value) = model.selected?.value {
+            value["planned"] = .array([]); model.selected = PinRecord(value: .object(value))
+        }
+        if sample == "pin_edit-three-quarters" { model.sheetHeight = .threeQuarters }
+        if sample == "pin_edit-keyboard" { model.bodyFocused = true }
+
         model.draft = PinDraft(); model.draft.recruiting = true; model.draft.capacityEnabled = true; model.draft.capacity = 4; model.draft.durationEnabled = true; model.draft.durationIndex = PinRules.durations.count - 1
         if sample == "pin_edit-editing" || sample == "pin_edit-delete" { model.draft = PinDraft(pin: model.selected); model.draft.capacity = 4 }
         if sample == "pin_edit-delete" { model.deleteVisible = true }
