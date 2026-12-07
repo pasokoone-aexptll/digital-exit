@@ -48,6 +48,48 @@ import SwiftUI
 }
 
 @MainActor struct P32PinTests {
+    @Test(arguments: ["", " \n\t", String(repeating: "a", count: PinRules.bodyMaximum + 1), "a\u{0001}"])
+    func invalidBodyNeverSubmits(_ text: String) async {
+        let f = PinFixture(); await f.editing(); f.model.draft.body = text
+        await f.model.save()
+        #expect(f.writes.isEmpty)
+        #expect(f.model.notice?.key == "txt.pin.body_required")
+        #expect(!f.model.working)
+        #expect(f.model.errorWord == "invalid_input")
+    }
+    @Test func bodyUsesScalarCountAndAllowsNewlinesAndTabs() async {
+        let f = PinFixture(); await f.editing()
+        f.model.draft.body = String(repeating: "😀", count: PinRules.bodyMaximum)
+        #expect(f.model.bodyIsValid)
+        f.model.draft.body = "a\n\tb"
+        #expect(f.model.bodyIsValid)
+        f.model.draft.body = " \n"
+        f.offline = true
+        await f.model.save()
+        #expect(f.model.notice?.key == "txt.pin.body_required")
+        #expect(f.writes.isEmpty)
+    }
+    @Test func counterStepsRetainExpandedCounter() {
+        let f = PinFixture()
+        f.model.counter = "capacity"
+        f.model.stepCapacity(1); f.model.stepCapacity(-1)
+        #expect(f.model.counter == "capacity")
+        f.model.counter = "duration"
+        f.model.stepDuration(1); f.model.stepDuration(-1)
+        #expect(f.model.counter == "duration")
+    }
+
+    @Test func durationCopyMatchesScreenSpecification() {
+        #expect(PinRules.durationKeys.map { Copy($0).text } == ["15m", "30m", "01h", "03h", "06h", "12h", "24h"])
+        #expect(Copy("txt.pin.body_required").text == "ステータスメッセージの入力が必要です")
+    }
+    @Test func detailStartsAtThreeQuartersAndEditorAtHalf() async {
+        let f = PinFixture(); await f.model.open(f.pin(state: "host"))
+        #expect(f.model.sheetLevel == .threeQuarter)
+        f.model.selected = f.pin(state: "host")
+        await f.model.beginEdit()
+        #expect(f.model.sheetLevel == .half)
+    }
     @Test func numberPillsFitTheirContentWithoutExtraHeight() throws {
         let capacity = ImageRenderer(content: PinNumberPill { Text(verbatim: String(PinRules.capacityInitial)) })
         let duration = ImageRenderer(content: PinNumberPill { CopyText(Copy(PinRules.durationKeys.last!)) })

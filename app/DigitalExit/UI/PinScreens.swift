@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import UIKit
 
 extension PinPresentation {
     func photo(_ person: JSONValue) -> Image {
@@ -25,7 +26,8 @@ struct HomeScreen: View {
                     DenshinLogo().accessibilityIdentifier("home.logo")
                     GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
                     Spacer()
-                    Button(action: create) { Image("home-plus").resizable().frame(width: 49, height: 49) }
+                    Button(action: create) { Image(systemName: "plus").font(.system(size: 22, weight: .medium)).frame(width: 49, height: 49) }
+                        .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
                 }.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top, 53))
                 ScrollView {
@@ -76,7 +78,7 @@ struct HomeScreen: View {
                         Toast(copy: notice, retry: { Task { await model.refreshHome() } }, light: true).padding(.top, 105).padding(.horizontal, 16)
                             .modifier(OptionalIdentifier(identifier: model.homeLoad.stateKey == "st.error" ? "home.st.error" : nil))
                     }
-                }.accessibilityIdentifier(model.homeLoad.stateKey).accessibilityIdentifier("home")
+                }.accessibilityElement(children: .contain).accessibilityIdentifier(model.homeLoad.stateKey).accessibilityIdentifier("home")
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
 }
@@ -110,6 +112,16 @@ struct PinOverlay: View {
     @Environment(\.mapToast) private var mapToast
     @Bindable var model: PinPresentation
     var currentLocation: GeoCoordinate?
+    @State private var counterReturnLevel: PinSheetLevel?
+    @State private var bodyHeight: CGFloat = 50
+    private var detent: PresentationDetent {
+        if model.editingBody { return .height(bodyHeight + 74) }
+        switch model.sheetLevel {
+        case .half: return .fraction(0.5)
+        case .threeQuarter: return .fraction(0.75)
+        case .full: return .large
+        }
+    }
     private var sheetPresented: Binding<Bool> {
         Binding(get: { model.surface == .detail || model.surface == .edit }, set: { shown in
             if !shown, model.surface == .detail || model.surface == .edit { model.close() }
@@ -121,11 +133,10 @@ struct PinOverlay: View {
                 if model.surface == .place { PinPlace(model: model) }
             }
             .sheet(isPresented: sheetPresented) {
-                let compact = PresentationDetent.height(model.counter != nil ? geometry.size.height - 276 : 386)
                 StandardSheet(close: model.close, beforeClose: model.surface == .detail ? AnyView(PinMore(model: model)) : nil, identifier: model.surface == .edit ? "pin_edit.act.close" : "pin.act.close", disabled: model.working) {
                     ZStack(alignment: .top) {
-                        if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation) }
-                        else { PinDetail(model: model) }
+                        if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation, bodyHeightChanged: { bodyHeight = $0 }).transition(.opacity) }
+                        else { PinDetail(model: model).transition(.opacity) }
                         if model.deleteVisible || model.blockTarget != nil {
                             ConfirmDialog(title: Copy(model.deleteVisible ? "txt.pin.delete_confirm" : "txt.block.confirm"), detail: nil,
                                 yes: Copy(model.deleteVisible ? "txt.pin.delete" : "txt.block.block"), destructive: true,
@@ -134,9 +145,23 @@ struct PinOverlay: View {
                         }
                     }
                 }
-                .presentationDetents([compact, .large], selection: Binding(get: { model.expanded ? .large : compact }, set: { model.expanded = $0 == .large }))
+                .animation(PinSheetMotion.sheet, value: model.surface)
+                .presentationDetents(model.editingBody ? [.height(bodyHeight + 74)] : [.fraction(0.5), .fraction(0.75), .large], selection: Binding(get: { detent }, set: {
+                    guard !model.editingBody else { return }
+                    model.sheetLevel = $0 == .large ? .full : $0 == .fraction(0.75) ? .threeQuarter : .half
+                }))
+                .onChange(of: model.counter) { old, new in
+                    withAnimation(PinSheetMotion.sheet) {
+                        if old == nil, new != nil, model.sheetLevel == .half {
+                            counterReturnLevel = .half; model.sheetLevel = .threeQuarter
+                        } else if new == nil, let level = counterReturnLevel {
+                            if model.sheetLevel == .threeQuarter { model.sheetLevel = level }
+                            counterReturnLevel = nil
+                        }
+                    }
+                }
                 .presentationDragIndicator(.visible)
-                .presentationBackgroundInteraction(.enabled(upThrough: compact))
+                .presentationBackgroundInteraction(.enabled(upThrough: model.editingBody ? .height(bodyHeight + 74) : .fraction(0.75)))
                 .interactiveDismissDisabled(model.working)
                 .preferredColorScheme(.dark)
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
@@ -203,16 +228,26 @@ struct PinDetail: View {
                                 .background(.white.opacity(0.13), in: .capsule)
                                 .disabled(model.working).tint(.green).accessibilityIdentifier("pin.act.recruit_switch")
                         }
-                        if model.expanded {
+                        VStack(alignment: .leading, spacing: 12) {
+                            CopyText(Copy("txt.pin.arrived_heading")).font(ComponentStyle.rounded(13, .semibold)).accessibilityIdentifier("pin.arrived.heading")
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack { model.chip(pin.host, mine: pin.mine).accessibilityIdentifier("pin.arrived.first"); CopyText(Copy("txt.pin.host_mark")) }
+                                    ForEach(Array(pin.arrived.enumerated()), id: \.offset) { _, person in model.chip(person) }
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                            }.frame(height: model.expanded ? min(CGFloat(pin.arrived.count + 1) * 47 - 12, 140) : 35)
+                        }.accessibilityElement(children: .contain).accessibilityIdentifier("pin.arrived_list")
+                        if !pin.planned.isEmpty {
                             VStack(alignment: .leading, spacing: 12) {
-                                CopyText(Copy("txt.pin.arrived_heading")).font(ComponentStyle.rounded(13, .semibold))
-                                HStack { model.chip(pin.host, mine: pin.mine); CopyText(Copy("txt.pin.host_mark")) }
-                                ForEach(Array(pin.arrived.enumerated()), id: \.offset) { _, person in model.chip(person) }
-                            }.accessibilityIdentifier("pin.arrived_list")
-                            VStack(alignment: .leading, spacing: 12) {
-                                CopyText(Copy("txt.pin.planned_heading")).font(ComponentStyle.rounded(13, .semibold))
-                                ForEach(Array(pin.planned.enumerated()), id: \.offset) { _, person in model.chip(person) }
-                            }.accessibilityIdentifier("pin.planned_list")
+                                CopyText(Copy("txt.pin.planned_heading")).font(ComponentStyle.rounded(13, .semibold)).accessibilityIdentifier("pin.planned.heading")
+                                ScrollView {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        ForEach(Array(pin.planned.enumerated()), id: \.offset) { index, person in
+                                            model.chip(person).modifier(OptionalIdentifier(identifier: index == 0 ? "pin.planned.first" : nil))
+                                        }
+                                    }.frame(maxWidth: .infinity, alignment: .leading)
+                                }.frame(height: model.expanded ? min(CGFloat(pin.planned.count) * 47 - 12, 140) : 35)
+                            }.accessibilityElement(children: .contain).accessibilityIdentifier("pin.planned_list")
                         }
                     }.padding(.top, 18)
                 }
@@ -222,11 +257,11 @@ struct PinDetail: View {
                 PinMainButton(model: model).accessibilityIdentifier("pin.act.main")
             }
             }
-        }.modifier(OptionalIdentifier(identifier: model.expanded ? "pin.st.expanded" : nil))
+        }.accessibilityElement(children: .contain).modifier(OptionalIdentifier(identifier: model.expanded ? "pin.st.expanded" : nil))
             .accessibilityIdentifier("pin.act.expand").accessibilityIdentifier(model.detailLoad.stateKey).accessibilityIdentifier("pin")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 10) {
+                    HStack(alignment: .bottom, spacing: 4) {
                         PinBrandLogo().frame(width: 62, height: 24)
                         Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                             .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
@@ -311,6 +346,69 @@ struct PinJoined: View {
     }
 }
 
+// sheet外の地図を押した場合も閉じる。既存のボタン・地図の操作はキャンセルしない。
+private struct PinCounterOutsideTap: UIViewRepresentable {
+    let enabled: Bool
+    let excluded: [CGRect]
+    let dismiss: () -> Void
+    func makeUIView(context: Context) -> Observer {
+        let view = Observer(); view.isUserInteractionEnabled = false; return view
+    }
+    func updateUIView(_ view: Observer, context: Context) {
+        view.excluded = excluded; view.dismiss = dismiss; view.tap.isEnabled = enabled
+    }
+    static func dismantleUIView(_ view: Observer, coordinator: ()) { view.detach() }
+    final class Observer: UIView, UIGestureRecognizerDelegate {
+        var excluded: [CGRect] = []
+        var dismiss: () -> Void = {}
+        private weak var observedWindow: UIWindow?
+        lazy var tap: UITapGestureRecognizer = {
+            let recognizer = UITapGestureRecognizer(target: self, action: #selector(outsideTapped))
+            recognizer.cancelsTouchesInView = false
+            recognizer.delaysTouchesBegan = false; recognizer.delaysTouchesEnded = false
+            recognizer.delegate = self
+            return recognizer
+        }()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard observedWindow !== window else { return }
+            detach()
+            window?.addGestureRecognizer(tap); observedWindow = window
+        }
+        func detach() { observedWindow?.removeGestureRecognizer(tap); observedWindow = nil }
+        @objc private func outsideTapped() { dismiss() }
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            !excluded.contains { $0.contains(touch.location(in: self)) }
+        }
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool { true }
+    }
+}
+
+private struct PinCounterFrames: PreferenceKey {
+    static var defaultValue: [String: CGRect] { [:] }
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+private struct PinCounterBounds: ViewModifier {
+    let key: String
+    func body(content: Content) -> some View {
+        content.background {
+            GeometryReader { geometry in
+                Color.clear.preference(key: PinCounterFrames.self, value: [key: geometry.frame(in: .named("pin.editor"))])
+            }
+        }
+    }
+}
+
+@MainActor enum PinSheetMotion {
+    static let sheet = Animation.easeInOut(duration: 0.3)
+    static let counter = Animation.easeInOut(duration: 0.2)
+    static let counterTransition = AnyTransition.asymmetric(
+        insertion: .offset(y: -12).combined(with: .opacity),
+        removal: .offset(y: 12).combined(with: .opacity))
+}
+
 enum PinNumberPillStyle {
     static let minimumWidth: CGFloat = 64
     static let height: CGFloat = 32
@@ -333,51 +431,67 @@ struct PinNumberPill<Value: View>: View {
 struct PinEditor: View {
     @Bindable var model: PinPresentation
     var currentLocation: GeoCoordinate?
+    var bodyHeightChanged: (CGFloat) -> Void = { _ in }
+    @FocusState private var bodyFocused: Bool
+    @State private var capacityIncreasing = true
+    @State private var durationIncreasing = true
+    @State private var counterBounds: [String: CGRect] = [:]
     var body: some View {
+        ZStack {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 18) {
                     TextField(Copy("txt.pin.body_placeholder").text, text: $model.draft.body, axis: .vertical).font(ComponentStyle.rounded(18.6)).padding(.horizontal, 17).frame(minHeight: 50)
-                        .background(.white.opacity(0.13), in: .rect(cornerRadius: 25)).accessibilityIdentifier("pin_edit.act.body")
+                        .background(.white.opacity(0.13), in: .rect(cornerRadius: 25)).focused($bodyFocused).accessibilityIdentifier("pin_edit.act.body")
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            bodyHeightChanged(height)
+#if DEBUG
+                            GestureTrace.shared.record(["bodyHeight": Double(height)])
+#endif
+                        }
+                        .simultaneousGesture(TapGesture().onEnded { closeCounter() })
+                    if !bodyFocused {
                     VStack(spacing: 0) {
                         toggle("txt.pin.recruit_label", asset: "pin-recruit-switch", value: $model.draft.recruiting).accessibilityIdentifier("pin_edit.act.recruit_switch")
                         if model.draft.recruiting {
+                            Divider().padding(.leading, 45).padding(.trailing, 16)
                             toggle("txt.pin.capacity_label", asset: "pin-capacity", value: Binding(get: { model.draft.capacityEnabled }, set: { model.draft.capacityEnabled = $0; if $0 { model.draft.capacity = PinRules.capacityInitial } })).accessibilityIdentifier("pin_edit.act.capacity_switch")
                             if model.draft.capacityEnabled {
                                 if model.counter == "capacity" {
                                     HStack(spacing: 15) {
-                                        Button { model.stepCapacity(-1) } label: { Image(systemName: "minus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.capacity_minus")
-                                        Button { withAnimation { model.counter = nil } } label: { Text(verbatim: String(model.draft.capacity)).accessibilityIdentifier("pin_edit.capacity_value").frame(width: 147, height: 59).background(.black.opacity(0.13), in: .capsule) }.accessibilityIdentifier("pin_edit.act.capacity_expand")
-                                        Button { model.stepCapacity(1) } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.capacity_plus")
-                                    }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).accessibilityIdentifier("pin_edit.st.expanded")
+                                        Button { capacityIncreasing = false; withAnimation(PinSheetMotion.counter) { model.stepCapacity(-1) } } label: { Image(systemName: "minus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.capacity_minus")
+                                        Button { withAnimation(PinSheetMotion.counter) { model.counter = nil } } label: { Text(verbatim: String(model.draft.capacity)).contentTransition(.numericText(countsDown: !capacityIncreasing)).accessibilityIdentifier("pin_edit.capacity_value").frame(width: 147, height: 59).background(.black.opacity(0.13), in: .capsule) }.accessibilityIdentifier("pin_edit.act.capacity_expand")
+                                        Button { capacityIncreasing = true; withAnimation(PinSheetMotion.counter) { model.stepCapacity(1) } } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.capacity_plus")
+                                    }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).transition(PinSheetMotion.counterTransition).accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit.st.expanded").modifier(PinCounterBounds(key: "capacity"))
                                 } else {
                                     HStack {
                                         CopyText(Copy("txt.pin.number_label")).font(ComponentStyle.rounded(16.619, .medium)).foregroundStyle(.white.opacity(0.77))
                                         Spacer(minLength: 8)
-                                        Button { withAnimation { model.counter = "capacity" } } label: {
+                                        Button { withAnimation(PinSheetMotion.counter) { model.counter = "capacity" } } label: {
                                             PinNumberPill { Text(verbatim: String(model.draft.capacity)).accessibilityIdentifier("pin_edit.capacity_value") }
                                         }.accessibilityIdentifier("pin_edit.act.capacity_expand")
-                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48)
+                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48).modifier(PinCounterBounds(key: "capacity"))
                                 }
                             }
                         }
                         if model.draft.original == nil {
+                            Divider().padding(.leading, 45).padding(.trailing, 16)
                             toggle("txt.pin.duration_label", asset: "pin-recruit-switch", value: Binding(get: { model.draft.durationEnabled }, set: { model.draft.durationEnabled = $0; if $0 { model.draft.durationIndex = 0 } })).accessibilityIdentifier("pin_edit.act.duration_switch")
                             if model.draft.durationEnabled {
                                 if model.counter == "duration" {
                                     HStack(spacing: 15) {
-                                        Button { model.stepDuration(-1) } label: { Image(systemName: "minus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.duration_minus")
-                                        Button { withAnimation { model.counter = nil } } label: { CopyText(Copy(PinRules.durationKeys[model.draft.durationIndex])).accessibilityIdentifier("pin_edit.duration_value").frame(width: 147, height: 59).background(.black.opacity(0.13), in: .capsule) }.accessibilityIdentifier("pin_edit.act.duration_expand")
-                                        Button { model.stepDuration(1) } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.duration_plus")
-                                    }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).accessibilityIdentifier("pin_edit.st.expanded")
+                                        Button { durationIncreasing = false; withAnimation(PinSheetMotion.counter) { model.stepDuration(-1) } } label: { Image(systemName: "minus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.duration_minus")
+                                        Button { withAnimation(PinSheetMotion.counter) { model.counter = nil } } label: { CopyText(Copy(PinRules.durationKeys[model.draft.durationIndex])).contentTransition(.numericText(countsDown: !durationIncreasing)).accessibilityIdentifier("pin_edit.duration_value").frame(width: 147, height: 59).background(.black.opacity(0.13), in: .capsule) }.accessibilityIdentifier("pin_edit.act.duration_expand")
+                                        Button { durationIncreasing = true; withAnimation(PinSheetMotion.counter) { model.stepDuration(1) } } label: { Image(systemName: "plus").frame(width: 42, height: 42).background(.white.opacity(0.3), in: .circle) }.accessibilityIdentifier("pin_edit.act.duration_plus")
+                                    }.font(ComponentStyle.rounded(30, .semibold)).padding(.vertical, 10).transition(PinSheetMotion.counterTransition).accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit.st.expanded").modifier(PinCounterBounds(key: "duration"))
                                 } else {
                                     HStack {
                                         CopyText(Copy("txt.pin.number_label")).font(ComponentStyle.rounded(16.619, .medium)).foregroundStyle(.white.opacity(0.77))
                                         Spacer(minLength: 8)
-                                        Button { withAnimation { model.counter = "duration" } } label: {
+                                        Button { withAnimation(PinSheetMotion.counter) { model.counter = "duration" } } label: {
                                             PinNumberPill { CopyText(Copy(PinRules.durationKeys[model.draft.durationIndex])).accessibilityIdentifier("pin_edit.duration_value") }
                                         }.accessibilityIdentifier("pin_edit.act.duration_expand")
-                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48)
+                                    }.padding(.leading, 45).padding(.trailing, 12).frame(height: 48).modifier(PinCounterBounds(key: "duration"))
                                 }
                             }
                         }
@@ -390,30 +504,41 @@ struct PinEditor: View {
                         Button { model.deleteVisible = true } label: { CopyText(Copy("txt.pin.delete")) }.foregroundStyle(.red).accessibilityIdentifier("pin_edit.act.delete")
                     }
                     CopyText(Copy("txt.pin.limits_note", String(PinRules.daily), String(PinRules.active))).font(ComponentStyle.rounded(10)).foregroundStyle(.white.opacity(0.48)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("pin_edit.limits_note")
-                }.disabled(model.working).padding(.horizontal, 22).padding(.top, 30).padding(.bottom, 30)
+                    }
+                }.disabled(model.working).padding(.horizontal, 22).padding(.top, 30).padding(.bottom, bodyFocused ? 0 : 30)
             }.scrollDismissesKeyboard(.interactively)
-            if model.working {
-                ProgressView().frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .accessibilityIdentifier("pin_edit.st.saving")
-            }
-        }.buttonStyle(.plain).foregroundStyle(.white.opacity(0.77)).accessibilityIdentifier("pin_edit.act.expand").accessibilityIdentifier("pin_edit")
+        }.opacity(model.working ? 0.35 : 1)
+        if model.working {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("pin_edit.st.saving")
+        }
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(.rect).coordinateSpace(name: "pin.editor")
+            .onPreferenceChange(PinCounterFrames.self) { counterBounds = $0 }
+            .background { PinCounterOutsideTap(enabled: model.counter != nil, excluded: Array(counterBounds.values), dismiss: closeCounter) }
+            .onChange(of: bodyFocused) { _, focused in withAnimation(PinSheetMotion.sheet) { model.editingBody = focused } }
+            .onDisappear { model.editingBody = false }
+            .buttonStyle(.plain).foregroundStyle(.white.opacity(0.77))
+            .accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 4) {
+                    HStack(alignment: .bottom, spacing: 4) {
                     PinBrandLogo().frame(width: 62, height: 24)
                     Text(verbatim: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2))).foregroundStyle(.white.opacity(0.72))
-                    }.font(ComponentStyle.rounded(17.6)).fixedSize().accessibilityIdentifier("pin_edit.title")
+                    }.font(ComponentStyle.rounded(17.6)).fixedSize().opacity(model.working ? 0.35 : 1).accessibilityIdentifier("pin_edit.title")
                 }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint(.green).interactive(), in: .circle).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassEffect(.regular.tint(model.bodyIsValid ? .green : .gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
                 }.sharedBackgroundVisibility(.hidden)
             }
     }
+    private func closeCounter() { withAnimation(PinSheetMotion.counter) { model.counter = nil } }
     private func toggle(_ key: String, asset: String, value: Binding<Bool>) -> some View {
         Toggle(isOn: value) { HStack(spacing: 9) { Image(asset).resizable().scaledToFit().frame(width: 20, height: 20); CopyText(Copy(key)).font(ComponentStyle.rounded(16.6)) } }
             .tint(.green).padding(.horizontal, 16).frame(height: 49)
+            .simultaneousGesture(TapGesture().onEnded { closeCounter() })
     }
 }
 
