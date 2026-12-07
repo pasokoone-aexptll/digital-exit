@@ -7,6 +7,12 @@ struct ComponentSamples: View {
     @State private var selected: MemberTab = .home
     @State private var confirmed = false
     @State private var showingDialog = true
+    @State private var selectedGhost: Bool?
+    @State private var retries = 0
+    @State private var draftBody = Copy("txt.common.saved").text
+    @State private var draftRecruiting = true
+    @State private var sheetVisible = false
+    @State private var backgroundTaps = 0
     static var requested: String? {
         let args = ProcessInfo.processInfo.arguments
         guard let index = args.firstIndex(of: "--p28-sample"), args.indices.contains(index + 1) else { return nil }
@@ -38,11 +44,13 @@ struct ComponentSamples: View {
         case "avatars", "avatars-more":
             AvatarStack(photos: Array(repeating: Self.photo, count: ComponentStyle.avatarLimit), total: sample == "avatars" ? ComponentStyle.avatarLimit : ComponentStyle.avatarLimit + 2)
         case "public", "ghost", "switching":
-            GhostToggle(state: GhostAppearance(rawValue: sample) ?? .public, currentGhost: sample == "ghost", onSelect: { _ in })
+            GhostToggle(state: sample == "switching" ? .switching : (selectedGhost ?? (sample == "ghost") ? .ghost : .public),
+                        currentGhost: selectedGhost ?? (sample == "ghost"), onSelect: { selectedGhost = $0 })
         case "menu", "menu-ghost":
-            GhostModeMenu(currentGhost: sample == "menu-ghost", onSelect: { _ in })
+            GhostToggle(state: sample == "menu-ghost" ? .ghost : .public, currentGhost: sample == "menu-ghost", onSelect: { selectedGhost = $0 })
         case "toast", "toast-retry":
-            Toast(copy: Copy(sample == "toast" ? "txt.state.offline" : "txt.common.failed"), retry: sample == "toast" ? nil : {})
+            Toast(copy: Copy(sample == "toast" ? "txt.state.offline" : "txt.common.failed"), retry: sample == "toast" ? nil : { retries += 1 })
+                .accessibilityValue(String(retries))
         case "dialog", "dialog-red":
             if showingDialog {
                 ConfirmDialog(title: Copy("txt.exit.title"), detail: Copy("txt.exit.detail"), yes: Copy("txt.exit.confirm"), destructive: sample == "dialog-red", onConfirm: { confirmed = true; showingDialog = false }, onCancel: { showingDialog = false })
@@ -50,6 +58,39 @@ struct ComponentSamples: View {
         case "plain", "recruiting":
             PinMarker(recruiting: sample == "recruiting", photo: Self.photo, host: "sample", bodyText: Copy("txt.common.saved").text,
                       arrived: Array(repeating: Self.photo, count: ComponentStyle.avatarLimit), count: 5, capacity: 12, onSelect: {})
+        case "default-icon":
+            DefaultStreetIcon.image.resizable().scaledToFit().frame(width: 100, height: 100)
+        case "logos":
+            VStack(spacing: 30) {
+                DenshinLogo()
+                DenshinLogo(dark: true)
+                PinBrandLogo().frame(width: 62, height: 24)
+                AuthLogo(width: 112)
+            }
+        case "preview":
+            VStack(spacing: 48) {
+                PinMarker(recruiting: draftRecruiting, photo: Self.photo, host: "sample", bodyText: draftBody,
+                          arrived: [], count: 0, capacity: 4, onSelect: {}, preview: true)
+                TextField(Copy("txt.pin.body_placeholder").text, text: $draftBody)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("fixture.preview.body")
+                Toggle(isOn: $draftRecruiting) { CopyText(Copy("txt.pin.recruit_label")) }
+                    .accessibilityIdentifier("fixture.preview.recruiting")
+            }.padding(30)
+        case "sheet":
+            VStack {
+                Button { backgroundTaps += 1 } label: { CopyText(Copy("txt.common.retry")) }
+                    .accessibilityIdentifier("fixture.sheet.background")
+                    .accessibilityValue(String(backgroundTaps))
+                Spacer()
+                Button { sheetVisible = true } label: { CopyText(Copy("txt.pin.create_title")) }
+                    .accessibilityIdentifier("fixture.sheet.open")
+            }.padding(.vertical, 100)
+                .sheet(isPresented: $sheetVisible) {
+                    StandardSheet(close: { sheetVisible = false }, identifier: "fixture.sheet.close") {
+                        Color.clear.accessibilityIdentifier("fixture.sheet.content")
+                    }.presentationDetents([.height(320), .large]).presentationDragIndicator(.visible)
+                }
         case "presence", "presence-faded":
             PresenceGroup(icons: [Self.photo, Self.photo], count: 2, opacity: sample == "presence" ? 1 : 0.5, onSelect: {})
         default:
