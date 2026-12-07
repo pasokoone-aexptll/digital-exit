@@ -3,7 +3,7 @@ import XCTest
 final class ChatGestureUITests: XCTestCase {
     @MainActor func testSampleOpens() {
         let app = SampleApp.launch(.chat, "map")
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.textViews["map.chat.act.input"].waitForExistence(timeout: 15))
     }
 
     @MainActor func testProductionMapPanelScroll() throws {
@@ -107,7 +107,7 @@ final class ChatGestureUITests: XCTestCase {
 
     @MainActor func testComposerMultilineShrinksAndOutsideTapDismisses() throws {
         let app = launch("ui-one")
-        let field = app.textFields.firstMatch
+        let field = app.textViews["map.chat.act.input"]
         let initial = try XCTUnwrap(try trace(app).last { $0["composerHeight"] != nil }?["composerHeight"])
         field.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
@@ -127,6 +127,24 @@ final class ChatGestureUITests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         save("ui-keyboard-dismissed")
+    }
+
+    // シュッと動かしたときは広げず、小さいまま慣性でスクロールする。
+    @MainActor func testFlickScrollsWithInertiaWithoutExpanding() throws {
+        let app = launch("ui-many")
+        let initial = try XCTUnwrap(try history(app).last)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.72)).press(forDuration: 0.01,
+            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.88)),
+            withVelocity: XCUIGestureVelocity(rawValue: 2500), thenHoldForDuration: 0)
+        waitForTrace(app) { frames in frames.last { $0["phase"] != nil }?["phase"] == 0 && frames.contains { $0["phase"] == 3 } }
+        let frames = Array(try history(app).drop { $0["phase"] != 1 })
+        XCTAssertTrue(frames.contains { $0["flick"] == 1 }, "速い指の動きをシュッと見なす")
+        XCTAssertTrue(frames.contains { $0["phase"] == 3 }, "指を離したあとも慣性で動く")
+        for frame in frames { XCTAssertEqual(frame["height"] ?? 0, initial["height"] ?? 0, accuracy: 1, "シュッでは広げない") }
+        let released = try XCTUnwrap(frames.last { $0["phase"] == 1 })
+        let stopped = try XCTUnwrap(frames.last)
+        XCTAssertLessThan(stopped["offset"] ?? 0, (released["offset"] ?? 0) - 20, "離した所より先まで進む")
+        save("ui-after-flick")
     }
 
     @MainActor func testSendingHasNoToastAndFailureHasToast() {
@@ -160,7 +178,7 @@ final class ChatGestureUITests: XCTestCase {
     @MainActor private func launch(_ sample: String) -> XCUIApplication {
         continueAfterFailure = false
         let app = SampleApp.launch(.chat, sample)
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.textViews["map.chat.act.input"].waitForExistence(timeout: 15))
         return app
     }
     @MainActor private func dragHistory(_ app: XCUIApplication) {

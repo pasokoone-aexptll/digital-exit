@@ -12,6 +12,8 @@ enum ChatLayout {
     static let leading: CGFloat = 16.619
     static let trailing: CGFloat = 19.552
     static let inputFont: CGFloat = 15.64
+    // 指を動かし始めた速さがこれより速ければ「シュッ」。広げずに、小さいまま慣性でスクロールする。
+    static let flickVelocity: CGFloat = 800
 }
 
 struct ChatHistory: UIViewControllerRepresentable {
@@ -71,6 +73,9 @@ struct ChatHistory: UIViewControllerRepresentable {
         private var applying = false
         private var jumping = false
         private var fingerRow: String?
+        private var flicking = false
+        private var appearedAt: CFTimeInterval = 0
+        private var hadRows = false
         private var displayLink: CADisplayLink?
         private var samplingUntil: CFTimeInterval = 0
         var footerHeight: CGFloat = 72
@@ -163,7 +168,7 @@ struct ChatHistory: UIViewControllerRepresentable {
             } else if model.readingHistory, let anchor, let anchorY, let nextY = newSizes[anchor]?.minY {
                 // 前ページ追加でも、同じ投稿の画面上の位置を保つ。
                 scroll.contentOffset.y = max(0, before + nextY - anchorY + oldSize.height - viewport)
-            } else if !scroll.isDragging && !jumping && revision == model.jumpRevision && (rowsChanged || oldSize != scroll.bounds.size) {
+            } else if !scroll.isDragging && !scroll.isDecelerating && !jumping && revision == model.jumpRevision && (rowsChanged || oldSize != scroll.bounds.size) {
                 scroll.contentOffset.y = max(0, scroll.contentSize.height - viewport)
             }
             rowsChanged = false
@@ -174,10 +179,16 @@ struct ChatHistory: UIViewControllerRepresentable {
             if revision != model.jumpRevision {
                 revision = model.jumpRevision
                 let target = CGPoint(x: 0, y: max(0, scroll.contentSize.height - viewport))
-                jumping = abs(target.y - scroll.contentOffset.y) > 0.5
-                if jumping { scroll.setContentOffset(target, animated: true) }
+                // 地図を開いた直後・最初の読み込みは、はじめから最新の位置に置く（スクロールして見せない）。
+                let settling = !hadRows || CACurrentMediaTime() - appearedAt < 1.5
+                if settling { scroll.setContentOffset(target, animated: false) }
+                else {
+                    jumping = abs(target.y - scroll.contentOffset.y) > 0.5
+                    if jumping { scroll.setContentOffset(target, animated: true) }
+                }
                 sampleForMotion()
             }
+            if !rows.isEmpty { hadRows = true }
             publishHitRegions()
             publishVisibleAuthors()
             record()
@@ -223,31 +234,40 @@ struct ChatHistory: UIViewControllerRepresentable {
             jumping = false
             let point = scrollView.panGestureRecognizer.location(in: scrollView)
             fingerRow = orderedIDs.first { sizes[$0]?.contains(point) == true }
+            flicking = abs(scrollView.panGestureRecognizer.velocity(in: scrollView).y) > ChatLayout.flickVelocity
             record()
-            model.scrollStarted(); model.keyboard = false
+            model.scrollStarted(expand: !flicking); model.keyboard = false
             view.setNeedsLayout(); view.layoutIfNeeded(); sampleForMotion()
         }
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard !applying else { return }
             let away = scrollView.contentSize.height - scrollView.bounds.height - scrollView.contentOffset.y > ChatLayout.latestTolerance
             if !jumping {
-                let reading = away || scrollView.isDragging
+                let reading = away || scrollView.isDragging || scrollView.isDecelerating
                 if model.readingHistory != reading { model.readingHistory = reading }
             }
             publishVisibleAuthors()
             publishHitRegions()
-            if scrollView.isDragging && scrollView.contentOffset.y <= 0 { Task { await model.loadOlder() } }
+            if (scrollView.isDragging || scrollView.isDecelerating) && scrollView.contentOffset.y <= 0 { Task { await model.loadOlder() } }
             record()
         }
         func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
-            targetContentOffset.pointee = scrollView.contentOffset
+            // ゆっくり動かして広げたときは、指を離した所で止める。シュッとしたときは慣性に任せる。
+            if !flicking { targetContentOffset.pointee = scrollView.contentOffset }
         }
         func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+            if flicking && decelerate { return }
             let stopped = scrollView.contentOffset
             scrollView.setContentOffset(stopped, animated: false)
-            model.scrollEnded(awayFromLatest: scrollView.contentSize.height - scrollView.bounds.height - stopped.y > ChatLayout.latestTolerance)
+            finishScroll(scrollView)
+        }
+        func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { finishScroll(scrollView) }
+        private func finishScroll(_ scrollView: UIScrollView) {
+            flicking = false
+            model.scrollEnded(awayFromLatest: scrollView.contentSize.height - scrollView.bounds.height - scrollView.contentOffset.y > ChatLayout.latestTolerance)
             view.setNeedsLayout(); view.layoutIfNeeded(); sampleForMotion(); record()
         }
+        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); appearedAt = CACurrentMediaTime() }
         func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) { jumping = false; model.readingHistory = false; model.newMessages = false; record() }
         private func sampleForMotion() {
             #if DEBUG
@@ -262,7 +282,7 @@ struct ChatHistory: UIViewControllerRepresentable {
         }
         @objc private func sampleFrame() {
             record()
-            if !surface.scroll.isDragging && !jumping && CACurrentMediaTime() > samplingUntil { displayLink?.invalidate(); displayLink = nil }
+            if !surface.scroll.isDragging && !surface.scroll.isDecelerating && !jumping && CACurrentMediaTime() > samplingUntil { displayLink?.invalidate(); displayLink = nil }
         }
         private func record() {
             #if DEBUG
@@ -272,7 +292,7 @@ struct ChatHistory: UIViewControllerRepresentable {
             let row = fingerRow ?? orderedIDs.last
             let rect = row.flatMap { sizes[$0] }.map { scroll.convert($0, to: window) } ?? .zero
             let top = (mask.presentation()?.locations ?? mask.locations)?[1].doubleValue ?? 0
-            GestureTrace.shared.record(["time": CACurrentMediaTime(), "offset": scroll.contentOffset.y, "height": scroll.bounds.height * (1 - top), "viewport": scroll.bounds.height, "rowY": rect.minY, "rowBottom": rect.maxY, "fingerY": point.y, "phase": scroll.isDragging ? 1 : jumping ? 2 : 0, "history": model.readingHistory ? 1 : 0, "count": Double(rows.count), "keyboard": model.keyboard ? 1 : 0])
+            GestureTrace.shared.record(["time": CACurrentMediaTime(), "offset": scroll.contentOffset.y, "height": scroll.bounds.height * (1 - top), "viewport": scroll.bounds.height, "rowY": rect.minY, "rowBottom": rect.maxY, "fingerY": point.y, "phase": scroll.isTracking ? 1 : jumping ? 2 : scroll.isDecelerating ? 3 : 0, "flick": flicking ? 1 : 0, "history": model.readingHistory ? 1 : 0, "count": Double(rows.count), "keyboard": model.keyboard ? 1 : 0])
             #endif
         }
         override func viewDidDisappear(_ animated: Bool) { super.viewDidDisappear(animated); displayLink?.invalidate(); displayLink = nil }

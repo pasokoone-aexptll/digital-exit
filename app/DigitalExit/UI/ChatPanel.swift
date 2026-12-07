@@ -1,18 +1,18 @@
 import SwiftUI
+import UIKit
 
 struct ChatPanel: View {
     @Bindable var model: ChatPresentation
-    @FocusState private var focused: Bool
     @State private var hitRegions: [CGRect] = []
     @State private var footerHeight: CGFloat = 58
     @State private var inputWidth: CGFloat = 280
     private var multiline: Bool {
         if model.body.contains("\n") { return true }
-        let font = UIFont(descriptor: UIFont.systemFont(ofSize: ChatLayout.inputFont).fontDescriptor.withDesign(.rounded)!, size: ChatLayout.inputFont)
+        let font = ChatInputField.font
         let height = (model.body as NSString).boundingRect(with: CGSize(width: max(1, inputWidth - 59), height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
         return height > font.lineHeight + 1
     }
-    private var inputShape: AnyShape { multiline ? AnyShape(RoundedRectangle(cornerRadius: 25)) : AnyShape(Capsule()) }
+    private var inputShape: RoundedRectangle { RoundedRectangle(cornerRadius: multiline ? 25 : 22, style: .continuous) }
     var body: some View {
         VStack(spacing: 14) {
             ChatHistory(model: model, footerHeight: footerHeight + 14, hitRegions: { hitRegions = $0 })
@@ -49,17 +49,23 @@ struct ChatPanel: View {
                     ChatStatus(copy: error).modifier(OptionalIdentifier(identifier: error.key == "txt.common.offline_write" ? "map.chat.st.send_failed" : nil))
                 }
                 ZStack(alignment: .bottomTrailing) {
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) {
-                            TextField(Copy("txt.chat.input_placeholder").text, text: $model.body, prompt: Text(Copy("txt.chat.input_placeholder").text).foregroundStyle(.white.opacity(0.32)), axis: .vertical)
-                                .font(ComponentStyle.rounded(ChatLayout.inputFont)).focused($focused).lineLimit(1...4)
+                    VStack(spacing: 0) {
+                        HStack(alignment: .top, spacing: 4) {
+                            ChatInputField(text: $model.body, focused: $model.keyboard, multiline: multiline)
+                                .frame(height: ChatInputField.height(for: model.body, width: inputWidth, multiline: multiline))
                                 .accessibilityLabel(Copy("txt.chat.input_placeholder").text).accessibilityIdentifier("map.chat.act.input")
+                                .overlay(alignment: .topLeading) {
+                                    if model.body.isEmpty {
+                                        CopyText(Copy("txt.chat.input_placeholder")).font(ComponentStyle.rounded(ChatLayout.inputFont)).foregroundStyle(.white.opacity(0.32))
+                                            .frame(height: ChatInputField.singleHeight).allowsHitTesting(false).accessibilityHidden(true)
+                                    }
+                                }
                             if model.body.isEmpty {
                                 CopyText(Copy("txt.chat.title")).font(ComponentStyle.rounded(11.73)).foregroundStyle(.white.opacity(0.29))
-                                    .fixedSize().accessibilityIdentifier("map.chat.title")
+                                    .fixedSize().frame(height: ChatInputField.singleHeight).accessibilityIdentifier("map.chat.title")
                             }
                             if !multiline { Color.clear.frame(width: 55, height: 1).allowsHitTesting(false) }
-                        }.frame(minHeight: 36)
+                        }
                         if multiline { Color.clear.frame(height: 36).allowsHitTesting(false) }
                     }
                     Button { Task { await model.send() } } label: {
@@ -69,10 +75,12 @@ struct ChatPanel: View {
                         // 送信中は見た目を出さない（toast も出さない）。状態の目印だけ。
                         .overlay { if model.sending { Color.clear.frame(width: 0, height: 0).accessibilityIdentifier("map.chat.st.sending") } }
                 }
+                .animation(.smooth(duration: ChatInputField.duration), value: multiline)
+                .animation(.smooth(duration: ChatInputField.duration), value: ChatInputField.height(for: model.body, width: inputWidth, multiline: multiline))
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { inputWidth = $0 }
                 .padding(.leading, 17).padding(.trailing, 4).padding(.vertical, 4)
                 .glassEffect(.regular, in: inputShape)
-                .background(ChatOutsideTap(active: focused) { focused = false; model.keyboard = false })
+                .background(ChatOutsideTap(active: model.keyboard) { model.keyboard = false })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                     #if DEBUG
                     GestureTrace.shared.record(["composerHeight": rect.height, "composerY": rect.minY, "multiline": multiline ? 1 : 0, "keyboard": model.keyboard ? 1 : 0])
@@ -84,9 +92,6 @@ struct ChatPanel: View {
         .background { ChatBackdrop(expanded: model.historyDragging) }
         .accessibilityIdentifier(model.load.stateKey)
         .task(id: model.body) { await model.search() }
-        .onChange(of: focused) { _, value in model.keyboard = value }
-        .onChange(of: model.keyboard) { _, value in focused = value }
-        .onAppear { focused = model.keyboard }
     }
     private func chip(_ person: JSONValue, onSelect: @escaping () -> Void) -> some View {
         PersonChip(photo: person.storageImage().flatMap { model.images[$0] }.map { Image(uiImage: $0) } ?? Image(uiImage: UIImage()),
@@ -178,5 +183,95 @@ struct ChatRow: View {
             }
         }
         return text
+    }
+}
+
+// チャットの入力欄。SwiftUI の縦に伸びる TextField は、入力中に値を空にしても表示が残ることがあるため UITextView で持つ。
+// 高さは SwiftUI 側でアニメーションする。文字の上の余白は、1行は中央、複数行は欄の左の余白の半分。
+struct ChatInputField: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var focused: Bool
+    var multiline: Bool
+    static let font = UIFont(descriptor: UIFont.systemFont(ofSize: ChatLayout.inputFont).fontDescriptor.withDesign(.rounded)!, size: ChatLayout.inputFont)
+    static let singleHeight: CGFloat = 36
+    static let maxLines: CGFloat = 4
+    // 欄の左の余白（17）の半分から、欄の上下の余白（4）を引いた分。
+    static let multilineTop: CGFloat = 17 / 2 - 4
+    static var singleInset: CGFloat { (singleHeight - font.lineHeight) / 2 }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    // 親の状態の目印（st.ready など）で上書きされないよう、入力欄の目印を固定する。
+    final class InputView: UITextView {
+        override var accessibilityIdentifier: String? { get { "map.chat.act.input" } set {} }
+    }
+    func makeUIView(context: Context) -> UITextView {
+        let view = InputView()
+        view.backgroundColor = .clear
+        view.font = Self.font
+        view.textColor = .white
+        view.tintColor = .systemBlue
+        view.textContainer.lineFragmentPadding = 0
+        view.textContainerInset = UIEdgeInsets(top: Self.singleInset, left: 0, bottom: Self.singleInset, right: 0)
+        view.isScrollEnabled = false
+        view.showsVerticalScrollIndicator = false
+        view.keyboardAppearance = .dark
+        view.delegate = context.coordinator
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.accessibilityIdentifier = "map.chat.act.input"
+        view.accessibilityLabel = Copy("txt.chat.input_placeholder").text
+        view.text = text
+        return view
+    }
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.parent = self
+        if view.text != text {
+            // 変換中の文字は、送信で空にするとき以外は上書きしない。
+            if text.isEmpty { view.unmarkText(); view.text = "" }
+            else if view.markedTextRange == nil { view.text = text }
+        }
+        let inset = multiline ? UIEdgeInsets(top: Self.multilineTop, left: 0, bottom: Self.multilineTop, right: 0)
+                              : UIEdgeInsets(top: Self.singleInset, left: 0, bottom: Self.singleInset, right: 0)
+        if view.textContainerInset != inset {
+            if context.transaction.animation != nil || context.coordinator.animateNext {
+                UIView.animate(withDuration: ChatInputField.duration, delay: 0, options: [.curveEaseInOut, .beginFromCurrentState]) { view.textContainerInset = inset; view.layoutIfNeeded() }
+            } else { view.textContainerInset = inset }
+        }
+        context.coordinator.animateNext = false
+        if focused, !view.isFirstResponder, view.window != nil { DispatchQueue.main.async { view.becomeFirstResponder() } }
+        else if !focused, view.isFirstResponder { DispatchQueue.main.async { view.resignFirstResponder() } }
+        context.coordinator.measure(view)
+    }
+    // 高さは ChatPanel が文字から決めて frame で渡す（アニメーションのため）。
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 200, height: proposal.height ?? Self.singleHeight)
+    }
+    static func height(for text: String, width: CGFloat, multiline: Bool) -> CGFloat {
+        guard multiline else { return singleHeight }
+        let measured = (text.isEmpty ? " " : text as NSString).boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
+        // 末尾の改行は boundingRect に入らないので1行足す。
+        let lines = text.hasSuffix("\n") ? measured + font.lineHeight : measured
+        return min(ceil(lines), font.lineHeight * maxLines) + multilineTop * 2
+    }
+    static let duration: TimeInterval = 0.25
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: ChatInputField
+        var animateNext = false
+        init(_ parent: ChatInputField) { self.parent = parent }
+        func textViewDidChange(_ view: UITextView) {
+            if parent.text != view.text { parent.text = view.text }
+            animateNext = true
+            measure(view)
+        }
+        func textViewDidBeginEditing(_ view: UITextView) { if !parent.focused { parent.focused = true } }
+        func textViewDidEndEditing(_ view: UITextView) { if parent.focused { parent.focused = false } }
+        // 4行を超えたら欄の中でスクロールする。
+        func measure(_ view: UITextView) {
+            let width = max(1, view.bounds.width)
+            let inset = view.textContainerInset
+            let content = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height - inset.top - inset.bottom
+            let scroll = parent.multiline && content > ChatInputField.font.lineHeight * ChatInputField.maxLines + 1
+            if view.isScrollEnabled != scroll { view.isScrollEnabled = scroll }
+        }
     }
 }
