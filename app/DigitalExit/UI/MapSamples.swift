@@ -10,9 +10,15 @@ import SwiftUI
     let sample: String
     var chat: ChatPresentation?
     @State private var model: MapPresentation
+    @State private var pins: PinPresentation?
     init(sample: String, chat: ChatPresentation? = nil) {
-        self.sample = sample; self.chat = chat ?? ChatSamples.makeModel()
-        let model = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), clock: UITestSampleSupport.clock, fetch: { _ in throw ClientFailure.offline })
+        self.sample = sample; self.chat = sample == "map-camera" ? nil : chat ?? ChatSamples.makeModel()
+        let source: any LocationSource = sample == "map-review" ? MapSampleLocationSource() : PhoneLocationSource()
+        let model = MapPresentation(visit: nil, locator: MapLocator(source: source), clock: UITestSampleSupport.clock, fetch: { _ in throw ClientFailure.offline }, feedback: { success in
+            GestureTrace.shared.record(["haptic": success ? 2 : 1])
+            if success { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+        })
         // 公開範囲の合成見本。端末の位置・利用者の投稿を使わない。
         let vertices: [GeoCoordinate] = [.init(latitude: 35.729, longitude: 139.709), .init(latitude: 35.729, longitude: 139.713),
                                         .init(latitude: 35.732, longitude: 139.713), .init(latitude: 35.732, longitude: 139.709)]
@@ -31,6 +37,10 @@ import SwiftUI
             .object(["id": .id(UUID()), "place": point(.init(latitude: center.latitude - 0.0009, longitude: center.longitude - 0.0011)), "body": .string("警察なんか多い"),
                      "host": .object(["name": .string("momo"), "avatar_path": .string("sample-photo")]), "recruiting": .bool(false), "expires_at": .string(expiry)])
         ])])
+        if sample == "map-camera" {
+            model.pins = .object(["pins": .array([])])
+            model.presence = .object(["count": .number(23), "groups": .array([])])
+        }
         model.images[StorageImage(path: "sample-photo")] = Self.hostPhoto
         for (index, photo) in [ChatSamples.photos["9080c"], Self.hostPhoto, ChatSamples.photos["13b99"], ChatSamples.photos["d70da"]].enumerated() {
             model.images[StorageImage(bucket: "street-icons", path: "sample-presence-\(index)")] = photo
@@ -52,6 +62,22 @@ import SwiftUI
             model.entryCopy = Copy(copies[state] ?? "txt.entry.reading")
             if ["reading", "success", "network_failed"].contains(state) { model.sampleStickerName = "こもれび通り 1" }
         }
+        var fixture: PinPresentation?
+        if ["map-editor", "map-pins", "map-placement"].contains(sample) {
+            let street = model.street ?? .null
+            let value = PinPresentation(now: model.now, api: { command, _ in
+                if command == "street_get" { return street }
+                throw ClientFailure.offline
+            }, submit: { _, _ in throw ClientFailure.offline })
+            value.street = street; value.images = model.images
+            value.draftHost = model.activePins.first?["host"] ?? .null
+            value.draft.body = "初めての人も歓迎"
+            value.draft.recruiting = false
+            value.surface = sample == "map-pins" ? .none : sample == "map-placement" ? .place : .edit
+            value.placeCenter = center
+            fixture = value
+        }
+        _pins = State(initialValue: fixture)
         _model = State(initialValue: model)
     }
     // Figma のホスト見本画像（0bd97.png）。Debug にだけコンパイルする。
@@ -196,8 +222,35 @@ import SwiftUI
         """, options: .ignoreUnknownCharacters)!)!
 
     var body: some View {
-        MapScreen(model: model, chat: chat, review: sample == "entry-review", bottomBar: AnyView(TabBar(selected: .map, hasNotifications: false) { _ in }))
+        MapScreen(model: model, chat: chat, pins: pins, review: sample == "entry-review" || sample == "map-review", bottomBar: AnyView(TabBar(selected: .map, hasNotifications: false) { _ in }))
             .ignoresSafeArea(.container)
+            .task {
+                guard sample == "map-refresh" else { return }
+                var revision = 0
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+                    model.load = .offline(true)
+                    model.sampleState = .ghost
+                    revision += 1
+                    if case .object(var presence) = model.presence {
+                        presence["count"] = .number(Double(23 + revision))
+                        model.presence = .object(presence)
+                    }
+                    GestureTrace.shared.record(["refresh": Double(revision)])
+                    try? await Task.sleep(for: .milliseconds(100))
+                    model.load = .ready(true)
+                    model.sampleState = .observing
+                }
+            }
     }
+}
+// 現在地ボタンのUIテスト用。端末の位置許可や実際の位置には依存しない。
+@MainActor private final class MapSampleLocationSource: LocationSource {
+    func requestPermission() async -> Bool { true }
+    func cancelPermissionRequest() {}
+    func updates(background: Bool) -> AsyncStream<LocationEvent> { AsyncStream { $0.finish() } }
+    func suspend() {}
+    func stop() {}
 }
 #endif
