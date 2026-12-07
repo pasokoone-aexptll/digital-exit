@@ -12,8 +12,8 @@ import SwiftUI
     @State var map: MapPresentation
     init(sample: String) {
         self.sample = sample
-        let model = PinPresentation(api: { _, _ in throw ClientFailure.offline }, submit: { _, _ in throw ClientFailure.offline })
-        let map = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), fetch: { _ in throw ClientFailure.offline })
+        let model = PinPresentation(now: UITestSampleSupport.fixedNow ?? Date(), api: { _, _ in throw ClientFailure.offline }, submit: { _, _ in throw ClientFailure.offline })
+        let map = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), clock: UITestSampleSupport.clock, fetch: { _ in throw ClientFailure.offline })
         let vertices: [GeoCoordinate] = [.init(latitude: 35.729, longitude: 139.709), .init(latitude: 35.729, longitude: 139.713), .init(latitude: 35.732, longitude: 139.713), .init(latitude: 35.732, longitude: 139.709)]
         let area = try! StreetArea(version: 1, vertices: vertices)
         model.street = .object(["area_version": .number(1), "area": .array(vertices.map(\.json)), "stickers": .array(vertices.map(\.json))])

@@ -12,7 +12,7 @@ import SwiftUI
     @State private var model: MapPresentation
     init(sample: String, chat: ChatPresentation? = nil) {
         self.sample = sample; self.chat = chat ?? ChatSamples.makeModel()
-        let model = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), fetch: { _ in throw ClientFailure.offline })
+        let model = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), clock: UITestSampleSupport.clock, fetch: { _ in throw ClientFailure.offline })
         // 公開範囲の合成見本。端末の位置・利用者の投稿を使わない。
         let vertices: [GeoCoordinate] = [.init(latitude: 35.729, longitude: 139.709), .init(latitude: 35.729, longitude: 139.713),
                                         .init(latitude: 35.732, longitude: 139.713), .init(latitude: 35.732, longitude: 139.709)]
