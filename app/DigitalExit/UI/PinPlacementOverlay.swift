@@ -8,12 +8,17 @@ enum PinPlacementMotion {
     static let ringDuration = 0.22
     static let rotationDuration = 2.4
     static let previewOpacity = 0.55
+    // 長押しで持ち上げている間：少し大きく、少し薄く。
+    static let liftScale = 1.15
+    static let liftOpacity = 0.6
+    static let liftDuration = 0.18
 }
 
 struct PinPlacementOverlay: View {
     @Bindable var model: PinPresentation
     let proxy: MapProxy
     let pitch: Double
+    var scale: CGFloat = 1
     @Binding var dragging: Bool
     @Binding var landedAt: Date
     @State private var origin: CGPoint?
@@ -42,13 +47,17 @@ struct PinPlacementOverlay: View {
                         .scaleEffect(dragging ? 1.5 : 1.8 - 0.8 * ringProgress)
                         .opacity(dragging ? 0.55 : 0.2 + 0.8 * ringProgress)
                         .position(x: ground.x, y: ground.y + 16)
+                    // 実物の PIN と同じ大きさ・同じ接地点。リングは別に置く（PIN の位置はリングに合わせない）。
+                    // 上から降りるときは、透明から現れる。
                     PinMarker(recruiting: model.draft.recruiting, photo: model.photo(model.draftHost),
                               host: model.draftHost["name"].string ?? "", bodyText: model.draft.body,
                               arrived: [], count: 0, capacity: model.draft.capacityEnabled ? model.draft.capacity : nil, onSelect: {}, preview: true)
                         .accessibilityIdentifier("pin_edit.preview")
-                        .scaleEffect(0.82, anchor: .bottom)
-                        .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
-                        .position(x: ground.x, y: ground.y - PinPlacementMotion.fallHeight * pow(1 - progress, 3))
+                        .scaleEffect(dragging ? PinPlacementMotion.liftScale : 1, anchor: .bottom)
+                        .opacity((dragging ? PinPlacementMotion.liftOpacity : 1) * progress)
+                        .animation(.easeOut(duration: PinPlacementMotion.liftDuration), value: dragging)
+                        .mapPinPosition(ground, recruiting: model.draft.recruiting, scale: scale,
+                                        lift: PinPlacementMotion.fallHeight * pow(1 - progress, 3))
                 }.allowsHitTesting(false)
                 PlacementTouchSurface { delta, phase in
                     if phase == .began { origin = projected; dragging = true }
@@ -70,8 +79,9 @@ struct PinPlacementOverlay: View {
                         origin = nil; translation = .zero; dragging = false
                     }
                 }
-                // 接地位置の上の80x65pt＋12pt。見た目をゼロサイズにしても触る面は縮めない。
-                .frame(width: 104, height: 89).position(x: ground.x, y: ground.y - 32.5)
+                // 触る面は PIN の見た目全体（素材と吹き出し）より一回り大きく。地図の縮尺に合わせる。
+                .frame(width: max(120, 140 * scale), height: max(150, 190 * scale))
+                .position(x: ground.x, y: ground.y + 24 - max(150, 190 * scale) / 2)
                 .accessibilityIdentifier("pin_place.drag_handle")
             }
         }
