@@ -6,6 +6,12 @@ struct ChatPanel: View {
     var availableHeight: CGFloat = 600
     var collapsedHeight: CGFloat = 297.323
     @State private var footerHeight: CGFloat = 58
+    @State private var inputWidth: CGFloat = 0
+    @State private var textWidth: CGFloat = 0
+    private var multiline: Bool { ChatLayout.multiline(body: model.body, textWidth: textWidth, width: inputWidth) }
+    private var inputLayout: AnyLayout {
+        multiline ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 4))
+    }
     var body: some View {
         VStack(spacing: 14) {
             GeometryReader { geometry in
@@ -56,9 +62,9 @@ struct ChatPanel: View {
                 } else if let error = model.error {
                     ChatStatus(copy: error).modifier(OptionalIdentifier(identifier: error.key == "txt.common.offline_write" ? "map.chat.st.send_failed" : nil))
                 }
-                HStack(spacing: 4) {
+                inputLayout {
                     TextField(Copy("txt.chat.input_placeholder").text, text: $model.body, prompt: Text(Copy("txt.chat.input_placeholder").text).foregroundStyle(.white.opacity(0.32)), axis: .vertical)
-                        .font(ComponentStyle.rounded(15.64)).focused($focused).lineLimit(1...4)
+                        .font(ComponentStyle.rounded(ChatLayout.inputFontSize)).focused($focused).lineLimit(1...4)
                         .accessibilityLabel(Copy("txt.chat.input_placeholder").text).accessibilityIdentifier("map.chat.act.input")
                         .background(ChatOutsideTap(active: focused) { focused = false })
                     if model.body.isEmpty {
@@ -72,7 +78,17 @@ struct ChatPanel: View {
                         }.frame(width: 55, height: 36).glassEffect(.regular.tint(Color(red: 0, green: 122/255, blue: 1)), in: .capsule)
                     }.buttonStyle(.plain).disabled(model.sending || model.writing)
                         .accessibilityLabel(Copy("txt.chat.send").text).accessibilityIdentifier("map.chat.act.send")
-                }.padding(.leading, 17).padding(.trailing, 4).padding(.vertical, 4).glassEffect(.regular, in: .capsule)
+                }.frame(maxWidth: .infinity)
+                    .padding(.leading, multiline ? ChatLayout.inputInset : 17)
+                    .padding(.trailing, multiline ? ChatLayout.inputInset : 4)
+                    .padding(.vertical, multiline ? ChatLayout.inputInset : 4)
+                    .glassEffect(.regular, in: multiline ? AnyShape(.rect(cornerRadius: ChatLayout.inputCornerRadius)) : AnyShape(Capsule()))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { inputWidth = $0 }
+                    .overlay {
+                        Text(verbatim: model.body).font(ComponentStyle.rounded(ChatLayout.inputFontSize))
+                            .fixedSize().hidden().accessibilityHidden(true).allowsHitTesting(false)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 }
+                    }
             }.padding(.horizontal, 14).padding(.bottom, 14)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 }
         }
@@ -174,6 +190,14 @@ struct ChatRow: View {
 // yumegaoka: viewport は固定し、下端を固定したまま上側だけを見せる。
 enum ChatLayout {
     static let fade: CGFloat = 40
+    static let motion = Animation.easeInOut(duration: 0.24)
+    static let inputFontSize: CGFloat = 15.64
+    static let inputInset: CGFloat = 13
+    static let inputCornerRadius: CGFloat = 24
+    static func multiline(body: String, textWidth: CGFloat, width: CGFloat) -> Bool {
+        // 1行時の左右余白・送信ボタン・間隔を差し引く。配置変更で判定幅を変えない。
+        body.contains("\n") || (width > 0 && textWidth > width - 17 - 4 - 55 - 4)
+    }
     static func contentHeight(rows: CGFloat, viewport: CGFloat, padding: CGFloat) -> CGFloat {
         max(viewport, rows + padding)
     }
@@ -187,8 +211,11 @@ struct ChatBackground: View {
     let shadeHeight: CGFloat
     var body: some View {
         ZStack(alignment: .bottom) {
-            MapBackdrop().opacity(expanded ? 1 : 0)
-                .animation(.easeInOut(duration: 0.24), value: expanded)
+            GeometryReader { geometry in
+                MapBackdrop().mask(alignment: .bottom) {
+                    Rectangle().frame(height: expanded ? geometry.size.height : 0)
+                }
+            }.animation(ChatLayout.motion, value: expanded)
             ChatBottomBlur().frame(height: shadeHeight).mask {
                 LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .white.opacity(0.2), location: 0.3),
                                        .init(color: .white, location: 1)], startPoint: .top, endPoint: .bottom)
@@ -268,6 +295,7 @@ struct ChatHistory: UIViewControllerRepresentable {
         var jump = UUID()
         private var appliedJump: UUID?
         private var anchor: (String, CGFloat)?
+        private(set) var animatingJump = false
         init(model: ChatPresentation) { self.model = model; super.init(nibName: nil, bundle: nil) }
         required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
         override func loadView() {
@@ -275,6 +303,7 @@ struct ChatHistory: UIViewControllerRepresentable {
             scroll.contentInsetAdjustmentBehavior = .never
             scroll.showsVerticalScrollIndicator = false
             scroll.alwaysBounceVertical = true
+            scroll.bounces = false
             scroll.keyboardDismissMode = .interactive
             scroll.accessibilityIdentifier = "map.chat.act.load_older"
             host.safeAreaRegions = []
@@ -289,10 +318,11 @@ struct ChatHistory: UIViewControllerRepresentable {
             host.view.frame = CGRect(x: 0, y: height - size.height, width: scroll.bounds.width, height: size.height)
             host.view.layoutIfNeeded()
             scroll.contentSize = CGSize(width: scroll.bounds.width, height: height)
-            if appliedJump != jump || !model.expanded {
-                scroll.contentOffset.y = max(0, height - viewport)
+            if appliedJump != jump {
+                animatingJump = appliedJump != nil && model.animatedJumpRevision == jump
                 appliedJump = jump
-            } else if let anchor, let marker = scroll.markers.first(where: { $0.rowID == anchor.0 }) {
+                scroll.setContentOffset(CGPoint(x: 0, y: max(0, height - viewport)), animated: animatingJump)
+            } else if !animatingJump, let anchor, let marker = scroll.markers.first(where: { $0.rowID == anchor.0 }) {
                 scroll.contentOffset.y = marker.convert(marker.bounds, to: scroll).minY - anchor.1
             }
             rememberAnchor()
@@ -309,15 +339,31 @@ struct ChatHistory: UIViewControllerRepresentable {
             let authors = Set(model.messages.filter { ids.contains($0.id) }.compactMap { $0.author["id"].string })
             // UIKit layout 中に Observation を更新しない。
             Task { @MainActor [weak self] in
-                guard let self, self.model.visibleAuthors != authors else { return }
-                self.model.visibleAuthors = authors
+                guard let self else { return }
+                if self.model.visibleAuthors != authors { self.model.visibleAuthors = authors }
+                let atLatest = self.scroll.contentOffset.y >= max(0, self.scroll.contentSize.height - self.viewport) - 1
+                if self.model.atLatest != atLatest { self.model.atLatest = atLatest }
             }
         }
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-            rememberAnchor(); model.keyboard = false; model.scrollStarted()
+            animatingJump = false
+            rememberAnchor(); model.keyboard = false
+            withAnimation(ChatLayout.motion) { model.scrollStarted() }
+        }
+        func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+                                       targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+            targetContentOffset.pointee = scrollView.contentOffset
+        }
+        func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+            scrollView.setContentOffset(scrollView.contentOffset, animated: false)
+            rememberAnchor()
+            withAnimation(ChatLayout.motion) { model.scrollEnded() }
+        }
+        func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+            animatingJump = false; rememberAnchor()
         }
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
-            if scroll.isDragging || scroll.isDecelerating { rememberAnchor() }
+            if scroll.isDragging || scroll.isDecelerating || animatingJump { rememberAnchor() }
             if model.expanded, scroll.contentOffset.y <= 0 { Task { await model.loadOlder() } }
         }
     }
