@@ -113,7 +113,9 @@ class AppInterfaceTests(unittest.TestCase):
         profile = (SOURCES / 'SettingsScreens.swift').read_text()
         self.assertIn('TextField(Copy("txt.profile.name_placeholder").text, text: $model.name', profile)
         pin = (SOURCES / 'PinScreens.swift').read_text()
-        self.assertEqual(pin.count('CopyText(Copy("txt.pin.number_label"))'), 2)
+        # 表示時間と定員の2つの行は、同じ counter の部品で txt.pin.number_label を出す。
+        self.assertEqual(pin.count('CopyText(Copy("txt.pin.number_label"))'), 1)
+        self.assertEqual(len(re.findall(r'counter\("(?:duration|capacity)"', pin)), 2)
         self.assertEqual(self.strings['txt.pin.number_label'], '数値')
 
     def test_implemented_identifiers_equal_spec_scope(self):
@@ -128,6 +130,7 @@ class AppInterfaceTests(unittest.TestCase):
             actual.update(re.findall(r'"([^"]+)"', body))
         actual.update(re.findall(r'StandardSheet[^\n]*?identifier: [^\n]*? : "([a-z0-9_.]+)"', self.source))
         actual.update(re.findall(r'identifier: (?:[^\n]*?\? )?"((?:pin|home|entry)[a-z0-9_.]*)"', self.source))
+        actual.update(re.findall(r'(?:value|expand|minus|plus)ID: "(pin_edit\.[a-z0-9_.]+)"', self.source))
         empty = re.search(r'var emptyIdentifier: String \{(.*?)\n    \}', self.source, re.S)[1]
         actual.update(re.findall(r'"([^"]+)"', empty))
         self.assertEqual(expected, actual)
@@ -135,7 +138,7 @@ class AppInterfaceTests(unittest.TestCase):
         literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
         self.assertTrue(set(literal_ids) <= expected)
         for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
-            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey','model.blocksLoad.stateKey'})
+            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey','model.blocksLoad.stateKey','valueID','expandID','minusID','plusID'})
 
     def test_copy_keys_exist_and_no_inline_japanese(self):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
