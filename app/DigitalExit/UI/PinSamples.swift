@@ -1,5 +1,6 @@
 #if DEBUG
 import SwiftUI
+import Observation
 
 @MainActor struct PinSamples: View {
     static var requested: String? {
@@ -10,13 +11,24 @@ import SwiftUI
     let sample: String
     @State var model: PinPresentation
     @State var map: MapPresentation
+    @State private var uiAPI: PinSampleAPI
     init(sample: String) {
         self.sample = sample
-        let model = PinPresentation(now: UITestSampleSupport.fixedNow ?? Date(), api: { _, _ in throw ClientFailure.offline }, submit: { _, _ in throw ClientFailure.offline })
+        let uiAPI = PinSampleAPI()
+        _uiAPI = State(initialValue: uiAPI)
+        let interactive = sample.hasSuffix("-ui")
+        let model = PinPresentation(now: UITestSampleSupport.fixedNow ?? Date(), api: { op, _ in
+            guard interactive, op == "street_get" else { throw ClientFailure.offline }
+            return uiAPI.street
+        }, submit: { _, _ in
+            uiAPI.writes += 1
+            throw ClientFailure.offline
+        })
         let map = MapPresentation(visit: nil, locator: MapLocator(source: PhoneLocationSource()), clock: UITestSampleSupport.clock, fetch: { _ in throw ClientFailure.offline })
         let vertices: [GeoCoordinate] = [.init(latitude: 35.729, longitude: 139.709), .init(latitude: 35.729, longitude: 139.713), .init(latitude: 35.732, longitude: 139.713), .init(latitude: 35.732, longitude: 139.709)]
         let area = try! StreetArea(version: 1, vertices: vertices)
         model.street = .object(["area_version": .number(1), "area": .array(vertices.map(\.json)), "stickers": .array(vertices.map(\.json))])
+        uiAPI.street = model.street ?? .null
         let date = ISO8601DateFormatter(); date.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let person: JSONValue = .object(["id": .string("sample-person"), "name": .string("nyan_x"), "avatar_path": .string("sample-photo")])
         let people = (0..<5).map { i in JSONValue.object(["id": .string("sample-person-\(i)"), "name": .string(["あおい", "そら", "momo", "sample", "nyan_x"][i]), "avatar_path": .string(i % 2 == 0 ? "sample-photo" : "sample-guest")]) }
@@ -44,11 +56,16 @@ import SwiftUI
         model.detailLoad = .ready(true)
         model.surface = sample.hasPrefix("home") ? .none : sample.hasPrefix("pin_edit") ? .edit : sample.hasPrefix("pin_place") ? .place : .detail
         model.joined = sample.hasPrefix("pin_joined"); model.joinedUnknown = sample == "pin_joined-unknown"
-        model.expanded = sample == "pin-expanded"
+        model.sheetLevel = sample == "pin-expanded" ? .full : model.surface == .detail ? .threeQuarter : .half
         model.draft = PinDraft(); model.draft.recruiting = true; model.draft.capacityEnabled = true; model.draft.capacity = 4; model.draft.durationEnabled = true; model.draft.durationIndex = PinRules.durations.count - 1
         if sample == "pin_edit-editing" || sample == "pin_edit-delete" { model.draft = PinDraft(pin: model.selected); model.draft.capacity = 4 }
         if sample == "pin_edit-delete" { model.deleteVisible = true }
         if sample == "pin_edit-expanded" { model.counter = "duration"; model.draft.durationIndex = 0 }
+        if sample == "pin_edit-capacity-expanded" { model.counter = "capacity" }
+        if sample == "pin-no-planned", case .object(var value) = model.selected?.value {
+            value["planned"] = .array([]); model.selected = PinRecord(value: .object(value))
+        }
+        if model.counter != nil { model.sheetLevel = .threeQuarter }
         if sample == "pin_edit-saving" { model.working = true; model.expanded = true }
         if sample.hasPrefix("pin_place") {
             model.draft.body = "初めての人も歓迎"; model.placeCenter = area.reviewCoordinate
@@ -78,10 +95,30 @@ import SwiftUI
     var body: some View {
         Group {
             if sample.hasPrefix("home") {
-                HomeScreen(model: model, create: {}, open: { _ in }, bottomBar: AnyView(TabBar(selected: .home, hasNotifications: false) { _ in }))
+                HomeScreen(model: model, create: { if sample.hasSuffix("-ui") { uiAPI.creates += 1 } }, open: { _ in }, bottomBar: AnyView(TabBar(selected: .home, hasNotifications: false) { _ in }))
             } else if sample == "pin_place-dragging" { PinPlace(model: model, sampleDragging: true) }
             else { MapScreen(model: map, pins: model) }
         }.ignoresSafeArea().preferredColorScheme(sample.hasPrefix("home") ? .light : .dark)
+            .overlay(alignment: .topLeading) { GestureTraceReadout() }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+                if let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+                    GestureTrace.shared.record(["keyboardTop": Double(frame.minY)])
+                }
+            }
+            .onChange(of: uiState, initial: true) { _, values in
+                GestureTrace.shared.record(Dictionary(uniqueKeysWithValues: zip(["counter", "capacity", "duration", "level", "keyboard", "writes", "surface", "creates"], values)))
+            }
     }
+    private var uiState: [Double] {
+        [model.counter == "capacity" ? 1 : model.counter == "duration" ? 2 : 0,
+         Double(model.draft.capacity), Double(model.draft.durationIndex),
+         model.sheetLevel == .half ? 0.5 : model.sheetLevel == .threeQuarter ? 0.75 : 1,
+         model.editingBody ? 1 : 0, Double(uiAPI.writes), model.surface == .detail ? 1 : model.surface == .edit ? 2 : 0, Double(uiAPI.creates)]
+    }
+}
+@MainActor @Observable private final class PinSampleAPI {
+    var street: JSONValue = .null
+    var writes = 0
+    var creates = 0
 }
 #endif

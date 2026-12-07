@@ -11,6 +11,8 @@ enum PinRules {
     static let capacityMinimum = 1, capacityMaximum = 100, capacityInitial = 12
 }
 
+enum PinSheetLevel { case half, threeQuarter, full }
+
 struct PinRecord: Identifiable, Equatable {
     var value: JSONValue
     var id: String { value["id"].string ?? "" }
@@ -112,7 +114,12 @@ extension GeoCoordinate {
     var notice: Copy?
     var errorWord: String?
     var working = false
-    var expanded = false
+    var sheetLevel: PinSheetLevel = .half
+    var expanded: Bool {
+        get { sheetLevel == .full }
+        set { sheetLevel = newValue ? .full : .half }
+    }
+    var editingBody = false
     var counter: String?
     var joined = false
     var joinedUnknown = false
@@ -173,7 +180,7 @@ extension GeoCoordinate {
     }
     func open(_ pin: PinRecord) async {
         guard !working else { return }
-        selected = pin; surface = .detail; expanded = false; joined = false; notice = nil; errorWord = nil
+        selected = pin; surface = .detail; sheetLevel = .threeQuarter; joined = false; notice = nil; errorWord = nil
         focus = pin.place; focusRevision = UUID(); detailLoad = .ready(true); detailGeneration = UUID()
         await refreshDetail()
     }
@@ -212,7 +219,7 @@ extension GeoCoordinate {
         guard let selected, selected.mine else { return }
         draftHost = selected.host; draft = PinDraft(pin: selected); surface = .edit; clearEditingState(); await fetchStreet()
     }
-    private func clearEditingState() { notice = nil; errorWord = nil; expanded = false; counter = nil; deleteVisible = false; detailGeneration = UUID() }
+    private func clearEditingState() { editingBody = false; notice = nil; errorWord = nil; expanded = false; counter = nil; deleteVisible = false; detailGeneration = UUID() }
     func fetchStreet() async {
         do { street = try await api("street_get", [:]); if area == nil { notice = Copy("txt.map.area_unpublished") } }
         catch { await failure(error, writing: false) }
@@ -231,15 +238,22 @@ extension GeoCoordinate {
     }
     func stepDuration(_ delta: Int) { draft.durationIndex = max(0, min(PinRules.durations.count - 1, draft.durationIndex + delta)) }
     func stepCapacity(_ delta: Int) { draft.capacity = max(PinRules.capacityMinimum, min(PinRules.capacityMaximum, draft.capacity + delta)) }
+    var bodyIsValid: Bool {
+        let text = draft.body.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scalars = text.unicodeScalars
+        return (PinRules.bodyMinimum...PinRules.bodyMaximum).contains(scalars.count)
+            && !scalars.contains { $0.properties.generalCategory == .control && $0.value != 10 && $0.value != 9 }
+    }
     func save() async {
         guard surface == .edit, !working else { return }
+        guard bodyIsValid else { errorWord = "invalid_input"; notice = Copy("txt.pin.body_required"); return }
         guard await writable(restricted: true) else { return }
         guard area != nil else { notice = Copy("txt.map.area_unpublished"); return }
         guard draft.place != nil else { errorWord = "invalid_input"; notice = Copy("txt.common.failed"); return }
         working = true; detailGeneration = UUID(); defer { working = false }
         do {
             let value = try await submit(draft.original == nil ? .pinCreate : .pinEdit, draft.payload)
-            try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); expanded = false
+            try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); sheetLevel = .threeQuarter
             focus = selected?.place; focusRevision = UUID(); notice = nil; errorWord = nil; await loadImages()
         } catch { await failure(error) }
     }
