@@ -3,7 +3,7 @@ import SwiftUI
 // Figma の寸法。業務上の上限ではなく、部品の表示寸法。
 enum ComponentStyle {
     static let avatarLimit = 3
-    static let tabHeight: CGFloat = 74 + 4 + 8
+    static let tabHeight: CGFloat = 74
     static let tabIcon: CGFloat = 30.11
     static let tabGap: CGFloat = 37.149
     static let badgeSize: CGFloat = 5
@@ -102,24 +102,27 @@ enum GhostAppearance: String, CaseIterable {
 }
 
 struct GhostToggle: View {
-    static let ghostColor = Color(red: 201/255, green: 201/255, blue: 201/255)
     let state: GhostAppearance
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
     var light = false
+    @State private var menuPresented = false
     var body: some View {
-        Menu {
-            GhostModeMenu(currentGhost: currentGhost, onSelect: onSelect)
-        } label: {
+        Button { menuPresented = true } label: {
             HStack(spacing: 5) {
                 Circle().fill(state == .public ? Color(red: 52/255, green: 199/255, blue: 89/255) :
-                    state == .ghost ? Self.ghostColor : Color(red: 150/255, green: 79/255, blue: 232/255))
+                    state == .ghost ? ComponentStyle.meta : Color(red: 150/255, green: 79/255, blue: 232/255))
                     .frame(width: 14, height: 14)
                 Image(systemName: "chevron.down").font(.system(size: 17, weight: .semibold)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
                     .frame(width: 19, height: 24)
             }.frame(width: 58, height: 36).glassEffect(.regular, in: .capsule)
                 .accessibilityIdentifier(state.identifier)
         }.buttonStyle(.plain)
+            .popover(isPresented: $menuPresented) {
+                GhostModeMenu(currentGhost: currentGhost) { value in
+                    menuPresented = false; onSelect(value)
+                }.presentationCompactAdaptation(.popover)
+            }
             .environment(\.colorScheme, light ? .light : .dark)
             .accessibilityLabel(state == .switching ? Copy(currentGhost ? "txt.state.switching_to_ghost" : "txt.state.switching_to_public").text : state.label.text).accessibilityIdentifier("cmp.ghost_toggle")
     }
@@ -130,15 +133,25 @@ struct GhostModeMenu: View {
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
     var body: some View {
-        Section {
-            Button {} label: { CopyText(Copy("txt.map.ghost_note")) }
-                .disabled(true)
-            Picker(selection: Binding(get: { currentGhost }, set: { onSelect($0) })) {
-                CopyText(Copy("txt.map.mode_public")).tag(false)
-                CopyText(Copy("txt.map.mode_ghost")).tag(true)
-            } label: { CopyText(Copy("txt.map.mode_public")) }
-                .pickerStyle(.inline)
-        }
+        VStack(alignment: .leading, spacing: 14) {
+            CopyText(Copy("txt.map.ghost_note"))
+                .font(ComponentStyle.rounded(11.73)).foregroundStyle(ComponentStyle.meta)
+                .fixedSize(horizontal: false, vertical: true)
+            choice(false, Copy("txt.map.mode_public"))
+            choice(true, Copy("txt.map.mode_ghost"))
+        }.frame(width: 206).padding(.horizontal, 18).frame(height: 190)
+            .glassEffect(.regular.tint(Color(white: 0.04)), in: .rect(cornerRadius: 32))
+            .environment(\.colorScheme, .dark)
+    }
+    private func choice(_ ghost: Bool, _ copy: Copy) -> some View {
+        Button { onSelect(ghost) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark").opacity(currentGhost == ghost ? 1 : 0).frame(width: 14)
+                CopyText(copy)
+                Spacer(minLength: 0)
+            }.font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white).frame(height: 32)
+        }.buttonStyle(.plain).accessibilityLabel(copy.text)
+            .accessibilityAddTraits(currentGhost == ghost ? .isSelected : [])
     }
 }
 
@@ -148,16 +161,6 @@ enum ToastStyle {
     static let minimumHeight: CGFloat = 38
     static let maximumWidth: CGFloat = 363
     static let actionSide: CGFloat = 22
-}
-
-enum ToastMotion {
-    static let distance: CGFloat = 12
-    static let duration: TimeInterval = 0.25
-    static let animation = Animation.easeInOut(duration: duration)
-    static func offset(appearing: Bool) -> CGFloat { appearing ? -distance : distance }
-    static var transition: AnyTransition { .asymmetric(
-        insertion: .offset(y: offset(appearing: true)).combined(with: .opacity),
-        removal: .offset(y: offset(appearing: false)).combined(with: .opacity)) }
 }
 
 struct ToastPresentation {
@@ -173,7 +176,6 @@ struct Toast: View {
     var light = false
     var onClose: (() -> Void)? = nil
     @State private var presentation = ToastPresentation()
-    @State private var appeared = false
     var body: some View {
         Group {
             if presentation.isVisible(copy) {
@@ -189,10 +191,8 @@ struct Toast: View {
                             .accessibilityIdentifier("cmp.toast.act.retry")
                     } else {
                         Button(role: .close) {
-                            withAnimation(ToastMotion.animation) {
-                                presentation.dismiss(copy)
-                                onClose?()
-                            }
+                            presentation.dismiss(copy)
+                            onClose?()
                         }.buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
                             .frame(width: ToastStyle.actionSide, height: ToastStyle.actionSide)
                             .accessibilityLabel(Copy("txt.common.close").text)
@@ -203,15 +203,8 @@ struct Toast: View {
                     .frame(maxWidth: ToastStyle.maximumWidth).glassEffect(.regular, in: .capsule)
                     .environment(\.colorScheme, .dark)
                     .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
-                    .transition(ToastMotion.transition)
-                    .opacity(appeared ? 1 : 0)
-                    .offset(y: appeared ? 0 : ToastMotion.offset(appearing: true))
-                    .onAppear { withAnimation(ToastMotion.animation) { appeared = true } }
             }
-        }.onChange(of: copy) { _, _ in
-            withAnimation(ToastMotion.animation) { presentation.reset() }
-        }
-        .transition(ToastMotion.transition)
+        }.onChange(of: copy) { _, _ in presentation.reset() }
     }
 }
 
@@ -263,7 +256,7 @@ struct TabBar: View {
                     .accessibilityAddTraits(tab == selected ? .isSelected : [])
                     .accessibilityIdentifier(tab.identifier)
             }
-        }.frame(maxWidth: .infinity).frame(height: 36.172).padding(.top, 11.73 + 4)
+        }.frame(maxWidth: .infinity).frame(height: 36.172).padding(.top, 11.73)
             .frame(height: ComponentStyle.tabHeight, alignment: .top)
             .background(dark ? Color(white: 27/255) : Color(white: 250/255))
             .overlay(alignment: .top) { Rectangle().fill(dark ? .white.opacity(0.12) : Color(white: 229/255)).frame(height: 0.978) }
@@ -275,20 +268,14 @@ struct MarkerBubble: View {
     let text: String
     var recruiting = false
     var presence = false
-    var preview = false
     var body: some View {
         TriangleBubble(color: .white.opacity(0.86)) {
             HStack(spacing: 4) {
-                if recruiting {
-                    Image("pin-recruiting-icon").renderingMode(preview ? .template : .original)
-                        .resizable().frame(width: 19, height: 19).foregroundStyle(.white)
-                }
+                if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
                 Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
                     .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
                         recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
             }
-        }.overlay {
-            if preview { BubbleShape(tail: .triangle).stroke(.white, style: StrokeStyle(lineWidth: 1, dash: [3, 3])) }
         }
     }
 }
@@ -309,74 +296,39 @@ struct PinMarker: View {
     let count: Int
     let capacity: Int?
     let onSelect: () -> Void
-    var preview = false
-    private var markerOpacity: Double { preview ? 0.55 : 1 }
-    var showsBubble: Bool { !preview || !bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var body: some View {
         Button(action: onSelect) {
             Group {
                 if recruiting {
                     // 素材の下中央の3pt上が接地点。ラベルの寸法は地図の anchor に影響させない。
                     Image("pin-recruiting").resizable().frame(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight)
-                        .opacity(markerOpacity)
                         .overlay(alignment: .top) {
-                            if showsBubble {
-                                MarkerBubble(text: bodyText, recruiting: true, preview: preview)
-                                    .overlay(alignment: .topLeading) {
-                                        GeometryReader { geometry in
-                                            Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
-                                                .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
-                                                .fixedSize().offset(x: (geometry.size.height - BubbleTail.triangle.height) / 2, y: -25)
-                                                .opacity(markerOpacity)
-                                                .accessibilityIdentifier("cmp.pin_marker.header")
-                                        }
-                                    }
-                                    .overlay(alignment: .bottomTrailing) {
-                                        AvatarStack(photos: arrived, total: count).opacity(markerOpacity)
-                                            .alignmentGuide(.trailing) { _ in 43 }
-                                            .alignmentGuide(.bottom) { _ in 21 }
-                                            .accessibilityIdentifier("cmp.pin_marker.arrived")
-                                    }
-                                    .bubblePosition(x: 0, y: MapPinGeometry.contactInset)
-                                    .accessibilityIdentifier("cmp.pin_marker.bubble")
-                            }
+                            MarkerBubble(text: bodyText, recruiting: true)
+                                .overlay(alignment: .topLeading) {
+                                    Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
+                                        .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
+                                        .fixedSize().offset(x: 19, y: -25)
+                                        .accessibilityIdentifier("cmp.pin_marker.header")
+                                }
+                                .overlay(alignment: .bottomTrailing) {
+                                    AvatarStack(photos: arrived, total: count)
+                                        .alignmentGuide(.trailing) { _ in 43 }
+                                        .alignmentGuide(.bottom) { _ in 21 }
+                                        .accessibilityIdentifier("cmp.pin_marker.arrived")
+                                }
+                                .bubblePosition(x: 0, y: MapPinGeometry.contactInset)
+                                .accessibilityIdentifier("cmp.pin_marker.bubble")
                         }
                         .accessibilityIdentifier("cmp.pin_marker.st.recruiting")
                 } else {
                     VStack(spacing: 5) {
-                        if showsBubble { MarkerBubble(text: bodyText, preview: preview).accessibilityIdentifier("cmp.pin_marker.bubble") }
-                        MarkerPhoto(photo: photo).opacity(markerOpacity)
+                        MarkerBubble(text: bodyText).accessibilityIdentifier("cmp.pin_marker.bubble")
+                        MarkerPhoto(photo: photo)
                             .accessibilityIdentifier("cmp.pin_marker.photo")
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }
             }
-        }.buttonStyle(PinMarkerButtonStyle()).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
-    }
-}
-
-// yumegaoka/useTapPulse: 押し始めに100msで1.14倍、その後ばねで戻す。
-enum PinTapMotion {
-    static let peak = 1.14
-    static let rise = 0.1
-}
-struct PinMarkerButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(PinMarkerPulse(pressed: configuration.isPressed))
-    }
-}
-private struct PinMarkerPulse: ViewModifier {
-    let pressed: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var revision = 0
-    func body(content: Content) -> some View {
-        content.phaseAnimator([false, true, false], trigger: revision) { view, enlarged in
-            view.scaleEffect(reduceMotion ? 1 : enlarged ? PinTapMotion.peak : 1)
-        } animation: { enlarged in
-            enlarged ? .easeInOut(duration: PinTapMotion.rise) : .spring(response: 0.3, dampingFraction: 0.7)
-        }
-        .onChange(of: pressed) { _, value in
-            if value { UISelectionFeedbackGenerator().selectionChanged(); revision += 1 }
-        }
+        }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(bodyText).accessibilityIdentifier("cmp.pin_marker")
     }
 }
 
@@ -386,10 +338,10 @@ struct PresenceIcon: View {
     var body: some View {
         ZStack {
             // Figma の BACKGROUND_BLUR はリングの背面だけ。顔そのものはぼかさない。
-            Circle().fill(.ultraThinMaterial)
-                .overlay { Circle().fill(.white.opacity(0.46)) }
+            image.resizable().scaledToFill().frame(width: side, height: side)
+                .blur(radius: 2.194).overlay(.white.opacity(0.46))
             image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
-        }.foregroundStyle(DefaultStreetIcon.color).frame(width: side, height: side).clipShape(.circle)
+        }.frame(width: side, height: side).clipShape(.circle)
             .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
     }
 }
@@ -443,7 +395,7 @@ struct CurvedBubble<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         content().padding(.horizontal, BubbleStyle.curvedHorizontal).padding(.vertical, BubbleStyle.curvedVertical)
-            .bubbleSurface(tail: .curved, color: color, shadow: false)
+            .bubbleSurface(tail: .curved, color: color, shadow: true)
     }
 }
 struct TriangleBubble<Content: View>: View {
@@ -532,10 +484,12 @@ struct MarkerPhoto: View {
     let photo: Image
     static let outer: CGFloat = 78
     static let inner: CGFloat = 66
+    static let blur: CGFloat = 5.9
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial)
-                .overlay { RoundedRectangle(cornerRadius: 20).fill(.white.opacity(0.46)) }
+            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer)
+            photo.resizable().scaledToFill().frame(width: Self.outer, height: Self.outer).blur(radius: Self.blur)
+                .overlay(.white.opacity(0.46))
             photo.resizable().scaledToFill().frame(width: Self.inner, height: Self.inner).clipShape(.rect(cornerRadius: 14))
         }.frame(width: Self.outer, height: Self.outer).clipShape(.rect(cornerRadius: 20))
     }
@@ -566,29 +520,17 @@ struct StandardSheet<Content: View>: View {
     }
 }
 
-// 既存の減算マスクは素材から分離し、オーナー SVG に重ねる。
-struct DenshinCutout: View {
-    var asset = "map-logo"
-    var body: some View {
-        Image(asset).renderingMode(.template).resizable().scaledToFit()
-            .foregroundStyle(.white)
-            .mask { Image("denshin-cutout-mask").resizable().scaledToFit() }
-    }
-}
-
 struct DenshinLogo: View {
     var dark = false
     var body: some View {
-        Group {
-            if dark { DenshinCutout() }
-            else { Image("home-logo").resizable().scaledToFit() }
-        }.opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
+        Image(dark ? "map-logo" : "home-logo").resizable().scaledToFit()
+            .opacity(dark ? 0.53 : 1).frame(width: 94, height: 39)
     }
 }
 
-// オーナーの電信 SVG を、既存の寸法・合成濃度で描く。
+// yumegaoka の DenshinLogo(dark: true) と同じ透過マスク素材・合成濃度。
 struct PinBrandLogo: View {
     var body: some View {
-        DenshinCutout(asset: "pin-logo").opacity(0.65)
+        Image("pin-logo").renderingMode(.original).resizable().scaledToFit().opacity(0.65)
     }
 }

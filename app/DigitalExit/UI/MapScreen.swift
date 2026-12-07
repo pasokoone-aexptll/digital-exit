@@ -17,15 +17,10 @@ struct MapScreen: View {
     var offline = false
     var bottomBar: AnyView?
     @State private var fullHeight: CGFloat = 0
-    @State private var boundary = MapBoundarySnapshot()
+    @State private var boundaryPoints: [CGPoint] = []
     @State private var objectScale: CGFloat = 1
     @State private var presenceCenters: [Int: CGPoint] = [:]
-    @State private var viewport = MapViewport()
-    @State private var liftPinAboveSheet = false
-    @State private var pinLandingRevision = 0
-    @State private var pinDragOrigin: CGPoint?
-    @State private var previewMarkerHeight = MapPinGeometry.materialHeight
-    @Environment(\.accessibilityReduceMotion) private var reducePinMotion
+    @State private var camera: MapCameraPosition = .automatic
     @Environment(\.openURL) private var openURL
 
     private var state: VisitLocationState { model.displayState }
@@ -33,24 +28,25 @@ struct MapScreen: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                if let chat, pins?.surface != .place {
-                    ChatBackground(expanded: chat.expanded,
-                                   shadeHeight: min(max(fullHeight, geometry.size.height) * 0.45, geometry.size.height))
-                        .ignoresSafeArea(.container).allowsHitTesting(false)
-                }
+                MapBackdrop()
+                    .mask(alignment: .bottom) {
+                        Rectangle().frame(height: chat?.expanded == true ? max(geometry.size.height, fullHeight) : 0)
+                    }
+                    .ignoresSafeArea().allowsHitTesting(false)
+                    .animation(.easeInOut(duration: 0.35), value: chat?.expanded)
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
-                header.opacity(pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place).padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
+                header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
                 VStack(spacing: 9) {
                     Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task { await model.locate(review: review) } } label: {
                         Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular, in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
-                }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
+                }.buttonStyle(.plain).opacity(chat?.expanded == true ? 0 : 1)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
                 if let chat, pins?.surface != .place {
-                    ChatPanel(model: chat, availableHeight: max(0, max(fullHeight, geometry.size.height) - 132 - ComponentStyle.tabHeight))
+                    ChatPanel(model: chat)
                         .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
                         .padding(.bottom, chat.keyboard ? 0 : ComponentStyle.tabHeight)
                         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -96,9 +92,7 @@ struct MapScreen: View {
                         }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
                     }
                     if case .loading = model.load { ProgressView() }
-                }.animation(ToastMotion.animation, value: toast)
-                    .animation(ToastMotion.animation, value: model.street?["area"] == .null)
-                    .font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
+                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
 
 
             }
@@ -108,7 +102,6 @@ struct MapScreen: View {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
                 }
                 .presentationDetents([.height(387.134)])
-                .presentationBackgroundInteraction(.enabled)
                 .presentationDragIndicator(.visible)
                 .preferredColorScheme(.dark)
             }.frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
@@ -129,11 +122,11 @@ struct MapScreen: View {
                 .onAppear { fullHeight = geometry.size.height }
                 .onChange(of: geometry.size.height) { _, height in if chat?.keyboard != true { fullHeight = height } }
                 .accessibilityIdentifier(model.load.stateKey)
-                .modifier(MapStateIdentifier(identifier: state == .notJoined ? "map.st.not_joined" : nil))
-                .modifier(MapStateIdentifier(identifier: state == .observing ? "map.st.observing" : nil))
-                .modifier(MapStateIdentifier(identifier: state == .ghost ? "map.st.ghost" : nil))
-                .modifier(MapStateIdentifier(identifier: state == .otherDevice ? "map.st.other_device" : nil))
-                .modifier(MapStateIdentifier(identifier: offline || toast?.key == "txt.state.offline" ? "map.st.offline" : nil))
+                .modifier(OptionalIdentifier(identifier: state == .notJoined ? "map.st.not_joined" : nil))
+                .modifier(OptionalIdentifier(identifier: state == .observing ? "map.st.observing" : nil))
+                .modifier(OptionalIdentifier(identifier: state == .ghost ? "map.st.ghost" : nil))
+                .modifier(OptionalIdentifier(identifier: state == .otherDevice ? "map.st.other_device" : nil))
+                .modifier(OptionalIdentifier(identifier: offline || toast?.key == "txt.state.offline" ? "map.st.offline" : nil))
                 .accessibilityIdentifier("map")
                 .onChange(of: pins?.selected) { _, value in
                     if let value {
@@ -144,33 +137,19 @@ struct MapScreen: View {
                 }
                 .onChange(of: pins?.focusRevision, initial: true) { _, _ in
                     if let focus = pins?.focus {
-                        liftPinAboveSheet = pins?.surface == .edit
                         // 地図の表示領域の中央より上に置き、sheet のすぐ上を空ける。
-                        withAnimation(MapViewport.focusAnimation) { viewport.focus(focus.mapCoordinate, distance: 600, pitch: 50) }
+                        camera = .camera(MapCamera(centerCoordinate: focus.mapCoordinate, distance: 600, pitch: 50))
                     }
                 }
-                .onChange(of: pins?.surface, initial: true) { _, surface in
-                    if surface == .place, let center = pins?.placeCenter {
-                        withAnimation(MapViewport.focusAnimation) { viewport.focus(center.mapCoordinate, distance: 600) }
-                    }
-                }
-                .onChange(of: model.locateRevision) { _, _ in
-                    if let value = model.located {
-                        withAnimation(MapViewport.focusAnimation) { viewport.focus(value.mapCoordinate, distance: MapViewport.locateDistance) }
-                    }
-                }
-                .onChange(of: model.street, initial: true) { _, street in
-                    let area = street?["area"].list.compactMap(\.coordinate) ?? []
-                    let stickers = street?["stickers"].list.compactMap(\.coordinate) ?? []
-                    viewport.initialize(points: (area.isEmpty ? stickers : area).map { MKMapPoint($0.mapCoordinate) })
-                    boundary.update(vertices: area.map { MKMapPoint($0.mapCoordinate) }, distance: viewport.position.camera?.distance ?? MapObjectStyle.referenceDistance)
+                .onChange(of: model.located) { _, value in
+                    if let value { camera = .region(.init(center: value.mapCoordinate, span: .init(latitudeDelta: 0.005, longitudeDelta: 0.005))) }
                 }
         }.preferredColorScheme(.dark)
     }
     private var header: some View {
         HStack(spacing: 14) {
             DenshinLogo(dark: true)
-                .background { MapBackdrop().mask { DenshinCutout() } }
+                .background { MapBackdrop().mask { Image("map-logo").resizable().scaledToFit() } }
                 .accessibilityIdentifier("map.logo")
             HStack(spacing: 2) {
                 Image("map-count").resizable().scaledToFit().frame(width: 21.5, height: 21.5)
@@ -182,8 +161,8 @@ struct MapScreen: View {
             GhostToggle(state: [.switchingToGhost, .switchingToPublic].contains(state) ? .switching : model.ghost ? .ghost : .public,
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
                 .accessibilityIdentifier("map.ghost_toggle")
-            EntrySwitch(isOn: model.showsJoined, changed: { model.requestSwitch(review: review) })
-                .fixedSize().padding(.horizontal, 8).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+            Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
+                .labelsHidden().tint(.green).frame(width: 72, height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -192,45 +171,37 @@ struct MapScreen: View {
     }
     private var map: some View {
         MapReader { proxy in
-            Map(position: $viewport.position, interactionModes: pinDragOrigin == nil ? .all : []) {
+            Map(position: $camera, interactionModes: .all) {
                 UserAnnotation()
-                if !boundary.points.isEmpty {
-                    MapPolyline(points: boundary.points)
-                        .stroke(Color(white: MapBoundaryStyle.outerGray).opacity(MapBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.outerWidth * boundary.scale, lineCap: .round, lineJoin: .round))
-                        .mapOverlayLevel(level: .aboveRoads)
-                    MapPolyline(points: boundary.points)
-                        .stroke(.white.opacity(MapBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: MapBoundaryStyle.innerWidth * boundary.scale, lineCap: .round, lineJoin: .round))
-                        .mapOverlayLevel(level: .aboveRoads)
+                if let area = model.street?["area"].list.compactMap(\.coordinate), !area.isEmpty {
+                    MapPolygon(coordinates: area.map(\.mapCoordinate)).foregroundStyle(.clear)
                 }
-            }.mapStyle(.standard(elevation: .realistic))
-                .environment(\.colorScheme, .dark)
-                .modifier(MapStateIdentifier(identifier: pins?.surface == .place ? "pin_place.map" : nil))
-                .onMapCameraChange(frequency: .onEnd) { context in
-                    let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
-                    boundary.update(vertices: area.map { MKMapPoint($0.mapCoordinate) }, distance: context.camera.distance)
-                    guard liftPinAboveSheet, let focus = pins?.draft.place,
-                          let point = proxy.convert(focus.mapCoordinate, to: .local),
-                          let center = proxy.convert(CGPoint(x: point.x, y: point.y + point.y - (fullHeight - 386 - 50)), from: .local) else { return }
-                    liftPinAboveSheet = false
-                    withAnimation(MapViewport.focusAnimation) {
-                        viewport.position = .camera(MapCamera(centerCoordinate: center, distance: context.camera.distance,
-                                                   heading: context.camera.heading, pitch: context.camera.pitch))
+                ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
+                    if let coordinate = pin["place"].coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate) { Color.clear.frame(width: 1, height: 1) }
                     }
                 }
+            }.mapStyle(.standard(elevation: .realistic))
                 .onMapCameraChange(frequency: .continuous) { context in
                     objectScale = MapObjectStyle.scale(distance: context.camera.distance)
+                    let area = model.street?["area"].list.compactMap(\.coordinate) ?? []
+                    boundaryPoints = area.compactMap { proxy.convert($0.mapCoordinate, to: .local) }
                     presenceCenters = Dictionary(uniqueKeysWithValues: model.groups.enumerated().compactMap { index, group in
                         guard let point = group["center"].coordinate, let screen = proxy.convert(point.mapCoordinate, to: .local) else { return nil }
                         return (index, screen)
                     })
                 }
-                .simultaneousGesture(SpatialTapGesture().onEnded { value in
-                    model.backgroundTapped()
-                    guard let pins, pins.surface == .place, pinDragOrigin == nil,
-                          let coordinate = proxy.convert(value.location, from: .local) else { return }
-                    pins.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
-                    pinLandingRevision += 1
-                })
+                .overlay {
+                    let path = StreetBoundaryStyle.path(boundaryPoints, scale: objectScale)
+                    let stroke = path.strokedPath(StrokeStyle(lineWidth: StreetBoundaryStyle.outerWidth * objectScale, lineCap: .round, lineJoin: .round))
+                    Button {} label: {
+                        ZStack {
+                            Rectangle().fill(.ultraThinMaterial).mask(stroke)
+                            path.stroke(Color(white: StreetBoundaryStyle.outerGray).opacity(StreetBoundaryStyle.outerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.outerWidth * objectScale, lineCap: .round, lineJoin: .round))
+                            path.stroke(.white.opacity(StreetBoundaryStyle.innerOpacity), style: StrokeStyle(lineWidth: StreetBoundaryStyle.innerWidth * objectScale, lineCap: .round, lineJoin: .round)).offset(y: StreetBoundaryStyle.innerOffset * objectScale)
+                        }.contentShape(stroke)
+                    }.buttonStyle(MapObjectButtonStyle())
+                }
                 .overlay {
                     GeometryReader { _ in
                         ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
@@ -244,52 +215,24 @@ struct MapScreen: View {
                                 }
                             }
                         }
-                        if let pins, let place = pins.previewPlace,
+                        if let pins, pins.surface == .edit, let place = pins.draft.place,
                            let point = proxy.convert(place.mapCoordinate, to: .local) {
-                            if pins.surface == .place {
-                                PinPlacementRing(landed: true, dragging: pinDragOrigin != nil)
-                                    .position(x: point.x, y: point.y + 16).allowsHitTesting(false)
-                            }
-                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.previewCapacity, onSelect: {}, preview: true)
-                                // 印の実寸をタッチ領域に保ち、地図のパンの開始より先に掴む。
-                                .contentShape(.rect)
-                                .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("pin-place-map"))
-                                    .onChanged { value in
-                                        guard pins.surface == .place else { return }
-                                        if pinDragOrigin == nil { pinDragOrigin = point }
-                                        guard let origin = pinDragOrigin else { return }
-                                        let target = CGPoint(x: origin.x + value.translation.width, y: origin.y + value.translation.height)
-                                        if let coordinate = proxy.convert(target, from: .local) {
-                                            pins.candidate = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
-                                        }
-                                    }.onEnded { _ in pinDragOrigin = nil })
-                                .scaleEffect(objectScale * MapObjectStyle.markerScale, anchor: pins.draft.recruiting ? MapPinGeometry.contactAnchor : .bottom)
-                                .keyframeAnimator(initialValue: CGFloat.zero, trigger: pinLandingRevision) { [reducePinMotion] content, offset in
-                                    content.offset(y: reducePinMotion ? 0 : offset)
-                                } keyframes: { _ in
-                                    MoveKeyframe(-64)
-                                    CubicKeyframe(0, duration: 0.46)
-                                }
-                                .fixedSize()
-                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { previewMarkerHeight = $0 }
-                                .position(x: point.x, y: point.y - previewMarkerHeight / 2 + (pins.draft.recruiting ? MapPinGeometry.contactInset * objectScale * MapObjectStyle.markerScale : 0))
-                                .onAppear { if pins.surface == .place { pinLandingRevision += 1 } }
-                                .accessibilityIdentifier("pin_edit.preview")
-                                .allowsHitTesting(pins.surface == .place)
+                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {})
+                                .scaleEffect(objectScale, anchor: .bottom)
+                                .fixedSize().frame(width: 0, height: 0, alignment: .bottom).position(point)
                         }
                         ForEach(Array(model.activePins.enumerated()), id: \.offset) { _, pin in
-                            if pin["id"] != pins?.draft.original?.value["id"] || pins?.previewPlace == nil,
-                               let coordinate = pin["place"].coordinate {
+                            if let coordinate = pin["place"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
                                     PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
                                               bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0.storageImage()) },
                                               count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
                                                   Task { await pins?.open(PinRecord(value: pin)) }
                                               })
-                                        .scaleEffect(objectScale * MapObjectStyle.markerScale, anchor: pin["recruiting"].bool ? MapPinGeometry.contactAnchor : .bottom)
+                                        .scaleEffect(objectScale, anchor: pin["recruiting"].bool ? MapPinGeometry.contactAnchor : .bottom)
                                         .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
-                                        .position(x: point.x, y: point.y + (pin["recruiting"].bool ? MapPinGeometry.contactInset * objectScale * MapObjectStyle.markerScale : 0))
-                                        .accessibilityIdentifier("map.pins").allowsHitTesting(pins?.surface != .place)
+                                        .position(x: point.x, y: point.y + (pin["recruiting"].bool ? MapPinGeometry.contactInset * objectScale : 0))
+                                        .accessibilityIdentifier("map.pins")
                                 }
                             }
                         }
@@ -299,24 +242,22 @@ struct MapScreen: View {
                                     MapPresenceGroup(icons: group["members"].list.map { image($0.storageImage("icon", bucket: "street-icons"), streetIcon: true) }, count: group["members"].list.count,
                                                   opacity: model.opacity(group)) { model.presenceTapped(index) }
                                         .simultaneousGesture(LongPressGesture().onEnded { _ in model.presenceLongPressed(index) })
-                                        .scaleEffect(objectScale * MapObjectStyle.markerScale)
+                                        .scaleEffect(objectScale)
                                         .opacity(model.expanded == index ? 0 : 1)
                                         .fixedSize().position(point)
-                                        .accessibilityIdentifier("map.presence_groups").allowsHitTesting(pins?.surface != .place)
+                                        .accessibilityIdentifier("map.presence_groups")
                                 }
                             }
                         }
                     }
                 }
                 .environment(\.mapTouchDown, model.touchDown)
-
-                .coordinateSpace(name: "pin-place-map")
-                .accessibilityIdentifier("map.map")
+                .onTapGesture { model.backgroundTapped() }.accessibilityIdentifier("map.map")
         }
     }
     private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
         if let path, let value = model.images[path] { return Image(uiImage: value) }
-        return streetIcon ? DefaultStreetIcon.image : Image(uiImage: UIImage())
+        return streetIcon ? Image(DefaultStreetIcon.asset) : Image(uiImage: UIImage())
     }
 }
 
@@ -514,7 +455,7 @@ enum StreetBoundaryStyle {
     static let outerOpacity = 0.6100000143051147
     static let innerOpacity = 0.25
 
-    static func path(_ points: [CGPoint], scale: CGFloat = 1, radius: CGFloat = Self.radius) -> Path {
+    static func path(_ points: [CGPoint], scale: CGFloat = 1) -> Path {
         guard points.count >= 3 else { return Path() }
         var path = Path()
         let first = points[0], last = points[points.count - 1]
@@ -537,11 +478,11 @@ enum StreetBoundaryStyle {
         return path
     }
     // MapKit の線として載せ、PIN・ステッカーより背面に置く。曲線だけを描画用に分割する。
-    static func samples(_ points: [CGPoint], radius: CGFloat = Self.radius) -> [CGPoint] {
+    static func samples(_ points: [CGPoint]) -> [CGPoint] {
         var result: [CGPoint] = []
         var current = CGPoint.zero
         var start = CGPoint.zero
-        path(points, radius: radius).cgPath.applyWithBlock { pointer in
+        path(points).cgPath.applyWithBlock { pointer in
             let element = pointer.pointee
             switch element.type {
             case .moveToPoint:
@@ -581,7 +522,6 @@ enum MapObjectStyle {
     static let referenceDistance = 2000.0
     static let steepness = 1.4
     static let pressedScale: CGFloat = 1.08
-    static let markerScale: CGFloat = 0.82
     static func scale(distance: Double) -> CGFloat {
         minimum + (maximum - minimum) / (1 + pow(max(0, distance) / referenceDistance, steepness))
     }
@@ -734,104 +674,5 @@ private struct MapPresenceGroup: View {
                     .accessibilityIdentifier("cmp.presence_group.icons")
             }.fixedSize().opacity(opacity).accessibilityIdentifier("cmp.presence_group.opacity")
         }.buttonStyle(MapObjectButtonStyle()).accessibilityLabel(label.text).accessibilityIdentifier("cmp.presence_group")
-    }
-}
-
-// 状態ラベルの有無で MapKit のビューを別の枝に作り直さない。
-private struct MapStateIdentifier: ViewModifier {
-    let identifier: String
-    init(identifier: String?) { self.identifier = identifier ?? "" }
-    func body(content: Content) -> some View {
-        content.accessibilityIdentifier(identifier)
-    }
-}
-
-struct MapViewport {
-    static let focusAnimation = Animation.smooth(duration: 0.6)
-    static let pitch = 55.0
-    static let locateDistance = 350.0
-    static let minimumDistance = 700.0
-    static let fitMultiplier = 4.5
-    var position: MapCameraPosition = .automatic
-    private(set) var initialized = false
-
-    mutating func initialize(points: [MKMapPoint]) {
-        guard !initialized else { return }
-        if position.positionedByUser { initialized = true; return }
-        guard let first = points.first else { return }
-        let rect = points.dropFirst().reduce(MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))) {
-            $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 0, height: 0)))
-        }
-        let center = MKMapPoint(x: rect.midX, y: rect.midY).coordinate
-        let span = max(rect.width, rect.height) * MKMetersPerMapPointAtLatitude(center.latitude)
-        focus(center, distance: max(Self.minimumDistance, span * Self.fitMultiplier))
-    }
-    mutating func focus(_ center: CLLocationCoordinate2D, distance: Double, pitch: Double = Self.pitch) {
-        initialized = true
-        position = .camera(MapCamera(centerCoordinate: center, distance: distance, pitch: pitch))
-    }
-}
-
-// 地図座標で丸める。画面への投影結果を線に戻さず、パン・回転・pitch は MapKit に任せる。
-enum MapBoundaryStyle {
-    static let outerWidth: CGFloat = 8
-    static let innerWidth: CGFloat = 4
-    static let outerGray = 16.0 / 255
-    static let outerOpacity = 0.61
-    static let innerOpacity = 0.25
-    static let maximumRadius = 3.0
-    static func radius(distance: Double) -> Double { min(maximumRadius, max(0, distance) / 1000) }
-    static func points(_ vertices: [MKMapPoint], distance: Double) -> [MKMapPoint] {
-        guard vertices.count >= 3 else { return [] }
-        let origin = vertices[0]
-        let local = vertices.map { CGPoint(x: $0.x - origin.x, y: $0.y - origin.y) }
-        let radius = radius(distance: distance) * MKMapPointsPerMeterAtLatitude(origin.coordinate.latitude)
-        return StreetBoundaryStyle.samples(local, radius: radius).map { MKMapPoint(x: $0.x + origin.x, y: $0.y + origin.y) }
-    }
-}
-
-// 操作終了時だけ段階的に更新し、同じ段階・頂点なら点配列と線幅を保持する。
-struct MapBoundarySnapshot {
-    static let distanceRatio = 1.25
-    private var vertices: [MKMapPoint] = []
-    private var distanceStep: Int?
-    private(set) var points: [MKMapPoint] = []
-    private(set) var scale: CGFloat = 1
-
-    mutating func update(vertices: [MKMapPoint], distance: Double) {
-        let step = Int((log(max(1, distance) / MapObjectStyle.referenceDistance) / log(Self.distanceRatio)).rounded())
-        guard !self.vertices.elementsEqual(vertices, by: { $0.x == $1.x && $0.y == $1.y }) || distanceStep != step else { return }
-        self.vertices = vertices
-        distanceStep = step
-        let settledDistance = MapObjectStyle.referenceDistance * pow(Self.distanceRatio, Double(step))
-        points = MapBoundaryStyle.points(vertices, distance: settledDistance)
-        scale = MapObjectStyle.scale(distance: settledDistance)
-    }
-}
-
-// 標準 UISwitch の実寸をレイアウトへ返し、外側の Glass は左右同じ余白で包む。
-struct EntrySwitch: UIViewRepresentable {
-    let isOn: Bool
-    let changed: () -> Void
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeCoordinator() -> Coordinator { Coordinator(changed: changed) }
-    func makeUIView(context: Context) -> UISwitch {
-        let control = UISwitch()
-        control.addTarget(context.coordinator, action: #selector(Coordinator.valueChanged), for: .valueChanged)
-        return control
-    }
-    func updateUIView(_ control: UISwitch, context: Context) {
-        context.coordinator.changed = changed
-        control.setOn(isOn, animated: control.window != nil)
-        control.isEnabled = isEnabled
-    }
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? {
-        uiView.sizeThatFits(.zero)
-    }
-    final class Coordinator {
-        var changed: () -> Void
-        init(changed: @escaping () -> Void) { self.changed = changed }
-        @objc func valueChanged() { changed() }
     }
 }

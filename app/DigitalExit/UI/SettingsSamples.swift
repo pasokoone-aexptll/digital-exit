@@ -38,7 +38,7 @@ struct SettingsSamples: View {
         if sample == "street_failed" { model.result = "failed"; model.message = Copy("txt.profile.upload_failed") }
         if sample == "error" { model.invites = .error(Copy("txt.common.failed")) }
         model.images[StorageImage(path: "sample-avatar")] = Self.sampleImage
-        model.images[StorageImage(path: "sample-recipient")] = DefaultStreetIcon.uiImage
+        model.images[StorageImage(path: "sample-recipient")] = UIImage(named: DefaultStreetIcon.asset)
         _model = State(initialValue: model)
     }
     static var sampleImage: UIImage? { UIImage(data: Data(base64Encoded: "")!) }

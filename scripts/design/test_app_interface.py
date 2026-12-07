@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """実装済み範囲を正本と照合。画面追加時は SCOPES とソースの範囲を広げる。"""
 from pathlib import Path
-import json
 import re
 import unittest
 from interface_map import read_model, ROOT
@@ -43,7 +42,7 @@ class AppInterfaceTests(unittest.TestCase):
             body = components.split('struct ' + name + '<')[1].split('\n}')[0]
             self.assertIn('.padding(.horizontal, BubbleStyle.', body)
             self.assertIn('.padding(.vertical, BubbleStyle.', body)
-            self.assertIn('shadow: false' if name == 'CurvedBubble' else 'shadow: true', body)
+            self.assertIn('shadow: true', body)
         expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (1, 0),
                     'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
         for filename, counts in expected.items():
@@ -72,39 +71,19 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(toast.count('Button('), 2)
         self.assertEqual(toast.count('.buttonBorderShape(.circle).controlSize(.mini)'), 2)
 
-    def test_toast_uses_asymmetric_fade_and_animated_hosts(self):
-        source = (SOURCES / 'Components.swift').read_text()
-        motion = source.split('enum ToastMotion {')[1].split('struct ToastPresentation')[0]
-        self.assertIn('.asymmetric(', motion)
-        self.assertIn('insertion: .offset(y: offset(appearing: true)).combined(with: .opacity)', motion)
-        self.assertIn('removal: .offset(y: offset(appearing: false)).combined(with: .opacity)', motion)
-        self.assertIn('withAnimation(ToastMotion.animation)', source)
-        self.assertIn('.animation(ToastMotion.animation, value: toast)', (SOURCES / 'MapScreen.swift').read_text())
-        self.assertIn('.animation(ToastMotion.animation, value: model.homeNotice)', (SOURCES / 'PinScreens.swift').read_text())
-
     def test_pin_heading_uses_original_mask_artwork(self):
         components = (SOURCES / 'Components.swift').read_text()
         logo = components.split('struct PinBrandLogo: View {')[1]
-        self.assertIn('DenshinCutout(asset: "pin-logo")', logo)
+        self.assertIn('.renderingMode(.original)', logo)
         self.assertIn('.opacity(0.65)', logo)
         self.assertNotIn('.foregroundStyle', logo)
         pin = (SOURCES / 'PinScreens.swift').read_text()
         self.assertEqual(pin.count('PinBrandLogo().frame(width: 62, height: 24)'), 3)
         self.assertNotIn('SheetPinLogo()', pin)
         asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()
-        self.assertIn('<mask ', asset)
-        catalog = ROOT / 'app/DigitalExit/Assets.xcassets'
-        for name in ('home-logo', 'map-logo', 'auth-logo', 'pin-logo'):
-            folder = catalog / (name + '.imageset')
-            metadata = json.loads((folder / 'Contents.json').read_text())
-            self.assertTrue(metadata['properties']['preserves-vector-representation'])
-            self.assertEqual((folder / metadata['images'][0]['filename']).read_text(), asset)
-        self.assertFalse((catalog / 'onboarding-default-icon.imageset').exists())
+        self.assertIn('<mask id="outlineCutout"', asset)
+        self.assertIn('mask="url(#outlineCutout)"', asset)
         self.assertNotIn('#575C6D', asset)
-        mask = (catalog / 'denshin-cutout-mask.imageset/mask.svg').read_text()
-        self.assertIn('<mask id="outlineCutout"', mask)
-        self.assertIn('mask="url(#outlineCutout)"', mask)
-        self.assertIn('MapBackdrop().mask { DenshinCutout() }', (SOURCES / 'MapScreen.swift').read_text())
 
     def test_owner_answer_copy_and_toast(self):
         toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
@@ -113,9 +92,7 @@ class AppInterfaceTests(unittest.TestCase):
         profile = (SOURCES / 'SettingsScreens.swift').read_text()
         self.assertIn('TextField(Copy("txt.profile.name_placeholder").text, text: $model.name', profile)
         pin = (SOURCES / 'PinScreens.swift').read_text()
-        # 表示時間と定員の2つの行は、同じ counter の部品で txt.pin.number_label を出す。
-        self.assertEqual(pin.count('CopyText(Copy("txt.pin.number_label"))'), 1)
-        self.assertEqual(len(re.findall(r'counter\("(?:duration|capacity)"', pin)), 2)
+        self.assertEqual(pin.count('CopyText(Copy("txt.pin.number_label"))'), 2)
         self.assertEqual(self.strings['txt.pin.number_label'], '数値')
 
     def test_implemented_identifiers_equal_spec_scope(self):
@@ -124,13 +101,12 @@ class AppInterfaceTests(unittest.TestCase):
         expected.update({'op_home', 'op_members', 'op_member', 'op_reports', 'op_report', 'op_invites', 'op_stickers', 'op_sticker_new', 'op_place', 'op_sticker', 'op_filter', 'op_policy', 'blocks', 'account', 'person', 'report', 'settings', 'profile_edit', 'street_icon', 'invite', 'inbox', 'inbox_detail', 'home', 'pin', 'pin_joined', 'pin_edit', 'pin_place', 'map', 'entry', 'exit_dialog', 'launch', 'welcome', 'auth_email', 'auth_code', 'review_login', 'blocked_access', 'consent', 'withdraw', 'invite_scan', 'invite_checking', 'setup_name', 'setup_avatar', 'setup_icon', 'welcome_done'})
         expected.update(re.findall(r'`(tab\.[a-z]+)`', next(r['meaning'] for r in self.model['rows'] if r['key']=='cmp.tab_bar')))
         actual = set(re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source))
-        actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'(?:OptionalIdentifier|MapStateIdentifier)\(identifier:([^\n]+)', self.source))))
+        actual.update(re.findall(r'(?:\?|:)\s*"([a-z_]+(?:\.[a-z0-9_]+)*)"', '\n'.join(re.findall(r'OptionalIdentifier\(identifier:([^\n]+)', self.source))))
         for enum in ['MemberTab', 'GhostAppearance', 'HomeSection', 'PinMain']:
             body = re.search(r'enum '+enum+r'\b.*?var identifier: String \{(.*?)\n    \}', self.source, re.S)[1]
             actual.update(re.findall(r'"([^"]+)"', body))
         actual.update(re.findall(r'StandardSheet[^\n]*?identifier: [^\n]*? : "([a-z0-9_.]+)"', self.source))
         actual.update(re.findall(r'identifier: (?:[^\n]*?\? )?"((?:pin|home|entry)[a-z0-9_.]*)"', self.source))
-        actual.update(re.findall(r'(?:value|expand|minus|plus)ID: "(pin_edit\.[a-z0-9_.]+)"', self.source))
         empty = re.search(r'var emptyIdentifier: String \{(.*?)\n    \}', self.source, re.S)[1]
         actual.update(re.findall(r'"([^"]+)"', empty))
         self.assertEqual(expected, actual)
@@ -138,7 +114,7 @@ class AppInterfaceTests(unittest.TestCase):
         literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
         self.assertTrue(set(literal_ids) <= expected)
         for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
-            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey','model.blocksLoad.stateKey','valueID','expandID','minusID','plusID'})
+            self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey','model.blocksLoad.stateKey'})
 
     def test_copy_keys_exist_and_no_inline_japanese(self):
         keys = set(re.findall(r'"(txt\.[a-z0-9_.]+)"', self.source))
@@ -210,26 +186,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('writer: { session.stickerWriter }', tabs)
         self.assertIn('await writer.write(row)', model)
         self.assertIn('Map(position: $camera)', screens)
-        pin_screens = (SOURCES/'PinScreens.swift').read_text()
-        place = pin_screens.split('struct PinPlace: View {')[1].split('struct PinPlacementRing:')[0]
-        self.assertNotIn('MapReader', place)
-        self.assertNotIn('PlacementMap(camera:', place)
-        map_screen = (SOURCES/'MapScreen.swift').read_text()
-        self.assertIn('pins.previewPlace', map_screen)
-        self.assertIn('.accessibilityIdentifier("pin_edit.preview")', map_screen)
-        self.assertIn('value.translation', map_screen)
-        # 場所選びで地図を作り直さず、実寸の印でパンより先にドラッグを受ける。
-        self.assertIn('MapStateIdentifier(identifier: pins?.surface == .place', map_screen)
-        self.assertNotIn('OptionalIdentifier(identifier: pins?.surface == .place ? "pin_place.map"', map_screen)
-        self.assertIn('DragGesture(minimumDistance: 0', map_screen)
-        self.assertIn('interactionModes: pinDragOrigin == nil ? .all : []', map_screen)
-        preview = map_screen.split('PinMarker(recruiting: pins.draft.recruiting', 1)[1].split('ForEach', 1)[0]
-        self.assertNotIn('frame(width: 0, height: 0', preview)
-        self.assertIn('.keyframeAnimator(', preview)
-        self.assertNotIn('Task.yield()', map_screen)
-        self.assertNotIn('model.backFromPlace()', place)
-        self.assertIn('.buttonStyle(.glass)', place)
-        self.assertIn('.contentShape(.capsule)', place)
+        self.assertIn('PlacementMap(camera:', (SOURCES/'PinScreens.swift').read_text())
         self.assertIn('.alert(', screens)
         self.assertIn('action: model.cancelConfirm', screens)
         for component in ['NavigationStack', 'List {', 'Form {', 'Section', '.swipeActions(', '.searchable(', 'DatePicker(', 'ContentUnavailableView(']:
@@ -288,7 +245,7 @@ class AppInterfaceTests(unittest.TestCase):
         screens=(SOURCES/'PinScreens.swift').read_text()
         tabs=(SOURCES/'TabContainer.swift').read_text()
         map_screen=(SOURCES/'MapScreen.swift').read_text()
-        for key in ['txt.common.close', 'txt.common.done', 'txt.pin.create_title']:
+        for key in ['txt.common.close', 'txt.common.back', 'txt.pin.create_title']:
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
         self.assertIn('.onTapGesture(perform: open)', screens)

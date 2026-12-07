@@ -45,22 +45,11 @@ import SwiftUI
         model.surface = sample.hasPrefix("home") ? .none : sample.hasPrefix("pin_edit") ? .edit : sample.hasPrefix("pin_place") ? .place : .detail
         model.joined = sample.hasPrefix("pin_joined"); model.joinedUnknown = sample == "pin_joined-unknown"
         model.expanded = sample == "pin-expanded"
-        if sample == "pin-no-planned", case .object(var value) = model.selected?.value {
-            value["planned"] = .array([]); model.selected = PinRecord(value: .object(value))
-        }
-        if sample == "pin_edit-three-quarters" { model.sheetHeight = .threeQuarters }
-        if sample == "pin_edit-keyboard" { model.bodyFocused = true }
-
         model.draft = PinDraft(); model.draft.recruiting = true; model.draft.capacityEnabled = true; model.draft.capacity = 4; model.draft.durationEnabled = true; model.draft.durationIndex = PinRules.durations.count - 1
         if sample == "pin_edit-editing" || sample == "pin_edit-delete" { model.draft = PinDraft(pin: model.selected); model.draft.capacity = 4 }
         if sample == "pin_edit-delete" { model.deleteVisible = true }
         if sample == "pin_edit-expanded" { model.counter = "duration"; model.draft.durationIndex = 0 }
         if sample == "pin_edit-saving" { model.working = true; model.expanded = true }
-        if sample == "pin_edit-preview" {
-            model.draft.body = Copy("txt.pin.body_placeholder").text
-            model.draft.place = area.reviewCoordinate
-            model.focus = area.reviewCoordinate
-        }
         if sample.hasPrefix("pin_place") {
             model.draft.body = "初めての人も歓迎"; model.placeCenter = area.reviewCoordinate
             if sample != "pin_place-before" { model.candidate = area.reviewCoordinate }
@@ -80,7 +69,6 @@ import SwiftUI
             }
         }
         map.street = model.street; map.pins = .object(["pins": .array(model.pins.prefix(2).map(\.value))]); map.images = model.images
-        if sample == "pin_edit-preview" { map.pins = .object(["pins": .array([])]) }
         map.presence = .object(["count": .number(23), "groups": .array([])]); map.load = .ready(true); map.sampleState = .observing; map.sampleJoined = true
         if sample == "pin_edit-area_unpublished" { model.street = .object(["area": .null]) }
         _model = State(initialValue: model); _map = State(initialValue: map)
@@ -91,7 +79,7 @@ import SwiftUI
         Group {
             if sample.hasPrefix("home") {
                 HomeScreen(model: model, create: {}, open: { _ in }, bottomBar: AnyView(TabBar(selected: .home, hasNotifications: false) { _ in }))
-            }
+            } else if sample == "pin_place-dragging" { PinPlace(model: model, sampleDragging: true) }
             else { MapScreen(model: map, pins: model) }
         }.ignoresSafeArea().preferredColorScheme(sample.hasPrefix("home") ? .light : .dark)
     }

@@ -22,7 +22,7 @@ struct SheetActionGlass: ViewModifier {
 struct SheetPinLogo: View {
     var body: some View {
         Color.clear.glassEffect(.regular, in: .rect)
-            .mask { DenshinCutout(asset: "pin-logo") }
+            .mask { Image("pin-logo").resizable().scaledToFit() }
     }
 }
 

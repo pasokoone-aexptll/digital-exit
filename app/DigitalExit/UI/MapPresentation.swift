@@ -36,7 +36,6 @@ extension JSONValue {
     var exitVisible = false
     var located: GeoCoordinate?
     var locateFailed = false
-    var locateRevision = 0
     var overlayToast: Copy?
     var notice: Copy?
     var now: Date
@@ -232,7 +231,7 @@ extension JSONValue {
         }
         let result = await locator.locate(reviewCoordinate: coordinate)
         locateFailed = result == .failed
-        if case .located(let value) = result { located = value; locateRevision += 1; notice = nil }
+        if case .located(let value) = result { located = value; notice = nil }
         else if let key = result.messageKey { notice = Copy(key) }
     }
     func toast(offline: Bool, external: String?) -> Copy? {

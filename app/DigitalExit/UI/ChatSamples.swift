@@ -22,7 +22,7 @@ import SwiftUI
         let format = ISO8601DateFormatter(); format.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let date = JSONValue.string(format.string(from: now))
         let since = JSONValue.string(format.string(from: now.addingTimeInterval(-ChatRules.levelInterval)))
-        let count = sample == "short" ? 1 : sample == "expanded" ? 13 : 5
+        let count = sample == "expanded" ? 13 : 5
         for index in 0..<count {
             let arrival = sample == "arrival" || (sample != "post" && sample != "mine" && index % 5 == 2)
             let person: JSONValue = .object(["id": .string("sample-\(index)"), "name": .string("あおい"), "avatar_path": .string("sample-\(index % 5)")])
@@ -36,7 +36,6 @@ import SwiftUI
         model.newMessages = sample == "map"
         if sample == "empty" { model.messages = []; model.load = .empty(Copy("txt.chat.empty")) }
         if sample == "sending" { model.sending = true }
-        if sample == "multiline" { model.body = Array(repeating: Copy("txt.chat.input_placeholder").text, count: 3).joined(separator: "\n") }
         if sample == "send_failed" { model.error = Copy("txt.common.offline_write") }
         if sample == "mention_limit" { model.mentionLimit = true }
         for (index, name) in ["9080c", "13b99", "9080c", "d70da", "9080c"].enumerated() {
@@ -45,7 +44,7 @@ import SwiftUI
         return model
     }
     var body: some View {
-        if ["map", "expanded", "keyboard", "empty", "sending", "short", "multiline"].contains(sample) {
+        if ["map", "expanded", "keyboard"].contains(sample) {
             MapSamples(sample: "map", chat: model)
         } else {
             ZStack {
@@ -61,6 +60,7 @@ import SwiftUI
     }
     private var statusCopy: Copy {
         switch sample {
+        case "sending": Copy("txt.common.saving")
         case "send_failed": Copy("txt.common.offline_write")
         case "restricted": model.restrictionCopy
         case "mention_limit": Copy("txt.chat.mention_limit", String(ChatRules.mentionLimit))

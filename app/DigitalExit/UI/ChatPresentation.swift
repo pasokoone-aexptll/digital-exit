@@ -37,8 +37,6 @@ struct ChatMessage: Identifiable, Equatable {
     var candidates: [JSONValue] = []
     var selected: [JSONValue] = []
     var expanded = false
-    var atLatest = true
-    var animatedJumpRevision: UUID?
     var keyboard = false
     var newMessages = false
     var jumpRevision = UUID()
@@ -81,7 +79,7 @@ struct ChatMessage: Identifiable, Equatable {
     var restricted: Bool { restrictedUntil().map { $0 > now } == true }
     var restrictionCopy: Copy { Copy("txt.common.restricted", restrictedUntil().map { ChatDate.text($0, key: "txt.format.datetime", now: now) } ?? "") }
     var showsEmpty: Bool { messages.isEmpty && !["st.loading", "st.error"].contains(load.stateKey) }
-    var showsJump: Bool { !atLatest || newMessages }
+    var showsJump: Bool { expanded || newMessages }
     var query: String? {
         guard let at = body.lastIndex(of: "@") else { return nil }
         let suffix = String(body[body.index(after: at)...])
@@ -91,10 +89,7 @@ struct ChatMessage: Identifiable, Equatable {
     func show() async { visible = true; lastFetch = nil; await refresh() }
     func hide() { visible = false; generation = UUID(); searchGeneration = UUID(); candidates = []; keyboard = false }
     func scrollStarted() { expanded = true }
-    func scrollEnded() { expanded = false }
-    func jumpLatest() {
-        expanded = false; newMessages = false; jumpRevision = UUID(); animatedJumpRevision = jumpRevision
-    }
+    func jumpLatest() { expanded = false; newMessages = false; jumpRevision = UUID() }
     func tick(now: Date? = nil) async {
         self.now = now ?? serverAnchor.map { $0.0.addingTimeInterval(clock.monotonic() - $0.1) } ?? clock.wall()
         if error?.key == "txt.common.restricted", rejectedRestrictionUntil != nil, !restricted { error = nil; rejectedRestrictionUntil = nil }
@@ -138,7 +133,7 @@ struct ChatMessage: Identifiable, Equatable {
             hasMore = response["has_more"].bool
             fetched = true
             if added {
-                if expanded || !atLatest { newMessages = true } else { jumpRevision = UUID() }
+                if expanded { newMessages = true } else { jumpRevision = UUID() }
             }
             load = messages.isEmpty ? .empty(Copy("txt.chat.empty")) : .ready(true); readNotice = nil
             if updateLevels { try await updateVisibleLevels(generation: id) }
@@ -218,7 +213,7 @@ struct ChatMessage: Identifiable, Equatable {
             guard let message = ChatMessage(result) else { throw ClientFailure.invalidResponse }
             messages = Self.unique(messages + [message]); load = .ready(true)
             if body == original { body = ""; selected = []; candidates = [] }
-            if expanded || !atLatest { newMessages = true } else { jumpRevision = UUID() }
+            if expanded { newMessages = true } else { jumpRevision = UUID() }
         } catch { await writeFailure(error) }
     }
     func delete(_ message: ChatMessage) async {

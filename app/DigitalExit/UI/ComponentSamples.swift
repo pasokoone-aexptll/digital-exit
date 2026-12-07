@@ -40,9 +40,7 @@ struct ComponentSamples: View {
         case "public", "ghost", "switching":
             GhostToggle(state: GhostAppearance(rawValue: sample) ?? .public, currentGhost: sample == "ghost", onSelect: { _ in })
         case "menu", "menu-ghost":
-            List {
-                GhostModeMenu(currentGhost: sample == "menu-ghost", onSelect: { _ in })
-            }.scrollDisabled(true).frame(width: 300, height: 260)
+            GhostModeMenu(currentGhost: sample == "menu-ghost", onSelect: { _ in })
         case "toast", "toast-retry":
             Toast(copy: Copy(sample == "toast" ? "txt.state.offline" : "txt.common.failed"), retry: sample == "toast" ? nil : {})
         case "dialog", "dialog-red":
