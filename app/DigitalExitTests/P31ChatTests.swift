@@ -104,6 +104,78 @@ import SwiftUI
         #expect(abs(controller.scroll.contentOffset.y - before - 100) < 1)
         #expect(f.model.expanded)
     }
+    @Test func releaseStopsAtFingerPositionAndKeepsCollapsedHistory() {
+        let f = ChatFixture()
+        let controller = ChatHistory.Controller(model: f.model)
+        controller.viewport = 600; controller.topPadding = 300; controller.scroll.revealed = 600
+        controller.loadViewIfNeeded()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        window.rootViewController = controller; window.isHidden = false
+        defer { window.isHidden = true }
+        controller.host.rootView = AnyView(VStack(spacing: 0) {
+            ForEach(0..<12) { index in
+                Text(verbatim: "sample").frame(height: 100).background(ChatHitArea(id: String(index)))
+            }
+        })
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        controller.scroll.contentOffset.y = 400
+        controller.scrollViewWillBeginDragging(controller.scroll)
+        #expect(f.model.expanded)
+        controller.scroll.contentOffset.y = 350
+        var target = CGPoint(x: 0, y: 50)
+        controller.scrollViewWillEndDragging(controller.scroll, withVelocity: CGPoint(x: 0, y: -3), targetContentOffset: &target)
+        #expect(target == controller.scroll.contentOffset)
+        controller.scrollViewDidEndDragging(controller.scroll, willDecelerate: true)
+        #expect(!f.model.expanded)
+        controller.scroll.revealed = 200
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        #expect(abs(controller.scroll.contentOffset.y - 350) < 1)
+        #expect(!controller.scroll.isDecelerating)
+    }
+    @Test func explicitJumpUsesNativeAnimationAndReachesLatest() async throws {
+        let f = ChatFixture()
+        let controller = ChatHistory.Controller(model: f.model)
+        controller.viewport = 600; controller.topPadding = 300; controller.scroll.revealed = 200
+        controller.loadViewIfNeeded()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        window.rootViewController = controller; window.isHidden = false
+        defer { window.isHidden = true }
+        controller.host.rootView = AnyView(Color.clear.frame(height: 1200))
+        controller.jump = f.model.jumpRevision
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        controller.scroll.contentOffset.y = 100
+        f.model.jumpLatest(); controller.jump = f.model.jumpRevision
+        controller.view.setNeedsLayout(); controller.view.layoutIfNeeded()
+        let destination = controller.scroll.contentSize.height - controller.viewport
+        #expect(controller.animatingJump)
+        #expect(controller.scroll.contentOffset.y < destination)
+        try await Task.sleep(for: .seconds(1))
+        #expect(abs(controller.scroll.contentOffset.y - destination) < 1)
+        #expect(!controller.animatingJump)
+    }
+    @Test func jumpVisibilityDependsOnLatestPositionNotExpansion() {
+        let f = ChatFixture()
+        f.model.scrollStarted(); #expect(!f.model.showsJump)
+        f.model.atLatest = false; f.model.scrollEnded()
+        #expect(f.model.showsJump)
+        f.model.atLatest = true; #expect(!f.model.showsJump)
+        f.model.newMessages = true; #expect(f.model.showsJump)
+    }
+    @Test func newRowsPreserveReadingPositionAfterRelease() async {
+        let f = ChatFixture(); f.rows = [f.row(1)]; await f.model.show()
+        f.model.scrollStarted(); f.model.atLatest = false; f.model.scrollEnded()
+        let revision = f.model.jumpRevision
+        f.rows.append(f.row(2)); await f.model.refresh(force: true)
+        #expect(!f.model.expanded); #expect(f.model.newMessages)
+        #expect(f.model.jumpRevision == revision)
+    }
+    @Test func inputRecognizesExplicitAndWrappedLines() {
+        let width: CGFloat = 300
+        #expect(!ChatLayout.multiline(body: "sample", textWidth: 50, width: width))
+        #expect(ChatLayout.multiline(body: "sample\n", textWidth: 50, width: width))
+        #expect(ChatLayout.multiline(body: "sample", textWidth: width, width: width))
+        #expect(!ChatLayout.multiline(body: "", textWidth: 50, width: width))
+    }
     @Test func outsideInputDismissalDoesNotChangeHistoryOrDraft() {
         let f = ChatFixture(); f.model.body = "sample"; f.model.keyboard = true; f.model.scrollStarted()
         let surface = ChatOutsideTap.Surface()
