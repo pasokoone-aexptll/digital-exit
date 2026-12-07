@@ -117,10 +117,11 @@ final class PinSheetUITests: XCTestCase {
         let app = SampleApp.launch(.pin, "pin-ui")
         let edit = app.buttons["編集"]
         XCTAssertTrue(edit.waitForExistence(timeout: 15))
-        let oldLogo = app.images["pin-logo"].firstMatch.frame
+        // 地図の上の段にも同じロゴがあるので、sheet の中（いちばん下）のロゴを使う。
+        let oldLogo = sheetLogo(app).frame
         edit.tap()
         XCTAssertTrue(element(app, "pin_edit.act.body").waitForExistence(timeout: 10))
-        let logo = app.images["pin-logo"].firstMatch
+        let logo = sheetLogo(app)
         let title = app.staticTexts["PINを編集"]
         XCTAssertEqual(logo.frame.width, oldLogo.width, accuracy: 2)
         XCTAssertEqual(logo.frame.height, oldLogo.height, accuracy: 2)
@@ -154,4 +155,7 @@ final class PinSheetUITests: XCTestCase {
         shot("no-planned-people")
     }
 
+    private func sheetLogo(_ app: XCUIApplication) -> XCUIElement {
+        app.images.matching(identifier: "map-logo").allElementsBoundByIndex.max { $0.frame.minY < $1.frame.minY } ?? app.images["map-logo"]
+    }
 }
