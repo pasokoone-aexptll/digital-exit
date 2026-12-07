@@ -47,6 +47,22 @@ import Testing
 }
 
 @MainActor struct P31ChatTests {
+    @Test func releasedHistoryKeepsNewPostsAndOnlyDraggingExpands() async {
+        let f = ChatFixture(); f.rows = [f.row(1)]; await f.model.show()
+        f.model.scrollStarted(); #expect(f.model.historyDragging)
+        f.model.scrollEnded(awayFromLatest: true)
+        #expect(!f.model.historyDragging); #expect(f.model.readingHistory); #expect(f.model.showsJump)
+        let revision = f.model.jumpRevision
+        f.rows.append(f.row(2)); await f.model.refresh(force: true)
+        #expect(f.model.jumpRevision == revision); #expect(f.model.newMessages)
+        f.model.jumpLatest(); #expect(!f.model.readingHistory); #expect(!f.model.showsJump)
+    }
+    @Test func endingAtLatestClosesRevealAndHideCancelsDrag() {
+        let f = ChatFixture()
+        f.model.scrollStarted(); f.model.scrollEnded(awayFromLatest: false)
+        #expect(!f.model.historyDragging); #expect(!f.model.readingHistory)
+        f.model.scrollStarted(); f.model.hide(); #expect(!f.model.historyDragging)
+    }
     @Test func emptyRowDisappearsOnIncomingPostAndOnSuccessfulSend() async {
         let f = ChatFixture()
         #expect(!f.model.showsEmpty)
@@ -125,12 +141,12 @@ import Testing
         let f = ChatFixture(); f.rows = [f.row(1)]; await f.model.show()
         f.model.scrollStarted(); let revision = f.model.jumpRevision
         f.rows.append(f.row(2)); f.time.advance(MapRules.signalInterval); await f.model.refresh(signal: true)
-        #expect(f.model.expanded); #expect(f.model.newMessages); #expect(f.model.jumpRevision == revision)
-        f.model.jumpLatest(); #expect(!f.model.expanded); #expect(!f.model.newMessages); #expect(f.model.jumpRevision != revision)
+        #expect(f.model.historyDragging); #expect(f.model.newMessages); #expect(f.model.jumpRevision == revision)
+        f.model.jumpLatest(); #expect(!f.model.readingHistory); #expect(!f.model.newMessages); #expect(f.model.jumpRevision != revision)
     }
     @Test func keyboardAloneDoesNotExpandOrCollapse() {
-        let f = ChatFixture(); f.model.keyboard = true; #expect(!f.model.expanded)
-        f.model.scrollStarted(); f.model.keyboard = false; #expect(f.model.expanded)
+        let f = ChatFixture(); f.model.keyboard = true; #expect(!f.model.historyDragging)
+        f.model.scrollStarted(); f.model.keyboard = false; #expect(f.model.historyDragging)
     }
     @Test func latestNormallyRequestsScroll() async {
         let f = ChatFixture(); await f.model.show(); let revision = f.model.jumpRevision
