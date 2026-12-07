@@ -44,8 +44,9 @@ struct PinPlacementOverlay: View {
                         .position(x: ground.x, y: ground.y + 16)
                     PinMarker(recruiting: model.draft.recruiting, photo: model.photo(model.draftHost),
                               host: model.draftHost["name"].string ?? "", bodyText: model.draft.body,
-                              arrived: [], count: 0, capacity: model.draft.capacityEnabled ? model.draft.capacity : nil, onSelect: {})
-                        .scaleEffect(0.82, anchor: .bottom).opacity(PinPlacementMotion.previewOpacity)
+                              arrived: [], count: 0, capacity: model.draft.capacityEnabled ? model.draft.capacity : nil, onSelect: {}, preview: true)
+                        .accessibilityIdentifier("pin_edit.preview")
+                        .scaleEffect(0.82, anchor: .bottom)
                         .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
                         .position(x: ground.x, y: ground.y - PinPlacementMotion.fallHeight * pow(1 - progress, 3))
                 }.allowsHitTesting(false)

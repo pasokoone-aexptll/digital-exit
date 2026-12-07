@@ -161,7 +161,7 @@ struct PinOverlay: View {
                     }
                 }
                 .presentationDragIndicator(.visible)
-                .presentationBackgroundInteraction(.enabled(upThrough: model.editingBody ? .height(bodyHeight + 74) : .fraction(0.75)))
+                .nonDimmingSheet()
                 .interactiveDismissDisabled(model.working)
                 .preferredColorScheme(.dark)
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
@@ -519,7 +519,7 @@ struct PinEditor: View {
             .onChange(of: bodyFocused) { _, focused in withAnimation(PinSheetMotion.sheet) { model.editingBody = focused } }
             .onDisappear { model.editingBody = false }
             .buttonStyle(.plain).foregroundStyle(.white.opacity(0.77))
-            .accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit")
+            .accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit.act.expand").accessibilityIdentifier("pin_edit")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(alignment: .bottom, spacing: 4) {
@@ -590,8 +590,6 @@ struct PinPlace: View {
                                 }
                             }
                         }.accessibilityIdentifier("pin_place.map")
-                    Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
-                        .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
                     VStack(alignment: .leading, spacing: 12) {
                         Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
                             .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)

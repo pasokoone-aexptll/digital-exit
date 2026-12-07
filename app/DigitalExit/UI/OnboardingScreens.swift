@@ -286,7 +286,7 @@ struct SetupPhotoScreen: View {
     var preview: some View {
         Group {
             if let data = model.photo, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
-            else if !avatar { Image(DefaultStreetIcon.asset).resizable().scaledToFill() }
+            else if !avatar { DefaultStreetIcon.image.resizable().scaledToFill() }
             else { Color.white }
         }.frame(width: 180, height: 180).clipShape(.rect(cornerRadius: avatar ? 21 : 27.125))
             .padding(avatar ? 0 : 9.042)

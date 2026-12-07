@@ -63,7 +63,7 @@ struct SettingsScreens: View {
     private func picture(_ path: StorageImage?, side: CGFloat, fallback: Bool = false) -> some View {
         Group {
             if let path, let image = model.images[path] { Image(uiImage: image).resizable().scaledToFill() }
-            else if fallback { Image(DefaultStreetIcon.asset).resizable().scaledToFill() }
+            else if fallback { DefaultStreetIcon.image.resizable().scaledToFill() }
             else { Color(white: 0.88) }
         }.frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.22))
     }

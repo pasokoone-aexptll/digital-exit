@@ -326,7 +326,7 @@ struct MapScreen: View {
     }
     private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
         if let path, let value = model.images[path] { return Image(uiImage: value) }
-        return streetIcon ? Image(DefaultStreetIcon.asset) : Image(uiImage: UIImage())
+        return streetIcon ? DefaultStreetIcon.image : Image(uiImage: UIImage())
     }
 }
 

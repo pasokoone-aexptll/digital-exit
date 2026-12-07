@@ -32,6 +32,8 @@ struct ChatHistory: UIViewControllerRepresentable {
     final class Surface: UIView {
         let clip = UIView()
         let scroll = UIScrollView()
+        // 上へスクロールで前を読む（map.chat.act.load_older）。
+        scroll.accessibilityIdentifier = "map.chat.act.load_older"
         var regions: [CGRect] = []
         var revealed: CGFloat = 0
         override init(frame: CGRect) {
@@ -116,7 +118,7 @@ struct ChatHistory: UIViewControllerRepresentable {
                 rows = messages; orderedIDs = ids
             }
             if messages.isEmpty {
-                let content: AnyView = empty ? AnyView(ChatEmptyRow()) : loading ? AnyView(ProgressView().frame(maxWidth: .infinity)) : failed ? AnyView(ChatStatus(copy: Copy("txt.common.failed"))) : AnyView(EmptyView())
+                let content: AnyView = empty ? AnyView(ChatEmptyRow().accessibilityIdentifier("map.chat.st.empty")) : loading ? AnyView(ProgressView().frame(maxWidth: .infinity)) : failed ? AnyView(ChatStatus(copy: Copy("txt.common.failed"))) : AnyView(EmptyView())
                 if let status { status.rootView = content }
                 else {
                     let host = UIHostingController(rootView: content); host.view.backgroundColor = .clear

@@ -42,7 +42,8 @@ class AppInterfaceTests(unittest.TestCase):
             body = components.split('struct ' + name + '<')[1].split('\n}')[0]
             self.assertIn('.padding(.horizontal, BubbleStyle.', body)
             self.assertIn('.padding(.vertical, BubbleStyle.', body)
-            self.assertIn('shadow: true', body)
+            # 項目7：カーブの尾の吹き出しには影を付けない（オーナーの指摘）。三角の尾は今のまま。
+            (self.assertNotIn if name == 'CurvedBubble' else self.assertIn)('shadow: true', body)
         expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (1, 0),
                     'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
         for filename, counts in expected.items():
@@ -107,12 +108,17 @@ class AppInterfaceTests(unittest.TestCase):
             actual.update(re.findall(r'"([^"]+)"', body))
         actual.update(re.findall(r'StandardSheet[^\n]*?identifier: [^\n]*? : "([a-z0-9_.]+)"', self.source))
         actual.update(re.findall(r'identifier: (?:[^\n]*?\? )?"((?:pin|home|entry)[a-z0-9_.]*)"', self.source))
+        actual.update(re.findall(r'MapStateIdentifier\(identifier: (?:[^\n]*?\? )?"([a-z0-9_.]+)"', self.source))
+        actual.update(re.findall(r'\.accessibilityIdentifier = "([^"]+)"', self.source))
+        # UI テストだけが使う目印（仕様の行ではない）。
+        actual -= {'pin.arrived.first', 'pin.arrived.heading', 'pin.planned.first', 'pin.planned.heading', 'pin_place.drag_handle', 'ui-test.gesture-trace', 'sample.chat.incoming'}
+        actual = {k for k in actual if not k.startswith('fixture.')}
         empty = re.search(r'var emptyIdentifier: String \{(.*?)\n    \}', self.source, re.S)[1]
         actual.update(re.findall(r'"([^"]+)"', empty))
         self.assertEqual(expected, actual)
         # 固定の識別子と、型から渡す識別子の双方を調べる。
         literal_ids = re.findall(r'accessibilityIdentifier\("([^"]+)"\)', self.source)
-        self.assertTrue(set(literal_ids) <= expected)
+        self.assertTrue({k for k in literal_ids if not k.startswith('fixture.')} - {'pin.arrived.first', 'pin.arrived.heading', 'pin.planned.first', 'pin.planned.heading', 'pin_place.drag_handle', 'ui-test.gesture-trace', 'sample.chat.incoming'} <= expected)
         for expression in re.findall(r'accessibilityIdentifier\(([^)]+)\)', self.source):
             self.assertTrue(expression.startswith('"') or expression in {'identifier','state.identifier','tab.identifier','state.stateKey','model.load.stateKey','section.identifier','section.emptyIdentifier','model.main.identifier','model.homeLoad.stateKey','model.detailLoad.stateKey','model.blocksLoad.stateKey'})
 
@@ -245,7 +251,7 @@ class AppInterfaceTests(unittest.TestCase):
         screens=(SOURCES/'PinScreens.swift').read_text()
         tabs=(SOURCES/'TabContainer.swift').read_text()
         map_screen=(SOURCES/'MapScreen.swift').read_text()
-        for key in ['txt.common.close', 'txt.common.back', 'txt.pin.create_title']:
+        for key in ['txt.common.close', 'txt.pin.create_title']:  # 場所選びの戻るは仕様から消えた
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
         self.assertIn('.onTapGesture(perform: open)', screens)

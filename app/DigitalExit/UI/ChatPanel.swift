@@ -66,6 +66,8 @@ struct ChatPanel: View {
                         Image("chat-send").resizable().scaledToFit().frame(width: 17, height: 18).frame(width: 55, height: 36).glassEffect(.regular.tint(Color(red: 0, green: 122/255, blue: 1)), in: .capsule)
                     }.buttonStyle(.plain).disabled(model.sending || model.writing)
                         .accessibilityLabel(Copy("txt.chat.send").text).accessibilityIdentifier("map.chat.act.send")
+                        // 送信中は見た目を出さない（toast も出さない）。状態の目印だけ。
+                        .overlay { if model.sending { Color.clear.frame(width: 0, height: 0).accessibilityIdentifier("map.chat.st.sending") } }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { inputWidth = $0 }
                 .padding(.leading, 17).padding(.trailing, 4).padding(.vertical, 4)

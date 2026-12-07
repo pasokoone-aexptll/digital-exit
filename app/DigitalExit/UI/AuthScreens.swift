@@ -34,7 +34,8 @@ struct AuthButton: View {
 struct AuthLogo: View {
     var width: CGFloat
     var body: some View {
-        Image("auth-logo").resizable().frame(width: width * 1.1428, height: width * 30.999 / 94 * 1.4332)
+        // superassets/電信.svg（96×40）。字形の大きさは前の素材と同じ（1単位＝width/94）。
+        Image("auth-logo").resizable().frame(width: width * 96 / 94, height: width * 40 / 94)
             .frame(width: width, height: width * 30.999 / 94).accessibilityHidden(true)
     }
 }
