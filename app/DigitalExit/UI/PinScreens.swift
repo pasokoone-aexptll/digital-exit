@@ -507,14 +507,12 @@ struct PinPlace: View {
     @Bindable var model: PinPresentation
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Button { model.backFromPlace() } label: { Image(systemName: "chevron.left").font(.system(size: 22)).foregroundStyle(.white).frame(width: 42, height: 42).glassEffect(.regular, in: .circle) }
-                .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("pin_place.act.back").padding(.leading, 24).padding(.top, 70)
             VStack(alignment: .leading, spacing: 12) {
                 Image("pin-place-brand").frame(width: 147, height: 22).opacity(0.4)
                     .frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 10)
                 CopyText(Copy("txt.pin.place_guide")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.white.opacity(0.53)).accessibilityIdentifier("pin_place.guide")
-                Button(action: model.finishPlace) { CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold)).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54) }
-                    .buttonStyle(.plain).background(.white.opacity(0.8), in: .rect(cornerRadius: 28)).disabled(!model.canPlace).opacity(model.canPlace ? 1 : 0.45).accessibilityIdentifier("pin_place.act.done")
+                Button(action: model.finishPlace) { CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold)).frame(maxWidth: .infinity).frame(height: 54).contentShape(.capsule) }
+                    .buttonStyle(.glass).buttonBorderShape(.capsule).disabled(!model.canPlace).accessibilityIdentifier("pin_place.act.done")
             }.padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 150).background { Image("pin-place-shade").resizable().frame(height: 324).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false) }.frame(maxHeight: .infinity, alignment: .bottom)
         }.accessibilityIdentifier("pin_place")
     }
