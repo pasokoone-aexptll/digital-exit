@@ -32,8 +32,6 @@ struct ChatHistory: UIViewControllerRepresentable {
     final class Surface: UIView {
         let clip = UIView()
         let scroll = UIScrollView()
-        // 上へスクロールで前を読む（map.chat.act.load_older）。
-        scroll.accessibilityIdentifier = "map.chat.act.load_older"
         var regions: [CGRect] = []
         var revealed: CGFloat = 0
         override init(frame: CGRect) {
@@ -41,6 +39,8 @@ struct ChatHistory: UIViewControllerRepresentable {
             backgroundColor = .clear; clipsToBounds = false
             clip.backgroundColor = .clear; clip.clipsToBounds = true
             addSubview(clip); clip.addSubview(scroll)
+            // 上へスクロールで前を読む（map.chat.act.load_older）。
+            scroll.accessibilityIdentifier = "map.chat.act.load_older"
         }
         required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
         override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
