@@ -279,16 +279,43 @@ struct MarkerBubble: View {
     var recruiting = false
     var presence = false
     var preview = false
+    // preview で本文が3文字以下（空を含む）のときは、文字の代わりに「…」の印を中央に出す（吹き出しの形を崩さない）。
+    static let placeholderLimit = 3
+    private var placeholder: Bool { preview && text.trimmingCharacters(in: .whitespacesAndNewlines).count <= Self.placeholderLimit }
     var body: some View {
         TriangleBubble(color: .white.opacity(0.86)) {
             HStack(spacing: 4) {
                 if recruiting { Image("pin-recruiting-icon").renderingMode(preview ? .template : .original).resizable().frame(width: 19, height: 19).foregroundStyle(.white) }
-                Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
-                    .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
-                        recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
+                if placeholder {
+                    Image(systemName: "ellipsis").font(.system(size: 16, weight: .bold)).foregroundStyle(Color(white: 89/255))
+                        .frame(minWidth: 28, minHeight: 21).transition(.opacity)
+                } else {
+                    Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
+                        .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
+                            recruiting ? AnyShapeStyle(LinearGradient(colors: [Color(red: 80/255, green: 136/255, blue: 1), Color(red: 178/255, green: 0, blue: 1)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Color(white: 89/255)))
+                        .contentTransition(.opacity).transition(.opacity)
+                }
             }
         }.overlay {
             if preview { BubbleShape(tail: .triangle).stroke(.white, style: StrokeStyle(lineWidth: 1, dash: [3, 3])) }
+        }
+        // 文字が変わるときは溶けるように、吹き出しの大きさはなめらかに変える。
+        .animation(.smooth(duration: 0.25), value: text)
+        .animation(.smooth(duration: 0.25), value: placeholder)
+    }
+}
+
+// preview の PIN を囲む点線。
+struct PreviewOutline: ViewModifier {
+    let active: Bool
+    var radius: CGFloat = 22
+    func body(content: Content) -> some View {
+        content.overlay {
+            if active {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    .padding(-6).allowsHitTesting(false)
+            }
         }
     }
 }
@@ -298,6 +325,15 @@ enum MapPinGeometry {
     static let materialHeight: CGFloat = 99
     static let contactInset: CGFloat = 3
     static var contactAnchor: UnitPoint { UnitPoint(x: 0.5, y: (materialHeight - contactInset) / materialHeight) }
+}
+
+extension View {
+    // 地図の上の PIN の置き方。実物・作成編集の preview・場所選びの preview で同じにする。
+    func mapPinPosition(_ point: CGPoint, recruiting: Bool, scale: CGFloat, lift: CGFloat = 0) -> some View {
+        scaleEffect(scale, anchor: recruiting ? MapPinGeometry.contactAnchor : .bottom)
+            .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
+            .position(x: point.x, y: point.y + (recruiting ? MapPinGeometry.contactInset * scale : 0) - lift)
+    }
 }
 
 struct PinMarker: View {
@@ -311,19 +347,19 @@ struct PinMarker: View {
     let onSelect: () -> Void
     var preview = false
     private var markerOpacity: Double { preview ? 0.55 : 1 }
-    private var showsBubble: Bool { !preview || !bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var showsBubble: Bool { true }
     var body: some View {
         Button(action: onSelect) {
             Group {
                 if recruiting {
                     // 素材の下中央の3pt上が接地点。ラベルの寸法は地図の anchor に影響させない。
                     Image("pin-recruiting").resizable().frame(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight)
-                        .opacity(markerOpacity)
+                        .opacity(markerOpacity).modifier(PreviewOutline(active: preview))
                         .overlay(alignment: .top) {
                             if showsBubble { MarkerBubble(text: bodyText, recruiting: true, preview: preview)
                                 .overlay(alignment: .topLeading) {
                                     GeometryReader { geometry in
-                                    Text(verbatim: "@\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
+                                    Text(verbatim: "\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
                                         .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
                                         .fixedSize().offset(x: (geometry.size.height - BubbleTail.triangle.height) / 2, y: -25)
                                         .accessibilityIdentifier("cmp.pin_marker.header")
@@ -343,7 +379,7 @@ struct PinMarker: View {
                 } else {
                     VStack(spacing: 5) {
                         if showsBubble { MarkerBubble(text: bodyText, preview: preview).accessibilityIdentifier("cmp.pin_marker.bubble") }
-                        MarkerPhoto(photo: photo).opacity(markerOpacity)
+                        MarkerPhoto(photo: photo).opacity(markerOpacity).modifier(PreviewOutline(active: preview))
                             .accessibilityIdentifier("cmp.pin_marker.photo")
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }
@@ -357,11 +393,8 @@ struct PresenceIcon: View {
     let image: Image
     let side: CGFloat
     var body: some View {
-        ZStack {
-            Circle().fill(.ultraThinMaterial)
-            image.resizable().scaledToFill().frame(width: side - 12, height: side - 12).clipShape(.circle)
-        }.frame(width: side, height: side).clipShape(.circle)
-            .overlay { Circle().strokeBorder(.black.opacity(0.4), lineWidth: 0.744) }
+        // PIN の写真と同じ縁：自分をぼかした層＋ガラス、その上に一回り小さい写真。
+        BlurRimIcon(photo: image, outer: side, inner: side - 12, outerShape: Circle(), innerShape: Circle())
             .scaleEffect(ComponentStyle.mapMarkerScale)
     }
 }
@@ -468,13 +501,17 @@ struct BubbleShape: Shape {
             path.addCurve(to: corner, control1: CGPoint(x: join - 14.6 * scale, y: bottom + 0.5 * scale), control2: CGPoint(x: rect.minX + 8.5 * radius / 18.5, y: bottom - 2.292 * radius / 18.5))
             path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .radians(atan2(corner.y - rect.minY - radius, corner.x - rect.minX - radius)), endAngle: .degrees(270), clockwise: false)
         } else {
-            path.addLine(to: CGPoint(x: x + half, y: bottom))
+            // 本体は角を滑らかにした（continuous）カプセル。尾の三角形と合わせて1つの形にする。
+            let body = Path(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: bottom - rect.minY), cornerRadius: radius, style: .continuous)
+            var tailPath = Path()
+            tailPath.move(to: CGPoint(x: x + half, y: bottom - 2))
+            tailPath.addLine(to: CGPoint(x: x + half, y: bottom))
             // Figma の三角形。左辺は垂直、右辺は直線（先端だけ丸い）。
-            path.addLine(to: CGPoint(x: x - half + tail.width * (1.64594 / 13), y: bottom + tail.height * (9.60728 / 11)))
-            path.addQuadCurve(to: CGPoint(x: x - half, y: bottom + tail.height * (8.84389 / 11)), control: CGPoint(x: x - half, y: bottom + tail.height * (10.1572 / 11)))
-            path.addLine(to: CGPoint(x: x - half, y: bottom))
-            path.addLine(to: CGPoint(x: rect.minX + radius, y: bottom))
-            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius), radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+            tailPath.addLine(to: CGPoint(x: x - half + tail.width * (1.64594 / 13), y: bottom + tail.height * (9.60728 / 11)))
+            tailPath.addQuadCurve(to: CGPoint(x: x - half, y: bottom + tail.height * (8.84389 / 11)), control: CGPoint(x: x - half, y: bottom + tail.height * (10.1572 / 11)))
+            tailPath.addLine(to: CGPoint(x: x - half, y: bottom - 2))
+            tailPath.closeSubpath()
+            return Path(body.cgPath.union(tailPath.cgPath))
         }
         path.closeSubpath()
         return path
@@ -506,10 +543,82 @@ struct MarkerPhoto: View {
     static let inner: CGFloat = 66
     static let blur: CGFloat = 5.9
     var body: some View {
+        // 角の滑らかさ 100%。外側は自分の写真をぼかした層＋ガラス、その上に一回り小さいぼかさない写真。
+        BlurRimIcon(photo: photo, outer: Self.outer, inner: Self.inner,
+                    outerShape: SmoothRoundedRectangle(radius: 20), innerShape: SmoothRoundedRectangle(radius: 14))
+    }
+}
+
+// 写真の縁：後ろに同じ写真をぼかして敷き、Liquid Glass を重ね、上に一回り小さい写真を乗せる。
+struct BlurRimIcon<Outer: Shape, Inner: Shape>: View {
+    let photo: Image
+    let outer: CGFloat
+    let inner: CGFloat
+    let outerShape: Outer
+    let innerShape: Inner
+    var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial)
-            photo.resizable().scaledToFill().frame(width: Self.inner, height: Self.inner).clipShape(.rect(cornerRadius: 14))
-        }.frame(width: Self.outer, height: Self.outer).clipShape(.rect(cornerRadius: 20))
+            photo.resizable().scaledToFill().frame(width: outer, height: outer)
+                .blur(radius: MarkerPhoto.blur, opaque: true).clipShape(outerShape)
+            Color.clear.frame(width: outer, height: outer).glassEffect(.regular, in: outerShape)
+            photo.resizable().scaledToFill().frame(width: inner, height: inner).clipShape(innerShape)
+        }.frame(width: outer, height: outer)
+    }
+}
+
+// Figma の「角の滑らかさ」（corner smoothing）つきの角丸四角。smoothing 1 = 100%。
+struct SmoothRoundedRectangle: Shape {
+    var radius: CGFloat
+    var smoothing: CGFloat = 1
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        let maxLength = min(w, h) / 2
+        let r = min(radius, maxLength)
+        var s = smoothing
+        var p = (1 + s) * r
+        if p > maxLength { p = maxLength; s = max(0, p / r - 1) }
+        let arcMeasure = 90 * (1 - s)
+        let arcLength = sin(arcMeasure / 2 * .pi / 180) * r * sqrt(2)
+        let alpha = (90 - arcMeasure) / 2
+        let p3p4 = r * tan(alpha / 2 * .pi / 180)
+        let beta = 45 * s
+        let c = p3p4 * cos(beta * .pi / 180)
+        let d = c * tan(beta * .pi / 180)
+        let b = (p - arcLength - c - d) / 3
+        let a = 2 * b
+        // 1つの角の点（角の手前の辺の上を u、内側へ v）。右上から時計回り。
+        let corners: [(CGPoint, (CGFloat, CGFloat) -> CGPoint, CGPoint)] = [
+            (CGPoint(x: w - p, y: 0), { u, v in CGPoint(x: w - p + u, y: v) }, CGPoint(x: w - r, y: r)),
+            (CGPoint(x: w, y: h - p), { u, v in CGPoint(x: w - v, y: h - p + u) }, CGPoint(x: w - r, y: h - r)),
+            (CGPoint(x: p, y: h), { u, v in CGPoint(x: p - u, y: h - v) }, CGPoint(x: r, y: h - r)),
+            (CGPoint(x: 0, y: p), { u, v in CGPoint(x: v, y: p - u) }, CGPoint(x: r, y: r))
+        ]
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + p, y: rect.minY))
+        for (start, map, center) in corners {
+            let o = CGPoint(x: rect.minX, y: rect.minY)
+            func g(_ u: CGFloat, _ v: CGFloat) -> CGPoint { let q = map(u, v); return CGPoint(x: q.x + o.x, y: q.y + o.y) }
+            path.addLine(to: CGPoint(x: start.x + o.x, y: start.y + o.y))
+            path.addCurve(to: g(a + b + c, d), control1: g(a, 0), control2: g(a + b, 0))
+            let arcStart = g(a + b + c, d), arcEnd = g(a + b + c + arcLength, d + arcLength)
+            if arcLength > 0.01 {
+                let cc = CGPoint(x: center.x + o.x, y: center.y + o.y)
+                let theta = arcMeasure * .pi / 180
+                let k = 4 / 3 * tan(theta / 4) * r
+                func tangent(_ point: CGPoint) -> CGPoint {
+                    let dx = point.x - cc.x, dy = point.y - cc.y, len = max(0.0001, hypot(dx, dy))
+                    var t = CGPoint(x: -dy / len, y: dx / len)
+                    if t.x * (arcEnd.x - arcStart.x) + t.y * (arcEnd.y - arcStart.y) < 0 { t = CGPoint(x: -t.x, y: -t.y) }
+                    return t
+                }
+                let t1 = tangent(arcStart), t2 = tangent(arcEnd)
+                path.addCurve(to: arcEnd, control1: CGPoint(x: arcStart.x + t1.x * k, y: arcStart.y + t1.y * k),
+                              control2: CGPoint(x: arcEnd.x - t2.x * k, y: arcEnd.y - t2.y * k))
+            }
+            path.addCurve(to: g(p, p), control1: g(p, d + arcLength + c), control2: g(p, d + arcLength + b + c))
+        }
+        path.closeSubpath()
+        return path
     }
 }
 

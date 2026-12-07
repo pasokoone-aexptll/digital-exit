@@ -133,7 +133,7 @@ struct PinOverlay: View {
                 if model.surface == .place { PinPlace(model: model) }
             }
             .sheet(isPresented: sheetPresented) {
-                StandardSheet(close: model.close, beforeClose: model.surface == .detail ? AnyView(PinMore(model: model)) : nil, identifier: model.surface == .edit ? "pin_edit.act.close" : "pin.act.close", disabled: model.working) {
+                StandardSheet(close: model.surface == .edit ? model.closeEditor : model.close, beforeClose: model.surface == .detail ? AnyView(PinMore(model: model)) : nil, identifier: model.surface == .edit ? "pin_edit.act.close" : "pin.act.close", disabled: model.working) {
                     ZStack(alignment: .top) {
                         if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation, bodyHeightChanged: { bodyHeight = $0 }).transition(.opacity) }
                         else { PinDetail(model: model).transition(.opacity) }
@@ -150,6 +150,14 @@ struct PinOverlay: View {
                     guard !model.editingBody else { return }
                     model.sheetLevel = $0 == .large ? .full : $0 == .fraction(0.75) ? .threeQuarter : .half
                 }))
+                // 画面が切り替わるとき、高さの候補の入れ替えで sheet が大きくなることがある。決めた高さを置き直す。
+                .onChange(of: model.surface) { _, _ in
+                    let level = model.sheetLevel
+                    Task { @MainActor in
+                        await Task.yield()
+                        if model.sheetLevel != level { withAnimation(PinSheetMotion.sheet) { model.sheetLevel = level } }
+                    }
+                }
                 .onChange(of: model.counter) { old, new in
                     withAnimation(PinSheetMotion.sheet) {
                         if old == nil, new != nil, model.sheetLevel == .half {
@@ -169,6 +177,17 @@ struct PinOverlay: View {
         }.preferredColorScheme(.dark)
             .onChange(of: model.mapNotice, initial: true) { _, notice in mapToast(notice) }
             .onDisappear { mapToast(nil) }
+    }
+}
+// PIN の sheet の見出し（詳細・作成・編集で共通）。Figma「PINのsheet」の見出し：ロゴ 62×24（素材の外周を含む）、間 10、17pt Semibold、白 29%、ロゴの下端と文字の並びの線をそろえる。
+struct PinSheetTitle: View {
+    let text: String
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            PinBrandLogo().frame(width: 62, height: 24)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+            Text(verbatim: text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
+        }.fixedSize()
     }
 }
 struct PinClose: View {
@@ -252,20 +271,19 @@ struct PinDetail: View {
                     }.padding(.top, 18)
                 }
             }.padding(.horizontal, 22)
-            if model.notice == nil {
-            SheetCornerActions {
-                PinMainButton(model: model).accessibilityIdentifier("pin.act.main")
-            }
-            }
+                // 操作のボタンは浮かせる。行をまるごと空けず、内容はボタンの下まで使う。
+                .overlay(alignment: .bottomTrailing) {
+                    if model.notice == nil {
+                        SheetCornerActions {
+                            PinMainButton(model: model).accessibilityIdentifier("pin.act.main")
+                        }
+                    }
+                }
         }.accessibilityElement(children: .contain).modifier(OptionalIdentifier(identifier: model.expanded ? "pin.st.expanded" : nil))
             .accessibilityIdentifier("pin.act.expand").accessibilityIdentifier(model.detailLoad.stateKey).accessibilityIdentifier("pin")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(alignment: .bottom, spacing: 4) {
-                        PinBrandLogo().frame(width: 62, height: 24)
-                        Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
-                            .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
-                    }.fixedSize()
+                    PinSheetTitle(text: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                 }.sharedBackgroundVisibility(.hidden)
 
             }
@@ -334,11 +352,7 @@ struct PinJoined: View {
             .accessibilityIdentifier("pin_joined")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 10) {
-                        PinBrandLogo().frame(width: 62, height: 24)
-                        Text(verbatim: String(Copy("txt.home.section_plain").text.dropFirst(2)))
-                            .font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
-                    }.fixedSize()
+                    PinSheetTitle(text: String(Copy("txt.home.section_plain").text.dropFirst(2)))
                 }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { PinClose(identifier: "pin_joined.act.close") { model.joined = false } }
             }
@@ -443,6 +457,13 @@ struct PinEditor: View {
                 VStack(spacing: 18) {
                     TextField(Copy("txt.pin.body_placeholder").text, text: $model.draft.body, axis: .vertical).font(ComponentStyle.rounded(18.6)).padding(.horizontal, 17).frame(minHeight: 50)
                         .background(.white.opacity(0.13), in: .rect(cornerRadius: 25)).focused($bodyFocused).accessibilityIdentifier("pin_edit.act.body")
+                        // 改行は入れない。改行のキーは入力を終える。
+                        .onChange(of: model.draft.body) { _, value in
+                            if value.contains(where: \.isNewline) { model.draft.body = value.filter { !$0.isNewline }; bodyFocused = false }
+                        }
+                        .submitLabel(.done)
+                        // 本文の欄の外を押したら、キーボードを閉じて sheet を元の高さに戻す。
+                        .background(ChatOutsideTap(active: bodyFocused) { bodyFocused = false })
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                             bodyHeightChanged(height)
 #if DEBUG
@@ -498,6 +519,7 @@ struct PinEditor: View {
                     }.background(.white.opacity(0.13), in: .rect(cornerRadius: 25))
                     Button { model.beginPlace(current: currentLocation) } label: {
                         HStack(spacing: 12) { Image("pin-place-icon").resizable().scaledToFit().frame(width: 19, height: 22); CopyText(Copy(model.draft.place == nil ? "txt.pin.insert_map" : "txt.pin.change_map")); Spacer() }.padding(.horizontal, 16).frame(height: 50)
+                            .contentShape(.rect(cornerRadius: 25))
                     }.background(.white.opacity(0.13), in: .rect(cornerRadius: 25)).disabled(model.area == nil).accessibilityIdentifier("pin_edit.act.place")
                     if model.draft.original != nil {
                         CopyText(Copy("txt.pin.duration_fixed")).font(ComponentStyle.rounded(12)).accessibilityIdentifier("pin_edit.duration_fixed")
@@ -522,14 +544,12 @@ struct PinEditor: View {
             .accessibilityElement(children: .contain).accessibilityIdentifier("pin_edit.act.expand").accessibilityIdentifier("pin_edit")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(alignment: .bottom, spacing: 4) {
-                    PinBrandLogo().frame(width: 62, height: 24)
-                    Text(verbatim: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2))).foregroundStyle(.white.opacity(0.72))
-                    }.font(ComponentStyle.rounded(17.6)).fixedSize().opacity(model.working ? 0.35 : 1).accessibilityIdentifier("pin_edit.title")
+                    PinSheetTitle(text: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2)))
+                        .opacity(model.working ? 0.35 : 1).accessibilityIdentifier("pin_edit.title")
                 }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint(model.bodyIsValid ? .green : .gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassEffect(.regular.tint((model.bodyIsValid ? Color.green : Color.gray).opacity(0.55)).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
                 }.sharedBackgroundVisibility(.hidden)
             }

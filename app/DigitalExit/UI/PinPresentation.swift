@@ -211,18 +211,24 @@ extension GeoCoordinate {
     }
     func beginCreate() async {
         guard !working else { return }
-        draft = PinDraft(); surface = .edit; clearEditingState()
+        draft = PinDraft(); surface = .edit; sheetLevel = .half; clearEditingState()
         await fetchStreet()
         if let profile = try? await api("profile_get", [:]) { draftHost = profile; await loadImages() }
     }
     func beginEdit() async {
         guard let selected, selected.mine else { return }
-        draftHost = selected.host; draft = PinDraft(pin: selected); surface = .edit; clearEditingState(); await fetchStreet()
+        draftHost = selected.host; draft = PinDraft(pin: selected); surface = .edit; sheetLevel = .half; clearEditingState(); await fetchStreet()
     }
     private func clearEditingState() { editingBody = false; notice = nil; errorWord = nil; expanded = false; counter = nil; deleteVisible = false; detailGeneration = UUID() }
     func fetchStreet() async {
         do { street = try await api("street_get", [:]); if area == nil { notice = Copy("txt.map.area_unpublished") } }
         catch { await failure(error, writing: false) }
+    }
+    // 編集の × は、編集の前に見ていた PIN の sheet へ戻る（PIN を押して開いたときと同じ高さ）。作成の × は閉じる。
+    func closeEditor() {
+        guard draft.original != nil, selected != nil else { close(); return }
+        draft = PinDraft(); candidate = nil; deleteVisible = false; clearEditingState(); sheetLevel = .threeQuarter; surface = .detail
+        focus = selected?.place; focusRevision = UUID()
     }
     func close() { surface = .none; draft = PinDraft(); candidate = nil; joined = false; deleteVisible = false; blockTarget = nil; clearEditingState() }
     func beginPlace(current: GeoCoordinate?) {
@@ -253,7 +259,7 @@ extension GeoCoordinate {
         working = true; detailGeneration = UUID(); defer { working = false }
         do {
             let value = try await submit(draft.original == nil ? .pinCreate : .pinEdit, draft.payload)
-            try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); sheetLevel = .threeQuarter
+            editingBody = false; try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); sheetLevel = .threeQuarter
             focus = selected?.place; focusRevision = UUID(); notice = nil; errorWord = nil; await loadImages()
         } catch { await failure(error) }
     }

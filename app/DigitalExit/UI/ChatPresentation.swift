@@ -91,7 +91,7 @@ struct ChatMessage: Identifiable, Equatable {
     }
     func show() async { visible = true; lastFetch = nil; await refresh() }
     func hide() { visible = false; generation = UUID(); searchGeneration = UUID(); candidates = []; keyboard = false; historyDragging = false }
-    func scrollStarted() { historyDragging = true; readingHistory = true }
+    func scrollStarted(expand: Bool = true) { historyDragging = expand; readingHistory = true }
     func scrollEnded(awayFromLatest: Bool) {
         historyDragging = false; readingHistory = awayFromLatest
         if !awayFromLatest { newMessages = false }

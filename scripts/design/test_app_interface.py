@@ -79,7 +79,9 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertIn('.opacity(0.65)', logo)
         self.assertNotIn('.foregroundStyle', logo)
         pin = (SOURCES / 'PinScreens.swift').read_text()
-        self.assertEqual(pin.count('PinBrandLogo().frame(width: 62, height: 24)'), 3)
+        # 詳細・作成編集・参加の見出しは共通の PinSheetTitle（ロゴの大きさは1か所）。
+        self.assertEqual(pin.count('PinBrandLogo().frame(width: 62, height: 24)'), 1)
+        self.assertEqual(pin.count('PinSheetTitle(text:'), 3)
         self.assertNotIn('SheetPinLogo()', pin)
         asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()
         self.assertIn('<mask id="outlineCutout"', asset)

@@ -125,8 +125,14 @@ final class PinSheetUITests: XCTestCase {
         let title = app.staticTexts["PINを編集"]
         XCTAssertEqual(logo.frame.width, oldLogo.width, accuracy: 2)
         XCTAssertEqual(logo.frame.height, oldLogo.height, accuracy: 2)
-        XCTAssertEqual(logo.frame.maxY, title.frame.maxY, accuracy: 2)
+        // ロゴの下端は文字の並びの線（ベースライン）。文字の枠の下端との差は、文字の下の余白（数pt）だけ。
+        XCTAssertLessThanOrEqual(logo.frame.maxY, title.frame.maxY + 1)
+        XCTAssertLessThan(title.frame.maxY - logo.frame.maxY, 7)
         XCTAssertEqual(try state(app)["surface"], 2)
+        // 編集の × で、PIN の sheet に戻る。
+        element(app, "pin_edit.act.close").tap()
+        XCTAssertTrue(app.buttons["編集"].waitForExistence(timeout: 10))
+        XCTAssertEqual(try state(app)["surface"], 1)
         shot("detail-to-edit")
     }
 

@@ -23,10 +23,20 @@ struct MapScreen: View {
     @State private var viewport = MapViewport()
     @State private var pinDragging = false
     @State private var pinLandedAt = Date.now
+    @State private var chatOwnsKeyboard = false
+    private var keyboard: KeyboardInset { KeyboardInset.shared }
+    // チャットの入力中だけ、キーボードと同じ動きで持ち上げる。タブはキーボードの後ろに残す。
+    private var chatLift: CGFloat { chatOwnsKeyboard ? max(ComponentStyle.tabHeight, keyboard.height) : ComponentStyle.tabHeight }
     @Environment(\.openURL) private var openURL
 
     private var state: VisitLocationState { model.displayState }
-    private var toast: Copy? { model.overlayToast ?? chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
+    // 利用者の操作に答える知らせ（場所の失敗・PIN の知らせ）はすぐ出す。
+    private var immediateToast: Copy? { model.overlayToast ?? (model.notice != nil && !offline ? model.notice : nil) }
+    // 状態から出る知らせは、一瞬の状態でちらつかないよう、続いたときだけ出し、出したら少しの間は残す。
+    private var stateToastCandidate: Copy? { chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
+    @State private var settledToast: Copy?
+    @State private var settledAt = Date.distantPast
+    private var toast: Copy? { immediateToast ?? settledToast }
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
@@ -40,31 +50,35 @@ struct MapScreen: View {
                 }
                 LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 187).allowsHitTesting(false)
-                if pins?.surface != .place {
-                    header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
-                }
                 VStack(spacing: 9) {
                     Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task {
                         await model.locate(review: review)
                         if !model.locateFailed, model.notice == nil, let point = model.located {
-                            withAnimation(MapViewport.focusAnimation) { viewport.focus(point.mapCoordinate, distance: MapViewport.locateDistance) }
+                            animateFocus(point.mapCoordinate, distance: MapViewport.locateDistance)
                         }
                     } } label: {
                         Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular, in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
+                if pins?.surface != .place, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
                 if let chat, pins?.surface != .place {
                     ChatPanel(model: chat)
-                        .frame(height: chat.expanded ? max(0, geometry.size.height - 132 - (chat.keyboard ? 0 : ComponentStyle.tabHeight)) : min(297.323, geometry.size.height - 132))
-                        .padding(.bottom, chat.keyboard ? 0 : ComponentStyle.tabHeight)
+                        .frame(height: min(297.323, geometry.size.height - 132))
+                        .padding(.bottom, chatLift)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .modifier(OptionalIdentifier(identifier: chat.expanded ? "map.st.chat_expanded" : nil))
                         .modifier(OptionalIdentifier(identifier: chat.keyboard ? "map.st.keyboard" : nil))
+                    // キーボードの角の後ろに地図が見えないよう、チャットの下の色で埋める。
+                    ChatBackdrop.base.opacity(0.84).frame(height: chatOwnsKeyboard ? keyboard.height : 0)
+                        .frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false)
                 }
-                if chat?.keyboard != true, pins?.surface == nil || pins?.surface == PinPresentation.Surface.none, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
+                // 見出しはチャットの広げたぼかしより上に置く。
+                if pins?.surface != .place {
+                    header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
+                }
                 if let chat, chat.blockTarget != nil {
                     ConfirmDialog(title: Copy("txt.block.confirm"), detail: nil, yes: Copy("txt.block.block"), destructive: true, stacked: true,
                                   onConfirm: { Task { await chat.confirmBlock() } }, onCancel: chat.cancelBlock)
@@ -136,7 +150,24 @@ struct MapScreen: View {
                 }
                 .animation(.spring(response: 0.35, dampingFraction: 0.8), value: model.expanded)
                 .onAppear { fullHeight = geometry.size.height }
+                .task(id: stateToastCandidate?.key) {
+                    let next = stateToastCandidate
+                    if let next {
+                        if settledToast?.key != next.key {
+                            try? await Task.sleep(for: .seconds(ToastTiming.settle))
+                            guard !Task.isCancelled else { return }
+                        }
+                        settledToast = next; settledAt = .now
+                    } else if settledToast != nil {
+                        let remaining = ToastTiming.minimumVisible - Date.now.timeIntervalSince(settledAt)
+                        if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
+                        guard !Task.isCancelled else { return }
+                        settledToast = nil
+                    }
+                }
                 .onChange(of: geometry.size.height) { _, height in if chat?.keyboard != true { fullHeight = height } }
+                .onChange(of: chat?.keyboard) { _, value in if value == true { chatOwnsKeyboard = true } else if keyboard.height == 0 { chatOwnsKeyboard = false } }
+                .onChange(of: keyboard.height) { _, value in if value == 0 { chatOwnsKeyboard = chat?.keyboard == true } }
                 .modifier(MapStateIdentifier(identifier: model.load.stateKey))
                 .modifier(MapStateIdentifier(identifier: state == .notJoined ? "map.st.not_joined" : nil))
                 .modifier(MapStateIdentifier(identifier: state == .observing ? "map.st.observing" : nil))
@@ -154,13 +185,13 @@ struct MapScreen: View {
                 .onChange(of: pins?.focusRevision, initial: true) { _, _ in
                     if let focus = pins?.focus {
                         // 地図の表示領域の中央より上に置き、sheet のすぐ上を空ける。
-                        withAnimation(MapViewport.focusAnimation) { viewport.focus(focus.mapCoordinate, distance: MapViewport.pinDistance) }
+                        animateFocus(focus.mapCoordinate, distance: MapViewport.pinDistance)
                     }
                 }
                 .onChange(of: pins?.surface, initial: true) { _, surface in
                     if surface == .place, let center = pins?.placeCenter {
                         pinLandedAt = .now
-                        withAnimation(MapViewport.focusAnimation) { viewport.focus(center.mapCoordinate, distance: MapViewport.pinDistance) }
+                        animateFocus(center.mapCoordinate, distance: MapViewport.pinDistance)
                     }
                     #if DEBUG
                     GestureTrace.shared.record(["surface": surface == .place ? 3 : surface == .edit ? 2 : surface == .detail ? 1 : 0])
@@ -185,12 +216,14 @@ struct MapScreen: View {
                 .overlay(alignment: .topLeading) { GestureTraceReadout() }
                 #endif
 
-        }.preferredColorScheme(.dark)
+        }.ignoresSafeArea(.keyboard).preferredColorScheme(.dark)
     }
     private var header: some View {
         HStack(spacing: 14) {
             DenshinLogo(dark: true)
+                // 透明な所は、ぼかしに少し暗さを足す。
                 .background { MapBackdrop().mask { Image("map-logo").resizable().scaledToFit() } }
+                .background { Color.black.opacity(0.28).mask { Image("map-logo").resizable().scaledToFit() } }
                 .accessibilityIdentifier("map.logo")
             HStack(spacing: 2) {
                 Image("map-count").resizable().scaledToFit().frame(width: 21.5, height: 21.5)
@@ -203,7 +236,9 @@ struct MapScreen: View {
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
                 .accessibilityIdentifier("map.ghost_toggle")
             Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
-                .labelsHidden().tint(.green).fixedSize().padding(.horizontal, 8).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+                .labelsHidden().tint(.green).fixedSize()
+                // 上下左右の余白をそろえる（Figma：72×37、スイッチ 63×28 → 4.5）。
+                .padding(.horizontal, 4.5).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -272,13 +307,13 @@ struct MapScreen: View {
                                 }
                             }
                         }
+                        // 作成・編集中の PIN。実物と同じ大きさ・同じ位置に、preview の印で出す。
                         if let pins, pins.surface == .edit, let place = pins.draft.place,
                            let point = proxy.convert(place.mapCoordinate, to: .local) {
-                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {})
-                                .scaleEffect(objectScale, anchor: .bottom)
-                                .fixedSize().frame(width: 0, height: 0, alignment: .bottom).position(point)
+                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {}, preview: true)
+                                .mapPinPosition(point, recruiting: pins.draft.recruiting, scale: objectScale)
                         }
-                        ForEach(model.activePins, id: \.mapPinIdentity) { pin in
+                        ForEach(model.activePins.filter { !isBeingEdited($0) }, id: \.mapPinIdentity) { pin in
                             if let coordinate = pin["place"].coordinate {
                                 if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
                                     PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
@@ -286,9 +321,7 @@ struct MapScreen: View {
                                               count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
                                                   Task { await pins?.open(PinRecord(value: pin)) }
                                               })
-                                        .scaleEffect(objectScale, anchor: pin["recruiting"].bool ? MapPinGeometry.contactAnchor : .bottom)
-                                        .fixedSize().frame(width: 0, height: 0, alignment: .bottom)
-                                        .position(x: point.x, y: point.y + (pin["recruiting"].bool ? MapPinGeometry.contactInset * objectScale : 0))
+                                        .mapPinPosition(point, recruiting: pin["recruiting"].bool, scale: objectScale)
                                         .accessibilityIdentifier("map.pins")
                                 }
                             }
@@ -310,7 +343,7 @@ struct MapScreen: View {
                 }
                 .overlay {
                     if let pins, pins.surface == .place {
-                        PinPlacementOverlay(model: pins, proxy: proxy, pitch: viewport.current?.pitch ?? MapViewport.pitch,
+                        PinPlacementOverlay(model: pins, proxy: proxy, pitch: viewport.current?.pitch ?? MapViewport.pitch, scale: objectScale,
                                             dragging: $pinDragging, landedAt: $pinLandedAt)
                     }
                 }
@@ -324,10 +357,36 @@ struct MapScreen: View {
                 .onTapGesture { model.backgroundTapped() }.modifier(MapStateIdentifier(identifier: "map.map"))
         }
     }
+    // 指で動かしたあとの視点は「利用者が動かした」状態で、そこからの最初の移動はアニメーションしない。
+    // いまの視点をアニメーションなしで置き直してから、次の描画で動かす（1回目のタップから動く）。
+    private func animateFocus(_ point: CLLocationCoordinate2D, distance: Double) {
+        if viewport.position.positionedByUser || viewport.position.camera == nil, let current = viewport.current {
+            var transaction = Transaction(); transaction.disablesAnimations = true
+            withTransaction(transaction) { viewport.position = .camera(current) }
+            Task { @MainActor in
+                await Task.yield()
+                withAnimation(MapViewport.focusAnimation) { viewport.focus(point, distance: distance) }
+            }
+        } else {
+            withAnimation(MapViewport.focusAnimation) { viewport.focus(point, distance: distance) }
+        }
+    }
+    // 編集中・場所を選び直している間は、元の PIN を地図に出さない（preview と重ねない）。
+    private func isBeingEdited(_ pin: JSONValue) -> Bool {
+        guard let pins, pins.surface == .edit || pins.surface == .place, let original = pins.draft.original else { return false }
+        return pin["id"] == original.value["id"]
+    }
     private func image(_ path: StorageImage?, streetIcon: Bool = false) -> Image {
         if let path, let value = model.images[path] { return Image(uiImage: value) }
         return streetIcon ? DefaultStreetIcon.image : Image(uiImage: UIImage())
     }
+}
+
+enum ToastTiming {
+    // この長さ続いた状態だけを知らせる。
+    static let settle: TimeInterval = 0.6
+    // 出した知らせは、少なくともこの長さ残す（読めるように）。
+    static let minimumVisible: TimeInterval = 2.0
 }
 
 struct EntrySheet: View {
@@ -641,10 +700,12 @@ private struct StickerPoint: View {
 private struct StickerOutline: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        p.move(to: CGPoint(x: r.midX, y: r.maxY))
+        // 下の先は尖らせず、小さく丸める（Figma のログインスポットの印）。
+        p.move(to: CGPoint(x: r.midX - 1.9, y: r.maxY - 1.6))
         p.addCurve(to: CGPoint(x: 0, y: 14), control1: CGPoint(x: 10, y: 28), control2: CGPoint(x: 0, y: 25))
         p.addArc(center: CGPoint(x: 14, y: 14), radius: 14, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
-        p.addCurve(to: CGPoint(x: r.midX, y: r.maxY), control1: CGPoint(x: 28, y: 25), control2: CGPoint(x: 18, y: 28))
+        p.addCurve(to: CGPoint(x: r.midX + 1.9, y: r.maxY - 1.6), control1: CGPoint(x: 28, y: 25), control2: CGPoint(x: 18, y: 28))
+        p.addCurve(to: CGPoint(x: r.midX - 1.9, y: r.maxY - 1.6), control1: CGPoint(x: r.midX + 1.9, y: r.maxY + 0.6), control2: CGPoint(x: r.midX - 1.9, y: r.maxY + 0.6))
         p.closeSubpath(); return p
     }
 }
