@@ -3,7 +3,7 @@ import SwiftUI
 // Figma の寸法。業務上の上限ではなく、部品の表示寸法。
 enum ComponentStyle {
     static let avatarLimit = 3
-    static let tabHeight: CGFloat = 74
+    static let tabHeight: CGFloat = 74 + 4 + 8
     static let tabIcon: CGFloat = 30.11
     static let tabGap: CGFloat = 37.149
     static let badgeSize: CGFloat = 5
@@ -102,6 +102,7 @@ enum GhostAppearance: String, CaseIterable {
 }
 
 struct GhostToggle: View {
+    static let ghostColor = Color(red: 201/255, green: 201/255, blue: 201/255)
     let state: GhostAppearance
     let currentGhost: Bool
     let onSelect: (Bool) -> Void
@@ -112,7 +113,7 @@ struct GhostToggle: View {
         } label: {
             HStack(spacing: 5) {
                 Circle().fill(state == .public ? Color(red: 52/255, green: 199/255, blue: 89/255) :
-                    state == .ghost ? ComponentStyle.meta : Color(red: 150/255, green: 79/255, blue: 232/255))
+                    state == .ghost ? Self.ghostColor : Color(red: 150/255, green: 79/255, blue: 232/255))
                     .frame(width: 14, height: 14)
                 Image(systemName: "chevron.down").font(.system(size: 17, weight: .semibold)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
                     .frame(width: 19, height: 24)
@@ -130,13 +131,13 @@ struct GhostModeMenu: View {
     let onSelect: (Bool) -> Void
     var body: some View {
         Section {
+            Button {} label: { CopyText(Copy("txt.map.ghost_note")) }
+                .disabled(true)
             Picker(selection: Binding(get: { currentGhost }, set: { onSelect($0) })) {
                 CopyText(Copy("txt.map.mode_public")).tag(false)
                 CopyText(Copy("txt.map.mode_ghost")).tag(true)
             } label: { CopyText(Copy("txt.map.mode_public")) }
                 .pickerStyle(.inline)
-        } header: {
-            CopyText(Copy("txt.map.ghost_note"))
         }
     }
 }
@@ -262,7 +263,7 @@ struct TabBar: View {
                     .accessibilityAddTraits(tab == selected ? .isSelected : [])
                     .accessibilityIdentifier(tab.identifier)
             }
-        }.frame(maxWidth: .infinity).frame(height: 36.172).padding(.top, 11.73)
+        }.frame(maxWidth: .infinity).frame(height: 36.172).padding(.top, 11.73 + 4)
             .frame(height: ComponentStyle.tabHeight, alignment: .top)
             .background(dark ? Color(white: 27/255) : Color(white: 250/255))
             .overlay(alignment: .top) { Rectangle().fill(dark ? .white.opacity(0.12) : Color(white: 229/255)).frame(height: 0.978) }

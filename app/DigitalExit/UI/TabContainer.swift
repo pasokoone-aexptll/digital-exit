@@ -89,6 +89,7 @@ struct TabContainer: View {
                     if safety.target != nil { ReportScreen(model: safety, bottomBar: bar) }
                     else { PersonScreen(model: safety, bottomBar: bar) }
                 }.environment(\.safety, safety).presentationDetents([.large]).presentationDragIndicator(.visible)
+                    .presentationBackgroundInteraction(.enabled)
             }
         }
         .fullScreenCover(isPresented: Binding(get: { withdrawal?.withdrawVisible == true }, set: { withdrawal?.withdrawVisible = $0 })) {

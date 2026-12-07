@@ -3,6 +3,31 @@ import SwiftUI
 @testable import DigitalExit
 
 @MainActor struct P28PresentationTests {
+    @Test func entrySwitchForwardsEachUserChange() {
+        var calls = 0
+        let coordinator = EntrySwitch(isOn: false, changed: { calls += 1 }).makeCoordinator()
+        coordinator.valueChanged()
+        #expect(calls == 1)
+        coordinator.changed = { calls += 10 }
+        coordinator.valueChanged()
+        #expect(calls == 11)
+    }
+    @Test func tabBarReservesItsFullHeightOnBothBackgrounds() throws {
+        for selected in [MemberTab.home, .map] {
+            let image = try #require(ImageRenderer(content: TabBar(selected: selected, hasNotifications: false) { _ in }.frame(width: 393)).uiImage)
+            #expect(image.size.height == ComponentStyle.tabHeight)
+        }
+    }
+    @Test func ghostDotIsTheSameGrayInLightAndDark() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let color = UIColor(GhostToggle.ghostColor).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            #expect(abs(red * 255 - 201) < 0.01)
+            #expect(red == green && green == blue && alpha == 1)
+        }
+    }
+
     @Test func toastEntersFromAboveAndLeavesBelow() {
         #expect(ToastMotion.offset(appearing: true) < 0)
         #expect(ToastMotion.offset(appearing: false) > 0)
