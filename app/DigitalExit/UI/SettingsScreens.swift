@@ -328,7 +328,7 @@ struct SettingsScreens: View {
 // Home のチケットから開く招待の画面（オーナーの添付の画像 2026-12-08 に合わせる）。
 // ピンクの背景はチケットが広がったもの（入れ物が描く）。ここは中身だけを描く。タブのバーは出さず、右上の × で閉じる。
 enum TicketInviteStyle {
-    static let side: CGFloat = 215
+    static let side: CGFloat = 303
     static let scale = side / InviteQR.displaySide
     static var background: some View {
         ZStack {
@@ -345,6 +345,11 @@ struct TicketInviteScreen: View {
     @Bindable var model: SettingsPresentation
     let close: () -> Void
     private var remaining: String { String(Int(model.invites.value?["remaining"].number ?? 0)) }
+    // 添付の画像（2026-12-08、2枚目）から測った色と寸法（画面の幅 393 のとき）。
+    private static let red = Color(red: 244/255, green: 68/255, blue: 75/255)
+    private static let chip = Color(red: 250/255, green: 123/255, blue: 132/255)
+    private static let expires = Color(red: 244/255, green: 117/255, blue: 128/255)
+    private var qrRadius: CGFloat { 22.477 * InviteQR.displaySide / InviteQR.renderedSide * TicketInviteStyle.scale }
     var body: some View {
         ZStack(alignment: .top) {
             if model.qrUnavailable {
@@ -352,53 +357,59 @@ struct TicketInviteScreen: View {
                     .frame(width: 196).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    CopyText(Copy("txt.settings.invite")).font(ComponentStyle.rounded(18, .medium)).foregroundStyle(.white)
+                    // QR：台は Liquid Glass（触ると伸びて大きくなる）。
                     ZStack {
                         if let code = model.current?["code"].string {
-                            InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale)
-                                .modifier(GlassTouch()).accessibilityIdentifier("invite.qr")
+                            Color.clear.glassEffect(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
+                            InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale).allowsHitTesting(false)
+                                .accessibilityIdentifier("invite.qr")
                         } else {
                             Button { Task { await model.issue() } } label: {
-                                CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white)
-                                    .multilineTextAlignment(.center).padding(.horizontal, 20).frame(minHeight: 50).contentShape(.capsule)
-                            }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule).disabled(model.issueDisabled)
+                                CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red)
+                                    .multilineTextAlignment(.center).padding(.horizontal, 20).frame(minHeight: 48).contentShape(.capsule)
+                            }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).disabled(model.issueDisabled)
                                 .accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                         }
-                    }.frame(width: TicketInviteStyle.side, height: TicketInviteStyle.side).padding(.top, 14)
+                    }.frame(width: TicketInviteStyle.side, height: TicketInviteStyle.side).modifier(GlassTouch())
+                    // QR の下：残りの数と再発行（Liquid Glass）。
                     if let current = model.current {
-                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13, .medium)).foregroundStyle(.white.opacity(0.9))
-                            .padding(.top, 26).accessibilityIdentifier("invite.expires")
-                        InviteExpiryBar(fraction: model.expiryFraction, glass: true).padding(.top, 8)
+                        Button { Task { await model.issue(id: current["id"].string) } } label: {
+                            HStack(spacing: 12) {
+                                CopyText(Copy("txt.invite.remaining_format", remaining)).font(ComponentStyle.rounded(15, .bold)).foregroundStyle(.white)
+                                    .padding(.horizontal, 10).frame(height: 28).background(Self.chip, in: .capsule).accessibilityIdentifier("invite.remaining")
+                                CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red).lineLimit(1)
+                            }.padding(.leading, 10).padding(.trailing, 20).frame(height: 48).contentShape(.capsule)
+                        }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).disabled(model.issueDisabled)
+                            .accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                            .padding(.top, 42)
                     }
                     if model.paused {
-                        CopyText(Copy("txt.invite.paused")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 13).accessibilityIdentifier("invite.st.paused")
+                        CopyText(Copy("txt.invite.paused")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Self.expires).padding(.top, 13).accessibilityIdentifier("invite.st.paused")
                     }
                     Spacer(minLength: 0)
-                }.frame(maxWidth: .infinity).padding(.horizontal, 25)
+                    // 下：期限と、期限の目盛り。
+                    if let current = model.current {
+                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13, .medium)).foregroundStyle(Self.expires)
+                            .accessibilityIdentifier("invite.expires")
+                        InviteExpiryBar(fraction: model.expiryFraction, glass: true).padding(.top, 8)
+                    }
+                }.frame(maxWidth: .infinity).padding(.top, 246).padding(.bottom, 36)
             }
-            // 上：左に再発行（残りの数つき）、右に閉じる。どちらも Liquid Glass。
-            HStack(alignment: .center) {
-                if let current = model.current {
-                    Button { Task { await model.issue(id: current["id"].string) } } label: {
-                        HStack(spacing: 10) {
-                            CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(.white).lineLimit(1)
-                            CopyText(Copy("txt.invite.remaining_format", remaining)).font(ComponentStyle.rounded(14, .bold)).foregroundStyle(Color(red: 1, green: 94/255, blue: 117/255))
-                                .padding(.horizontal, 9).frame(height: 28).background(.white, in: .capsule).accessibilityIdentifier("invite.remaining")
-                        }.padding(.leading, 16).padding(.trailing, 10).frame(height: 48).contentShape(.capsule)
-                    }.buttonStyle(.plain).background { WhiteGlass(shape: Capsule(), fill: 0.08) }.modifier(GlassTouch()).disabled(model.issueDisabled)
-                        .accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
-                }
-                Spacer(minLength: 12)
-                Button(action: close) { Image(systemName: "xmark").font(.system(size: 21, weight: .semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle) }
-                    .buttonStyle(.plain).background { WhiteGlass(shape: Circle(), fill: 0.08) }.modifier(GlassTouch())
-                    .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("invite.act.back")
-            }.padding(.leading, 27).padding(.trailing, 27).padding(.top, 75)
+            // 上：真ん中に見出し、右に閉じる（Liquid Glass）。
+            ZStack {
+                CopyText(Copy("txt.settings.invite")).font(ComponentStyle.rounded(19, .bold)).foregroundStyle(.white)
+                HStack {
+                    Spacer(minLength: 0)
+                    Button(action: close) { Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(.white).frame(width: 41, height: 41).contentShape(.circle) }
+                        .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle).modifier(GlassTouch())
+                        .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("invite.act.back")
+                }.padding(.trailing, 25)
+            }.frame(height: 41).padding(.top, 76)
             if model.busy || model.message != nil {
                 Group {
                     if model.busy { Toast(copy: Copy("txt.common.saving"), light: true) }
                     else if let message = model.message { Toast(copy: message, light: true) }
-                }.padding(.top, 140).padding(.horizontal, 16)
+                }.padding(.top, 130).padding(.horizontal, 16)
             }
         }.frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea().preferredColorScheme(.light).accessibilityIdentifier("invite")
     }
@@ -410,6 +421,7 @@ struct TicketMorph: View {
     let settings: SettingsPresentation
     let start: CGRect
     let expanded: Bool
+    var reveal: Double = 0
     let remaining: Int?
     let close: () -> Void
     var body: some View {
@@ -427,6 +439,12 @@ struct TicketMorph: View {
                     .frame(width: screen.width, height: screen.height)
                     .scaleEffect(min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)))
                     .position(x: rect.midX, y: rect.midY).opacity(expanded ? 1 : 0)
+                // 戻るとき、縮んだ枠に合わせたチケットの中身を濃くしていき、そのまま Home のチケットに替わる。
+                if let remaining, reveal > 0 {
+                    InviteTicket(remaining: remaining, identified: false).frame(width: from.width, height: from.height)
+                        .scaleEffect(x: rect.width / max(from.width, 1), y: rect.height / max(from.height, 1))
+                        .position(x: rect.midX, y: rect.midY).opacity(reveal).allowsHitTesting(false)
+                }
             }.frame(width: screen.width, height: screen.height)
                 .mask { RoundedRectangle(cornerRadius: radius, style: .continuous).frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY) }
         }.ignoresSafeArea()
