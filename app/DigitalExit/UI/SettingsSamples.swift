@@ -42,8 +42,30 @@ struct SettingsSamples: View {
         _model = State(initialValue: model)
     }
     static var sampleImage: UIImage? { UIImage(data: Data(base64Encoded: "")!) }
+    @State private var ticketFrame: CGRect = .zero
+    @State private var ticketShown = false
+    @State private var ticketExpanded = false
     var body: some View {
-        SettingsScreens(model: model, isOperator: true, back: { _ = model.back() }, bottomBar: AnyView(TabBar(selected: .settings, hasNotifications: false) { _ in }))
+        if sample.hasPrefix("ticket") {
+            // Home のチケットから招待の画面へ広がる動き（TabContainer と同じ部品）。ticket_open は開いた姿から始める。
+            ZStack {
+                Color.white.ignoresSafeArea()
+                Button { open() } label: { InviteTicket(remaining: 9) }.buttonStyle(.plain)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ticketFrame = $0 }
+                    .padding(.horizontal, 25)
+                if ticketShown {
+                    TicketMorph(settings: model, start: ticketFrame, expanded: ticketExpanded, remaining: 9) {
+                        withAnimation(.smooth(duration: 0.45)) { ticketExpanded = false } completion: { ticketShown = false }
+                    }
+                }
+            }.task { if sample == "ticket_open" { try? await Task.sleep(for: .milliseconds(300)); open() } }
+        } else {
+            SettingsScreens(model: model, isOperator: true, back: { _ = model.back() }, bottomBar: AnyView(TabBar(selected: .settings, hasNotifications: false) { _ in }))
+        }
+    }
+    private func open() {
+        ticketExpanded = false; ticketShown = true
+        Task { @MainActor in await Task.yield(); withAnimation(.smooth(duration: 0.45)) { ticketExpanded = true } }
     }
 }
 #endif

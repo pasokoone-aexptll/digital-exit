@@ -149,6 +149,8 @@ enum InviteQR {
 
 struct InviteQRView: View {
     let code: String
+    // チケットから開く招待の画面（ピンク）：白の模様、Liquid Glass の台、真ん中は白の角丸にピンクの丸（添付の画像 2026-12-08）。
+    var glass = false
     private var matrixUnit: CGFloat { InviteQR.matrixSide / CGFloat(InviteQR.size) }
     var body: some View {
         if let matrix = try? InviteQR.modules(code) {
@@ -159,19 +161,25 @@ struct InviteQRView: View {
                 for (x, y) in finders {
                     for yy in y..<y+7 { for xx in x..<x+7 { body[yy][xx] = false } }
                 }
-                context.fill(InviteQR.contour(body, unit: unit), with: .color(.white), style: FillStyle(eoFill: true))
+                let ink: Color = glass ? .white.opacity(0.75) : .white
+                context.fill(InviteQR.contour(body, unit: unit), with: .color(ink), style: FillStyle(eoFill: true))
                 for (x, y) in finders {
                     let outer = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: 7*unit, height: 7*unit)
                     // 角の丸みは、モックの緑の背景の角と同じ連続曲線で、外 1.24・穴 0.92・中 0.68 モジュール。
                     var ring = Path(roundedRect: outer, cornerRadius: unit * 1.24, style: .continuous)
                     ring.addRoundedRect(in: outer.insetBy(dx: unit, dy: unit), cornerSize: CGSize(width: unit * 0.92, height: unit * 0.92), style: .continuous)
-                    context.fill(ring, with: .color(.white), style: FillStyle(eoFill: true))
-                    context.fill(Path(roundedRect: outer.insetBy(dx: 2*unit, dy: 2*unit), cornerRadius: unit * 0.68, style: .continuous), with: .color(.white))
+                    context.fill(ring, with: .color(ink), style: FillStyle(eoFill: true))
+                    context.fill(Path(roundedRect: outer.insetBy(dx: 2*unit, dy: 2*unit), cornerRadius: unit * 0.68, style: .continuous), with: .color(ink))
                 }
             }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
-                .background(Color(red: 0, green: 175/255, blue: 107/255), in: .rect(cornerRadius: 22.477))
-                .overlay { Color.white.frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: matrixUnit * 1.24, style: .continuous))
-                    .overlay { Image("invite-center").resizable().scaledToFit().frame(width: InviteQR.centerSide, height: InviteQR.centerSide) } }
+                .background {
+                    if glass {
+                        // 台は Liquid Glass（オーナーの指示 2026-12-08）。
+                        Color.clear.glassEffect(.clear, in: .rect(cornerRadius: 22.477))
+                    } else { RoundedRectangle(cornerRadius: 22.477).fill(Color(red: 0, green: 175/255, blue: 107/255)) }
+                }
+                .overlay { Color.white.frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: glass ? 14 : matrixUnit * 1.24, style: .continuous))
+                    .overlay { Image(glass ? "invite-center-pink" : "invite-center").resizable().scaledToFit().frame(width: InviteQR.centerSide, height: InviteQR.centerSide) } }
                 .scaleEffect(InviteQR.displaySide / InviteQR.renderedSide)
                 .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
         }
@@ -180,14 +188,33 @@ struct InviteQRView: View {
 
 struct InviteExpiryBar: View {
     let fraction: Double
+    // チケットから開く招待の画面（ピンク）では、白い目盛りと Liquid Glass の台にする。
+    var glass = false
     var body: some View {
+        if glass { glassBody } else { plainBody }
+    }
+    // 添付の画像の寸法：台 222×30、目盛り 35 本・幅 3.3・高さ 16、左右の余白 10.5。
+    private var glassBody: some View {
+        let width: CGFloat = 222, inset: CGFloat = 10.5, tick: CGFloat = 3.3
+        return HStack(spacing: (width - inset * 2 - CGFloat(InviteQR.expiryTicks) * tick) / CGFloat(InviteQR.expiryTicks - 1)) {
+            ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
+                Capsule().fill(Color.white.opacity(InviteQR.tickOpacity(index, fraction: fraction))).frame(width: tick, height: 16)
+            }
+        }.frame(width: width, height: 30)
+            .glassEffect(.clear, in: .capsule).accessibilityHidden(true)
+    }
+    private var plainBody: some View {
         HStack(spacing: (InviteQR.displaySide - InviteQR.gaugeInset * 2 - CGFloat(InviteQR.expiryTicks) * InviteQR.tickWidth) / CGFloat(InviteQR.expiryTicks - 1)) {
             ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
-                Capsule().fill(InviteQR.green.opacity(InviteQR.tickOpacity(index, fraction: fraction)))
+                Capsule().fill((glass ? Color.white : InviteQR.green).opacity(InviteQR.tickOpacity(index, fraction: fraction)))
                     .frame(width: InviteQR.tickWidth, height: InviteQR.tickHeight)
             }
         }.frame(width: InviteQR.displaySide, height: InviteQR.gaugeHeight)
-            .background(.white, in: .rect(cornerRadius: 8)).accessibilityHidden(true)
+            .background {
+                if glass {
+                    Color.clear.glassEffect(.clear, in: .capsule)
+                } else { RoundedRectangle(cornerRadius: 8).fill(.white) }
+            }.accessibilityHidden(true)
     }
 }
 

@@ -13,11 +13,11 @@ struct TabContainer: View {
     @State private var safetyPage: String?
     @State private var withdrawal: OnboardingPresentation?
     @State private var mapModels = LiveMapModels()
-    // Home のチケットから招待のページへ：チケットが縦に引き伸ばされながら薄くなり、下からページが現れる。戻るときは逆。
+    // Home のチケットから招待の画面へ：チケットがその場から画面いっぱいへ広がり、チケットの中身は薄くなりながら
+    // 招待の画面の中身に変わる。× で閉じると、そのまま小さくなってチケットに戻る（オーナーの指示 2026-12-08）。
     @State private var ticketFrame: CGRect = .zero
     @State private var ticketShown = false
     @State private var ticketExpanded = false
-    @State private var fromTicket = false
     private static let ticketMotion = Animation.smooth(duration: 0.45)
     // タブを変えるときは、タブの並び（Home・地図・通知・設定）の向きに画面だけを滑らせる（標準の push の移り方）。
     // タブのバーは1つだけで、動かさない。地図のときの色へは、ぬるっと変える（オーナーの指示 2026-12-08）。
@@ -29,21 +29,23 @@ struct TabContainer: View {
     private var showsBar: Bool {
         !(operations?.visible == true && session?.router.account?.isOperator == true) && !(tab == .map && pins?.surface == .place)
             // 招待の QR のページではタブのバーを出さない（戻るボタンで戻る。オーナーの指示 2026-12-08）。
-            && !((tab == .settings || settingsVisible) && settings?.screen == .invite)
+            && !((tab == .settings || settingsVisible) && settings?.screen == .invite) && !ticketShown
     }
     private func openTicket() {
-        guard settings != nil else { return }
+        guard settings != nil, ticketFrame.width > 0 else { return }
         settings?.open(.invite, from: .home)
-        fromTicket = true; ticketExpanded = false; ticketShown = true
-        withAnimation(Self.ticketMotion) { ticketExpanded = true; settingsVisible = true }
-        Task { try? await Task.sleep(for: .seconds(0.5)); if ticketExpanded { ticketShown = false } }
+        Task { await settings?.refresh() }
+        ticketExpanded = false; ticketShown = true
+        Task { @MainActor in
+            await Task.yield()
+            withAnimation(Self.ticketMotion) { ticketExpanded = true }
+        }
     }
     private func closeTicket() {
-        ticketExpanded = true; ticketShown = true
-        withAnimation(Self.ticketMotion) { ticketExpanded = false; settingsVisible = false }
-        Task { try? await Task.sleep(for: .seconds(0.5)); if !ticketExpanded { ticketShown = false; fromTicket = false } }
+        withAnimation(Self.ticketMotion) { ticketExpanded = false } completion: {
+            ticketShown = false; settings?.open(.settings)
+        }
     }
-    // ほかのタブから設定の下のページ（招待など）を開くときも、右から滑らせる。
     private func openSettingsOver() {
         slideEdge = .trailing
         withAnimation(.smooth(duration: 0.35)) { settingsVisible = true }
@@ -65,6 +67,11 @@ struct TabContainer: View {
         }
         return AnyView(EmptyView())
     }
+    // チケットの枠（画面の座標）が、押した場所と画面いっぱいの間を動く。背景のピンクと招待の中身はこの枠で切り、
+    // チケットは枠に合わせて縦横に引き伸ばしながら薄くする。
+    private func ticketLayer(_ settings: SettingsPresentation) -> some View {
+        TicketMorph(settings: settings, start: ticketFrame, expanded: ticketExpanded, remaining: pins?.remaining, close: closeTicket)
+    }
     var body: some View {
         // 中身（地図など）が安全域の外へ広がっても、外の枠の大きさを変えない（タブのバーが下から出てくるのを防ぐ）。
         GeometryReader { frame in
@@ -75,8 +82,7 @@ struct TabContainer: View {
             } else if let settings, tab == .settings || settingsVisible {
                 SettingsScreens(model: settings, isOperator: session?.router.account?.isOperator == true, openOperator: { operations?.open(.op_home) }, openSafety: { safetyPage = $0 }, back: {
                     let target = settings.back()
-                    if fromTicket && target == selection { closeTicket() }
-                    else if target == selection { slideEdge = .leading; withAnimation(.smooth(duration: 0.35)) { settingsVisible = false } }
+                    if target == selection { slideEdge = .leading; withAnimation(.smooth(duration: 0.35)) { settingsVisible = false } }
                     else { selection = target; settingsVisible = false }
                 },
                     bottomBar: space,
@@ -101,22 +107,8 @@ struct TabContainer: View {
                 Color.white.ignoresSafeArea()
             }
         }.id(settingsVisible ? "settings-over" : tab.rawValue)
-            .transition(fromTicket ? AnyTransition.opacity : AnyTransition.push(from: slideEdge))
+            .transition(.push(from: slideEdge))
         }
-            // チケットが引き伸ばされながら薄くなる（押した場所から画面いっぱいへ）。
-        .overlay(alignment: .topLeading) {
-                if ticketShown, let remaining = pins?.remaining, ticketFrame.width > 0 {
-                    let scaleX = frame.size.width / ticketFrame.width
-                    let scaleY = (frame.size.height + frame.safeAreaInsets.top + frame.safeAreaInsets.bottom) / ticketFrame.height
-                    InviteTicket(remaining: remaining, identified: false)
-                        .frame(width: ticketFrame.width, height: ticketFrame.height)
-                        .scaleEffect(x: ticketExpanded ? scaleX : 1, y: ticketExpanded ? scaleY : 1, anchor: .center)
-                        .position(x: ticketExpanded ? frame.size.width / 2 : ticketFrame.midX - frame.frame(in: .global).minX,
-                                  y: ticketExpanded ? (frame.size.height + frame.safeAreaInsets.bottom - frame.safeAreaInsets.top) / 2 : ticketFrame.midY - frame.frame(in: .global).minY)
-                        .opacity(ticketExpanded ? 0 : 1)
-                        .allowsHitTesting(false)
-                }
-            }
         .frame(width: frame.size.width, height: frame.size.height)
         // キーボードで外の枠を縮めない（縮めると中の入力欄が作り直され、文字を打てなくなる）。
         }.ignoresSafeArea(.keyboard)
@@ -128,7 +120,9 @@ struct TabContainer: View {
                     TabBar(selected: selection, hasNotifications: hasNotifications, onSelect: select)
                 }.ignoresSafeArea(.all, edges: .bottom).transition(.opacity)
             }
-        }.task(id: session?.visit != nil) {
+        }
+        .overlay { if ticketShown, let settings { ticketLayer(settings) } }
+        .task(id: session?.visit != nil) {
             if pins == nil, let session, let visit = session.visit {
                 let commands = CommandClient(api: visit.api, intent: visit.store, connection: session.connection, clock: visit.serverClock)
                 operations = OperatorPresentation(allowed: { session.router.account?.isOperator == true }, offline: { session.connection.offline }, api: session.api,
@@ -180,7 +174,7 @@ struct TabContainer: View {
         // アカウントのページを離れたら、途中のメールアドレスの変更をやめる。
         .onChange(of: safetyPage) { _, page in if page != "account" { account?.cancel() } }
         .onChange(of: selection) { old, new in
-            operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings); fromTicket = false; ticketShown = false
+            operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings); ticketShown = false
             guard old != new else { return }
             let order = MemberTab.allCases
             slideEdge = (order.firstIndex(of: new) ?? 0) > (order.firstIndex(of: old) ?? 0) ? .trailing : .leading
@@ -194,7 +188,7 @@ struct TabContainer: View {
                 try? await Task.sleep(for: .seconds(1))
                 if let now = try? await session?.visit?.serverClock.now() {
                     pins?.tick(now); session?.signals.expireNotifications(at: now)
-                    if selection == .settings || settingsVisible { await settings?.tick(now) }
+                    if selection == .settings || settingsVisible || ticketShown { await settings?.tick(now) }
                 }
             }
         }.preferredColorScheme(selection == .map ? .dark : .light)

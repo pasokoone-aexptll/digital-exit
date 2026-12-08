@@ -73,6 +73,17 @@ struct BlocksScreen: View {
     @Bindable var model: SafetyPresentation
     let back: () -> Void
     var bottomBar: AnyView
+    // 入力欄の下にあるもの（注記と下のバー）の高さ。位置ではなく大きさなので、上げても変わらない。
+    @State private var noteHeight: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
+    // キーボードの上に入力欄を出すために上げる量。動かない値（画面の下端までの距離・下にあるものの高さ・キーボードの高さ）だけで決める。
+    // 動かした入力欄の位置は測らない（測ると、下げる途中の位置を元の位置と取り違えて、次に上げる量が 0 になる）。
+    private func fieldLift(_ geo: GeometryProxy) -> CGFloat {
+        let keyboard = KeyboardInset.shared.height
+        guard keyboard > 0 else { return 0 }
+        let belowRoot = max(0, UIScreen.main.bounds.height - geo.frame(in: .global).maxY)
+        return max(0, keyboard + 10 - belowRoot - noteHeight - barHeight)
+    }
     var body: some View {
         GeometryReader { safe in
             GeometryReader { geo in
@@ -150,13 +161,14 @@ struct BlocksScreen: View {
                                 }
                             }.padding(.horizontal, 14).frame(height: 53)
                                 .background(.white, in: .capsule).padding(.horizontal, 25)
-                            }.modifier(KeyboardLift(gap: 10))
+                            }.offset(y: -fieldLift(geo))
                             CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold))
                                 .foregroundStyle(Color(white: 158/255)).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 30).padding(.vertical, 16)
                                 .accessibilityIdentifier("blocks.note")
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noteHeight = $0 }
                         }
-                        bottomBar
+                        bottomBar.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
                     // 戻るボタンは、ほかの設定のページと同じく画面の上から 62（設定の中へ push しても上に隠れない）。
                     }.padding(.top, 62).accessibilityIdentifier(model.blocksLoad.stateKey)
                     // 知らせは戻るボタンと見出しのすぐ下の真ん中に出す。

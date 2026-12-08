@@ -54,7 +54,7 @@ struct HomeScreen: View {
                 // 上の端：見出しの後ろをぼかして一覧を下へ潜らせる。ぼかしはロゴのすぐ下から始まる（オーナーの指示 2026-12-08）。
                 .overlay(alignment: .top) {
                     ZStack(alignment: .top) {
-                        TopBlurBand(solid: headerBottom(geometry) + 3)
+                        TopBlurBand(solid: headerBottom(geometry) - TabHeaderStyle.height / 2)
                     // 見出しは地図と同じ置き方（TabHeaderStyle）。＋は地図の＋と同じ 45 の丸。
                     HStack(spacing: TabHeaderStyle.spacing) {
                         DenshinLogo().accessibilityIdentifier("home.logo")

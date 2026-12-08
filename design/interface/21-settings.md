@@ -138,11 +138,6 @@ flowchart LR
   n_85bc37de7c686c31["invite.act.issue<br>使える招待がない：invite.act.issue（招待QRを発行）"]
   n_4357f820ce60389f["invite.st.limit<br>招待は（日数）日間に（数）件までです。"]
   n_e634579192cda00c["invite.st.paused<br>今は招待を発行できません。"]
-  n_68eb82068afaba48["invite.history.row.state<br>「@名前 → 状態」の1行（日付と写真は出さない）。状態は 未使用 か 登録済み だけ。期限切れ・削除済みの招待は一覧に出さない"]
-  n_35d8f643cb2f9148["invite.history.row.recipient<br>「@名前 → 状態」の1行（日付と写真は出さない）。状態は 未使用 か 登録済み だけ。期限切れ・削除済みの招待は一覧に出さない"]
-  n_e8a1dada0baa54a1["invite.history.row.act.reissue<br>使われていない・消されていない招待だけ：招待を再発行（その招待を再発行）"]
-  n_31600024ad2ab742["invite.history.row.act.revoke<br>使われていない招待だけ：行を左へスワイプして 削除 → cmp.confirm_dialog（招待を削除しますか？このQRは使用できなくなります。）。削除すると行が消える"]
-  n_da721f199bbb57e2["invite.history.st.empty<br>まだ招待していません"]
   end
   n_dd95acbdab20d251("invite_list<br>招待の履歴")
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 使える招待のうち最後に出したもの（current） の 招待QR の中身（code）"| n_0866f375a1d3b9fa
@@ -162,12 +157,6 @@ flowchart LR
   n_86b98f58101df237 -->|"3 の 1-2（集計する日数）"| n_4357f820ce60389f
   n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の発行を止めている（paused）"| n_e634579192cda00c
   n_5e6ec8c95266bb12 -->|"招待を出す・再発行する（invite_create） の誤り 運営が招待の発行を止めている（invite_paused）"| n_e634579192cda00c
-  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history） の 状態（state）"| n_68eb82068afaba48
-  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history） の 使った人（recipient）"| n_35d8f643cb2f9148
-  n_e8a1dada0baa54a1 -->|"招待を出す・再発行する（invite_create）（ID（id））"| n_5e6ec8c95266bb12
-  n_194ba1eac80a0093("invite_revoke<br>招待を消す")
-  n_31600024ad2ab742 -->|"招待を消す（invite_revoke）"| n_194ba1eac80a0093
-  n_dd95acbdab20d251 -->|"招待の履歴（invite_list） の 招待の履歴（history）（0件）"| n_da721f199bbb57e2
 ```
 
 ## blocks　ブロック

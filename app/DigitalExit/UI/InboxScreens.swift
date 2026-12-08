@@ -151,7 +151,7 @@ struct InboxScreen: View {
                             }
                     }
                     // 上の端：一覧は見出しの後ろへ潜り、ロゴのすぐ下からぼかしで消えていく（Home・設定と同じ部品）。
-                    TopBlurBand(solid: Self.headerBottom + 4)
+                    TopBlurBand(solid: Self.headerBottom - TabHeaderStyle.height / 2)
                     header
                     InboxPinnedHeading(scroll: scroll, now: now) { dayHeading($0) }
                 }

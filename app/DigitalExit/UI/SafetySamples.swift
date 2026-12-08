@@ -59,7 +59,16 @@ struct SafetySamples: View {
     }
     var body: some View {
         Group {
-            if sample.hasPrefix("blocks") { BlocksScreen(model: safety, back: {}, bottomBar: bar) }
+            // 実機と同じく、設定の NavigationStack に push したブロックの画面（下にタブのバーの場所）。
+            if sample == "blocks_nested" {
+                GeometryReader { frame in
+                    SettingsScreens(model: settings, back: {}, bottomBar: AnyView(Color.clear.frame(height: ComponentStyle.tabHeight)),
+                        safetyPage: .constant("blocks"), safetyContent: { _ in AnyView(BlocksScreen(model: safety, back: {}, bottomBar: AnyView(EmptyView()))) })
+                        .frame(width: frame.size.width, height: frame.size.height)
+                }.ignoresSafeArea(.keyboard)
+                    .overlay { VStack(spacing: 0) { Spacer(minLength: 0); TabBar(selected: .settings, hasNotifications: false) { _ in } }.ignoresSafeArea(.all, edges: .bottom) }
+            }
+            else if sample.hasPrefix("blocks") { BlocksScreen(model: safety, back: {}, bottomBar: bar) }
             else if sample.hasPrefix("person") { PersonScreen(model: safety, bottomBar: bar) }
             else if sample.hasPrefix("report") { ReportScreen(model: safety, bottomBar: bar) }
             else { AccountScreen(model: account, settings: settings, back: {}, withdraw: {}, bottomBar: bar) }

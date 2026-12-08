@@ -697,14 +697,24 @@ extension View {
         frame(height: TabHeaderStyle.height).padding(.horizontal, TabHeaderStyle.side).padding(.top, TabHeaderStyle.top(safeTop: safeTop))
     }
 }
-// タブの画面の上の端：見出しの後ろへ潜った中身を、ぼかして消す。見出し（ロゴ）の下の端まではしっかりぼかし、
-// そのすぐ下 fade の間で薄くなって消える（Home・通知・設定で共通。オーナーの指示 2026-12-08）。
+// タブの画面の上の端：見出しの後ろへ潜った中身を、ぼかして消す。solid まではしっかりぼかし、その下 fade の間で
+// なだらかに（始まりと終わりがゆるい曲線で）薄くなって消える（Home・通知・設定で共通。オーナーの指示 2026-12-08）。
 struct TopBlurBand: View {
     let solid: CGFloat
-    var fade: CGFloat = 20
+    var fade: CGFloat = 84
+    private var stops: [Gradient.Stop] {
+        let total = solid + fade
+        var result: [Gradient.Stop] = [.init(color: .white, location: 0)]
+        for step in 0...12 {
+            let t = CGFloat(step) / 12
+            let eased = t * t * (3 - 2 * t)
+            result.append(.init(color: .white.opacity(1 - eased), location: (solid + fade * t) / total))
+        }
+        return result
+    }
     var body: some View {
         Rectangle().fill(.ultraThinMaterial)
-            .mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: solid / (solid + fade)), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
+            .mask(LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom))
             .frame(height: solid + fade).frame(maxWidth: .infinity).allowsHitTesting(false).accessibilityHidden(true)
     }
 }
