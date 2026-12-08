@@ -183,7 +183,7 @@ struct InviteQRView: View {
                         Color.clear
                     } else { RoundedRectangle(cornerRadius: 22.477).fill(Color(red: 0, green: 175/255, blue: 107/255)) }
                 }
-                .overlay { (glass ? Color(red: 248/255, green: 166/255, blue: 195/255) : Color.white).frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: glass ? 14 : matrixUnit * 1.24, style: .continuous))
+                .overlay { Color.white.frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: glass ? 14 : matrixUnit * 1.24, style: .continuous))
                     .overlay { Image(glass ? "invite-center-pink" : "invite-center").resizable().scaledToFit().frame(width: InviteQR.centerSide, height: InviteQR.centerSide) } }
                 .scaleEffect(InviteQR.displaySide / InviteQR.renderedSide)
                 .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)

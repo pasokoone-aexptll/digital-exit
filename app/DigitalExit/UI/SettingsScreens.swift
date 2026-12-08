@@ -341,6 +341,20 @@ enum TicketInviteStyle {
         }
     }
 }
+// 添付の画像（2026-12-08、3枚目）のガラス：中はほぼ透明、縁は細い暗い線と、内側の淡い光。触ると GlassTouch で伸びる。
+struct HairlineGlass<S: InsettableShape>: ViewModifier {
+    let shape: S
+    func body(content: Content) -> some View {
+        content.background {
+            ZStack {
+                shape.fill(.white.opacity(0.05))
+                shape.strokeBorder(.white.opacity(0.35), lineWidth: 3).blur(radius: 2.5).clipShape(shape)
+                shape.strokeBorder(.black.opacity(0.3), lineWidth: 0.6)
+            }.allowsHitTesting(false)
+        }
+    }
+}
+
 struct TicketInviteScreen: View {
     @Bindable var model: SettingsPresentation
     let close: () -> Void
@@ -360,14 +374,14 @@ struct TicketInviteScreen: View {
                     // QR：台は Liquid Glass（触ると伸びて大きくなる）。
                     ZStack {
                         if let code = model.current?["code"].string {
-                            Color.clear.glassEffect(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
+                            Color.clear.modifier(HairlineGlass(shape: RoundedRectangle(cornerRadius: qrRadius, style: .continuous)))
                             InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale).allowsHitTesting(false)
                                 .accessibilityIdentifier("invite.qr")
                         } else {
                             Button { Task { await model.issue() } } label: {
                                 CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red)
                                     .multilineTextAlignment(.center).padding(.horizontal, 20).frame(minHeight: 48).contentShape(.capsule)
-                            }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).disabled(model.issueDisabled)
+                            }.buttonStyle(.plain).modifier(HairlineGlass(shape: Capsule())).disabled(model.issueDisabled)
                                 .accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                         }
                     }.frame(width: TicketInviteStyle.side, height: TicketInviteStyle.side).modifier(GlassTouch())
@@ -379,7 +393,7 @@ struct TicketInviteScreen: View {
                                     .padding(.horizontal, 10).frame(height: 28).background(Self.chip, in: .capsule).accessibilityIdentifier("invite.remaining")
                                 CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red).lineLimit(1)
                             }.padding(.leading, 10).padding(.trailing, 20).frame(height: 48).contentShape(.capsule)
-                        }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).disabled(model.issueDisabled)
+                        }.buttonStyle(.plain).modifier(HairlineGlass(shape: Capsule())).modifier(GlassTouch()).disabled(model.issueDisabled)
                             .accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                             .padding(.top, 42)
                     }
@@ -393,7 +407,7 @@ struct TicketInviteScreen: View {
                             .accessibilityIdentifier("invite.expires")
                         InviteExpiryBar(fraction: model.expiryFraction, glass: true).padding(.top, 8)
                     }
-                }.frame(maxWidth: .infinity).padding(.top, 246).padding(.bottom, 36)
+                }.frame(maxWidth: .infinity).padding(.top, 246).padding(.bottom, 63)
             }
             // 上：真ん中に見出し、右に閉じる（Liquid Glass）。
             ZStack {
@@ -401,7 +415,7 @@ struct TicketInviteScreen: View {
                 HStack {
                     Spacer(minLength: 0)
                     Button(action: close) { Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(.white).frame(width: 41, height: 41).contentShape(.circle) }
-                        .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle).modifier(GlassTouch())
+                        .buttonStyle(.plain).modifier(HairlineGlass(shape: Circle())).modifier(GlassTouch())
                         .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("invite.act.back")
                 }.padding(.trailing, 25)
             }.frame(height: 41).padding(.top, 76)
@@ -440,9 +454,9 @@ struct TicketMorph: View {
                     .scaleEffect(min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)))
                     .position(x: rect.midX, y: rect.midY).opacity(expanded ? 1 : 0)
                 // 戻るとき、全画面に引き延ばしたチケットを縮めながら濃くしていき、そのまま Home のチケットに替わる（オーナーの指示 2026-12-08）。
-                if let remaining, reveal > 0 {
-                    InviteTicket(remaining: remaining, identified: false).frame(width: from.width, height: from.height)
-                        .scaleEffect(x: rect.width / max(from.width, 1), y: rect.height / max(from.height, 1))
+                // 枠と同じ大きさに置く（縮めて伸ばすのでなく、枠の形のまま。角の丸みは円のまま）。
+                if let remaining {
+                    InviteTicket(remaining: remaining, identified: false, height: rect.height).frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY).opacity(reveal).allowsHitTesting(false)
                 }
             }.frame(width: screen.width, height: screen.height)
