@@ -157,6 +157,10 @@
 "txt.auth.welcome_title" = "ようこそ";
 "txt.auth.create_account" = "アカウントを作成する";
 "txt.auth.have_account" = "すでにアカウントを持っている";
+"txt.auth.invite_required" = "アカウント作成またはログインには招待が必要です";
+"txt.auth.touch_to_send" = "僕をタッチして次へ進む";
+"txt.auth.code_title" = "コードを入力";
+"txt.auth.verified" = "認証できました";
 "txt.auth.email_title_create" = "登録するメールアドレスを入力";
 "txt.auth.email_title_login" = "登録済みのメールアドレスを入力";
 "txt.auth.email_placeholder" = "メールアドレスを入力";

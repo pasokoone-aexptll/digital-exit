@@ -30,15 +30,24 @@ struct AuthSamples: View {
     }
     var body: some View {
         switch sample {
-        case "welcome": WelcomeScreen(create: {}, login: {}, review: {})
-        case "auth_email", "auth_email_login", "auth_email_sending": AuthEmailScreen(model: model, sampleSending: sample == "auth_email_sending")
-        case "auth_code", "auth_code_verifying", "auth_code_registered":
-            AuthCodeScreen(model: model, sampleState: sample == "auth_code_verifying" ? "verifying" : sample == "auth_code_registered" ? "registered" : "ready")
+        case "auth_flow": AuthFlowSample(model: model)
+        case "welcome", "auth_stage": AuthStage(model: model, review: {}, demo: true).onAppear { if sample == "auth_stage" || sample == "welcome" { model.back() } }
+        case "auth_email", "auth_email_login", "auth_email_sending": AuthStage(model: model, review: {}, demo: true)
+        case "auth_code", "auth_code_verifying", "auth_code_registered": AuthStage(model: model, review: {}, demo: true).onAppear { model.screen = .code }
         case "review_login": ReviewLoginScreen(model: model)
         case "blocked_access", "blocked_access_suspended", "blocked_access_withdrawn":
             BlockedAccessScreen(suspended: sample != "blocked_access_withdrawn", offline: false, logout: {}, withdraw: {})
         default: LaunchScreen(done: sample == "launch_done", offline: sample == "launch_offline", retry: {})
         }
+    }
+}
+// 起動の演出から、ようこそ・メール・コードまでを通して見る（通信しない）。
+private struct AuthFlowSample: View {
+    let model: AuthPresentation
+    @State private var launched = false
+    var body: some View {
+        if launched { AuthStage(model: model, review: {}, demo: true) }
+        else { SplashLaunch(ready: true) { model.back(); launched = true } }
     }
 }
 #endif

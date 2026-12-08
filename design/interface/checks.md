@@ -39,10 +39,10 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 02-app-core.md | Core の直接呼び出し | 41 | 27 |
 | 10-common.md | cmp　共通の部品 | 42 | 36 |
 | 11-launch.md | launch　起動の演出 | 5 | 2 |
-| 11-launch.md | welcome　ようこそ（作成／ログインを選ぶ） | 4 | 2 |
+| 11-launch.md | welcome　ようこそ（作成／ログインを選ぶ） | 5 | 2 |
 | 11-launch.md | welcome_done　「○○さん 利用を始めましょう！」 | 7 | 3 |
 | 12-auth_email.md | auth_email　メールアドレスを入れる | 9 | 6 |
-| 12-auth_email.md | auth_code　コードを入れる | 13 | 10 |
+| 12-auth_email.md | auth_code　コードを入れる | 14 | 11 |
 | 12-auth_email.md | review_login　審査用のログイン | 5 | 3 |
 | 12-auth_email.md | welcome　ようこそ（作成／ログインを選ぶ） | 2 | 1 |
 | 13-consent.md | consent　年齢と同意 | 20 | 11 |

@@ -11,7 +11,7 @@ flowchart LR
   subgraph screen_auth_email["auth_email　メールアドレスを入れる"]
   n_a156df0bc5c49cfd["auth_email.title<br>作成：登録するメールアドレスを入力、ログイン：登録済みのメールアドレスを入力"]
   n_6432c65dd37dd3a1["auth_email.act.email<br>メールアドレスの欄（見本：メールアドレスを入力）"]
-  n_6aabc9c7ab1004f8["auth_email.act.send<br>コードを送る"]
+  n_6aabc9c7ab1004f8["auth_email.act.send<br>キャラクターと吹き出し（僕をタッチして次へ進む）。押すとコードを送る。読み上げは コードを送る"]
   n_7b6815f3335689e2["auth_email.st.sending<br>メールを送っています…"]
   n_c7252b8f9f1cdd42["auth_email.error<br>誤りの文言（§4-2）"]
   n_bef8d5d60c4b7ce0["auth_email.act.back<br>戻る"]
@@ -32,11 +32,12 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_auth_code["auth_code　コードを入れる"]
-  n_31d9269207af458c["auth_code.sent<br>（桁）桁のコードをメールに送信しました"]
+  n_31d9269207af458c["auth_code.sent<br>見出し コードを入力 の下に （桁）桁のコードをメールに送信しました"]
   n_badd2a591bdba612["auth_code.act.code<br>コードの欄（桁は 3 の 1-1）"]
   n_ddb72cd53a09d27b["auth_code.act.resend<br>新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒、残り秒）"]
   n_6eee1dcabc7ee3bf["auth_code.resend_wait<br>新しいコードを送る。60秒たつまで auth_code.resend_wait（再送まで（秒）秒、残り秒）"]
   n_9a8d558f106b3fd3["auth_code.st.verifying<br>認証中（6桁がそろったら自動で確かめる。ボタンはない）"]
+  n_a8742dae34c959c3["auth_code.st.verified<br>認証できました（確かめられた印。印を見せてから次の画面へ）"]
   n_595a34f4677feec4["auth_code.st.registered_notice<br>登録済みなのに作成を選んだ：このメールは登録済みです。ログインしました"]
   n_2773f9f32821a0a5["auth_code.error<br>誤りの文言"]
   n_336d56edaced7d07["auth_code.act.change_email<br>メールアドレスを変更"]
@@ -49,6 +50,7 @@ flowchart LR
   n_ddb72cd53a09d27b -->|"ログイン・メール（Auth） コードを送る（otp）、3 の 1-1"| n_ecaac44a9cd2424a
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードを送る（otp）、3 の 1-1"| n_6eee1dcabc7ee3bf
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードで入る（verify）"| n_9a8d558f106b3fd3
+  n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードで入る（verify） が通ったとき"| n_a8742dae34c959c3
   n_63373acb9f9582c5("account_access<br>アカウントの状態を取り直す")
   n_63373acb9f9582c5 -->|"アカウントの状態を取り直す（account_access） の アカウントの状態（status）（作成を選び、認証後に登録済みと判明したとき）"| n_595a34f4677feec4
   n_ecaac44a9cd2424a -->|"ログイン・メール（Auth） コードで入る（verify）・コードを送る（otp） の誤り（5 §4-3 の ログイン・メール（Auth） の失敗の振り分け）"| n_2773f9f32821a0a5
