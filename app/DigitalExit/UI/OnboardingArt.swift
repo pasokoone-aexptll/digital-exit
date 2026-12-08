@@ -101,6 +101,8 @@ struct ExitSign: View, @preconcurrency Animatable {
     var runner: CGFloat = 0
     // コードの画面の、左から入ってくる人（superassets/非常口から人が出る.svg）。-0.7 で見えない。
     var entering: CGFloat = -0.7
+    // false：白い人を描かない（起動の広がりでは人を別に描く）。影の抜きは残す。
+    var figure = true
 
     var animatableData: AnimatablePair<AnimatablePair<CGFloat, Double>, AnimatablePair<CGFloat, CGFloat>> {
         get { AnimatablePair(AnimatablePair(reveal, person), AnimatablePair(runner, entering)) }
@@ -174,7 +176,7 @@ struct ExitSign: View, @preconcurrency Animatable {
             comer.fill(Self.comer, with: .linearGradient(Gradient(colors: [.white.opacity(0), .white]),
                 startPoint: CGPoint(x: -10.34, y: 0), endPoint: CGPoint(x: 17.12, y: 0)))
         }
-        guard person > 0, runner > -1.2 else { return }
+        guard figure, person > 0, runner > -1.2 else { return }
         context.opacity = person
         if runner != 0 { context.clip(to: Path(CGRect(origin: .zero, size: Self.door))) }
         context.translateBy(x: runner * Self.door.width, y: 0)
@@ -210,7 +212,11 @@ struct SplashLaunch: View {
     private static let reveal = Keyframes([(0, 0), (0.01, 0.025), (0.03, 0.045), (0.05, 0.075), (0.07, 0.16), (0.09, 0.2), (0.11, 0.26),
         (0.13, 0.32), (0.15, 0.39), (0.17, 0.54), (0.19, 0.62), (0.21, 0.7), (0.23, 0.77), (0.25, 0.835), (0.27, 0.89), (0.29, 1)])
     static let hold: Double = 0.83
-    private static let person = Keyframes([(0, 1), (0.04, 0.85), (0.1, 0.35), (0.16, 0)])
+    // 人はドアの左へ入っていき（ドアの縁で切れる）、薄くなって消える（動画 1.62〜2.0 秒をコマで測った）。
+    private static let person = Keyframes([(0, 1), (0.05, 0.9), (0.1, 0.75), (0.2, 0.38), (0.27, 0.17), (0.33, 0.06), (0.38, 0)])
+    // 人はドアと一緒には大きくならない。画面の上で左へずれ、頭のまわりで少しだけ大きくなり、広がるドアの左の縁で切れる。
+    private static let shift = Keyframes([(0, 0), (0.05, -4), (0.1, -12), (0.15, -24), (0.2, -40), (0.27, -68), (0.33, -95), (0.4, -122)])
+    private static let grow = Keyframes([(0, 1), (0.1, 1.03), (0.2, 1.08), (0.27, 1.12), (0.4, 1.17)])
     private static let zoom = Keyframes([(0, 0), (0.03, 0), (0.08, 0.011), (0.1, 0.034), (0.13, 0.068), (0.16, 0.157), (0.18, 0.212), (0.23, 0.405),
         (0.28, 0.647), (0.33, 0.9), (0.38, 1.144), (0.43, 1.38), (0.48, 1.575), (0.53, 1.72), (0.58, 1.87), (0.68, 2.2)])
     private static let fade = Keyframes([(0, 1), (0.26, 1), (0.28, 0.94), (0.38, 0.89), (0.48, 0.81), (0.58, 0.69), (0.68, 0.51), (0.78, 0.19), (0.86, 0)])
@@ -221,7 +227,7 @@ struct SplashLaunch: View {
         TimelineView(.animation) { timeline in
             let time = start.map { CGFloat(timeline.date.timeIntervalSince($0)) } ?? 0
             let exit = exitAt.map { CGFloat(timeline.date.timeIntervalSince($0)) } ?? 0
-            SplashFrame(reveal: Self.reveal(time), person: Self.person(exit), scale: exp(Self.zoom(exit)),
+            SplashFrame(reveal: Self.reveal(time), person: Self.person(exit), exiting: exitAt != nil, shift: Self.shift(exit), grow: Self.grow(exit), scale: exp(Self.zoom(exit)),
                         opacity: Self.fade(exit), footer: Self.footer(exit))
         }
         .overlay { if exitAt == nil { Color.clear.accessibilityIdentifier("launch.st.playing") } else { Color.clear.accessibilityIdentifier("launch.st.done") } }
@@ -255,6 +261,9 @@ struct SplashLaunch: View {
 struct SplashFrame: View {
     var reveal: CGFloat = 1
     var person: Double = 1
+    var exiting = false
+    var shift: CGFloat = 0
+    var grow: CGFloat = 1
     var scale: CGFloat = 1
     var opacity: Double = 1
     var footer: CGFloat = 0
@@ -265,10 +274,26 @@ struct SplashFrame: View {
             let origin = CGPoint(x: (geometry.size.width - door.width) / 2, y: geometry.size.height / 2 - 3.3 - door.height / 2)
             ZStack(alignment: .topLeading) {
                 Color.white
-                ExitSign(unit: Self.unit, reveal: reveal, person: person)
+                // 広がり始めたら足の縁は消し（runner をわずかにずらす）、人は下の Canvas で描く。
+                ExitSign(unit: Self.unit, reveal: reveal, person: person, runner: exiting ? -0.0001 : 0, figure: !exiting)
                     .scaleEffect(scale, anchor: UnitPoint(x: 0.5585, y: 0.512))
                     .offset(x: origin.x, y: origin.y)
                     .opacity(opacity)
+                if exiting && person > 0 {
+                    Canvas { context, _ in
+                        let anchor = CGPoint(x: origin.x + 0.5585 * door.width, y: origin.y + 0.512 * door.height)
+                        context.clip(to: Path(CGRect(x: anchor.x + (origin.x - anchor.x) * scale, y: anchor.y + (origin.y - anchor.y) * scale,
+                                                     width: door.width * scale, height: door.height * scale)))
+                        context.opacity = person
+                        context.translateBy(x: origin.x + shift, y: origin.y)
+                        context.scaleBy(x: Self.unit, y: Self.unit)
+                        // 頭の中心（非常口.svg の 41.97, 19.18）のまわりで大きくなる。
+                        context.translateBy(x: 18.41, y: 11.2)
+                        context.scaleBy(x: grow, y: grow)
+                        context.translateBy(x: -18.41, y: -11.2)
+                        context.fill(ExitSign.figure, with: .color(.white))
+                    }.opacity(opacity).allowsHitTesting(false)
+                }
                 DreamCloudMark().offset(y: footer)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 24.3 * geometry.size.height / 874)
             }
