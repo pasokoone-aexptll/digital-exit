@@ -4,7 +4,7 @@ import SwiftUI
 enum ComponentStyle {
     static let avatarLimit = 3
     static let tabHeight: CGFloat = 90
-    static let tabTop: CGFloat = 15.73 + 3  // アイコンを3下げる（オーナーの指示 2026-12-08）
+    static let tabTop: CGFloat = 15.73  // 一度3下げたが戻した（オーナーの指示 2026-12-08）
     static let mapMarkerScale: CGFloat = 0.9
     static let tabIcon: CGFloat = 34.11
     static let tabGap: CGFloat = 37.149 + 3  // アイコンの間を3広げる（オーナーの指示 2026-12-08）
@@ -652,6 +652,21 @@ struct StandardSheet<Content: View>: View {
     }
 }
 
+// タブの画面の見出しの置き方。地図の見出し（MapScreen.header）と同じ数にそろえる（オーナーの指示 2026-12-08）：
+// ロゴ 94×39 の上端を画面の上から max(安全域+10, 69.7)、左右 20、部品の間 14、部品の高さ 37。
+enum TabHeaderStyle {
+    static let side: CGFloat = 20
+    static let spacing: CGFloat = 14
+    static let height: CGFloat = 39
+    static let control: CGFloat = 37
+    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 10, 69.7) }
+}
+extension View {
+    // 画面の上（安全域を含む）からの見出しの位置。呼び出し側は安全域を無視した画面で使う。
+    func tabHeaderPlacement(safeTop: CGFloat) -> some View {
+        frame(height: TabHeaderStyle.height).padding(.horizontal, TabHeaderStyle.side).padding(.top, TabHeaderStyle.top(safeTop: safeTop))
+    }
+}
 struct DenshinLogo: View {
     var dark = false
     var body: some View {
@@ -679,4 +694,15 @@ extension DefaultStreetIcon {
         }
         return Image(uiImage: bitmap).renderingMode(.original)
     }()
+}
+
+// 上のバーを隠した画面でも、iOS の標準と同じく左の端から指で戻れるようにする。
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
+    }
 }

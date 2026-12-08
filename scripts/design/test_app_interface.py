@@ -280,7 +280,7 @@ class AppInterfaceTests(unittest.TestCase):
         for key in ['txt.inbox.enable_push', 'txt.inbox.open_target', 'txt.inbox.ack']:
             self.assertIn('Copy("'+key+'")', screens)
         self.assertIn('InboxHeadingPositions.self', screens)
-        self.assertIn('dayHeading(day).offset(x: 170, y: 13)', screens)
+        self.assertIn('dayHeading(day).offset(x: 147, y: 4)', screens)
 
     def test_owner_inbox_card_and_invite_history(self):
         inbox = (SOURCES/'InboxScreens.swift').read_text()

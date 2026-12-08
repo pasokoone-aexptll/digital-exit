@@ -22,14 +22,15 @@ struct HomeScreen: View {
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
+                // 見出しは地図と同じ置き方（TabHeaderStyle）。＋は地図の＋と同じ 45 の丸。
+                HStack(spacing: TabHeaderStyle.spacing) {
                     DenshinLogo().accessibilityIdentifier("home.logo")
                     GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
-                    Spacer()
-                    Button(action: create) { Image(systemName: "plus").font(.system(size: 22, weight: .medium)).frame(width: 49, height: 49) }
+                    Spacer(minLength: 0)
+                    Button(action: create) { Image(systemName: "plus").font(.system(size: 21, weight: .medium)).frame(width: 45, height: 45) }
                         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
-                }.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top, 53))
+                }.tabHeaderPlacement(safeTop: geometry.safeAreaInsets.top)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         if case .loading = model.homeLoad { ProgressView().frame(maxWidth: .infinity) }
@@ -79,6 +80,9 @@ struct HomeScreen: View {
                             .modifier(OptionalIdentifier(identifier: model.homeLoad.stateKey == "st.error" ? "home.st.error" : nil))
                     }
                 }.accessibilityElement(children: .contain).accessibilityIdentifier(model.homeLoad.stateKey).accessibilityIdentifier("home")
+                // 読み込み中・空・一覧の切り替えは、200ms のクロスフェード。
+                .animation(.easeInOut(duration: 0.2), value: model.homeLoad.stateKey)
+                .animation(.easeInOut(duration: 0.2), value: model.pins.isEmpty)
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
 }

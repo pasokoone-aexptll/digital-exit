@@ -34,6 +34,7 @@ struct AccountScreen: View {
                         if model.changing || model.pending { changeForm }
                         else { account }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .animation(.easeInOut(duration: 0.2), value: model.changing || model.pending)
                     bottomBar
                 }
                 HStack {
@@ -104,6 +105,6 @@ struct AccountScreen: View {
                     if let message = model.message { CopyText(message).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 31).accessibilityIdentifier("account.change.st.failed") }
                 }
             }.padding(.horizontal, 25).padding(.bottom, 20).disabled(model.busy)
-        }.animation(.default, value: model.step)
+        }.animation(.easeInOut(duration: 0.2), value: model.step)
     }
 }
