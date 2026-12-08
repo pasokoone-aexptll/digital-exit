@@ -16,7 +16,7 @@ import UserNotifications
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         if settings.authorizationStatus == .notDetermined, request {
-            return try await center.requestAuthorization(options: [.alert, .sound])
+            return try await center.requestAuthorization(options: [.alert, .sound, .badge])
         }
         return [.authorized, .provisional, .ephemeral].contains(settings.authorizationStatus)
     }
@@ -108,7 +108,7 @@ import UserNotifications
 @MainActor final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     static weak var coordinator: PushCoordinator?
     static var pendingTap = false
-    nonisolated static var foregroundOptions: UNNotificationPresentationOptions { [.banner, .sound] }
+    nonisolated static var foregroundOptions: UNNotificationPresentationOptions { [.banner, .sound, .badge] }
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         return true

@@ -34,10 +34,15 @@ struct LiveInboxScreen: View {
         }, bottomBar: bottomBar)
         // 通知のタブをもう一度押したら、詳細から一覧へ戻る。
         .onChange(of: reselect) { _, _ in model.back() }
-        .task { await model.refresh(); await push.refresh() }
-        .onChange(of: session.signals.notificationRevision) { _, _ in Task { await model.updated() } }
+        .task { clearBadge(); await model.refresh(); await push.refresh() }
+        .onChange(of: session.signals.notificationRevision) { _, _ in clearBadge(); Task { await model.updated() } }
         .onChange(of: session.push?.refreshNotifications) { _, _ in model.back() }
-        .onChange(of: phase) { _, value in if value == .active { Task { await push.refresh() } } }
+        .onChange(of: phase) { _, value in if value == .active { clearBadge(); Task { await push.refresh() } } }
+    }
+    // お知らせのタブを開いている間は、アプリのアイコンの数を 0 にする（3 の 2-11、6 の §10）。
+    private func clearBadge() {
+        guard phase == .active else { return }
+        Task { try? await UNUserNotificationCenter.current().setBadgeCount(0) }
     }
 }
 

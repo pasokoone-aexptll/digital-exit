@@ -38,7 +38,7 @@ actor PushAPI: StreetCalling {
         #expect(device.registrations == 0)
     }
     @Test func destinationAndMapToast() {
-        #expect(PushDelegate.foregroundOptions == [.banner, .sound])
+        #expect(PushDelegate.foregroundOptions == [.banner, .sound, .badge])
         #expect((0..<8).map(RealtimeClient.retryDelay) == DeviceRules.realtimeRetry + Array(repeating: DeviceRules.realtimeRetry.last!, count: 4))
         let push = PushCoordinator(device: FakePush(), api: PushAPI())
         let before = push.refreshNotifications
