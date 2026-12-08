@@ -10,6 +10,7 @@
 flowchart LR
   subgraph screen_setup_name["setup_name　名前"]
   n_417cfed662c267a8["setup_name.act.name<br>名前の欄（@ 付き。見本 名前を入力）"]
+  n_3abe660ac5920fd7["setup_name.title<br>名前を決める"]
   n_bfa978cebadb2d35["setup_name.act.next<br>次へ"]
   n_a94a1a2a94851676["setup_name.st.taken<br>この名前はすでに使われています。"]
   n_14b16b646cc85082["setup_name.st.invalid<br>名前は（最小）〜（最大）文字で入力してください。"]
@@ -34,6 +35,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_setup_avatar["setup_avatar　プロフィール写真"]
+  n_f64264a4b0ecd212["setup_avatar.title<br>プロフィール写真"]
   n_bc5bbba6c4b48a99["setup_avatar.preview<br>選んだ写真"]
   n_620feb5cb8453b2b["setup_avatar.note<br>チャットや電信PINで、名前と一緒に表示されます。"]
   n_9df611aadb493e37["setup_avatar.act.pick<br>写真を選ぶ"]
@@ -70,6 +72,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph screen_setup_icon["setup_icon　街のアイコンの画像"]
+  n_d4ff8a59fecdf6eb["setup_icon.title<br>Pool Random写真を追加"]
   n_a74a154bdc239be1["setup_icon.note<br>匿名性を守るため、地図上の気配に表示されるアイコンはPoolの中からランダムに選ばれます"]
   n_38efe8881d35a5eb["setup_icon.preview<br>選んだ画像"]
   n_2ec6a37fa4596d5a["setup_icon.act.pick<br>写真を選ぶ"]

@@ -23,6 +23,8 @@ enum OnboardingRules {
     var agreed = false
     var name = ""
     var photo: Data?
+    // 完了の画面で使う、送れたプロフィール写真（初期設定の間だけ持つ）。
+    var avatar: Data?
     var policy: LoadPresentation<JSONValue> = .loading
     var profile: LoadPresentation<String> = .loading
     var busy = false
@@ -70,7 +72,7 @@ enum OnboardingRules {
         inviteState = .scanning; notInvite = false; busy = false
         confirmingWithdraw = false; confirmingLogout = false; withdrawVisible = false
         if router.destination == .welcome || router.destination == .launch {
-            name = ""; age = ""; guardian = false; agreed = false; policy = .loading; profile = .loading
+            name = ""; age = ""; guardian = false; agreed = false; policy = .loading; profile = .loading; avatar = nil
         }
     }
     func loadPolicy() async {
@@ -166,7 +168,7 @@ enum OnboardingRules {
     }
     func savePhoto(avatar: Bool) async {
         guard let photo else { return }
-        await perform { try await upload(photo, avatar) }
+        await perform { try await upload(photo, avatar); if avatar { self.avatar = photo } }
     }
     func confirmWithdrawal() async {
         guard confirmingWithdraw else { return }

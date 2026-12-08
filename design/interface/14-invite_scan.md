@@ -10,7 +10,8 @@
 flowchart LR
   subgraph screen_invite_scan["invite_scan　招待QR を読む"]
   n_d077fa65b6ba480c["invite_scan.title<br>招待を受け取る"]
-  n_948e499a23d27734["invite_scan.guide<br>友達から届いた招待QRを枠に合わせてください"]
+  n_f613f80ad9452a7c["invite_scan.act.open_camera<br>QRコードをスキャンする（見出しとこたつの絵の下の青いボタン）→ カメラの画面（見出しも QRコードをスキャンする、下に invite_scan.guide）"]
+  n_948e499a23d27734["invite_scan.guide<br>QRコードをスキャンする（見出しとこたつの絵の下の青いボタン）→ カメラの画面（見出しも QRコードをスキャンする、下に invite_scan.guide）"]
   n_39097c314fefb43c["invite_scan.camera<br>カメラの画面と枠"]
   n_ca169552922272b9["invite_scan.st.camera_denied<br>設定からカメラへのアクセスを許可してください。"]
   n_d9128f39d3f3be4e["invite_scan.st.not_invite<br>招待QR の形でない：電信出口の招待QRではありません。"]

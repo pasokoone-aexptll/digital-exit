@@ -97,76 +97,11 @@ struct LaunchScreen: View {
                         .accessibilityIdentifier("launch.act.retry")
                 }
             } else {
-                AuthCanvas {
-                    VStack(spacing: 57.342) {
-                        AuthLogo(width: 190)
-                        ExitArtwork(width: 133)
-                    }.frame(maxWidth: .infinity).padding(.top, 310)
-                    if done { Color.clear.accessibilityIdentifier("launch.st.done") }
-                    else { Color.clear.accessibilityIdentifier("launch.st.playing") }
-                }
+                // 演出の始まり（何もない）と、終わりの手前（絵が出そろった）のこま。
+                SplashFrame(reveal: done ? 1 : 0)
+                    .overlay { if done { Color.clear.accessibilityIdentifier("launch.st.done") } else { Color.clear.accessibilityIdentifier("launch.st.playing") } }
             }
         }.accessibilityIdentifier("launch")
-    }
-}
-// 仮の演出。長さは仕様の値ではない。オーナーの素材と再生完了通知をここへ差し替える。
-struct TemporaryLaunch: View {
-    let completed: () -> Void
-    @State private var done = false
-    var body: some View {
-        LaunchScreen(done: done, retry: {})
-            .task {
-                do {
-                    try await Task.sleep(for: .milliseconds(450)) // 仮
-                    done = true
-                    try await Task.sleep(for: .milliseconds(150)) // 仮
-                    completed()
-                } catch { }
-            }
-    }
-}
-struct WelcomeScreen: View {
-    let create: () -> Void
-    let login: () -> Void
-    let review: () -> Void
-    var body: some View {
-        AuthCanvas {
-            AuthLogo(width: 150).authSlot(225)
-            CopyText(Copy("txt.auth.welcome_title")).font(ComponentStyle.rounded(32, .semibold))
-                .authSlot(290).accessibilityIdentifier("welcome.title")
-            Image("auth-cloud").resizable().frame(width: 362.712, height: 246.358).offset(x: 155, y: 365).accessibilityHidden(true)
-            VStack(spacing: 14) {
-                AuthButton(copy: Copy("txt.auth.create_account"), tint: .green, action: create).accessibilityIdentifier("welcome.act.create")
-                AuthButton(copy: Copy("txt.auth.have_account"), action: login).accessibilityIdentifier("welcome.act.login")
-                Button(action: review) { CopyText(Copy("txt.auth.review_entry")).frame(maxWidth: .infinity) }
-                    .font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158 / 255))
-                    .accessibilityLabel(Copy("txt.auth.review_entry").text).accessibilityIdentifier("welcome.act.review_entry")
-            }.authSlot(610)
-        }.accessibilityIdentifier("welcome")
-    }
-}
-struct AuthEmailScreen: View {
-    @Bindable var model: AuthPresentation
-    var sampleSending = false
-    var body: some View {
-        AuthCanvas {
-            Button(action: model.back) { Image(systemName: "chevron.left").font(.system(size: 20, weight: .semibold)).frame(width: 36, height: 36) }
-                .buttonStyle(.glass).buttonBorderShape(.circle).foregroundStyle(.black)
-                .accessibilityLabel(Copy("txt.common.back").text).authSlot(62, inset: 23).accessibilityIdentifier("auth_email.act.back")
-            CopyText(Copy(model.creating ? "txt.auth.email_title_create" : "txt.auth.email_title_login"))
-                .font(ComponentStyle.rounded(22, .semibold)).authSlot(150).accessibilityIdentifier("auth_email.title")
-            TextField("", text: $model.email, prompt: Text(verbatim: Copy("txt.auth.email_placeholder").text).foregroundColor(Color(white: 168 / 255)))
-                .keyboardType(.emailAddress).textContentType(.emailAddress).authField().authSlot(250)
-                .accessibilityLabel(Copy("txt.auth.email_placeholder").text).accessibilityIdentifier("auth_email.act.email")
-            if model.busy || sampleSending {
-                AuthStatus(copy: Copy("txt.auth.sending")).authSlot(530, inset: 35).accessibilityIdentifier("auth_email.st.sending")
-            }
-            if let error = model.error {
-                AuthStatus(copy: error).authSlot(565, inset: 35).accessibilityIdentifier("auth_email.error")
-            }
-            AuthButton(copy: Copy("txt.auth.send_code")) { Task { await model.send() } }
-                .authSlot(620).accessibilityIdentifier("auth_email.act.send")
-        }.disabled(model.busy || sampleSending).accessibilityIdentifier("auth_email")
     }
 }
 struct AuthStatus: View {
@@ -179,39 +114,6 @@ struct AuthStatus: View {
 struct RegisteredNotice: View {
     var body: some View {
         AuthStatus(copy: Copy("txt.auth.already_registered")).accessibilityIdentifier("auth_code.st.registered_notice")
-    }
-}
-struct AuthCodeScreen: View {
-    @Bindable var model: AuthPresentation
-    var sampleState: String?
-    @FocusState private var focused: Bool
-    var body: some View {
-        AuthCanvas {
-            AuthLogo(width: 112).authSlot(95)
-            CopyText(Copy("txt.auth.code_sent", String(AuthRules.codeDigits))).font(ComponentStyle.rounded(22, .semibold))
-                .authSlot(190).accessibilityIdentifier("auth_code.sent")
-            CodeBoxes(code: Binding(get: { model.code }, set: { value in Task { await model.editCode(value) } }), label: Copy("txt.auth.code_sent", String(AuthRules.codeDigits)))
-                .authSlot(243).accessibilityIdentifier("auth_code.act.code")
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                let remaining = sampleState == nil ? model.remaining : Int(DeviceRules.codeResendInterval)
-                ZStack(alignment: .topLeading) {
-                    if remaining > 0 {
-                        CopyText(Copy("txt.auth.resend_wait", String(remaining))).font(ComponentStyle.rounded(13, .semibold))
-                            .foregroundStyle(Color(white: 158 / 255)).authSlot(321).accessibilityIdentifier("auth_code.resend_wait")
-                    }
-                AuthButton(copy: Copy("txt.auth.resend")) { Task { await model.send() } }
-                    .disabled(remaining > 0 || model.busy).authSlot(650).accessibilityIdentifier("auth_code.act.resend")
-                }
-            }
-            if model.busy || sampleState == "verifying" {
-                AuthStatus(copy: Copy("txt.auth.verifying")).authSlot(610, inset: 35).accessibilityIdentifier("auth_code.st.verifying")
-            }
-            if sampleState == "registered" { RegisteredNotice().authSlot(610, inset: 35) }
-            if let error = model.error { AuthStatus(copy: error).authSlot(560, inset: 35).accessibilityIdentifier("auth_code.error") }
-            Button(action: model.changeEmail) { CopyText(Copy("txt.auth.change_email")).frame(maxWidth: .infinity) }
-                .font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158 / 255))
-                .accessibilityLabel(Copy("txt.auth.change_email").text).authSlot(715).accessibilityIdentifier("auth_code.act.change_email")
-        }.disabled(model.busy).accessibilityIdentifier("auth_code")
     }
 }
 struct ReviewLoginScreen: View {

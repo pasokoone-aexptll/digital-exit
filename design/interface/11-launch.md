@@ -27,6 +27,7 @@ flowchart LR
   n_8b4efbf359e54b70["welcome.title<br>ようこそ"]
   n_d63a405efb1e5133["welcome.act.create<br>アカウントを作成する → auth_email（作成）"]
   n_a31d88ec4e93c99c["welcome.act.login<br>すでにアカウントを持っている → auth_email（ログイン）"]
+  n_93679006dc7fb41f["welcome.note<br>アカウント作成またはログインには招待が必要です（welcome.act.login の下の小さな字）"]
   end
   n_0696b591bb5046b8{{"auth_email<br>メールアドレスを入れる"}}
   n_d63a405efb1e5133 -->|"画面 auth_email（作成）"| n_0696b591bb5046b8

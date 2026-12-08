@@ -35,6 +35,9 @@ enum AuthFailure {
     private(set) var registeredNotice = false
     private(set) var awaitingAccount = false
     private(set) var sentAt: TimeInterval?
+    // コードが確かめられた。次の画面へ移る前に、成功の印を見せる間（画面が決める。既定は待たない）。
+    private(set) var verified = false
+    @ObservationIgnored var successPause: Duration = .zero
     @ObservationIgnored private let auth: AuthSession
     @ObservationIgnored private let router: AccountRouter
     @ObservationIgnored private let connection: ConnectionState
@@ -51,7 +54,7 @@ enum AuthFailure {
     }
     func choose(create: Bool) {
         guard !busy else { return }
-        creating = create; screen = .email; error = nil; registeredNotice = false
+        creating = create; screen = .email; error = nil; registeredNotice = false; verified = false
     }
     func chooseReview() {
         guard !busy else { return }
@@ -59,11 +62,11 @@ enum AuthFailure {
     }
     func back() {
         guard !busy else { return }
-        screen = .welcome; email = ""; code = ""; password = ""; error = nil
+        screen = .welcome; email = ""; code = ""; password = ""; error = nil; verified = false
     }
     func changeEmail() {
         guard !busy else { return }
-        screen = .email; code = ""; error = nil
+        screen = .email; code = ""; error = nil; verified = false
     }
     func send() async {
         guard !busy, remaining == 0 else { return }
@@ -84,6 +87,8 @@ enum AuthFailure {
         defer { busy = false }
         do {
             try await auth.login(email: email, code: code)
+            verified = true
+            if successPause > .zero { try? await Task.sleep(for: successPause) }
             await authenticated()
         } catch { self.error = AuthFailure.copy(error, operation: .verify) }
     }

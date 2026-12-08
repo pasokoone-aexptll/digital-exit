@@ -19,3 +19,11 @@ subject to the following conditions:
   liability, whether in an action of contract, tort or otherwise, arising from,
   out of or in connection with the Software or the use or other dealings in the
   Software.
+
+起動・ようこそ・メール・コードの画面の書体：KH Dot Kodenmachou 16
+Copyright (c) Keitarou Hiraki, Font Silo. 1990-2015
+SIL Open Font License, Version 1.1 — https://openfontlicense.org
+
+起動・ようこそ・メール・コードの画面の書体：Intern（Inter から派生）
+Copyright 2016 The Inter Project Authors. Copyright 2026 Luke.
+SIL Open Font License, Version 1.1 — https://openfontlicense.org

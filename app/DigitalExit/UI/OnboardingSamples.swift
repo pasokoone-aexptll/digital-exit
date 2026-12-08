@@ -26,7 +26,7 @@ import SwiftUI
         model.busy = sample.hasSuffix("saving") || sample.hasSuffix("uploading") || sample.hasSuffix("working")
         model.cameraDenied = sample.hasSuffix("camera_denied")
         model.notInvite = sample.hasSuffix("not_invite")
-        model.inviteState = sample.hasSuffix("accepted") ? .accepted : sample.hasSuffix("failed") ? .failed : .checking
+        model.inviteState = sample.hasPrefix("invite_scan") ? .scanning : sample.hasSuffix("accepted") ? .accepted : sample.hasSuffix("failed") ? .failed : .checking
         if sample.hasSuffix("taken") { model.errorWord = "name_taken"; model.error = Copy("txt.profile.name_taken") }
         if sample.hasSuffix("invalid") { model.errorWord = "invalid_input"; model.error = Copy("txt.profile.name_invalid", String(OnboardingRules.nameMinimum), String(OnboardingRules.nameMaximum)) }
         if sample.hasSuffix("failed") { model.error = Copy("txt.profile.upload_failed") }
@@ -42,11 +42,11 @@ import SwiftUI
         Group {
             if sample.hasPrefix("consent") { ConsentScreen(model: model) }
             else if sample.hasPrefix("withdraw") { WithdrawScreen(model: model, cancel: {}) }
-            else if sample.hasPrefix("invite_scan") { InviteScanScreen(model: model, sample: true) }
-            else if sample.hasPrefix("invite_checking") { InviteCheckingScreen(model: model) }
-            else if sample.hasPrefix("setup_name") { SetupNameScreen(model: model) }
-            else if sample.hasPrefix("setup_avatar") { SetupPhotoScreen(model: model, avatar: true) }
-            else if sample.hasPrefix("setup_icon") { SetupPhotoScreen(model: model, avatar: false) }
+            else if sample.hasPrefix("invite_scan") { InviteScanScreen(model: model, sample: true, sampleCamera: sample != "invite_scan") }
+            else if sample.hasPrefix("invite_checking") { InviteScanScreen(model: model, sample: true) }
+            else if sample.hasPrefix("setup_name") { SetupStage(model: model, step: .name) }
+            else if sample.hasPrefix("setup_avatar") { SetupStage(model: model, step: .avatar) }
+            else if sample.hasPrefix("setup_icon") { SetupStage(model: model, step: .icon) }
             else { WelcomeDoneScreen(model: model) }
         }
     }

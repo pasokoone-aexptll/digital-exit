@@ -232,7 +232,7 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertIn('.accessibilityLabel(Copy("'+key+'").text)', screens)
 
     def test_auth_action_accessibility_labels(self):
-        screens = (SOURCES/'AuthScreens.swift').read_text()
+        screens = (SOURCES/'AuthScreens.swift').read_text() + (SOURCES/'AuthStage.swift').read_text()
         # 共通ボタンのラベルは文言キーから。アイコン・文字だけの操作にも個別に付ける。
         self.assertIn('.accessibilityLabel(copy.text)', screens)
         for key in ['txt.common.back', 'txt.auth.review_entry', 'txt.auth.change_email']:

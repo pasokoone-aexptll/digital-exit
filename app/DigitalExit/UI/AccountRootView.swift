@@ -25,25 +25,24 @@ struct AccountRootView: View {
     init(model: AppSession) {
         self.model = model
         _onboarding = State(initialValue: OnboardingPresentation(router: model.router, connection: model.connection, api: model.api, upload: model.upload, clear: { try await model.auth.clear(); await model.router.refresh() }, logout: { try await model.resumeVisit(); try await model.logout() }))
-        _authFlow = State(initialValue: AuthPresentation(auth: model.auth, router: model.router, connection: model.connection))
+        let authFlow = AuthPresentation(auth: model.auth, router: model.router, connection: model.connection)
+        // 成功の印を見せてから次の画面へ（動画：印が出てから 0.94 秒で左へ抜ける）。
+        authFlow.successPause = .milliseconds(1060)
+        _authFlow = State(initialValue: authFlow)
     }
     var body: some View {
         Group {
             if !launchCompleted {
-                TemporaryLaunch { launchCompleted = true }
-            } else if authFlow.formVisible {
-                switch authFlow.screen {
-                case .email: AuthEmailScreen(model: authFlow)
-                case .code: AuthCodeScreen(model: authFlow)
-                case .review: ReviewLoginScreen(model: authFlow)
-                case .welcome: EmptyView()
-                }
+                SplashLaunch(ready: model.router.destination != .launch || model.router.stateKey == "st.offline") { launchCompleted = true }
+            } else if authFlow.formVisible && authFlow.screen == .review {
+                ReviewLoginScreen(model: authFlow)
+            } else if authFlow.formVisible || model.router.destination == .welcome {
+                // ようこそ・メール・コードは1枚で動く（オーナーの動画）。
+                AuthStage(model: authFlow, review: authFlow.chooseReview)
             } else if model.router.destination == .launch {
                 LaunchScreen(done: true, offline: model.router.stateKey == "st.offline") {
                     Task { await model.router.refresh(); authFlow.accountUpdated() }
                 }
-            } else if model.router.destination == .welcome {
-                WelcomeScreen(create: { authFlow.choose(create: true) }, login: { authFlow.choose(create: false) }, review: authFlow.chooseReview)
             } else if model.router.destination == .blocked_access {
                 BlockedAccessScreen(suspended: model.router.account?.status == .suspended, offline: model.connection.offline,
                     logout: {

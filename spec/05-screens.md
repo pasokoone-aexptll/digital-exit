@@ -150,6 +150,7 @@
 | `welcome.title` | `txt.auth.welcome_title` | |
 | `welcome.act.create` | `txt.auth.create_account` → `auth_email`（作成） | |
 | `welcome.act.login` | `txt.auth.have_account` → `auth_email`（ログイン） | |
+| `welcome.note` | `txt.auth.invite_required`（`welcome.act.login` の下の小さな字） | |
 | `welcome_done.name` | `txt.setup.done_name`（○○さん） | `profile_get.name` |
 | `welcome_done.message` | `txt.setup.done_message` | |
 | `welcome_done.countdown` | `txt.setup.done_countdown`（3 の 1-1 の秒で Home へ） | |
@@ -161,14 +162,15 @@
 | --- | --- | --- |
 | `auth_email.title` | 作成：`txt.auth.email_title_create`、ログイン：`txt.auth.email_title_login` | |
 | `auth_email.act.email` | メールアドレスの欄（見本：`txt.auth.email_placeholder`） | |
-| `auth_email.act.send` | `txt.auth.send_code` | Auth `otp` |
+| `auth_email.act.send` | キャラクターと吹き出し（`txt.auth.touch_to_send`）。押すとコードを送る。読み上げは `txt.auth.send_code` | Auth `otp` |
 | `auth_email.st.sending` | `txt.auth.sending` | |
 | `auth_email.error` | 誤りの文言（§4-2） | |
 | `auth_email.act.back` | `txt.common.back` | |
-| `auth_code.sent` | `txt.auth.code_sent` | |
+| `auth_code.sent` | 見出し `txt.auth.code_title` の下に `txt.auth.code_sent` | |
 | `auth_code.act.code` | コードの欄（桁は 3 の 1-1） | |
 | `auth_code.act.resend` | `txt.auth.resend`。60秒たつまで `auth_code.resend_wait`（`txt.auth.resend_wait`、残り秒） | Auth `otp`、3 の 1-1 |
 | `auth_code.st.verifying` | `txt.auth.verifying`（6桁がそろったら自動で確かめる。ボタンはない） | Auth `verify` |
+| `auth_code.st.verified` | `txt.auth.verified`（確かめられた印。印を見せてから次の画面へ） | Auth `verify` |
 | `auth_code.st.registered_notice` | 登録済みなのに作成を選んだ：`txt.auth.already_registered` | 2. 要件 1-3 |
 | `auth_code.error` | 誤りの文言 | |
 | `auth_code.act.change_email` | `txt.auth.change_email` | |
@@ -201,6 +203,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `invite_scan.title` | `txt.invite.scan_title` | |
+| `invite_scan.act.open_camera` | `txt.invite.scan_button`（見出しとこたつの絵の下の青いボタン）→ カメラの画面（見出しも `txt.invite.scan_button`、下に `invite_scan.guide`） | |
 | `invite_scan.guide` | `txt.invite.scan_guide` | |
 | `invite_scan.camera` | カメラの画面と枠 | |
 | `invite_scan.st.camera_denied` | `txt.invite.camera_denied` | |
@@ -215,6 +218,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `setup_name.act.name` | 名前の欄（`@` 付き。見本 `txt.profile.name_placeholder`） | |
+| `setup_name.title` / `setup_avatar.title` / `setup_icon.title` | `txt.setup.name_title` / `txt.setup.avatar_title` / `txt.setup.icon_title` | |
 | `setup_name.act.next` | `txt.common.next` | `profile_save` |
 | `setup_name.st.taken` | `txt.profile.name_taken` | `name_taken` |
 | `setup_name.st.invalid` | `txt.profile.name_invalid` | `invalid_input` |
@@ -600,6 +604,10 @@
 | `txt.auth.welcome_title` | ようこそ |
 | `txt.auth.create_account` | アカウントを作成する |
 | `txt.auth.have_account` | すでにアカウントを持っている |
+| `txt.auth.invite_required` | アカウント作成またはログインには招待が必要です |
+| `txt.auth.touch_to_send` | 僕をタッチして次へ進む |
+| `txt.auth.code_title` | コードを入力 |
+| `txt.auth.verified` | 認証できました |
 | `txt.auth.email_title_create` | 登録するメールアドレスを入力 |
 | `txt.auth.email_title_login` | 登録済みのメールアドレスを入力 |
 | `txt.auth.email_placeholder` | メールアドレスを入力 |
@@ -640,6 +648,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.consent.decline_unregistered` | 同意せずにやめる |
 | `txt.consent.decline_member` | 同意せず退会 |
 | `txt.invite.scan_title` | 招待を受け取る |
+| `txt.invite.scan_button` | QRコードをスキャンする |
 | `txt.invite.scan_guide` | 友達から届いた招待QRを枠に合わせてください |
 | `txt.invite.camera_denied` | 設定からカメラへのアクセスを許可してください。 |
 | `txt.invite.not_invite` | 電信出口の招待QRではありません。 |
@@ -658,6 +667,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.icon.today` | 今日の画像 |
 | `txt.icon.replace` | 画像を差し替える |
 | `txt.icon.hidden_notice` | あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。 |
+| `txt.setup.name_title` | 名前を決める |
+| `txt.setup.avatar_title` | プロフィール写真 |
+| `txt.setup.icon_title` | Pool Random写真を追加 |
 | `txt.setup.done_name` | （名前）さん |
 | `txt.setup.done_message` | 利用を始めましょう！ |
 | `txt.setup.done_countdown` | （秒）秒後に自動でホームへ移ります |
@@ -984,6 +996,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `welcome.act.create` | → 画面 `auth_email`（作成） |
 | `welcome.act.login` | → 画面 `auth_email`（ログイン） |
 | `welcome.act.review_entry` | → 画面 `review_login` |
+| `welcome.note` | 画面だけ |
 | `welcome_done.message` | 画面だけ |
 | `welcome_done.countdown` | ← 3 の 1-1（Home へ自動で移るまでの秒数） |
 | `welcome_done.act.go_home` | → 画面 `home` |
@@ -997,6 +1010,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `auth_code.st.registered_notice` | ← `account_access.status`（作成を選び、認証後に登録済みと判明したとき） |
 | `auth_code.error` | ← Auth `verify`・`otp` の誤り（5 §4-3 の Auth の失敗の振り分け）、← 通信できない（6 §12） |
 | `auth_code.act.change_email` | → 画面 `auth_email` |
+| `auth_code.st.verified` | ← Auth `verify` が通ったとき |
 | `review_login.note` | 画面だけ |
 | `consent.title` | 画面だけ |
 | `consent.age.act.under13` | 画面だけ |
@@ -1012,6 +1026,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `withdraw.detail` | 画面だけ |
 | `withdraw.st.working` | ← `withdraw_prepare`・`withdraw_confirm` を送っている間 |
 | `invite_scan.title` | 画面だけ |
+| `invite_scan.act.open_camera` | 画面だけ |
 | `invite_scan.guide` | 画面だけ |
 | `invite_scan.camera` | 端末だけ（カメラで招待QR を読む。2 の 4-2）→ `invite_accept.code` |
 | `invite_scan.st.camera_denied` | 端末だけ（カメラの許可がない） |
@@ -1021,6 +1036,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `invite_checking.st.failed` | ← `invite_accept` の誤り `invalid_input` |
 | `invite_checking.act.rescan` | → 画面 `invite_scan` |
 | `setup_name.act.name` | → `profile_save.name` |
+| `setup_name.title` | 画面だけ |
+| `setup_avatar.title` | 画面だけ |
+| `setup_icon.title` | 画面だけ |
 | `setup_name.st.taken` | ← `profile_save` の誤り `name_taken` |
 | `setup_name.st.invalid` | ← `profile_save` の誤り `invalid_input`、← 3 の 1-1（名前の文字数） |
 | `setup_name.act.logout` | → ログアウト（6 §1） |
