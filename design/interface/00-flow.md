@@ -23,7 +23,7 @@ flowchart TB
   n_d8b0ea8308be7ecc{{"blocked_access<br>利用停止・退会済み"}}
   n_4ea140588150773c{{"home<br>Home（タブ1）"}}
   n_60be9861750facbf{{"map<br>地図（タブ2）とチャット"}}
-  n_923fe53966c6cd93{{"entry<br>入街の sheet"}}
+  n_923fe53966c6cd93{{"entry<br>入街（iOS の NFC の読み取りの画面と、失敗・位置情報の拒否・審査用の alert。入街の sheet は出さない）"}}
   n_2ee4b3b58408ee7d{{"exit_dialog<br>「出ますか？」"}}
   n_64f46a7526a186d2{{"pin<br>PIN の sheet"}}
   n_0db4657ae7c9adf8{{"pin_joined<br>参加確定の sheet"}}

@@ -26,13 +26,3 @@ struct SheetPinLogo: View {
     }
 }
 
-struct EntryReadingSymbol: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var body: some View {
-        Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-            .font(.system(size: 46, weight: .light))
-            .symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
-            .foregroundStyle(.blue)
-            .accessibilityHidden(true)
-    }
-}

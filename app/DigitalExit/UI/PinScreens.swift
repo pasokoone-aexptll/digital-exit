@@ -144,9 +144,7 @@ struct PinOverlay: View {
     }
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
-                if model.surface == .place { PinPlace(model: model) }
-            }
+            Color.clear.allowsHitTesting(false)
             .sheet(isPresented: sheetPresented) {
                 StandardSheet(close: model.surface == .edit ? model.closeEditor : model.close, beforeClose: model.surface == .detail ? AnyView(PinMore(model: model)) : nil, identifier: model.surface == .edit ? "pin_edit.act.close" : "pin.act.close", disabled: model.working) {
                     ZStack(alignment: .top) {
@@ -197,15 +195,22 @@ struct PinOverlay: View {
             .onDisappear { mapToast(nil) }
     }
 }
-// PIN の sheet の見出し（詳細・作成・編集で共通）。ロゴ 72×30（オーナーの指示で Figma の 62×24 より大きく）、間 10、17pt Semibold、白 29%、ロゴの下端と文字の並びの線をそろえる。
+// PIN の sheet の見出し（詳細・参加・作成編集で共通）。位置と大きさは Figma と同じ（オーナーの指示 2026-12-08「完全一致」）。17pt Semibold、白 29%。
 struct PinSheetTitle: View {
     let text: String
+    static func textWidth(_ text: String) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        let rounded = font.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 17) } ?? font
+        return ceil((text as NSString).size(withAttributes: [.font: rounded]).width)
+    }
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            PinBrandLogo().frame(width: 72, height: 30)
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+        // Figma「仮 / 見出し」の数どおり：高さ42の中で、ロゴの枠 62×21 は上10、文字は左72・上14・行の高さ24。
+        // ロゴの絵は枠から上下左右に約4.43はみ出す（Figma の inset -21.66% / -7.14%）。
+        ZStack(alignment: .topLeading) {
+            PinBrandLogo().frame(width: 62 + 4.43 * 2, height: 21 + 4.43 * 2).offset(x: -4.43, y: 10 - 4.43)
             Text(verbatim: text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
-        }.fixedSize()
+                .lineLimit(1).frame(height: 24).fixedSize().offset(x: 72, y: 14)
+        }.frame(width: 72 + Self.textWidth(text), height: 42, alignment: .topLeading)
     }
 }
 struct PinClose: View {

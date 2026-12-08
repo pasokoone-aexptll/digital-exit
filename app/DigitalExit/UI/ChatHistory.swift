@@ -14,6 +14,7 @@ enum ChatLayout {
     static let inputFont: CGFloat = 15.64
     // 指を動かし始めた速さがこれより速ければ「シュッ」。広げずに、小さいまま慣性でスクロールする。
     static let flickVelocity: CGFloat = 800
+    static let hitMargin: CGFloat = 10
     // 触ってからこの時間、速く動いていなければ、ゆっくりの操作として広げる。
     static let expandDelay: CFTimeInterval = 0.1
     // 離したときにこの速さ（pt/ms）より速ければ、慣性に任せる。
@@ -338,7 +339,8 @@ struct ChatHitRegion: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             GeometryReader { geometry in
-                Color.clear.preference(key: ChatRowRegionsKey.self, value: [geometry.frame(in: .named(space))])
+                // 文字や写真の周り 10pt も、指が触れたらチャットの操作にする（それ以外は地図）。
+                Color.clear.preference(key: ChatRowRegionsKey.self, value: [geometry.frame(in: .named(space)).insetBy(dx: -ChatLayout.hitMargin, dy: -ChatLayout.hitMargin)])
             }.allowsHitTesting(false)
         }
     }

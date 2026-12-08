@@ -3,7 +3,13 @@ import Foundation
 import UserNotifications
 
 enum NFCReadResult: Sendable, Equatable { case sticker(String), canceled, failed }
-@MainActor protocol NFCReading { func read() async -> NFCReadResult; func cancel() }
+@MainActor protocol NFCReading {
+    func read() async -> NFCReadResult
+    func cancel()
+    // 読めたあとも iOS の読み取りの画面を開いておき、入街の結果が出たら閉じる（成功は画面に出してから閉じる）。
+    func complete(success: Bool)
+}
+extension NFCReading { func complete(success: Bool) {} }
 
 // NDEF の解釈は OS から分離し、レコードの個数を含めて検証する。
 struct StickerRecord: Sendable {
@@ -26,6 +32,8 @@ struct StickerRecord: Sendable {
     private var processing = false
     private var generation = UUID()
     private var waiter: CheckedContinuation<NFCReadResult, Never>?
+    // 読めたあと、入街の結果が出るまで開いておく読み取りの画面。
+    private var openSession: NFCTagReaderSession?
     func read() async -> NFCReadResult {
         guard waiter == nil, NFCTagReaderSession.readingAvailable else { return .failed }
         return await withCheckedContinuation { continuation in
@@ -37,11 +45,21 @@ struct StickerRecord: Sendable {
             session = reader; reader.begin()
         }
     }
-    func cancel() { finish(.canceled) }
+    func cancel() { finish(.canceled); complete(success: false) }
+    func complete(success: Bool) {
+        guard let reader = openSession else { return }
+        openSession = nil
+        if success { reader.alertMessage = NSLocalizedString("txt.entry.success", comment: "") }
+        reader.invalidate()
+    }
     private func finish(_ result: NFCReadResult) {
         let continuation = waiter; waiter = nil
         let reader = session; session = nil
-        reader?.invalidate(); continuation?.resume(returning: result)
+        if case .sticker = result, let reader {
+            reader.alertMessage = NSLocalizedString("txt.entry.reading", comment: "")
+            openSession = reader
+        } else { reader?.invalidate() }
+        continuation?.resume(returning: result)
     }
     func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: any Error) {
         guard self.session === session else { return }

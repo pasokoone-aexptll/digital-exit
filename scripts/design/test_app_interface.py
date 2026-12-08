@@ -44,7 +44,8 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertIn('.padding(.vertical, BubbleStyle.', body)
             # 項目7：カーブの尾の吹き出しには影を付けない（オーナーの指摘）。三角の尾は今のまま。
             (self.assertNotIn if name == 'CurvedBubble' else self.assertIn)('shadow: true', body)
-        expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (1, 0),
+        # 入街の sheet をやめたので、MapScreen に吹き出しはない（オーナーの決定 2026-12-08）。
+        expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (0, 0),
                     'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
         for filename, counts in expected.items():
             source = (SOURCES / filename).read_text()
@@ -80,7 +81,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertNotIn('.foregroundStyle', logo)
         pin = (SOURCES / 'PinScreens.swift').read_text()
         # 詳細・作成編集・参加の見出しは共通の PinSheetTitle（ロゴの大きさは1か所）。
-        self.assertEqual(pin.count('PinBrandLogo().frame(width: 72, height: 30)'), 1)
+        self.assertEqual(pin.count('PinBrandLogo().frame(width: 62 + 4.43 * 2, height: 21 + 4.43 * 2)'), 1)
         self.assertEqual(pin.count('PinSheetTitle(text:'), 3)
         self.assertNotIn('SheetPinLogo()', pin)
         asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()

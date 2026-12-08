@@ -63,6 +63,9 @@ import SwiftUI
         #expect(f.model.bodyIsValid)
         f.model.draft.body = "a\n\tb"
         #expect(f.model.bodyIsValid)
+        // 4文字未満は作成できない（オーナーの決定 2026-12-08）。
+        f.model.draft.body = " abc "
+        #expect(!f.model.bodyIsValid)
         f.model.draft.body = " \n"
         f.offline = true
         await f.model.save()
@@ -83,9 +86,10 @@ import SwiftUI
         #expect(PinRules.durationKeys.map { Copy($0).text } == ["15m", "30m", "01h", "03h", "06h", "12h", "24h"])
         #expect(Copy("txt.pin.body_required").text == "ステータスメッセージの入力が必要です")
     }
-    @Test func detailStartsAtThreeQuartersAndEditorAtHalf() async {
+    // 詳細も半分の高さで開く（オーナーの指摘 R28）。
+    @Test func detailAndEditorStartAtHalf() async {
         let f = PinFixture(); await f.model.open(f.pin(state: "host"))
-        #expect(f.model.sheetLevel == .threeQuarter)
+        #expect(f.model.sheetLevel == .half)
         f.model.selected = f.pin(state: "host")
         await f.model.beginEdit()
         #expect(f.model.sheetLevel == .half)

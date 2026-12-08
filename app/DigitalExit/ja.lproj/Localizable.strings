@@ -213,13 +213,13 @@
 "txt.consent.read_terms" = "利用規約を読む";
 "txt.consent.read_privacy" = "プライバシーポリシーを読む";
 "txt.consent.under13_blocked" = "13歳未満の方は利用できません。";
-"txt.entry.title" = "Login city";
 "txt.entry.count_format" = "{0}回目";
 "txt.entry.reading" = "ログインしています…";
 "txt.entry.success" = "ログイン成功";
 "txt.entry.nfc_failed" = "NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。";
 "txt.entry.network_failed" = "通信できませんでした。接続を確認して、もう一度お試しください。";
 "txt.entry.review_note" = "審査用入口：タップして入街";
+"txt.entry.review_enter" = "入街する";
 "txt.icon.hidden_notice" = "あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。";
 "txt.icon.replace" = "画像を差し替える";
 "txt.report.report" = "通報";

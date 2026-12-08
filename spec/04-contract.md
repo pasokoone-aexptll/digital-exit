@@ -223,7 +223,7 @@ Auth の設定：
   `{id, street_id, state（active・ended・expired）, is_writer（この端末のセッションが更新する端末か）, expires_at, last_seq, ghost, level, entered_at}`
 
 ### `checkin_prepare`
-- 呼べる人：利用中。入力：`sticker_id`。出力：`{attempt_id, accept_until, sticker_name}`（`sticker_name` は入街の sheet に出す）。
+- 呼べる人：利用中。入力：`sticker_id`。出力：`{attempt_id, accept_until, sticker_name}`（`sticker_name` は今は画面に出さない）。
 - 誤り：`inactive_sticker`、`area_unpublished`、`rate_limited`（3 の 2-2）、`invalid_input`（形が違う）。
 
 ### `checkin_prepare_review`

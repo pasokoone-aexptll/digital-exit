@@ -151,38 +151,34 @@ flowchart LR
   n_2ea2a42c24c4db86 -->|"3 の 1-6（メンション人数の上限）"| n_b805d8587dc60e36
 ```
 
-## entry　入街の sheet
+## entry　入街（iOS の NFC の読み取りの画面と、失敗・位置情報の拒否・審査用の alert。入街の sheet は出さない）
 
 ```mermaid
 flowchart LR
-  subgraph screen_entry["entry　入街の sheet"]
-  n_39826505764bdec4["entry.title<br>Login city（Login city）"]
-  n_5b6b397e9f055bc7["entry.sticker_name<br>ステッカーの名前（読めたあと）"]
-  n_44bb6c832ad59e72["entry.visit_count<br>（回数）回目（N回目）"]
-  n_7dd3260f6cc41588["entry.act.close<br>右上の「×」。入街の試みを受け付ける操作を呼ぶ前（6 §4 の1〜5：位置の許可・NFC の読み取りなど）なら、それを止め、入街しない。呼んだあと（6 §4 の6〜9）は sheet を閉じるだけで、入街の処理は続ける（結果は map.act.entry_switch に出る）"]
-  n_f10f57ec5220b4a5["entry.st.reading<br>ログインしています…（「ログインしています…」）"]
-  n_69c9b635207ef05f["entry.st.success<br>ログイン成功"]
-  n_0e4a1cd4b395365a["entry.st.nfc_failed<br>NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。"]
-  n_43f36212fcc2d6ec["entry.st.network_failed<br>通信できませんでした。接続を確認して、もう一度お試しください。"]
-  n_bc7b6b2478b1dcb9["entry.st.location_denied<br>街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く）"]
-  n_4b0ce76545632d0b["entry.act.open_settings<br>街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く）"]
-  n_a67f24f439bb5b21["entry.st.review<br>審査用：審査用入口：タップして入街、entry.act.review_enter"]
-  n_c6bb1b3b4710d3f7["entry.act.review_enter<br>審査用：審査用入口：タップして入街、entry.act.review_enter"]
+  subgraph screen_entry["entry　入街（iOS の NFC の読み取りの画面と、失敗・位置情報の拒否・審査用の alert。入街の sheet は出さない）"]
+  n_f10f57ec5220b4a5["entry.st.reading<br>iOS の読み取りの画面：探す間は 電信出口のステッカーにiPhoneの上部を近づけてください、読めたあと入街の結果が出るまでは ログインしています…（読み取りの画面を開いたままにする）"]
+  n_69c9b635207ef05f["entry.st.success<br>iOS の読み取りの画面に ログイン成功 を出して閉じる"]
+  n_0e4a1cd4b395365a["entry.st.nfc_failed<br>読み取りの画面を閉じ、alert：NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。、entry.act.retry（もう一度。読み取りを始め直す）、entry.act.close（キャンセル）"]
+  n_1f6c2b44c401cbfd["entry.act.retry<br>読み取りの画面を閉じ、alert：NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。、entry.act.retry（もう一度。読み取りを始め直す）、entry.act.close（キャンセル）"]
+  n_7dd3260f6cc41588["entry.act.close<br>読み取りの画面を閉じ、alert：NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。、entry.act.retry（もう一度。読み取りを始め直す）、entry.act.close（キャンセル）"]
+  n_43f36212fcc2d6ec["entry.st.network_failed<br>読み取りの画面を閉じ、alert：通信できませんでした。接続を確認して、もう一度お試しください。、entry.act.retry、entry.act.close"]
+  n_bc7b6b2478b1dcb9["entry.st.location_denied<br>alert：街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く）、entry.act.close"]
+  n_4b0ce76545632d0b["entry.act.open_settings<br>alert：街に入るには、位置情報の利用（使用中のみ）を許可してください。、entry.act.open_settings（設定を開く）、entry.act.close"]
+  n_a67f24f439bb5b21["entry.st.review<br>審査用：alert：審査用入口：タップして入街、entry.act.review_enter（入街する。読み取りなしで入街を始める）、entry.act.close"]
+  n_c6bb1b3b4710d3f7["entry.act.review_enter<br>審査用：alert：審査用入口：タップして入街、entry.act.review_enter（入街する。読み取りなしで入街を始める）、entry.act.close"]
   end
-  n_7a313d508713e853("checkin_prepare<br>入街の試みを受け付ける")
-  n_7a313d508713e853 -->|"入街の試みを受け付ける（checkin_prepare） の ステッカーの名前（sticker_name）"| n_5b6b397e9f055bc7
-  n_eaee61df0e7dae09("street_get<br>街の範囲を取る")
-  n_eaee61df0e7dae09 -->|"街の範囲を取る（street_get） の 入街の回数（my_visit_count）"| n_44bb6c832ad59e72
   n_97c95e641417cb0a[["6 §9-1<br>読む（入街）<br>PhoneNFCReader"]]
   n_97c95e641417cb0a -->|"NFC（NFC） を読んでいる間（6 §9-1）、入街の試みを受け付ける（checkin_prepare）・入街を確かめる（checkin_commit） を送っている間（6 §4）"| n_f10f57ec5220b4a5
   n_c11989db4232f698[["6 §4<br>入街<br>VisitCoordinator"]]
   n_c11989db4232f698 -->|"NFC（NFC） を読んでいる間（6 §9-1）、入街の試みを受け付ける（checkin_prepare）・入街を確かめる（checkin_commit） を送っている間（6 §4）"| n_f10f57ec5220b4a5
+  n_7a313d508713e853("checkin_prepare<br>入街の試みを受け付ける")
   n_7a313d508713e853 -->|"NFC（NFC） を読んでいる間（6 §9-1）、入街の試みを受け付ける（checkin_prepare）・入街を確かめる（checkin_commit） を送っている間（6 §4）"| n_f10f57ec5220b4a5
   n_e0b0c754d1c54c85("checkin_commit<br>入街を確かめる")
   n_e0b0c754d1c54c85 -->|"NFC（NFC） を読んでいる間（6 §9-1）、入街の試みを受け付ける（checkin_prepare）・入街を確かめる（checkin_commit） を送っている間（6 §4）"| n_f10f57ec5220b4a5
   n_c11989db4232f698 -->|"入街が受け付けられた（6 §4）"| n_69c9b635207ef05f
   n_1df1ec6b14bfcb4c[["6 §9<br>NFC<br>PhoneNFCReader"]]
   n_1df1ec6b14bfcb4c -->|"6 §9"| n_0e4a1cd4b395365a
+  n_1f6c2b44c401cbfd -->|"6 §9"| n_1df1ec6b14bfcb4c
   n_c11989db4232f698 -->|"6 §4"| n_43f36212fcc2d6ec
   n_c11989db4232f698 -->|"6 §4"| n_bc7b6b2478b1dcb9
   n_4b0ce76545632d0b -->|"6 §4"| n_c11989db4232f698

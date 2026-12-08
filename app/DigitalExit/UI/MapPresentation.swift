@@ -33,8 +33,9 @@ extension JSONValue {
     var entryStatus = "entry.st.reading"
     var entryCopy = Copy("txt.entry.reading")
     var entryBusy = false
-    // 実機の NFC では iOS の読み取りの画面が出る。UI テストの見本では出ない。
-    var systemReaderShown = !ProcessInfo.processInfo.arguments.contains("--ui-testing")
+    // 入街は iOS の読み取りの画面だけで進める。読み取りのない場面（失敗・位置情報の拒否・審査用）だけ alert を出す。
+    static let alertStatuses: Set<String> = ["entry.st.nfc_failed", "entry.st.network_failed", "entry.st.location_denied", "entry.st.review"]
+    var entryAlertVisible: Bool { entryVisible && Self.alertStatuses.contains(entryStatus) }
     var exitVisible = false
     var located: GeoCoordinate?
     var locateFailed = false
@@ -206,9 +207,9 @@ extension JSONValue {
             entryStatus = "entry.st.location_denied"; entryCopy = Copy("txt.entry.location_denied"); entryBusy = false; return
         }
         guard let result = visit.entryState else {
+            // 失敗は alert に出し、利用者が「もう一度」か「キャンセル」を押すまで残す。
             if let word = visit.messageKey {
-                entryStatus = "entry.st.network_failed"; entryCopy = Self.errorCopy(word)
-                try? await sleep(MapRules.entryResultDuration)
+                entryStatus = "entry.st.network_failed"; entryCopy = Self.errorCopy(word); entryBusy = false; return
             }
             entryVisible = false; entryBusy = false; return
         }
@@ -218,7 +219,8 @@ extension JSONValue {
         }
         entryStatus = result
         entryCopy = Copy(result == "entry.st.success" ? "txt.entry.success" : result == "entry.st.nfc_failed" ? "txt.entry.nfc_failed" : "txt.entry.network_failed")
-        if result == "entry.st.success" { feedback(true) }
+        guard result == "entry.st.success" else { entryBusy = false; return }
+        feedback(true)
         try? await sleep(MapRules.entryResultDuration)
         entryVisible = false; entryBusy = false
     }

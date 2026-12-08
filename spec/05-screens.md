@@ -118,7 +118,7 @@
 | `blocked_access` | 利用停止・退会済み | `account_access` |
 | `home` | Home（タブ1） | |
 | `map` | 地図（タブ2）とチャット | |
-| `entry` | 入街の sheet | `map.act.entry_switch` |
+| `entry` | 入街（iOS の NFC の読み取りの画面と、失敗・位置情報の拒否・審査用の alert。入街の sheet は出さない） | `map.act.entry_switch` |
 | `exit_dialog` | 「出ますか？」 | `map.act.entry_switch`（入っているとき） |
 | `pin` | PIN の sheet | 地図の印、Home の行、お知らせ |
 | `pin_joined` | 参加確定の sheet | `pin.act.main`（`join` が成功したとき） |
@@ -311,20 +311,17 @@
 | `map.chat.st.sending` / `.st.send_failed` / `.st.restricted` | 送信中（toast は出さない） / `txt.common.offline_write` / `txt.common.restricted`（送れなかったときの知らせだけ `cmp.toast` で出す） | |
 | `map.chat.st.mention_limit` | `txt.chat.mention_limit` | 3 の 1-6 |
 
-**入街の sheet（`entry`）**
+**入街（`entry`）**（オーナーの決定 2026-12-08：入街の sheet「Login city」は出さず、iOS の NFC の読み取りの画面だけで進める）
 
 | キー | 中身 | 元 |
 | --- | --- | --- |
-| `entry.title` | `txt.entry.title`（Login city） | |
-| `entry.sticker_name` | ステッカーの名前（読めたあと） | `checkin_prepare.sticker_name` |
-| `entry.visit_count` | `txt.entry.count_format`（N回目） | `street_get.my_visit_count` |
-| `entry.act.close` | 右上の「×」。入街の試みを受け付ける操作を呼ぶ前（6 §4 の1〜5：位置の許可・NFC の読み取りなど）なら、それを止め、入街しない。呼んだあと（6 §4 の6〜9）は sheet を閉じるだけで、入街の処理は続ける（結果は `map.act.entry_switch` に出る） | |
-| `entry.st.reading` | `txt.entry.reading`（「ログインしています…」） | |
-| `entry.st.success` | `txt.entry.success` | |
-| `entry.st.nfc_failed` | `txt.entry.nfc_failed` | 6 §9 |
-| `entry.st.network_failed` | `txt.entry.network_failed` | 6 §4 |
-| `entry.st.location_denied` | `txt.entry.location_denied`、`entry.act.open_settings`（`txt.common.open_settings`） | 6 §4 |
-| `entry.st.review` | 審査用：`txt.entry.review_note`、`entry.act.review_enter` | `checkin_prepare_review` |
+| `entry.st.reading` | iOS の読み取りの画面：探す間は `txt.entry.nfc_prompt`、読めたあと入街の結果が出るまでは `txt.entry.reading`（読み取りの画面を開いたままにする） | 6 §9-1、6 §4 |
+| `entry.st.success` | iOS の読み取りの画面に `txt.entry.success` を出して閉じる | 6 §4 |
+| `entry.st.nfc_failed` | 読み取りの画面を閉じ、alert：`txt.entry.nfc_failed`、`entry.act.retry`（`txt.common.retry`。読み取りを始め直す）、`entry.act.close`（`txt.common.cancel`） | 6 §9 |
+| `entry.st.network_failed` | 読み取りの画面を閉じ、alert：`txt.entry.network_failed`、`entry.act.retry`、`entry.act.close` | 6 §4 |
+| `entry.st.location_denied` | alert：`txt.entry.location_denied`、`entry.act.open_settings`（`txt.common.open_settings`）、`entry.act.close` | 6 §4 |
+| `entry.st.review` | 審査用：alert：`txt.entry.review_note`、`entry.act.review_enter`（`txt.entry.review_enter`。読み取りなしで入街を始める）、`entry.act.close` | `checkin_prepare_review` |
+| `entry.act.close` | alert の「キャンセル」。入街の試みを受け付ける操作を呼ぶ前なら、それを止め、入街しない | |
 
 **`exit_dialog`**：`cmp.confirm_dialog`。題 `txt.exit.title`、説明 `txt.exit.detail`、はい `txt.exit.confirm`、いいえ `txt.common.cancel`。
 
@@ -669,7 +666,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.setup.done_message` | 利用を始めましょう！ |
 | `txt.setup.done_countdown` | （秒）秒後に自動でホームへ移ります |
 | `txt.setup.go_home` | ホームへ進む |
-| `txt.entry.title` | Login city |
 | `txt.entry.count_format` | （回数）回目 |
 | `txt.entry.nfc_prompt` | 電信出口のステッカーにiPhoneの上部を近づけてください |
 | `txt.entry.reading` | ログインしています… |
@@ -679,6 +675,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.entry.sticker_inactive` | このステッカーは今使えません。 |
 | `txt.entry.location_denied` | 街に入るには、位置情報の利用（使用中のみ）を許可してください。 |
 | `txt.entry.review_note` | 審査用入口：タップして入街 |
+| `txt.entry.review_enter` | 入街する |
 | `txt.exit.title` | 街から出ますか？ |
 | `txt.exit.detail` | 出ると、気配とレベルが消えます。 |
 | `txt.exit.confirm` | 出る |
@@ -1081,7 +1078,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `map.chat.st.send_failed` | ← 通信できない（6 §12）、← 通信できない（6 §12） |
 | `map.chat.st.restricted` | ← `chat_send` の誤り `posting_restricted`、← `account_access.restricted_until` |
 | `map.chat.st.mention_limit` | ← 3 の 1-6（メンション人数の上限） |
-| `entry.title` | 画面だけ |
 | `entry.act.close` | 画面だけ |
 | `entry.st.reading` | ← NFC を読んでいる間（6 §9-1）、`checkin_prepare`・`checkin_commit` を送っている間（6 §4） |
 | `entry.st.success` | ← 入街が受け付けられた（6 §4） |
@@ -1318,7 +1314,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `account.change.st.done` | [state=done](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1717) |
 | `account.change.st.failed` | [state=failed](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1719) |
 
-- 入街の sheet の状態（`entry.st.*`）は、6-1 のフレームと、部品「部品 / 入街sheet」のバリアントの両方にある。
+- 入街の sheet の状態（`entry.st.*`）は、6-1 のフレームと、部品「部品 / 入街sheet」のバリアントの両方にある（オーナーの決定 2026-12-08 で、アプリは入街の sheet を出さない。Figma の入街の sheet は使わない）。
 
 ### 6-3. 素材の置き場所
 

@@ -55,7 +55,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
 | 17-home.md | home　Home（タブ1） | 33 | 25 |
 | 18-map.md | map　地図（タブ2）とチャット | 73 | 66 |
-| 18-map.md | entry　入街の sheet | 19 | 13 |
+| 18-map.md | entry　入街（iOS の NFC の読み取りの画面と、失敗・位置情報の拒否・審査用の alert。入街の sheet は出さない） | 16 | 12 |
 | 18-map.md | exit_dialog　「出ますか？」 | 1 | 0 |
 | 19-pin.md | pin　PIN の sheet | 30 | 37 |
 | 19-pin.md | pin_joined　参加確定の sheet | 10 | 6 |

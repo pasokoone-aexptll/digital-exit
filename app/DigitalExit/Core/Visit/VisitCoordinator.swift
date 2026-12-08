@@ -74,7 +74,7 @@ import Observation
     func enter() async {
         guard valid, !busy, !modeSending else { return }
         busy = true; entryPhase = .waiting
-        defer { busy = false; entryPhase = nil }
+        defer { busy = false; entryPhase = nil; nfc.complete(success: entryState == "entry.st.success") }
         entryState = nil; messageKey = nil; nfcStartedAt = nil; stickerName = nil
         do {
             let allowed = await source.requestPermission()

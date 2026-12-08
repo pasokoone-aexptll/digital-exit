@@ -97,9 +97,8 @@ struct MapScreen: View {
                         .accessibilityIdentifier("exit_dialog").frame(maxHeight: .infinity)
                 }
                 if let pins {
-                    if pins.surface != .place {
-                        PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate)
-                    }
+                    // 場所選びの間も置いたままにし、sheet を標準の動きで閉じる・出す（消えたり突然出たりしない）。
+                    PinOverlay(model: pins, currentLocation: model.located ?? model.visit?.observer?.latestCoordinate)
                     if pins.surface == .place { PinPlacementFooter(model: pins) }
                 }
                 VStack(spacing: 8) {
@@ -134,14 +133,22 @@ struct MapScreen: View {
 
             }
             .environment(\.mapToast, MapToastAction { model.overlayToast = $0 })
-            // NFC の読み取り中は、iOS の読み取りの画面だけを出す（後ろに入街の sheet を重ねない）。
-            .sheet(isPresented: Binding(get: { model.entryVisible && !(model.entryStatus == "entry.st.reading" && model.systemReaderShown) }, set: { if !$0, !(model.entryStatus == "entry.st.reading" && model.systemReaderShown) { model.closeEntry() } })) {
-                StandardSheet(close: model.closeEntry, identifier: "entry.act.close") {
-                    EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
+            // 入街は iOS の読み取りの画面だけで進める（入街の sheet は出さない）。
+            // 失敗・位置情報の拒否・審査用だけ alert を出し、押して読み取りを始め直す。
+            .alert(Text(verbatim: model.entryCopy.text), isPresented: Binding(get: { model.entryAlertVisible }, set: { shown in
+                if !shown, model.entryAlertVisible { model.closeEntry() }
+            })) {
+                if model.entryStatus == "entry.st.location_denied" {
+                    Button(Copy("txt.common.open_settings").text) {
+                        model.closeEntry()
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }.accessibilityIdentifier("entry.act.open_settings")
+                } else if model.entryStatus == "entry.st.review" {
+                    Button(Copy("txt.entry.review_enter").text, action: model.startEntry).accessibilityIdentifier("entry.act.review_enter")
+                } else {
+                    Button(Copy("txt.common.retry").text, action: model.startEntry).accessibilityIdentifier("entry.act.retry")
                 }
-                .presentationDetents([.height(387.134)])
-                .presentationDragIndicator(.visible)
-                .preferredColorScheme(.dark)
+                Button(Copy("txt.common.cancel").text, role: .cancel, action: model.closeEntry).accessibilityIdentifier("entry.act.close")
             }.frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                 .background(alignment: .top) {
                     map.frame(height: max(geometry.size.height, fullHeight))
@@ -183,6 +190,14 @@ struct MapScreen: View {
                 .modifier(MapStateIdentifier(identifier: state == .otherDevice ? "map.st.other_device" : nil))
                 .modifier(MapStateIdentifier(identifier: offline || toast?.key == "txt.state.offline" ? "map.st.offline" : nil))
                 .modifier(MapStateIdentifier(identifier: "map"))
+                // 入街は sheet を出さないので、状態は地図の目印で示す（spec/05 §3-8）。
+                .modifier(MapStateIdentifier(identifier: model.entryVisible ? "entry" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.reading" ? "entry.st.reading" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.success" ? "entry.st.success" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.nfc_failed" ? "entry.st.nfc_failed" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.network_failed" ? "entry.st.network_failed" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.location_denied" ? "entry.st.location_denied" : nil))
+                .modifier(MapStateIdentifier(identifier: model.entryVisible && model.entryStatus == "entry.st.review" ? "entry.st.review" : nil))
                 .onChange(of: pins?.selected) { _, value in
                     if let value {
                         var values = model.pins?["pins"].list ?? []
@@ -404,127 +419,6 @@ enum ToastTiming {
     static let minimumVisible: TimeInterval = 2.0
 }
 
-struct EntrySheet: View {
-    @Bindable var model: MapPresentation
-    let openSettings: () -> Void
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                EntryExitIcon(success: model.entryStatus == "entry.st.success").padding(.top, 18)
-                CurvedBubble {
-                    HStack(spacing: 8) {
-                        Image("entry-count").resizable().scaledToFit().frame(width: 19, height: 19)
-                        CopyText(Copy("txt.entry.count_format", String(model.visit?.visitCount ?? Int(model.street?["my_visit_count"].number ?? 0))))
-                    }.font(ComponentStyle.rounded(14)).foregroundStyle(Color(red: 52/255, green: 199/255, blue: 89/255))
-                }.offset(x: 34).accessibilityIdentifier("entry.visit_count")
-            }.padding(.top, 20)
-            if let name = model.stickerName {
-                Text(verbatim: name).font(ComponentStyle.rounded(15)).padding(.horizontal, 12).padding(.vertical, 6)
-                    .glassEffect(.regular, in: .capsule).padding(.top, 8).accessibilityIdentifier("entry.sticker_name")
-            }
-            Spacer().frame(height: model.stickerName == nil ? 55 : 35)
-            CopyText(model.entryCopy).font(ComponentStyle.rounded(14.66)).multilineTextAlignment(.center).padding(.horizontal, 28)
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.reading" ? "entry.st.reading" : nil))
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.success" ? "entry.st.success" : nil))
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.nfc_failed" ? "entry.st.nfc_failed" : nil))
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.network_failed" ? "entry.st.network_failed" : nil))
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.location_denied" ? "entry.st.location_denied" : nil))
-                .modifier(OptionalIdentifier(identifier: model.entryStatus == "entry.st.review" ? "entry.st.review" : nil))
-            if model.entryStatus == "entry.st.location_denied" {
-                Spacer(minLength: 0)
-                SheetCornerActions { Button(action: openSettings) { CopyText(Copy("txt.common.open_settings")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 16).frame(height: 37.149).modifier(SheetActionGlass(tint: Color(red: 13/255, green: 122/255, blue: 1))) }
-                    .buttonStyle(.plain).padding(.top, 12)
-                    .accessibilityLabel(Copy("txt.common.open_settings").text).accessibilityIdentifier("entry.act.open_settings") }
-            } else if model.entryStatus == "entry.st.review" {
-                Spacer(minLength: 0)
-                SheetCornerActions { Button(action: model.startEntry) { CopyText(Copy("txt.entry.review_note")).font(ComponentStyle.rounded(14, .semibold)).padding(.horizontal, 14).frame(height: 41.06).modifier(SheetActionGlass(tint: Color(red: 13/255, green: 122/255, blue: 1))) }
-                    .buttonStyle(.plain).padding(.top, 12)
-                    .accessibilityLabel(Copy("txt.entry.review_note").text).accessibilityIdentifier("entry.act.review_enter") }
-            } else if model.entryStatus == "entry.st.success" {
-                ZStack {
-                    Image("entry-success-ring").resizable().scaledToFit().frame(width: 55, height: 55)
-                    Image("entry-success-check").resizable().scaledToFit().frame(width: 24, height: 20)
-                }.padding(.top, 20)
-            } else if model.entryStatus == "entry.st.reading" {
-                EntryReadingSymbol().frame(width: 55, height: 55).padding(.top, 20)
-            }
-            if model.entryStatus != "entry.st.review" && model.entryStatus != "entry.st.location_denied" { Spacer(minLength: 0) }
-        }.accessibilityIdentifier("entry")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-            HStack(spacing: 12) {
-                Image("entry-symbol").resizable().scaledToFit().frame(width: 26, height: 21)
-                CopyText(Copy("txt.entry.title")).font(ComponentStyle.rounded(21, .semibold)).accessibilityIdentifier("entry.title")
-
-            }.foregroundStyle(.white.opacity(0.7)).padding(.leading, 8).fixedSize()
-                }.sharedBackgroundVisibility(.hidden)
-            }
-    }
-}
-
-enum EntryExitStyle {
-    // Figma I179:26757;71:4118 / I71:5083;71:4159。効果も表示寸法に合わせる。
-    static let side: CGFloat = 124
-    static let designSide: CGFloat = 113.373
-    static let scale = side / designSide
-    static let borderWidth = 0.977612 * scale
-    static let shadowOffset = 3.91045 * scale
-    static let shadowBlur = 1.95522 * scale
-    static let shadowOpacity = 0.25
-    static let readingOpacity = 0.63
-    static let readingBorderOpacity = 0.30
-    static let successBorderOpacity = 0.31
-    static let successColor = Color(red: 52/255, green: 199/255, blue: 89/255)
-    // SVGマスクを円周方向に収縮させ、内側だけのふちを作る。
-    static let borderSamples = 32
-}
-
-struct EntryExitIcon: View {
-    let success: Bool
-
-    private var mask: some View {
-        Image(success ? "entry-success-exit" : "entry-exit")
-            .renderingMode(.template).resizable().scaledToFit().foregroundStyle(.white)
-    }
-
-    // 余白を含む反転マスク。上端の外側もぼかすため、影の範囲を先に広げる。
-    private var inverse: some View {
-        Rectangle().fill(.white)
-            .padding(-EntryExitStyle.shadowBlur * 4)
-            .overlay { mask.blendMode(.destinationOut) }
-            .compositingGroup()
-    }
-
-    var body: some View {
-        (success ? EntryExitStyle.successColor : Color.white.opacity(EntryExitStyle.readingOpacity))
-            .mask(mask)
-            .overlay {
-                Color.black.opacity(EntryExitStyle.shadowOpacity)
-                    .mask {
-                        inverse
-                            .offset(y: EntryExitStyle.shadowOffset)
-                            .blur(radius: EntryExitStyle.shadowBlur)
-                    }
-                    .mask(mask)
-            }
-            .overlay {
-                Color.white.opacity(success ? EntryExitStyle.successBorderOpacity : EntryExitStyle.readingBorderOpacity)
-                    .mask {
-                        ZStack {
-                            ForEach(0..<EntryExitStyle.borderSamples, id: \.self) { index in
-                                let angle = Double(index) * 2 * .pi / Double(EntryExitStyle.borderSamples)
-                                inverse.offset(x: cos(angle) * EntryExitStyle.borderWidth,
-                                               y: sin(angle) * EntryExitStyle.borderWidth)
-                            }
-                        }.compositingGroup()
-                    }
-                    .mask(mask)
-            }
-            .frame(width: EntryExitStyle.side, height: EntryExitStyle.side)
-            .accessibilityHidden(true)
-    }
-}
-
 struct LiveMapScreen: View {
     let session: AppSession
     @Binding var selection: MemberTab
@@ -660,8 +554,9 @@ enum StreetBoundaryStyle {
 
 // 見た目だけの値。距離2000で1倍、下限0.55／上限1.45の log-distance sigmoid。
 enum MapObjectStyle {
-    static let minimum: CGFloat = 0.55
-    static let maximum: CGFloat = 1.45
+    // 街全体を見たときに大きすぎないよう、全体を約2割小さくした（オーナーの指示 2026-12-08。前は 0.55〜1.45）。
+    static let minimum: CGFloat = 0.4
+    static let maximum: CGFloat = 1.25
     static let referenceDistance = 2000.0
     static let steepness = 1.4
     static let pressedScale: CGFloat = 1.08
@@ -732,26 +627,29 @@ private struct ExpandedPresence: View {
     let origin: CGPoint
     let image: (StorageImage?) -> Image
     @State private var unfolded = false
+    // 長押しで広げた写真は、前の 46 の 1.75 倍（オーナーの指示 2026-12-08）。
+    static let side: CGFloat = 46 * 1.75
+    static let spacing: CGFloat = 11 * 1.75
     var body: some View {
         GeometryReader { geometry in
             ZStack {
                 Color.clear.contentShape(.rect).onTapGesture { model.backgroundTapped() }
                 ScrollView(.horizontal) {
-                    HStack(spacing: unfolded ? 11 : -35) {
+                    HStack(spacing: unfolded ? Self.spacing : -Self.side * 0.76) {
                         ForEach(Array(members.enumerated()), id: \.offset) { _, member in
                             if MapPresentation.reportable(member) {
                                 Menu {
                                     Button(role: .destructive) { safety?.openReport(.icon(member)) } label: { CopyText(Copy("txt.report.report")) }
                                         .accessibilityIdentifier("map.presence_icons.row.act.report")
-                                } label: { PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: 46) }
+                                } label: { PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: ExpandedPresence.side) }
                                     .accessibilityIdentifier("map.presence_icons.row")
                             } else {
-                                PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: 46).accessibilityIdentifier("map.presence_icons.row")
+                                PresenceIcon(image: image(member.storageImage("icon", bucket: "street-icons")), side: ExpandedPresence.side).accessibilityIdentifier("map.presence_icons.row")
                             }
                         }
                     }.padding(.vertical, 6)
                 }.scrollIndicators(.hidden).fixedSize(horizontal: false, vertical: true)
-                    .frame(width: min(CGFloat(members.count) * 57 - 11, geometry.size.width - 32))
+                    .frame(width: min(CGFloat(members.count) * (Self.side + Self.spacing) - Self.spacing, geometry.size.width - 32))
                     .position(unfolded ? CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2) : origin)
             }.onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { unfolded = true } }
         }.accessibilityIdentifier("map.st.presence_expanded")

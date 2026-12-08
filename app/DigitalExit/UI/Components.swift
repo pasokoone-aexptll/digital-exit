@@ -321,6 +321,21 @@ extension View {
     }
 }
 
+// PIN の上の「名前・人数」：吹き出しより広ければ吹き出しと中央をそろえ、狭ければ吹き出しの左から 5 の所に置く。
+struct PinHeaderLayout: Layout {
+    static let leading: CGFloat = 5
+    static let rise: CGFloat = 25
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let header = subviews.first else { return }
+        let size = header.sizeThatFits(.unspecified)
+        let x = size.width > bounds.width ? bounds.midX - size.width / 2 : bounds.minX + Self.leading
+        header.place(at: CGPoint(x: x, y: bounds.minY - Self.rise), anchor: .topLeading, proposal: .unspecified)
+    }
+}
+
 struct PinMarker: View {
     let recruiting: Bool
     let photo: Image
@@ -343,11 +358,10 @@ struct PinMarker: View {
                         .overlay(alignment: .top) {
                             if showsBubble { MarkerBubble(text: bodyText, recruiting: true, preview: preview)
                                 .overlay(alignment: .topLeading) {
-                                    GeometryReader { geometry in
-                                    Text(verbatim: "\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
-                                        .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
-                                        .fixedSize().offset(x: (geometry.size.height - BubbleTail.triangle.height) / 2, y: -25)
-                                        .accessibilityIdentifier("cmp.pin_marker.header")
+                                    PinHeaderLayout {
+                                        Text(verbatim: "\(host) ・ \(count)\(capacity.map { "/\($0)" } ?? "")")
+                                            .font(ComponentStyle.rounded(14.66, .semibold)).foregroundStyle(.white)
+                                            .fixedSize().accessibilityIdentifier("cmp.pin_marker.header")
                                     }
                                 }
                                 .overlay(alignment: .bottomTrailing) {
