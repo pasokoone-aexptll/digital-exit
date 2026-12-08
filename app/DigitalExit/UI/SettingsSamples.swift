@@ -46,6 +46,7 @@ struct SettingsSamples: View {
     @State private var ticketShown = false
     @State private var ticketExpanded = false
     @State private var ticketReveal: Double = 0
+    @State private var ticketTint: Double = 0
     var body: some View {
         if sample.hasPrefix("ticket") {
             // Home のチケットから招待の画面へ広がる動き（TabContainer と同じ部品）。ticket_open は開いた姿から始める。
@@ -55,8 +56,9 @@ struct SettingsSamples: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ticketFrame = $0 }
                     .padding(.horizontal, 25)
                 if ticketShown {
-                    TicketMorph(settings: model, start: ticketFrame, expanded: ticketExpanded, reveal: ticketReveal, remaining: 9) {
-                        withAnimation(.smooth(duration: 0.45)) { ticketExpanded = false; ticketReveal = 1 } completion: { ticketShown = false }
+                    TicketMorph(settings: model, start: ticketFrame, expanded: ticketExpanded, reveal: ticketReveal, tint: ticketTint, remaining: 9) {
+                        withAnimation(.easeIn(duration: 0.3).delay(0.15)) { ticketReveal = 1 }
+                        withAnimation(.smooth(duration: 0.45)) { ticketExpanded = false; ticketTint = 1 } completion: { ticketShown = false }
                     }
                 }
             }.task { if sample == "ticket_open" { try? await Task.sleep(for: .milliseconds(300)); open() } }
@@ -65,7 +67,7 @@ struct SettingsSamples: View {
         }
     }
     private func open() {
-        ticketExpanded = false; ticketReveal = 0; ticketShown = true
+        ticketExpanded = false; ticketReveal = 0; ticketTint = 0; ticketShown = true
         Task { @MainActor in await Task.yield(); withAnimation(.smooth(duration: 0.45)) { ticketExpanded = true } }
     }
 }

@@ -88,6 +88,7 @@ struct HomeScreen: View {
 }
 // Home の招待のチケット。押したときの動き（入れ物が重ねて描く）でも同じものを使う。
 struct InviteTicket: View {
+    static let color = Color(red: 1, green: 94/255, blue: 117/255)
     let remaining: Int
     var identified = true
     // 招待の画面から戻るときは、枠に合わせて縦に伸ばす（角の丸みは伸ばさない）。
@@ -102,9 +103,9 @@ struct InviteTicket: View {
                         .background(Color(red: 241/255, green: 52/255, blue: 80/255), in: .capsule).modifier(OptionalIdentifier(identifier: identified ? "home.invite_banner.remaining" : nil))
                 }
                 Spacer(minLength: 0)
-            }.padding(9).background(Color(red: 1, green: 94/255, blue: 117/255))
+            }.padding(9).frame(maxHeight: .infinity).background(Self.color)
             Image("home-ticket").resizable().frame(width: 2, height: height)
-            Color(red: 1, green: 94/255, blue: 117/255).opacity(0.65).frame(width: 70)
+            Self.color.opacity(0.65).frame(width: 70)
         }.frame(height: height).clipShape(.rect(cornerRadius: 16)).foregroundStyle(.white)
     }
 }
