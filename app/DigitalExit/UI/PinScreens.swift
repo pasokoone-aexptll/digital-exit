@@ -70,7 +70,7 @@ struct HomeScreen: View {
                     Button(action: invite) {
                         InviteTicket(remaining: remaining)
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ticketFrame($0) }
-                    }.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
+                    }.buttonStyle(PressFeedback(scale: 1.06)).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
                 }
                 bottomBar
             }.background(alignment: .bottomTrailing) { Image("home-cloud").resizable().scaledToFit().frame(width: 300).offset(x: 65, y: -190) }
@@ -129,7 +129,7 @@ struct HomePinRow: View {
             }
         }.overlay(alignment: .trailing) { if pin.recruiting { AvatarStack(photos: pin.arrived.map(model.photo), total: pin.arrivedCount, light: true, surfaceColor: Color(white: 242/255)).accessibilityIdentifier("home.pins.row.arrived").allowsHitTesting(false) } }
             .contentShape(.rect)
-        }.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("home.pins.row.act.open").padding(.bottom, 7)
+        }.buttonStyle(PressFeedback(scale: 1.06)).accessibilityIdentifier("home.pins.row.act.open").padding(.bottom, 7)
     }
 }
 

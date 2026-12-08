@@ -18,6 +18,8 @@ struct TabContainer: View {
     @State private var ticketFrame: CGRect = .zero
     @State private var ticketShown = false
     @State private var ticketExpanded = false
+    // 戻るとき、十分小さくなってからチケットの中身を濃くしていく（0〜1）。
+    @State private var ticketReveal: Double = 0
     private static let ticketMotion = Animation.smooth(duration: 0.45)
     // タブを変えるときは、タブの並び（Home・地図・通知・設定）の向きに画面だけを滑らせる（標準の push の移り方）。
     // タブのバーは1つだけで、動かさない。地図のときの色へは、ぬるっと変える（オーナーの指示 2026-12-08）。
@@ -29,20 +31,22 @@ struct TabContainer: View {
     private var showsBar: Bool {
         !(operations?.visible == true && session?.router.account?.isOperator == true) && !(tab == .map && pins?.surface == .place)
             // 招待の QR のページではタブのバーを出さない（戻るボタンで戻る。オーナーの指示 2026-12-08）。
-            && !((tab == .settings || settingsVisible) && settings?.screen == .invite) && !ticketShown
+            && !((tab == .settings || settingsVisible) && settings?.screen == .invite) && !(ticketShown && ticketExpanded)
     }
     private func openTicket() {
         guard settings != nil, ticketFrame.width > 0 else { return }
         settings?.open(.invite, from: .home)
         Task { await settings?.refresh() }
-        ticketExpanded = false; ticketShown = true
+        ticketExpanded = false; ticketReveal = 0; ticketShown = true
         Task { @MainActor in
             await Task.yield()
             withAnimation(Self.ticketMotion) { ticketExpanded = true }
         }
     }
     private func closeTicket() {
-        withAnimation(Self.ticketMotion) { ticketExpanded = false } completion: {
+        // 下のタブは縮み始めと同時に戻す。チケットの中身は、縮みきる少し前から濃くして、滑らかにチケットへ戻す（オーナーの指示 2026-12-08）。
+        withAnimation(Self.ticketMotion) { ticketExpanded = false }
+        withAnimation(.easeOut(duration: 0.22).delay(0.26)) { ticketReveal = 1 } completion: {
             ticketShown = false; settings?.open(.settings)
         }
     }
@@ -70,7 +74,7 @@ struct TabContainer: View {
     // チケットの枠（画面の座標）が、押した場所と画面いっぱいの間を動く。背景のピンクと招待の中身はこの枠で切り、
     // チケットは枠に合わせて縦横に引き伸ばしながら薄くする。
     private func ticketLayer(_ settings: SettingsPresentation) -> some View {
-        TicketMorph(settings: settings, start: ticketFrame, expanded: ticketExpanded, remaining: pins?.remaining, close: closeTicket)
+        TicketMorph(settings: settings, start: ticketFrame, expanded: ticketExpanded, reveal: ticketReveal, remaining: pins?.remaining, close: closeTicket)
     }
     var body: some View {
         // 中身（地図など）が安全域の外へ広がっても、外の枠の大きさを変えない（タブのバーが下から出てくるのを防ぐ）。
