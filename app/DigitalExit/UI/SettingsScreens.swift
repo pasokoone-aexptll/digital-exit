@@ -346,9 +346,9 @@ struct TicketInviteScreen: View {
     let close: () -> Void
     private var remaining: String { String(Int(model.invites.value?["remaining"].number ?? 0)) }
     // 添付の画像（2026-12-08、2枚目）から測った色と寸法（画面の幅 393 のとき）。
-    private static let red = Color(red: 244/255, green: 68/255, blue: 75/255)
-    private static let chip = Color(red: 250/255, green: 123/255, blue: 132/255)
-    private static let expires = Color(red: 244/255, green: 117/255, blue: 128/255)
+    private static let red = InviteQR.pinkInk
+    private static let chip = InviteQR.pinkInk
+    private static let expires = InviteQR.pinkInk
     private var qrRadius: CGFloat { 22.477 * InviteQR.displaySide / InviteQR.renderedSide * TicketInviteStyle.scale }
     var body: some View {
         ZStack(alignment: .top) {
@@ -439,7 +439,7 @@ struct TicketMorph: View {
                     .frame(width: screen.width, height: screen.height)
                     .scaleEffect(min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)))
                     .position(x: rect.midX, y: rect.midY).opacity(expanded ? 1 : 0)
-                // 戻るとき、縮んだ枠に合わせたチケットの中身を濃くしていき、そのまま Home のチケットに替わる。
+                // 戻るとき、全画面に引き延ばしたチケットを縮めながら濃くしていき、そのまま Home のチケットに替わる（オーナーの指示 2026-12-08）。
                 if let remaining, reveal > 0 {
                     InviteTicket(remaining: remaining, identified: false).frame(width: from.width, height: from.height)
                         .scaleEffect(x: rect.width / max(from.width, 1), y: rect.height / max(from.height, 1))

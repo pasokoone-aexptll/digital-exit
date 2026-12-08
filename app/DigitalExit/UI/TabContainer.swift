@@ -45,8 +45,7 @@ struct TabContainer: View {
     }
     private func closeTicket() {
         // 下のタブは縮み始めと同時に戻す。チケットの中身は、縮みきる少し前から濃くして、滑らかにチケットへ戻す（オーナーの指示 2026-12-08）。
-        withAnimation(Self.ticketMotion) { ticketExpanded = false }
-        withAnimation(.easeOut(duration: 0.22).delay(0.26)) { ticketReveal = 1 } completion: {
+        withAnimation(Self.ticketMotion) { ticketExpanded = false; ticketReveal = 1 } completion: {
             ticketShown = false; settings?.open(.settings)
         }
     }

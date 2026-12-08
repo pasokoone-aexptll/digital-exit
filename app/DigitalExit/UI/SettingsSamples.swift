@@ -56,8 +56,7 @@ struct SettingsSamples: View {
                     .padding(.horizontal, 25)
                 if ticketShown {
                     TicketMorph(settings: model, start: ticketFrame, expanded: ticketExpanded, reveal: ticketReveal, remaining: 9) {
-                        withAnimation(.smooth(duration: 0.45)) { ticketExpanded = false }
-                        withAnimation(.easeOut(duration: 0.22).delay(0.26)) { ticketReveal = 1 } completion: { ticketShown = false }
+                        withAnimation(.smooth(duration: 0.45)) { ticketExpanded = false; ticketReveal = 1 } completion: { ticketShown = false }
                     }
                 }
             }.task { if sample == "ticket_open" { try? await Task.sleep(for: .milliseconds(300)); open() } }
