@@ -12,23 +12,35 @@ struct TabContainer: View {
     @State private var account: AccountPresentation?
     @State private var safetyPage: String?
     @State private var withdrawal: OnboardingPresentation?
+    // タブを変えるときは、タブの並び（Home・地図・通知・設定）の向きに画面ごと滑らせる（標準の push の移り方）。
+    // 滑っている間だけ、タブのバーを動かさずに上に重ねる。
+    @State private var shownTab: MemberTab?
+    @State private var slideEdge: Edge = .trailing
+    @State private var sliding = false
+    private var tab: MemberTab { shownTab ?? selection }
     private var bar: AnyView { AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { safety?.closeReport(); safety?.closePerson(); selection = $0; safetyPage = nil }) }
+    // ブロックとアカウントは、設定の NavigationStack に push する。下のタブのバーは設定のものを使う。
+    private func safetyScreen(_ page: String) -> AnyView {
+        if page == "blocks", let safety { return AnyView(BlocksScreen(model: safety, back: { safetyPage = nil }, bottomBar: AnyView(EmptyView()))) }
+        if page == "account", let account, let settings {
+            return AnyView(AccountScreen(model: account, settings: settings, back: { safetyPage = nil }, withdraw: { withdrawal?.beginWithdrawal() }, bottomBar: AnyView(EmptyView())))
+        }
+        return AnyView(EmptyView())
+    }
     var body: some View {
+        ZStack {
         Group {
             if let operations, operations.visible, session?.router.account?.isOperator == true {
                 OperatorScreens(model: operations)
-            } else if safetyPage == "blocks", let safety {
-                BlocksScreen(model: safety, back: { safetyPage = nil }, bottomBar: bar)
-            } else if safetyPage == "account", let account, let settings {
-                AccountScreen(model: account, settings: settings, back: { safetyPage = nil }, withdraw: { withdrawal?.beginWithdrawal() }, bottomBar: bar)
-            } else if let settings, selection == .settings || settingsVisible {
+            } else if let settings, tab == .settings || settingsVisible {
                 SettingsScreens(model: settings, isOperator: session?.router.account?.isOperator == true, openOperator: { operations?.open(.op_home) }, openSafety: { safetyPage = $0 }, back: { selection = settings.back(); settingsVisible = false },
-                    bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0; settingsVisible = false; settings.open(.settings) }))
-            } else if selection == .map, let session {
+                    bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0; settingsVisible = false; settings.open(.settings) }),
+                    safetyPage: $safetyPage, safetyContent: { page in safetyScreen(page) })
+            } else if tab == .map, let session {
                 LiveMapScreen(session: session, selection: $selection, hasNotifications: hasNotifications, pins: pins, replaceImage: {
                     settings?.open(session.router.account?.hiddenImages.contains(.avatar) == true ? .profile_edit : .street_icon); settingsVisible = true
                 }).ignoresSafeArea(.container)
-            } else if selection == .home, let pins, let session {
+            } else if tab == .home, let pins, let session {
                 HomeScreen(model: pins, ghost: session.visit?.ghost == true ? .ghost : .public,
                     selectGhost: { value in Task { await session.visit?.selectGhost(value) } },
                     create: { selection = .map; Task { await pins.beginCreate() } },
@@ -37,13 +49,22 @@ struct TabContainer: View {
                     bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))
                     .task { pins.homeVisible = true; session.openedHome(); await pins.refreshHome() }
                     .onDisappear { pins.homeVisible = false }
-            } else if selection == .inbox, let session {
+            } else if tab == .inbox, let session {
                 LiveInboxScreen(session: session, pins: pins, selection: $selection)
             } else {
                 VStack(spacing: 0) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                     TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }
                 }.background(Color.white).ignoresSafeArea(edges: .bottom)
+            }
+        }.id(tab).transition(.push(from: slideEdge))
+        }
+        .overlay {
+            if sliding {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    TabBar(selected: selection, hasNotifications: hasNotifications) { _ in }
+                }.ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
             }
         }.task(id: session?.visit != nil) {
             if pins == nil, let session, let visit = session.visit {
@@ -94,7 +115,14 @@ struct TabContainer: View {
         .fullScreenCover(isPresented: Binding(get: { withdrawal?.withdrawVisible == true }, set: { withdrawal?.withdrawVisible = $0 })) {
             if let withdrawal { WithdrawScreen(model: withdrawal, cancel: { withdrawal.withdrawVisible = false }) }
         }
-        .onChange(of: selection) { _, _ in operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings) }
+        .onChange(of: selection) { old, new in
+            operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings)
+            guard old != new else { return }
+            let order = MemberTab.allCases
+            slideEdge = (order.firstIndex(of: new) ?? 0) > (order.firstIndex(of: old) ?? 0) ? .trailing : .leading
+            sliding = true
+            withAnimation(.smooth(duration: 0.35)) { shownTab = new } completion: { sliding = false }
+        }
         .onChange(of: session?.signals.revision) { _, _ in Task { await pins?.refreshSignal() } }
         .task {
             while !Task.isCancelled {

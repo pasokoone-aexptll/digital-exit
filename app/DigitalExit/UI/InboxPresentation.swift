@@ -2,7 +2,9 @@ import Foundation
 import Observation
 import UIKit
 
-struct InboxItem: Identifiable, Equatable {
+struct InboxItem: Identifiable, Hashable {
+    static func == (a: InboxItem, b: InboxItem) -> Bool { a.value == b.value }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
     let value: JSONValue
     var id: String { value["id"].string ?? "" }
     var kind: String { value["kind"].string ?? "" }

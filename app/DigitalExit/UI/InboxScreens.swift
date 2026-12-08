@@ -55,29 +55,37 @@ struct InboxScreen: View {
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                if let selected = model.selected {
-                    InboxDetail(model: model, item: selected, openTarget: openTarget)
-                } else {
-                    list
+                // 一覧から詳細へは、標準の push（右から入り、前の画面は少し左へずれて暗くなる。指で戻れる）。
+                NavigationStack {
+                    list.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .animation(.easeInOut(duration: 0.2), value: model.load.stateKey)
+                        .animation(.easeInOut(duration: 0.2), value: model.items.isEmpty)
+                        .ignoresSafeArea(.container, edges: .top)
+                        .containerBackground(Color(white: 242/255), for: .navigation)
+                        .toolbar(.hidden, for: .navigationBar)
+                        .navigationDestination(item: Binding(get: { model.selected }, set: { if $0 == nil { model.back() } })) { item in
+                            InboxDetail(model: model, item: item, openTarget: openTarget)
+                                .ignoresSafeArea(.container, edges: .top)
+                                .containerBackground(Color(white: 246/255), for: .navigation)
+                                .toolbar(.hidden, for: .navigationBar)
+                        }
                 }
                 bottomBar
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(white: model.selected == nil ? 242/255 : 246/255))
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
     private var list: some View {
         VStack(spacing: 0) {
+            // 見出しは地図・Home と同じ置き方（TabHeaderStyle）。「通知」の吹き出しはロゴの右下に重ねる（mock 7/通知）。
             ZStack(alignment: .topLeading) {
-                AuthLogo(width: 94).offset(x: 23, y: 9)
-                VStack(alignment: .leading, spacing: 0) {
-                    CurvedBubble {
-                        CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
-                    }.fixedSize().accessibilityIdentifier("inbox.title")
-                }.offset(x: 76, y: 26)
+                DenshinLogo()
+                CurvedBubble {
+                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
+                }.fixedSize().accessibilityIdentifier("inbox.title").offset(x: 53, y: 17)
                 if let day = pinnedDay {
-                    dayHeading(day).offset(x: 170, y: 13)
+                    dayHeading(day).offset(x: 147, y: 4)
                 }
-            }.frame(maxWidth: .infinity, alignment: .topLeading).frame(height: 80, alignment: .topLeading).padding(.top, 52)
+            }.frame(maxWidth: .infinity, alignment: .topLeading).tabHeaderPlacement(safeTop: 0).padding(.bottom, 32)
             if push.showEnable {
                 InboxPushCard(push: push).padding(.horizontal, 25)
             }

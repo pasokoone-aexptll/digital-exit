@@ -14,42 +14,31 @@ struct SettingsScreens: View {
     private let pink = Color(red: 1, green: 206/255, blue: 221/255)
     private let purple = Color(red: 203/255, green: 48/255, blue: 224/255)
     private let green = Color(red: 38/255, green: 195/255, blue: 76/255)
+    // 下のページ（プロフィール・街のアイコン・招待・ブロック・アカウント）は、標準の NavigationStack の push で開く（右から入り、左の端から戻れる）。
+    // プロフィールは、設定の上の写真からズームで開く。見た目（独自の戻るボタン・背景）は今のまま。
+    var safetyPage: Binding<String?> = .constant(nil)
+    var safetyContent: (String) -> AnyView = { _ in AnyView(EmptyView()) }
+    @Namespace private var zoom
+    // 戻る動きの間も、閉じたページを描き続ける。
+    @State private var lastScreen: SettingsPresentation.Screen = .settings
+    @State private var lastSafety = ""
+    private var shown: SettingsPresentation.Screen { model.screen == .settings ? lastScreen : model.screen }
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
-                Color(white: 246/255)
-                if model.screen == .profile_edit { pink.frame(height: 195) }
-                if model.screen == .street_icon {
-                    LinearGradient(colors: [Color(red: 2/255, green: 136/255, blue: 1), Color(red: 151/255, green: 203/255, blue: 250/255), Color(white: 246/255)], startPoint: .top, endPoint: .bottom).frame(height: 336)
-                }
                 VStack(spacing: 0) {
-                    Group {
-                        switch model.screen {
-                        case .settings: settings
-                        case .profile_edit: profile
-                        case .street_icon: street
-                        case .invite: invite
-                        }
-                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    NavigationStack {
+                        settings
+                            .navigationDestination(isPresented: Binding(get: { model.screen != .settings }, set: { if !$0, model.screen != .settings { back() } })) {
+                                page.modifier(ZoomFrom(active: shown == .profile_edit, id: "settings.photo", namespace: zoom))
+                            }
+                            .navigationDestination(isPresented: Binding(get: { safetyPage.wrappedValue != nil }, set: { if !$0 { safetyPage.wrappedValue = nil } })) {
+                                safetyContent(safetyPage.wrappedValue ?? lastSafety).ignoresSafeArea().toolbar(.hidden, for: .navigationBar)
+                            }
+                    }
                     bottomBar
                 }
-                if model.screen != .settings {
-                    HStack {
-                        Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
-                            .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
-                            .accessibilityLabel(Copy("txt.common.back").text)
-                            .modifier(OptionalIdentifier(identifier: model.screen == .profile_edit ? "profile_edit.act.back" : nil))
-                            .modifier(OptionalIdentifier(identifier: model.screen == .street_icon ? "street_icon.act.back" : nil))
-                            .modifier(OptionalIdentifier(identifier: model.screen == .invite ? "invite.act.back" : nil))
-                        Spacer()
-                        if model.screen == .profile_edit {
-                            Button { Task { await model.saveProfile() } } label: { Image(systemName: "checkmark").font(.system(size: 24)).frame(width: 49, height: 49) }
-                                .buttonStyle(.plain).foregroundStyle(.white).glassEffect(.regular.tint(purple), in: .circle).disabled(model.busy || model.profile.value == nil)
-                                .accessibilityLabel(Copy("txt.common.save").text).accessibilityIdentifier("profile_edit.act.save")
-                        }
-                    }.padding(.horizontal, 23).padding(.top, 62)
-                }
-                if model.confirmingLogout || model.revokeID != nil {
+                if (model.confirmingLogout && safetyPage.wrappedValue != "account") || model.revokeID != nil {
                     ConfirmDialog(title: Copy(model.confirmingLogout ? "txt.settings.logout_confirm" : "txt.invite.revoke_confirm"),
                         detail: nil, yes: Copy(model.confirmingLogout ? "txt.common.logout" : "txt.invite.revoke"), no: Copy("txt.common.cancel"), destructive: true,
                         onConfirm: { Task { if model.confirmingLogout { await model.confirmLogout() } else { await model.confirmRevoke() } } },
@@ -59,7 +48,42 @@ struct SettingsScreens: View {
         }.ignoresSafeArea().preferredColorScheme(.light)
             .sheet(isPresented: $picking) { SquarePhotoPicker { value in picking = false; Task { await model.selectedPhoto(value) } }.ignoresSafeArea() }
             .task(id: model.screen) { await model.refresh() }
+            .onChange(of: model.screen, initial: true) { _, value in if value != .settings { lastScreen = value } }
+            .onChange(of: safetyPage.wrappedValue, initial: true) { _, value in if let value { lastSafety = value } }
             .onChange(of: phase) { _, value in if value == .active { Task { await model.refresh() } } }
+    }
+    private var page: some View {
+        ZStack(alignment: .top) {
+            Color(white: 246/255)
+            if shown == .profile_edit { pink.frame(height: 195) }
+            if shown == .street_icon {
+                LinearGradient(colors: [Color(red: 2/255, green: 136/255, blue: 1), Color(red: 151/255, green: 203/255, blue: 250/255), Color(white: 246/255)], startPoint: .top, endPoint: .bottom).frame(height: 336)
+            }
+            Group {
+                switch shown {
+                case .settings: Color.clear
+                case .profile_edit: profile
+                case .street_icon: street
+                case .invite: invite
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            if shown != .settings {
+                HStack {
+                    Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
+                        .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
+                        .accessibilityLabel(Copy("txt.common.back").text)
+                        .modifier(OptionalIdentifier(identifier: shown == .profile_edit ? "profile_edit.act.back" : nil))
+                        .modifier(OptionalIdentifier(identifier: shown == .street_icon ? "street_icon.act.back" : nil))
+                        .modifier(OptionalIdentifier(identifier: shown == .invite ? "invite.act.back" : nil))
+                    Spacer()
+                    if shown == .profile_edit {
+                        Button { Task { await model.saveProfile() } } label: { Image(systemName: "checkmark").font(.system(size: 24)).frame(width: 49, height: 49) }
+                            .buttonStyle(.plain).foregroundStyle(.white).glassEffect(.regular.tint(purple), in: .circle).disabled(model.busy || model.profile.value == nil)
+                            .accessibilityLabel(Copy("txt.common.save").text).accessibilityIdentifier("profile_edit.act.save")
+                    }
+                }.padding(.horizontal, 23).padding(.top, 62)
+            }
+        }.ignoresSafeArea().toolbar(.hidden, for: .navigationBar)
     }
     private func picture(_ path: StorageImage?, side: CGFloat, fallback: Bool = false) -> some View {
         Group {
@@ -92,11 +116,11 @@ struct SettingsScreens: View {
     private var userName: String { "@" + (model.profile.value?["name"].string ?? "") }
     // iOS の標準の設定画面と同じく、見出し（写真と名前）も行と一緒に流れる。名前が上に隠れたら、上の真ん中に名前を出す。
     private var settings: some View {
-        NavigationStack {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 24) {
-                        profilePhoto
+                        profilePhoto.matchedTransitionSource(id: "settings.photo", in: zoom)
                         Text(verbatim: userName).font(ComponentStyle.rounded(27, .heavy)).padding(.leading, 6)
                     // 写真の上端は画面の上から 149（上のバーの下端から 43）。
                     }.padding(.leading, 26).padding(.top, 43).accessibilityIdentifier("settings.me")
@@ -275,5 +299,12 @@ struct SettingsScreens: View {
                 else { Button { Task { await model.refresh() } } label: { CopyText(Copy("txt.common.failed")) } }
             }
         }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.horizontal, 30).accessibilityIdentifier(model.load.stateKey)
+    }
+}
+
+private struct ZoomFrom: ViewModifier {
+    let active: Bool; let id: String; let namespace: Namespace.ID
+    func body(content: Content) -> some View {
+        if active { content.navigationTransition(.zoom(sourceID: id, in: namespace)) } else { content }
     }
 }
