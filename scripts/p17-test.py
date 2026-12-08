@@ -161,7 +161,7 @@ try:
     prepared=rpc('command_prepare',{'kind':'pin_create'})['id']
     sql('''update private.streets set area_version=1,area_xy='[{"x":-100,"y":-100},{"x":100,"y":-100},{"x":100,"y":100},{"x":-100,"y":100}]';''')
     lat,lon=36,139.833333333333
-    rpc('command_execute',{'id':prepared,'body':{'body':'試験','place':{'lat':lat,'lon':lon},'duration_min':C['pin_durations_min'][0],'recruiting':False}})
+    rpc('command_execute',{'id':prepared,'body':{'body':'試験の本文','place':{'lat':lat,'lon':lon},'duration_min':C['pin_durations_min'][0],'recruiting':False}})
     sql('select private.signal_flush();');ws.broadcast('pin')
     rpc('block_set',{'id':PEOPLE[1],'blocked':True})
     sql('select private.signal_flush();');ws.broadcast('visibility');other.broadcast('visibility')

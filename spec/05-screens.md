@@ -283,7 +283,7 @@
 | `map.act.create_pin` | 右の「＋」→ `pin_edit` | |
 | `map.act.locate_me` | 右の矢印（現在地に戻る） | 6 §8 |
 | `map.act.locate_me.st.failed` | `txt.map.locate_failed` | |
-| `map.toast` | `cmp.toast`（6 の状態の名前と通信の誤りから。§4-5） | |
+| `map.toast` | `cmp.toast`（6 の状態の名前と通信の誤りから。§4-5）。ほかに出すものがないとき、気配を取りに行っている間は `txt.map.presence_updating` を待たずに出し、取り終わるまで出し続ける（少なくとも2秒。オーナーの指示 2026-12-08） | |
 | `map.hidden_image_notice` | 本人の画像の公開が止められたとき：`txt.icon.hidden_notice` と `map.act.replace_image`（→ `profile_edit` か `street_icon`） | `account_access.hidden_images` |
 | `map.st.not_joined` / `.st.observing` / `.st.ghost` / `.st.other_device` / `.st.offline` | 6 の状態の名前ごとの見え方（toast の文言は §4-5） | 6 |
 | `map.st.area_unpublished` | 範囲がまだない（`txt.map.area_unpublished`） | `street_get.area` が null |
@@ -711,6 +711,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | キー | 文 |
 | --- | --- |
 | `txt.map.presence_label` | ここに（人数）人の気配 |
+| `txt.map.presence_updating` | 気配を更新中… |
 | `txt.map.locate_failed` | 現在地を取得できませんでした |
 | `txt.map.area_unpublished` | この街の範囲はまだ準備中です。 |
 | `txt.map.ghost_on` | ゴーストモードに切り替えました |

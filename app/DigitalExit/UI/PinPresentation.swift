@@ -4,7 +4,7 @@ import UIKit
 
 // spec/03 §1-5。業務の数はここから参照する。
 enum PinRules {
-    static let bodyMinimum = 4, bodyMaximum = 500  // 4文字未満は作成・保存できない（オーナーの決定 2026-12-08。サーバーの確かめは1〜500のまま）
+    static let bodyMinimum = 4, bodyMaximum = 500  // spec/03 §1-5：4〜500文字（オーナーの決定 2026-12-08）
     static let durations = [15, 30, 60, 180, 360, 720, 1440]
     static let durationKeys = ["txt.pin.duration_15m", "txt.pin.duration_30m", "txt.pin.duration_1h", "txt.pin.duration_3h", "txt.pin.duration_6h", "txt.pin.duration_12h", "txt.pin.duration_24h"]
     static let daily = 4, active = 2, recruiting = 1

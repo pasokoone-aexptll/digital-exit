@@ -20,6 +20,11 @@ struct MapScreen: View {
     @State private var boundary = MapBoundary()
     @State private var objectScale: CGFloat = 1
     @State private var presenceCenters: [Int: CGPoint] = [:]
+    // PIN を押したときは MapKit の選択で受ける（印が指を取らないので、地図の2本指の操作が効く）。
+    @State private var mapSelection: String?
+    // 指が触れている地図の上のもの（少し大きくする）。PIN の大きさは押した所を調べるために覚えておく。
+    @State private var pressedObject: String?
+    @State private var pinSizes: [String: CGSize] = [:]
     @State private var viewport = MapViewport()
     @State private var pinDragging = false
     @State private var pinLandedAt = Date.now
@@ -35,7 +40,9 @@ struct MapScreen: View {
     // 利用者の操作に答える知らせ（場所の失敗・PIN の知らせ）はすぐ出す。
     private var immediateToast: Copy? { model.overlayToast ?? (model.notice != nil && !offline ? model.notice : nil) }
     // 状態から出る知らせは、一瞬の状態でちらつかないよう、続いたときだけ出し、出したら少しの間は残す。
-    private var stateToastCandidate: Copy? { chat?.readNotice ?? model.toast(offline: offline, external: externalToast) }
+    private var stateToastCandidate: Copy? {
+        chat?.readNotice ?? model.toast(offline: offline, external: externalToast) ?? (model.presenceUpdating ? Copy(ToastTiming.presenceUpdating) : nil)
+    }
     @State private var settledToast: Copy?
     @State private var settledAt = Date.distantPast
     private var toast: Copy? { immediateToast ?? settledToast }
@@ -70,6 +77,12 @@ struct MapScreen: View {
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
+                // 入力欄の下（キーボードの角の後ろ、キーボードが出入りする間）に地図が見えないよう、
+                // いつも入力欄の下端の高さまでチャットの下の色で埋める。キーボードがないときはタブ（不透明）の後ろに隠れる。
+                if chat != nil, pins?.surface != .place {
+                    ChatBackdrop.base.opacity(0.84).frame(height: chatLift)
+                        .frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false)
+                }
                 if pins?.surface != .place, let bottomBar { bottomBar.frame(maxHeight: .infinity, alignment: .bottom) }
                 if let chat, pins?.surface != .place {
                     ChatPanel(model: chat)
@@ -78,9 +91,6 @@ struct MapScreen: View {
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .modifier(OptionalIdentifier(identifier: chat.expanded ? "map.st.chat_expanded" : nil))
                         .modifier(OptionalIdentifier(identifier: chat.keyboard ? "map.st.keyboard" : nil))
-                    // キーボードの角の後ろに地図が見えないよう、チャットの下の色で埋める。
-                    ChatBackdrop.base.opacity(0.84).frame(height: chatOwnsKeyboard ? keyboard.visibleHeight : 0)
-                        .frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false)
                 }
                 // 見出しはチャットの広げたぼかしより上に置く。
                 if pins?.surface != .place {
@@ -168,7 +178,8 @@ struct MapScreen: View {
                 .task(id: stateToastCandidate?.key) {
                     let next = stateToastCandidate
                     if let next {
-                        if settledToast?.key != next.key {
+                        // 気配の更新は短いので、待たずにすぐ出す（少なくとも minimumVisible は残る）。
+                        if settledToast?.key != next.key && next.key != ToastTiming.presenceUpdating {
                             try? await Task.sleep(for: .seconds(ToastTiming.settle))
                             guard !Task.isCancelled else { return }
                         }
@@ -271,7 +282,7 @@ struct MapScreen: View {
     }
     private var map: some View {
         MapReader { proxy in
-            Map(position: $viewport.position, interactionModes: pinDragging ? [] : .all) {
+            Map(position: $viewport.position, interactionModes: pinDragging ? [] : .all, selection: $mapSelection) {
                 UserAnnotation()
                 ForEach(boundary.coordinates.isEmpty ? [] : [boundary.revision], id: \.self) { _ in
                     MapPolyline(coordinates: boundary.coordinates)
@@ -280,6 +291,56 @@ struct MapScreen: View {
                     MapPolyline(coordinates: boundary.coordinates)
                         .stroke(.white.opacity(0.25), style: StrokeStyle(lineWidth: MapBoundary.innerWidth, lineCap: .round, lineJoin: .round))
                         .mapOverlayLevel(level: .aboveLabels)
+                }
+                // 印は MapKit の Annotation に置く。地図と同じ描画で動くので、視点を動かしても遅れない。
+                // 指が印に触れていても、地図の2本指の拡大・回転が効く（オーナーの指摘 R30）。
+                ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { index, sticker in
+                    if let coordinate = sticker.coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
+                            StickerPoint()
+                                .modifier(MapPressScale(pressed: pressedObject == "sticker:\(index)", anchor: .bottom))
+                                .scaleEffect(objectScale, anchor: .bottom)
+                                .allowsHitTesting(false)
+                        }.annotationTitles(.hidden)
+                    }
+                }
+                // 作成・編集中の PIN。実物と同じ大きさ・同じ位置に、preview の印で出す。
+                if let pins, pins.surface == .edit, let place = pins.draft.place {
+                    Annotation("", coordinate: place.mapCoordinate, anchor: .bottom) {
+                        PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {}, preview: true)
+                            .mapPinScale(recruiting: pins.draft.recruiting, scale: objectScale)
+                            .allowsHitTesting(false)
+                    }.annotationTitles(.hidden)
+                }
+                ForEach(model.activePins.filter { !isBeingEdited($0) }, id: \.mapPinIdentity) { pin in
+                    if let coordinate = pin["place"].coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate, anchor: .bottom) {
+                            PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
+                                      bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0.storageImage()) },
+                                      count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
+                                          Task { await pins?.open(PinRecord(value: pin)) }
+                                      })
+                                .onGeometryChange(for: CGSize.self) { $0.size } action: { pinSizes[pin.mapPinIdentity] = $0 }
+                                .modifier(MapPressScale(pressed: pressedObject == "pin:" + pin.mapPinIdentity, anchor: .bottom))
+                                .mapPinScale(recruiting: pin["recruiting"].bool, scale: objectScale)
+                                .allowsHitTesting(false)
+                                .accessibilityIdentifier("map.pins")
+                        }.annotationTitles(.hidden).tag("pin:" + pin.mapPinIdentity)
+                    }
+                }
+                ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
+                    if let coordinate = group["center"].coordinate {
+                        Annotation("", coordinate: coordinate.mapCoordinate, anchor: .center) {
+                            MapPresenceGroup(icons: group["members"].list.map { image($0.storageImage("icon", bucket: "street-icons"), streetIcon: true) }, count: group["members"].list.count,
+                                          opacity: model.opacity(group)) { model.presenceTapped(index) }
+                                .modifier(MapPressScale(pressed: pressedObject == "presence:\(index)", anchor: .center))
+                                .scaleEffect(objectScale)
+                                .allowsHitTesting(false)
+                                .opacity(model.expanded == index ? 0 : 1)
+                                .fixedSize()
+                                .accessibilityIdentifier("map.presence_groups")
+                        }.annotationTitles(.hidden)
+                    }
                 }
             }.mapStyle(.standard(elevation: .realistic))
                 .onMapCameraChange(frequency: .continuous) { context in
@@ -319,53 +380,6 @@ struct MapScreen: View {
                 }
                 .environment(\.colorScheme, .dark)
                 .overlay {
-                    GeometryReader { _ in
-                        ForEach(Array((model.street?["stickers"].list ?? []).enumerated()), id: \.offset) { _, sticker in
-                            if let coordinate = sticker.coordinate {
-                                if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    Group {
-                                    Button {} label: { StickerPoint() }
-                                        .buttonStyle(MapObjectButtonStyle())
-                                        .scaleEffect(objectScale, anchor: .bottom)
-                                    }.fixedSize().frame(width: 0, height: 0, alignment: .bottom).position(point)
-                                }
-                            }
-                        }
-                        // 作成・編集中の PIN。実物と同じ大きさ・同じ位置に、preview の印で出す。
-                        if let pins, pins.surface == .edit, let place = pins.draft.place,
-                           let point = proxy.convert(place.mapCoordinate, to: .local) {
-                            PinMarker(recruiting: pins.draft.recruiting, photo: pins.photo(pins.draftHost), host: pins.draftHost["name"].string ?? "", bodyText: pins.draft.body, arrived: [], count: 0, capacity: pins.draft.capacityEnabled ? pins.draft.capacity : nil, onSelect: {}, preview: true)
-                                .mapPinPosition(point, recruiting: pins.draft.recruiting, scale: objectScale)
-                        }
-                        ForEach(model.activePins.filter { !isBeingEdited($0) }, id: \.mapPinIdentity) { pin in
-                            if let coordinate = pin["place"].coordinate {
-                                if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    PinMarker(recruiting: pin["recruiting"].bool, photo: image(pin["host"].storageImage()), host: pin["host"]["name"].string ?? "",
-                                              bodyText: pin["body"].string ?? "", arrived: pin["arrived"].list.map { image($0.storageImage()) },
-                                              count: Int(pin["counts"]["arrived"].number ?? 0), capacity: pin["capacity"].number.map(Int.init), onSelect: {
-                                                  Task { await pins?.open(PinRecord(value: pin)) }
-                                              })
-                                        .mapPinPosition(point, recruiting: pin["recruiting"].bool, scale: objectScale)
-                                        .accessibilityIdentifier("map.pins")
-                                }
-                            }
-                        }
-                        ForEach(Array(model.groups.enumerated()), id: \.offset) { index, group in
-                            if let coordinate = group["center"].coordinate {
-                                if let point = proxy.convert(coordinate.mapCoordinate, to: .local) {
-                                    MapPresenceGroup(icons: group["members"].list.map { image($0.storageImage("icon", bucket: "street-icons"), streetIcon: true) }, count: group["members"].list.count,
-                                                  opacity: model.opacity(group)) { model.presenceTapped(index) }
-                                        .simultaneousGesture(LongPressGesture().onEnded { _ in model.presenceLongPressed(index) })
-                                        .scaleEffect(objectScale)
-                                        .opacity(model.expanded == index ? 0 : 1)
-                                        .fixedSize().position(point)
-                                        .accessibilityIdentifier("map.presence_groups")
-                                }
-                            }
-                        }
-                    }
-                }
-                .overlay {
                     if let pins, pins.surface == .place {
                         PinPlacementOverlay(model: pins, proxy: proxy, pitch: viewport.current?.pitch ?? MapViewport.pitch, scale: objectScale,
                                             dragging: $pinDragging, landedAt: $pinLandedAt)
@@ -378,7 +392,52 @@ struct MapScreen: View {
                     pins.candidate = GeoCoordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
                 })
                 .environment(\.mapTouchDown, model.touchDown)
+                // 気配の長押しは、地図の上で押した所に気配があるかで決める（気配は指を取らない）。
+                // 触れた瞬間に、触れたものを少し大きくして感触を返す（地図の操作は止めない）。
+                .gesture(MapTouch { point in
+                    if let point, let object = object(at: point, proxy: proxy) {
+                        if pressedObject != object { pressedObject = object; model.touchDown() }
+                    } else { pressedObject = nil }
+                })
+                .gesture(MapLongPress { point in
+                    guard model.expanded == nil, let index = presence(at: point, proxy: proxy) else { return }
+                    model.presenceLongPressed(index)
+                })
+                .onChange(of: mapSelection) { _, value in
+                    guard let value else { return }
+                    mapSelection = nil
+                    guard value.hasPrefix("pin:"), let pin = model.activePins.first(where: { "pin:" + $0.mapPinIdentity == value }) else { return }
+                    Task { await pins?.open(PinRecord(value: pin)) }
+                }
                 .onTapGesture { model.backgroundTapped() }.modifier(MapStateIdentifier(identifier: "map.map"))
+        }
+    }
+    // 押した所にある気配（見えている大きさの枠の中）。重なっていれば手前（あとに描くもの）を選ぶ。
+    // 押した所にあるもの（PIN → 気配 → ステッカーの順に、見えている大きさの枠で調べる）。
+    private func object(at point: CGPoint, proxy: MapProxy) -> String? {
+        for pin in model.activePins.filter({ !isBeingEdited($0) }).reversed() {
+            guard let coordinate = pin["place"].coordinate, let anchor = proxy.convert(coordinate.mapCoordinate, to: .local),
+                  let size = pinSizes[pin.mapPinIdentity] else { continue }
+            let width = size.width * objectScale, height = size.height * objectScale
+            let bottom = anchor.y + (pin["recruiting"].bool ? MapPinGeometry.contactInset * objectScale : 0)
+            if CGRect(x: anchor.x - width / 2, y: bottom - height, width: width, height: height).contains(point) { return "pin:" + pin.mapPinIdentity }
+        }
+        if let index = presence(at: point, proxy: proxy) { return "presence:\(index)" }
+        for (index, sticker) in (model.street?["stickers"].list ?? []).enumerated() {
+            guard let coordinate = sticker.coordinate, let anchor = proxy.convert(coordinate.mapCoordinate, to: .local) else { continue }
+            let width = StickerPoint.size.width * objectScale, height = StickerPoint.size.height * objectScale
+            if CGRect(x: anchor.x - width / 2, y: anchor.y - height, width: width, height: height).contains(point) { return "sticker:\(index)" }
+        }
+        return nil
+    }
+    private func presence(at point: CGPoint, proxy: MapProxy) -> Int? {
+        model.groups.indices.reversed().first { index in
+            guard let coordinate = model.groups[index]["center"].coordinate,
+                  let center = proxy.convert(coordinate.mapCoordinate, to: .local) else { return false }
+            let size = PresenceStackGeometry.size(count: model.groups[index]["members"].list.count)
+            let rect = CGRect(x: center.x - size.width * objectScale / 2, y: center.y - size.height * objectScale / 2,
+                              width: size.width * objectScale, height: size.height * objectScale)
+            return rect.contains(point)
         }
     }
     // 指で動かしたあとの視点は「利用者が動かした」状態で、そこからの最初の移動はアニメーションしない。
@@ -417,6 +476,7 @@ enum ToastTiming {
     static let settle: TimeInterval = 0.6
     // 出した知らせは、少なくともこの長さ残す（読めるように）。
     static let minimumVisible: TimeInterval = 2.0
+    static let presenceUpdating = "txt.map.presence_updating"
 }
 
 struct LiveMapScreen: View {
@@ -554,9 +614,9 @@ enum StreetBoundaryStyle {
 
 // 見た目だけの値。距離2000で1倍、下限0.55／上限1.45の log-distance sigmoid。
 enum MapObjectStyle {
-    // 街全体を見たときに大きすぎないよう、全体を約2割小さくした（オーナーの指示 2026-12-08。前は 0.55〜1.45）。
+    // 遠くから見たとき最小 0.4、近いとき最大 1（オーナーの指示 2026-12-08。前は 0.55〜1.45）。
     static let minimum: CGFloat = 0.4
-    static let maximum: CGFloat = 1.25
+    static let maximum: CGFloat = 1
     static let referenceDistance = 2000.0
     static let steepness = 1.4
     static let pressedScale: CGFloat = 1.08
@@ -581,6 +641,56 @@ extension EnvironmentValues {
         set { self[MapTouchDownKey.self] = newValue }
     }
 }
+// 地図に指が触れている間、その所を返す（離した・動かしたら nil）。地図の移動・拡大とは同時に動く。
+struct MapTouch: UIGestureRecognizerRepresentable {
+    let action: (CGPoint?) -> Void
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> MapLongPress.Coordinator { MapLongPress.Coordinator() }
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = 0
+        recognizer.cancelsTouchesInView = false
+        recognizer.delaysTouchesBegan = false
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        switch recognizer.state {
+        case .began: context.coordinator.start = context.converter.localLocation; action(context.converter.localLocation)
+        case .changed:
+            let point = context.converter.localLocation, start = context.coordinator.start ?? point
+            // 地図を指で動かし始めたら、押した見え方をやめる。
+            if hypot(point.x - start.x, point.y - start.y) > 10 || recognizer.numberOfTouches > 1 { action(nil) }
+        default: context.coordinator.start = nil; action(nil)
+        }
+    }
+}
+struct MapPressScale: ViewModifier {
+    let pressed: Bool
+    let anchor: UnitPoint
+    func body(content: Content) -> some View {
+        content.scaleEffect(pressed ? MapObjectStyle.pressedScale : 1, anchor: anchor)
+            .animation(.spring(response: 0.2, dampingFraction: 0.7), value: pressed)
+    }
+}
+// 地図の上の長押し（押した所を返す）。地図の移動・拡大とは同時に動く。
+struct MapLongPress: UIGestureRecognizerRepresentable {
+    let action: (CGPoint) -> Void
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = 0.5
+        recognizer.cancelsTouchesInView = false
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        if recognizer.state == .began { action(context.converter.localLocation) }
+    }
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var start: CGPoint?
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+}
 struct MapObjectButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.modifier(MapPressEffect(pressed: configuration.isPressed))
@@ -598,12 +708,13 @@ private struct MapPressEffect: ViewModifier {
 }
 
 private struct StickerPoint: View {
+    static let size = CGSize(width: 28, height: 37.8)
     var body: some View {
         ZStack(alignment: .top) {
             Color.clear.glassEffect(.regular, in: StickerOutline())
             Image("map-sticker-glyph").resizable().scaledToFit().frame(width: 7.871, height: 12.32)
                 .frame(width: 22.4, height: 22.4).background(.black.opacity(0.27), in: .circle).padding(.top, 2.8)
-        }.frame(width: 28, height: 37.8)
+        }.frame(width: Self.size.width, height: Self.size.height)
     }
 }
 // Figma の28pt円と下端の尾からなる印。材質は native Liquid Glass。

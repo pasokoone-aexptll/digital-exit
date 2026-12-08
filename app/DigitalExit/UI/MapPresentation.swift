@@ -82,6 +82,8 @@ extension JSONValue {
     private var presenceTick: TimeInterval?
     private var pinTick: TimeInterval?
     private var fetching = false
+    // 気配を取りに行っている間（地図に「気配を更新中…」を出す。オーナーの指示 2026-12-08）。
+    private(set) var presenceUpdating = false
     private var readNoticeKey: String?
     private var generation = UUID()
     private var entryTask: Task<Void, Never>?
@@ -116,6 +118,7 @@ extension JSONValue {
         }
         if getPresence {
             presenceTick = tick
+            presenceUpdating = true; defer { presenceUpdating = false }
             do {
                 let value = try await fetch("presence_get")
                 guard value["count"].number != nil, case .array = value["groups"] else { throw ClientFailure.invalidResponse }
