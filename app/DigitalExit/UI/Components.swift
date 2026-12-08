@@ -4,10 +4,10 @@ import SwiftUI
 enum ComponentStyle {
     static let avatarLimit = 3
     static let tabHeight: CGFloat = 90
-    static let tabTop: CGFloat = 15.73
+    static let tabTop: CGFloat = 15.73 + 3  // アイコンを3下げる（オーナーの指示 2026-12-08）
     static let mapMarkerScale: CGFloat = 0.9
     static let tabIcon: CGFloat = 34.11
-    static let tabGap: CGFloat = 37.149
+    static let tabGap: CGFloat = 37.149 + 3  // アイコンの間を3広げる（オーナーの指示 2026-12-08）
     static let badgeSize: CGFloat = 5
     static let badgeX: CGFloat = tabIcon - 7.11
     static let badge = Color(red: 1, green: 0.33420971, blue: 0.33420971)
@@ -314,6 +314,12 @@ enum MapPinGeometry {
 
 extension View {
     // 地図の上の PIN の置き方。実物・作成編集の preview・場所選びの preview で同じにする。
+    // Annotation（下端を地点に置く）の中での大きさ。mapPinPosition と同じ見え方にする。
+    func mapPinScale(recruiting: Bool, scale: CGFloat) -> some View {
+        scaleEffect(scale, anchor: recruiting ? MapPinGeometry.contactAnchor : .bottom)
+            .fixedSize()
+            .offset(y: recruiting ? MapPinGeometry.contactInset * scale : 0)
+    }
     func mapPinPosition(_ point: CGPoint, recruiting: Bool, scale: CGFloat, lift: CGFloat = 0) -> some View {
         scaleEffect(scale, anchor: recruiting ? MapPinGeometry.contactAnchor : .bottom)
             .fixedSize().frame(width: 0, height: 0, alignment: .bottom)

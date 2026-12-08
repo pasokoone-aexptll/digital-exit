@@ -114,14 +114,14 @@ try:
     command('pin_attend',target|{'action':'leave'},1)
     check(len(rpc('notification_list')['items'])==1,'取り消しは通知しない')
     command('pin_attend',target|{'action':'join'},1)
-    command('pin_edit',target|{'version':1,'body':'変更'})
+    command('pin_edit',target|{'version':1,'body':'変更の本文'})
     before=rpc('notification_list',person=1)['items'][0]
-    command('pin_edit',target|{'version':2,'body':'再変更'})
+    command('pin_edit',target|{'version':2,'body':'再変更の本文'})
     changed=rpc('notification_list',person=1)['items']
-    check(len(changed)==1 and changed[0]['id']!=before['id'] and changed[0]['pin_body']=='再変更','PIN編集で通知と本文を置換')
+    check(len(changed)==1 and changed[0]['id']!=before['id'] and changed[0]['pin_body']=='再変更の本文','PIN編集で通知と本文を置換')
     changed_id=changed[0]['id']
     check(sql(f"select count(*) from private.push_pending() o join private.notifications n on n.id=o.notification_id where n.recipient_id='{PEOPLE[1]}';")=='1','置換後のPush候補は1件')
-    command('pin_edit',target|{'version':3,'body':'再変更'})
+    command('pin_edit',target|{'version':3,'body':'再変更の本文'})
     check(rpc('notification_list',person=1)['items'][0]['id']==changed_id,'同値編集は通知を増やさない')
     command('pin_edit',target|{'version':4,'capacity':1})
     kinds=[n['kind'] for n in rpc('notification_list',person=1)['items']]

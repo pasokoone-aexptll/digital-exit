@@ -26,7 +26,7 @@ flowchart LR
   n_f643cc6c1a7fa5c1["map.act.create_pin<br>右の「＋」→ pin_edit"]
   n_4bb4e8417ddca613["map.act.locate_me<br>右の矢印（現在地に戻る）"]
   n_82cd9b6fb43063d8["map.act.locate_me.st.failed<br>現在地を取得できませんでした"]
-  n_fafab0c5f724984b["map.toast<br>cmp.toast（6 の状態の名前と通信の誤りから。§4-5）"]
+  n_fafab0c5f724984b["map.toast<br>cmp.toast（6 の状態の名前と通信の誤りから。§4-5）。ほかに出すものがないとき、気配を取りに行っている間は 気配を更新中… を待たずに出し、取り終わるまで出し続ける（少なくとも2秒。オーナーの指示 2026-12-08）"]
   n_0f859cc6cf933cfc["map.hidden_image_notice<br>本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。 と map.act.replace_image（→ profile_edit か street_icon）"]
   n_8ebd79ab8197885f["map.act.replace_image<br>本人の画像の公開が止められたとき：あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。 と map.act.replace_image（→ profile_edit か street_icon）"]
   n_53f2808488caec48["map.st.not_joined<br>6 の状態の名前ごとの見え方（toast の文言は §4-5）"]

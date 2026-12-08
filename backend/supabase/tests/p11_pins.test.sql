@@ -35,7 +35,7 @@ select is((select extract(epoch from expires_at-created_at)::int from private.pi
 select throws_ok($$select pg_temp.attend('join')$$,'PT409','own_pin','§5-7 自分のPIN');
 select throws_ok($$select pg_temp.command('pin_create',pg_temp.base())$$,'PT429','recruit_limit','§5-2 募集は1個');
 select pg_temp.login(2);
-select throws_ok($$select pg_temp.edit('{"body":"他人"}')$$,'PT404','not_found','§1-7 他人の編集');
+select throws_ok($$select pg_temp.edit('{"body":"他人の本文"}')$$,'PT404','not_found','§1-7 他人の編集');
 select throws_ok($$select pg_temp.command('pin_delete',pg_temp.id())$$,'PT404','not_found','§1-7 他人の削除');
 select is(pg_temp.attend('join')->>'my_state','planned','§5-4 なしから予定');
 select is(pg_temp.n('pin_joined',1),1,'§5-11 ホストに参加通知');
@@ -60,17 +60,17 @@ select is(pg_temp.attend('leave')->>'my_state','none','leave再送');
 select is(pg_temp.n('pin_joined',1),3,'§5-11 join以外はホストに通知なし');
 select pg_temp.attend('join');
 select pg_temp.login();
-select throws_ok($$select pg_temp.command('pin_edit',pg_temp.id()||'{"version":0,"body":"変更"}')$$,'PT409','version_conflict','§5-8 版違い');
-select pg_temp.edit('{"body":"変更1"}');
+select throws_ok($$select pg_temp.command('pin_edit',pg_temp.id()||'{"version":0,"body":"変更の本文"}')$$,'PT409','version_conflict','§5-8 版違い');
+select pg_temp.edit('{"body":"変更1の本文"}');
 insert into r select 'notice',jsonb_build_object('id',id) from private.notifications where kind='pin_changed' and recipient_id=pg_temp.uid(2);
-select pg_temp.edit('{"body":"変更2"}');
+select pg_temp.edit('{"body":"変更2の本文"}');
 select is(pg_temp.n('pin_changed',2),1,'§5-8 未了解の通知は1件');
 select isnt((select id::text from private.notifications where kind='pin_changed' and recipient_id=pg_temp.uid(2)),(select value->>'id' from r where label='notice'),'置換は新しいID');
 update private.notifications set acknowledged_at=now() where kind='pin_changed';
-select pg_temp.edit('{"body":"変更3"}');
+select pg_temp.edit('{"body":"変更3の本文"}');
 select is(pg_temp.n('pin_changed',2),2,'了解済みの通知は置換しない');
 delete from private.notifications;
-select pg_temp.edit('{"body":"変更3"}');
+select pg_temp.edit('{"body":"変更3の本文"}');
 select is((select count(*)::int from private.notifications),0,'§5-18 同値の編集は通知なし');
 -- 最後の参加時刻が遅い2番を外す（3番は先に参加）。
 select pg_temp.edit('{"capacity":2}');
@@ -119,7 +119,7 @@ select throws_ok($$select pg_temp.edit('{"place":{"lat":36,"lon":139.83333333333
 select throws_ok($$select pg_temp.command('pin_create',pg_temp.base())$$,'PT422','invalid_input','§5-3 作成の位置は範囲判定');
 update private.streets set area_xy='[{"x":-100,"y":-100},{"x":100,"y":-100},{"x":100,"y":100},{"x":-100,"y":100}]';
 insert into private.restrictions values(pg_temp.uid(1),now()+interval '1 hour');
-select throws_ok($$select pg_temp.edit('{"body":"制限"}')$$,'PT403','posting_restricted','§5-10 制限中の編集');
+select throws_ok($$select pg_temp.edit('{"body":"制限の本文"}')$$,'PT403','posting_restricted','§5-10 制限中の編集');
 select throws_ok($$select pg_temp.command('pin_create',pg_temp.base())$$,'PT403','posting_restricted','§5-10 制限中の作成');
 insert into private.restrictions values(pg_temp.uid(2),now()+interval '1 hour');
 select pg_temp.login(2);
@@ -167,13 +167,13 @@ select lives_ok($$select pg_temp.edit('{"body":"pinTEST"}','valid')$$,'禁止語
 select throws_ok($$select pg_temp.edit('{"duration_min":15}','valid')$$,'PT422','invalid_input','§5-14 表示時間の編集不可');
 insert into r values('second',pg_temp.command('pin_create',(pg_temp.base()-'capacity')||'{"recruiting":false}'));
 insert into r values('before',pg_temp.api('pin_get',pg_temp.id('second')));
-select throws_ok($$select pg_temp.edit('{"body":"全変更","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','second')$$,'PT429','recruit_limit','§5-15 途中の募集上限エラー');
+select throws_ok($$select pg_temp.edit('{"body":"全変更の本文","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','second')$$,'PT429','recruit_limit','§5-15 途中の募集上限エラー');
 select is(pg_temp.api('pin_get',pg_temp.id('second')),(select value from r where label='before'),'§5-15 全項目が変わらない');
 select throws_ok($$select pg_temp.command('pin_create',(pg_temp.base()-'capacity')||'{"recruiting":false}')$$,'PT429','active_limit','§5-2 同時上限');
 select pg_temp.edit('{"recruiting":false}','valid');
-select pg_temp.edit('{"body":"全変更","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','second');
+select pg_temp.edit('{"body":"全変更の本文","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','second');
 select ok((select (pg_temp.api('pin_get',pg_temp.id('second'))->>'version')::int=(value->>'version')::int+1 from r where label='before'),'§5-15 版は1つだけ増える');
-select ok(pg_temp.api('pin_get',pg_temp.id('second')) @> '{"body":"全変更","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','§5-15 全項目保存');
+select ok(pg_temp.api('pin_get',pg_temp.id('second')) @> '{"body":"全変更の本文","place":{"lat":36.00001,"lon":139.833333333333},"recruiting":true,"capacity":10}','§5-15 全項目保存');
 select pg_temp.command('pin_delete',pg_temp.id('valid'));
 select is((select count from private.pin_daily_counts where person_id=pg_temp.uid(1) and day=(now() at time zone 'Asia/Tokyo')::date),2,'§5-2 削除は日次の数から引く');
 -- 期限切れを含む当日の数を上限まで作る。
@@ -196,10 +196,10 @@ insert into r values('command',pg_temp.api('command_prepare','{"kind":"pin_creat
 insert into r values('replay',pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base())));
 select is(pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base())),(select value from r where label='replay'),'§1-6 同じ受付で同じPIN');
 select is((select count(*)::int from private.pins where host_id=pg_temp.uid(5)),1,'§1-6 PINは1個');
-select pg_temp.edit('{"body":"再構成"}','replay');
+select pg_temp.edit('{"body":"再構成の本文"}','replay');
 update private.commands set accept_until=now()-interval '1 second' where id=(select (value->>'id')::uuid from r where label='command');
-select is(pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base()))->>'body','再構成','期限後の再送でも今の内容');
-select throws_ok($$select pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base()||'{"body":"別"}'))$$,'PT409','body_mismatch','受付の異なる本文');
+select is(pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base()))->>'body','再構成の本文','期限後の再送でも今の内容');
+select throws_ok($$select pg_temp.api('command_execute',jsonb_build_object('id',(select value->'id' from r where label='command'),'body',pg_temp.base()||'{"body":"別の本文"}'))$$,'PT409','body_mismatch','受付の異なる本文');
 select pg_temp.command('pin_delete',pg_temp.id('replay'));
 select is(pg_temp.api('command_status',(select value-'accept_until' from r where label='command'))->'result',pg_temp.id('replay')||'{"deleted":true}','消えたPINの結果再構成');
 -- 全ての表示時間と定員両端は通る。

@@ -101,6 +101,7 @@
 "txt.state.update_failed" = "気配を更新できませんでした。古い気配は期限で消えます";
 
 "txt.map.presence_label" = "ここに{0}人の気配";
+"txt.map.presence_updating" = "気配を更新中…";
 
 "txt.map.area_unpublished" = "この街の範囲はまだ準備中です。";
 
