@@ -18,8 +18,9 @@ struct HomeScreen: View {
     var create: () -> Void
     var open: (PinRecord) -> Void
     var invite: () -> Void = {}
-    // チケットを押すと、その場で拡大して招待の QR のページになる（共有要素の移り方。オーナーの指示 2026-12-08）。
-    var ticketZoom: Namespace.ID? = nil
+    // チケットを押すと、その場で縦に引き伸ばされながら薄くなり、招待の QR のページになる（オーナーの指示 2026-12-08）。
+    // 入れ物がチケットの位置から動きを描けるよう、画面の上の位置を知らせる。
+    var ticketFrame: (CGRect) -> Void = { _ in }
     var bottomBar: AnyView
     private func headerBottom(_ geometry: GeometryProxy) -> CGFloat { TabHeaderStyle.top(safeTop: geometry.safeAreaInsets.top) + TabHeaderStyle.height }
     var body: some View {
@@ -28,7 +29,8 @@ struct HomeScreen: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         if case .loading = model.homeLoad { ProgressView().frame(maxWidth: .infinity) }
-                        ForEach(HomeSection.allCases, id: \.self) { section in
+                        // 画面に入るたびに、設定・通知と同じく、まとまりを順に下から浮かび上がらせる（オーナーの指示 2026-12-08）。
+                        ForEach(Array(HomeSection.allCases.enumerated()), id: \.element) { order, section in
                             let rows = model.rows(section)
                             if rows.isEmpty {
                                 Color.clear.frame(height: 0).accessibilityIdentifier(section.emptyIdentifier)
@@ -41,7 +43,7 @@ struct HomeScreen: View {
                                         }.foregroundStyle(section == .plain ? Color.gray : Color.green)
                                     }.fixedSize().accessibilityIdentifier(section.identifier)
                                     ForEach(rows) { pin in HomePinRow(model: model, pin: pin, open: { open(pin) }) }
-                                }
+                                }.riseIn(order)
                             }
                         }
                         if model.pins.isEmpty, model.homeLoad.stateKey != "st.loading", model.homeLoad.stateKey != "st.error" {
@@ -49,12 +51,10 @@ struct HomeScreen: View {
                         }
                     }.padding(.horizontal, 20).padding(.top, 43 + headerBottom(geometry)).padding(.bottom, 16)
                 }.refreshable { await model.refreshHome() }.accessibilityIdentifier("home.act.refresh")
-                // 上の端：地図と同じく、見出しの後ろをぼかして、一覧を下へ潜らせる（オーナーの指示 2026-12-08）。
+                // 上の端：見出しの後ろをぼかして一覧を下へ潜らせる。ぼかしはロゴのすぐ下から始まる（オーナーの指示 2026-12-08）。
                 .overlay(alignment: .top) {
                     ZStack(alignment: .top) {
-                        Rectangle().fill(.ultraThinMaterial)
-                            .mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.6), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
-                            .frame(height: headerBottom(geometry) + 22).allowsHitTesting(false)
+                        TopBlurBand(solid: headerBottom(geometry) + 3)
                     // 見出しは地図と同じ置き方（TabHeaderStyle）。＋は地図の＋と同じ 45 の丸。
                     HStack(spacing: TabHeaderStyle.spacing) {
                         DenshinLogo().accessibilityIdentifier("home.logo")
@@ -68,20 +68,8 @@ struct HomeScreen: View {
                 }
                 if let remaining = model.remaining {
                     Button(action: invite) {
-                        HStack(spacing: 0) {
-                            HStack(spacing: 12) {
-                                Image("home-invite").resizable().frame(width: 56, height: 56)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    CopyText(Copy("txt.home.invite_banner")).font(ComponentStyle.rounded(13.7, .semibold)).accessibilityIdentifier("home.invite_banner")
-                                    CopyText(Copy("txt.home.invite_remaining", String(remaining))).font(ComponentStyle.rounded(11.7)).padding(.horizontal, 9).padding(.vertical, 5)
-                                        .background(Color(red: 241/255, green: 52/255, blue: 80/255), in: .capsule).accessibilityIdentifier("home.invite_banner.remaining")
-                                }
-                                Spacer(minLength: 0)
-                            }.padding(9).background(Color(red: 1, green: 94/255, blue: 117/255))
-                            Image("home-ticket").resizable().frame(width: 2, height: 73)
-                            Color(red: 1, green: 94/255, blue: 117/255).opacity(0.65).frame(width: 70)
-                        }.frame(height: 73).clipShape(.rect(cornerRadius: 16)).foregroundStyle(.white)
-                            .modifier(TicketZoomSource(namespace: ticketZoom))
+                        InviteTicket(remaining: remaining)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ticketFrame($0) }
                     }.buttonStyle(.plain).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
                 }
                 bottomBar
@@ -98,12 +86,24 @@ struct HomeScreen: View {
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
 }
-struct TicketZoomSource: ViewModifier {
-    static let id = "invite-ticket"
-    let namespace: Namespace.ID?
-    func body(content: Content) -> some View {
-        if let namespace { content.matchedTransitionSource(id: Self.id, in: namespace) { $0.clipShape(.rect(cornerRadius: 16)) } }
-        else { content }
+// Home の招待のチケット。押したときの動き（入れ物が重ねて描く）でも同じものを使う。
+struct InviteTicket: View {
+    let remaining: Int
+    var identified = true
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image("home-invite").resizable().frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 3) {
+                    CopyText(Copy("txt.home.invite_banner")).font(ComponentStyle.rounded(13.7, .semibold)).modifier(OptionalIdentifier(identifier: identified ? "home.invite_banner" : nil))
+                    CopyText(Copy("txt.home.invite_remaining", String(remaining))).font(ComponentStyle.rounded(11.7)).padding(.horizontal, 9).padding(.vertical, 5)
+                        .background(Color(red: 241/255, green: 52/255, blue: 80/255), in: .capsule).modifier(OptionalIdentifier(identifier: identified ? "home.invite_banner.remaining" : nil))
+                }
+                Spacer(minLength: 0)
+            }.padding(9).background(Color(red: 1, green: 94/255, blue: 117/255))
+            Image("home-ticket").resizable().frame(width: 2, height: 73)
+            Color(red: 1, green: 94/255, blue: 117/255).opacity(0.65).frame(width: 70)
+        }.frame(height: 73).clipShape(.rect(cornerRadius: 16)).foregroundStyle(.white)
     }
 }
 struct HomePinRow: View {

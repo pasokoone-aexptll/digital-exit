@@ -460,10 +460,6 @@
 | `invite.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ 開いた元（`settings` か `home`） | |
 | `invite.st.no_current` | 使える招待がない：`invite.act.issue`（`txt.invite.issue`） | |
 | `invite.st.limit` / `.st.paused` | `txt.invite.limit` / `txt.invite.paused` | `invite_limit` / `invite_paused` |
-| `invite.history.row.state` / `.row.recipient` | 「@名前 → 状態」の1行（日付と写真は出さない）。状態は `txt.invite.state_usable` か `txt.invite.state_used` だけ。期限切れ・削除済みの招待は一覧に出さない | `history` |
-| `invite.history.row.act.reissue` | 使われていない・消されていない招待だけ：`txt.invite.reissue`（その招待を再発行） | `invite_create`（`id`） |
-| `invite.history.row.act.revoke` | 使われていない招待だけ：行を左へスワイプして `txt.invite.revoke` → `cmp.confirm_dialog`（`txt.invite.revoke_confirm`）。削除すると行が消える | `invite_revoke` |
-| `invite.history.st.empty` | `txt.invite.history_empty` | |
 
 **`blocks`**
 
@@ -872,7 +868,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.invite.revoke` | 削除 |
 | `txt.invite.revoke_confirm` | 招待を削除しますか？このQRは使用できなくなります。 |
 | `txt.invite.history_empty` | まだ招待していません |
-| `txt.invite.history_title` | History |
 
 ### 4-10. 運営
 
@@ -1176,9 +1171,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `invite.act.issue` | → `invite_create`（受付） |
 | `invite.st.limit` | ← `invite_create` の誤り `invite_limit`、← `invite_list.weekly_limit`、← 3 の 1-2（集計する日数） |
 | `invite.st.paused` | ← `invite_list.paused`、← `invite_create` の誤り `invite_paused` |
-| `invite.history.row.state` | ← `invite_list.history.state` |
-| `invite.history.row.recipient` | ← `invite_list.history.recipient` |
-| `invite.history.st.empty` | ← `invite_list.history`（0件） |
 | `blocks.note` | 画面だけ |
 | `blocks.results.st.empty` | ← `member_search.people`（0件） |
 | `blocks.list.st.empty` | ← `block_list.people`（0件） |
@@ -1306,7 +1298,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `pin.act.main.st.edit` | [state=edit](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1408) |
 | `pin.act.main.st.none` | [state=none](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1410) |
 | `pin.act.main.st.working` | [state=working](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=20-1411) |
-| `invite.history.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1702) |
 | `blocks.results.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1705) |
 | `blocks.list.st.empty` | [state=empty](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1708) |
 | `account.change.st.pending` | [state=pending](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=21-1711) |

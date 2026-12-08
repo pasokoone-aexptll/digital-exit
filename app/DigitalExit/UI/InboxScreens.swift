@@ -41,10 +41,19 @@ struct LiveInboxScreen: View {
     }
 }
 
+// 行と行の間を広く、行の中（文・PIN の本文・時刻）を狭くして、1件のまとまりを分かりやすくする（オーナーの指示 2026-12-08）。
 enum InboxStyle {
-    static let rowSpacing: CGFloat = 10
-    static let titleSpacing: CGFloat = 10
-    static let timeSpacing: CGFloat = 10
+    static let rowSpacing: CGFloat = 30
+    static let titleSpacing: CGFloat = 4
+    static let timeSpacing: CGFloat = 6
+    static let dayGap: CGFloat = 44
+}
+
+// 一覧のスクロールの量と、日付の見出しの位置（一覧の中の座標。スクロールでは変わらない）。
+// 見出しの小さな部品だけがこれを読むので、スクロールしても一覧全体は描き直さない（カクつかない）。
+@MainActor @Observable final class InboxScroll {
+    var offset: CGFloat = 0
+    var headingTops: [Date: CGFloat] = [:]
 }
 
 struct InboxScreen: View {
@@ -54,8 +63,7 @@ struct InboxScreen: View {
     var bottomBar: AnyView
     var now: Date = Date()
     var initialScrollDay: Date? = nil
-    @State private var headingPositions: [Date: CGFloat] = [:]
-    private var pinnedDay: Date? { headingPositions.filter { $0.value <= 1 }.keys.sorted(by: >).last }
+    @State private var scroll = InboxScroll()
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
@@ -78,55 +86,74 @@ struct InboxScreen: View {
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
+    // 見出し（ロゴ・「通知」）の下の端。ここより上へ流れた一覧は、ぼかしの下へ潜る。
+    static var headerBottom: CGFloat { TabHeaderStyle.top(safeTop: 0) + TabHeaderStyle.height }
+    // 一覧の上の端（前の作りでスクロールが始まっていた所）。日付の見出しはここから上の止まる所へ滑らかに移る。
+    static var listTop: CGFloat { headerBottom + 32 }
+    // 止まった日付の見出しの置き場（ロゴの右。前と同じ位置）。
+    static let pinnedOrigin = CGPoint(x: TabHeaderStyle.side + 147, y: TabHeaderStyle.top(safeTop: 0) + 4)
+    private var header: some View {
+        // 見出しは地図・Home と同じ置き方（TabHeaderStyle）。「通知」の吹き出しはロゴの右下に重ねる（mock 7/通知）。
+        ZStack(alignment: .topLeading) {
+            DenshinLogo()
+            CurvedBubble {
+                CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
+            }.fixedSize().accessibilityIdentifier("inbox.title").offset(x: 53, y: 17)
+        }.frame(maxWidth: .infinity, alignment: .topLeading).tabHeaderPlacement(safeTop: 0)
+    }
+    @ViewBuilder private var topNotices: some View {
+        if push.showEnable {
+            InboxPushCard(push: push).padding(.horizontal, 25)
+        }
+        if !push.showEnable, !model.items.isEmpty { Color.clear.frame(height: 48) }
+        if let notice = push.notice { CopyText(notice) }
+        if model.load.stateKey == "st.offline" {
+            Toast(copy: Copy("txt.common.offline_read"), retry: { Task { await model.refresh() } }, light: true).padding(.horizontal, 25)
+        }
+    }
     private var list: some View {
-        VStack(spacing: 0) {
-            // 見出しは地図・Home と同じ置き方（TabHeaderStyle）。「通知」の吹き出しはロゴの右下に重ねる（mock 7/通知）。
-            ZStack(alignment: .topLeading) {
-                DenshinLogo()
-                CurvedBubble {
-                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
-                }.fixedSize().accessibilityIdentifier("inbox.title").offset(x: 53, y: 17)
-                if let day = pinnedDay {
-                    dayHeading(day).offset(x: 147, y: 4)
-                }
-            }.frame(maxWidth: .infinity, alignment: .topLeading).tabHeaderPlacement(safeTop: 0).padding(.bottom, 32)
-            if push.showEnable {
-                InboxPushCard(push: push).padding(.horizontal, 25)
-            }
-            if !push.showEnable, !model.items.isEmpty { Color.clear.frame(height: 48) }
-            if let notice = push.notice { CopyText(notice) }
-            if model.load.stateKey == "st.offline" {
-                Toast(copy: Copy("txt.common.offline_read"), retry: { Task { await model.refresh() } }, light: true).padding(.horizontal, 25)
-            }
+        Group {
             if model.items.isEmpty {
-                emptyContent
+                VStack(spacing: 0) {
+                    header.padding(.bottom, 32)
+                    topNotices
+                    emptyContent
+                }
             } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(model.days()) { day in
-                                Section {
-                                    ForEach(day.items) { item in
-                                        InboxRow(item: item, image: item.value["actor"].storageImage().flatMap { model.images[$0] }, now: now) { model.open(item) }
-                                            .padding(.bottom, InboxStyle.rowSpacing)
-                                            .riseIn(model.items.firstIndex(where: { $0.id == item.id }) ?? 0)
+                ZStack(alignment: .topLeading) {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 0) {
+                                VStack(spacing: 0) { topNotices }.padding(.horizontal, -26).padding(.bottom, 12)
+                                ForEach(model.days()) { day in
+                                    Section {
+                                        ForEach(day.items) { item in
+                                            InboxRow(item: item, image: item.value["actor"].storageImage().flatMap { model.images[$0] }, now: now) { model.open(item) }
+                                                .padding(.bottom, InboxStyle.rowSpacing)
+                                                .riseIn(model.items.firstIndex(where: { $0.id == item.id }) ?? 0)
+                                        }
+                                        Color.clear.frame(height: InboxStyle.dayGap - InboxStyle.rowSpacing)
+                                    } header: {
+                                        InboxListHeading(scroll: scroll, day: day.id) { dayHeading(day.id) }
+                                            .frame(height: 36, alignment: .topLeading).padding(.bottom, 8)
+                                            .id(day.id)
+                                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("inboxContent")).minY } action: { scroll.headingTops[day.id] = $0 }
                                     }
-                                    Color.clear.frame(height: 29)
-                                } header: {
-                                    dayHeading(day.id).opacity(pinnedDay == day.id ? 0 : 1).frame(height: 36, alignment: .topLeading).padding(.bottom, 8)
-                                        .id(day.id).background(GeometryReader { geo in
-                                            Color.clear.preference(key: InboxHeadingPositions.self, value: [day.id: geo.frame(in: .named("inboxScroll")).minY])
-                                        })
                                 }
+                            }.padding(.horizontal, 26).padding(.top, Self.listTop).padding(.bottom, initialScrollDay == nil ? 16 : 852)
+                                .coordinateSpace(.named("inboxContent"))
+                        }.scrollIndicators(.hidden)
+                            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, value in scroll.offset = value }
+                            .onChange(of: model.items, initial: true) { _, _ in
+                                if let initialScrollDay { Task { @MainActor in
+                                    await Task.yield(); proxy.scrollTo(initialScrollDay, anchor: .top)
+                                } }
                             }
-                        }.padding(.horizontal, 26).padding(.top, 12).padding(.bottom, initialScrollDay == nil ? 16 : 852)
-                    }.coordinateSpace(name: "inboxScroll").scrollIndicators(.hidden)
-                        .onPreferenceChange(InboxHeadingPositions.self) { headingPositions = $0 }
-                        .onChange(of: model.items, initial: true) { _, _ in
-                            if let initialScrollDay { Task { @MainActor in
-                                await Task.yield(); proxy.scrollTo(initialScrollDay, anchor: .top)
-                            } }
-                        }
+                    }
+                    // 上の端：一覧は見出しの後ろへ潜り、ロゴのすぐ下からぼかしで消えていく（Home・設定と同じ部品）。
+                    TopBlurBand(solid: Self.headerBottom + 4)
+                    header
+                    InboxPinnedHeading(scroll: scroll, now: now) { dayHeading($0) }
                 }
             }
         }.accessibilityIdentifier(model.load.stateKey).accessibilityIdentifier("inbox")
@@ -152,9 +179,49 @@ struct InboxScreen: View {
         }
     }
 }
-private struct InboxHeadingPositions: PreferenceKey {
-    static let defaultValue: [Date: CGFloat] = [:]
-    static func reduce(value: inout [Date: CGFloat], nextValue: () -> [Date: CGFloat]) { value.merge(nextValue(), uniquingKeysWith: { _, new in new }) }
+// 日付の見出しは、設定の名前と同じく、スクロールの量に合わせて一覧の中の場所から上の止まる所（ロゴの右）へ滑らかに移る。
+// 新しい日付が上がってくる間、前に止まっていた日付は薄くなって消える（オーナーの指示 2026-12-08）。
+@MainActor enum InboxHeadingMotion {
+    // 一覧の中での y（スクロールで動く）。
+    static func screenY(_ top: CGFloat, scroll: InboxScroll) -> CGFloat { top - scroll.offset }
+    static func progress(_ top: CGFloat, scroll: InboxScroll) -> CGFloat {
+        let start = InboxScreen.listTop, end = InboxScreen.pinnedOrigin.y
+        return min(max((start - screenY(top, scroll: scroll)) / (start - end), 0), 1)
+    }
+    // 上へ流れ始めた見出しのうち、いちばん下のもの（今の日付）と、その1つ上（前に止まっていた日付）。
+    static func passed(_ scroll: InboxScroll) -> (current: (Date, CGFloat)?, previous: (Date, CGFloat)?) {
+        let list = scroll.headingTops.filter { screenY($0.value, scroll: scroll) <= InboxScreen.listTop }.sorted { $0.value > $1.value }
+        return (list.first.map { ($0.key, $0.value) }, list.dropFirst().first.map { ($0.key, $0.value) })
+    }
+}
+private struct InboxListHeading<Content: View>: View {
+    let scroll: InboxScroll
+    let day: Date
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        let top = scroll.headingTops[day] ?? .infinity
+        // 上へ流れ始めたら、一覧の中の見出しは隠し、上に重ねた見出しが動きを引き継ぐ。
+        content().opacity(top.isFinite && InboxHeadingMotion.screenY(top, scroll: scroll) <= InboxScreen.listTop ? 0 : 1)
+    }
+}
+private struct InboxPinnedHeading<Content: View>: View {
+    let scroll: InboxScroll
+    let now: Date
+    @ViewBuilder var content: (Date) -> Content
+    var body: some View {
+        let passed = InboxHeadingMotion.passed(scroll)
+        ZStack(alignment: .topLeading) {
+            if let (day, top) = passed.current {
+                let move = InboxHeadingMotion.progress(top, scroll: scroll)
+                if let (previous, _) = passed.previous {
+                    content(previous).offset(x: InboxScreen.pinnedOrigin.x, y: InboxScreen.pinnedOrigin.y).opacity(1 - move)
+                }
+                content(day)
+                    .offset(x: 26 + (InboxScreen.pinnedOrigin.x - 26) * move,
+                            y: max(InboxScreen.pinnedOrigin.y, InboxHeadingMotion.screenY(top, scroll: scroll)))
+            }
+        }.allowsHitTesting(false)
+    }
 }
 struct InboxRow: View {
     let item: InboxItem

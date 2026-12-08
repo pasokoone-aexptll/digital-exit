@@ -328,7 +328,6 @@
 "txt.invite.revoke" = "削除";
 "txt.invite.revoke_confirm" = "招待を削除しますか？このQRは使用できなくなります。";
 "txt.invite.history_empty" = "まだ招待していません";
-"txt.invite.history_title" = "History";
 "txt.invite.state_usable" = "未使用";
 "txt.invite.state_expired" = "期限切れ";
 "txt.invite.state_used" = "登録済み";

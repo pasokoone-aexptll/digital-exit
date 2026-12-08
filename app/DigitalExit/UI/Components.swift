@@ -3,8 +3,9 @@ import SwiftUI
 // Figma の寸法。業務上の上限ではなく、部品の表示寸法。
 enum ComponentStyle {
     static let avatarLimit = 3
-    static let tabHeight: CGFloat = 90
-    static let tabTop: CGFloat = 15.73  // 一度3下げたが戻した（オーナーの指示 2026-12-08）
+    // 下のタブのバーは、アイコンの上の余白を 5 減らす（バーの上の端を 5 下げ、アイコンの位置は変えない。オーナーの指示 2026-12-08）。
+    static let tabHeight: CGFloat = 85
+    static let tabTop: CGFloat = 10.73
     static let mapMarkerScale: CGFloat = 0.9
     static let tabIcon: CGFloat = 34.11
     static let tabGap: CGFloat = 37.149 + 3  // アイコンの間を3広げる（オーナーの指示 2026-12-08）
@@ -21,7 +22,8 @@ enum ComponentStyle {
 struct SettingsTitle: View {
     let copy: Copy
     var body: some View {
-        CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).lineLimit(1)
+        // 少し太く大きく（17 Semibold → 19 Bold。オーナーの指示 2026-12-08）。
+        CopyText(copy).font(ComponentStyle.rounded(19, .bold)).foregroundStyle(.black).lineLimit(1)
             .frame(maxWidth: .infinity).frame(height: 48).padding(.horizontal, 80).padding(.top, 62)
             .allowsHitTesting(false)
     }
@@ -681,13 +683,13 @@ struct StandardSheet<Content: View>: View {
 }
 
 // タブの画面の見出しの置き方。地図の見出し（MapScreen.header）と同じ数にそろえる（オーナーの指示 2026-12-08）：
-// ロゴ 94×39 の上端を画面の上から max(安全域+5, 64.7)（オーナーの指示で 5 減らした）、左右 20、部品の間 14、部品の高さ 37。
+// ロゴ 94×39 の上端を画面の上から max(安全域+10, 69.7)、左右 20、部品の間 14、部品の高さ 37。
 enum TabHeaderStyle {
     static let side: CGFloat = 20
     static let spacing: CGFloat = 14
     static let height: CGFloat = 39
     static let control: CGFloat = 37
-    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 5, 64.7) }
+    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 10, 69.7) }
 }
 extension View {
     // 画面の上（安全域を含む）からの見出しの位置。呼び出し側は安全域を無視した画面で使う。
@@ -695,6 +697,18 @@ extension View {
         frame(height: TabHeaderStyle.height).padding(.horizontal, TabHeaderStyle.side).padding(.top, TabHeaderStyle.top(safeTop: safeTop))
     }
 }
+// タブの画面の上の端：見出しの後ろへ潜った中身を、ぼかして消す。見出し（ロゴ）の下の端まではしっかりぼかし、
+// そのすぐ下 fade の間で薄くなって消える（Home・通知・設定で共通。オーナーの指示 2026-12-08）。
+struct TopBlurBand: View {
+    let solid: CGFloat
+    var fade: CGFloat = 20
+    var body: some View {
+        Rectangle().fill(.ultraThinMaterial)
+            .mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: solid / (solid + fade)), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
+            .frame(height: solid + fade).frame(maxWidth: .infinity).allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 // 読み込みの間に、要素を順に下から浮かび上がらせる（設定と通知。オーナーの指示 2026-12-08）。
 // テストのホストでは動かさない（画像にした比べで、出る前の透明な姿を写さない）。
 struct RiseIn: ViewModifier {

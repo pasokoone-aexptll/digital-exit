@@ -13,9 +13,10 @@ import SwiftUI
         let model = InboxPresentation(signals: signals, api: api); await model.refresh(); return model
     }
     @Test func inboxRowUsesRequestedGaps() {
-        #expect(InboxStyle.rowSpacing == 10)
-        #expect(InboxStyle.titleSpacing == 10)
-        #expect(InboxStyle.timeSpacing == 10)
+        // 行の間を広く、行の中を狭く（オーナーの指示 2026-12-08）。
+        #expect(InboxStyle.rowSpacing == 30)
+        #expect(InboxStyle.titleSpacing == 4)
+        #expect(InboxStyle.timeSpacing == 6)
     }
     @Test(arguments: ["pin_joined", "pin_changed", "pin_deleted", "pin_ended", "pin_removed", "mention", "report_handled"])
     func everyKindUsesCanonicalCopy(_ kind: String) {

@@ -49,6 +49,8 @@ struct SettingsScreens: View {
                         onCancel: { model.cancelLogout(); model.cancelRevoke() }).frame(maxHeight: .infinity)
                 }
             }.frame(width: geo.size.width, height: geo.size.height)
+                // 招待のページはタブのバーを出さないので、その場所も同じ背景にする。
+                .background(Color(white: 246/255))
         }.ignoresSafeArea().preferredColorScheme(.light)
             .sheet(isPresented: $picking) { SquarePhotoPicker { value in picking = false; Task { await model.selectedPhoto(value) } }.ignoresSafeArea() }
             .task(id: model.screen) { await model.refresh() }
@@ -179,9 +181,7 @@ struct SettingsScreens: View {
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, value in scrollOffset = value }
                 .background(Color(white: 246/255))
                 // 上の端：線を引かず、後ろをぼかす（下へ向かって薄くする）。
-                Rectangle().fill(.ultraThinMaterial)
-                    .mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.7), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
-                    .frame(height: safeTop + 58).opacity(blur).ignoresSafeArea(edges: .top).allowsHitTesting(false)
+                TopBlurBand(solid: safeTop + 44).opacity(blur).ignoresSafeArea(edges: .top)
                 // 名前（中の名前の場所から、上の真ん中へ）。
                 Text(verbatim: userName).font(ComponentStyle.rounded(27 - 5 * move, .heavy)).lineLimit(1).fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { nameWidth = $0 }
@@ -259,73 +259,37 @@ struct SettingsScreens: View {
                 AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }
                     .frame(width: 196).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-            ScrollView {
-                VStack(spacing: 0) {
-                    ZStack {
-                        if let current = model.current, let code = current["code"].string {
-                            InviteQRView(code: code)
-                                .accessibilityIdentifier("invite.qr")
-                        } else { Color.clear.accessibilityIdentifier("invite.st.no_current") }
-                    }.frame(height: InviteQR.displaySide).padding(.top, 35)
-                    if model.current != nil {
-                        InviteExpiryBar(fraction: model.expiryFraction).padding(.top, 14)
-                    }
-                    if let current = model.current {
-                        Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
-                            .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 32).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
-                        CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(Color(white: 0.76)).padding(.top, 8).accessibilityIdentifier("invite.expires")
-                    } else if model.invites.value != nil {
-                        Button { Task { await model.issue() } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
-                            .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 53).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
-                        Color.clear.frame(height: 23)
-                    } else { Color.clear.frame(height: 101) }
-                    Group {
-                        if model.paused { CopyText(Copy("txt.invite.paused")).accessibilityIdentifier("invite.st.paused") }
-                        else if model.limited { EmptyView() }
-                        else { EmptyView() }
-                    }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(minHeight: 32).padding(.top, 13)
-                    CopyText(Copy("txt.invite.history_title")).font(ComponentStyle.rounded(23, .semibold)).foregroundStyle(Color(white: 0.76)).frame(maxWidth: .infinity).padding(.top, 21).padding(.bottom, 10)
-                    if model.history.isEmpty { CopyText(Copy("txt.invite.history_empty")).accessibilityIdentifier("invite.history.st.empty") }
-                    else {
-                        List {
-                            ForEach(Array(model.history.enumerated()), id: \.offset) { _, row in
-                                historyRow(row)
-                                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                        if SettingsPresentation.canRevoke(row) {
-                                            Button(role: .destructive) { model.askRevoke(row) } label: { CopyText(Copy("txt.invite.revoke")) }
-                                                .accessibilityIdentifier("invite.history.row.act.revoke")
-                                        }
-                                    }
-                            }
-                        }.listStyle(.plain).scrollDisabled(true).scrollContentBackground(.hidden)
-                            .environment(\.defaultMinListRowHeight, 55)
-                            .frame(height: CGFloat(model.history.count) * 55).clipShape(.rect(cornerRadius: 22))
-
-                    }
-                }.padding(.horizontal, 25).padding(.bottom, 20)
-            }.background(alignment: .topTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: 299).accessibilityHidden(true) }
+            // 履歴は出さず（オーナーの決定 2026-12-08）、QR を残りの高さの真ん中に置いて見やすくする。
+            VStack(spacing: 0) {
+                Spacer(minLength: 16)
+                ZStack {
+                    if let current = model.current, let code = current["code"].string {
+                        InviteQRView(code: code)
+                            .accessibilityIdentifier("invite.qr")
+                    } else { Color.clear.accessibilityIdentifier("invite.st.no_current") }
+                }.frame(height: InviteQR.displaySide)
+                if model.current != nil {
+                    InviteExpiryBar(fraction: model.expiryFraction).padding(.top, 14)
+                }
+                if let current = model.current {
+                    Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
+                        .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 32).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                    CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(Color(white: 0.76)).padding(.top, 8).accessibilityIdentifier("invite.expires")
+                } else if model.invites.value != nil {
+                    Button { Task { await model.issue() } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
+                        .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 53).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                }
+                Group {
+                    if model.paused { CopyText(Copy("txt.invite.paused")).accessibilityIdentifier("invite.st.paused") }
+                    else { EmptyView() }
+                }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(minHeight: 32).padding(.top, 13)
+                Spacer(minLength: 16)
+                // 上の見出しと残りの数の高さだけ下もあけて、QR を画面の真ん中に寄せる（下のタブのバーの場所は空いている）。
+                Color.clear.frame(height: max(0, 62 + 48 + 26 - ComponentStyle.tabHeight))
+            }.frame(maxWidth: .infinity).padding(.horizontal, 25)
+                .background(alignment: .bottomTrailing) { Image("home-cloud").resizable().frame(width: 363, height: 247).offset(x: 115, y: -20).accessibilityHidden(true) }
             }
         }.accessibilityIdentifier("invite")
-    }
-    // 受け取った人の名前がまだない招待は、出した人（自分）の名前を出す（オーナーの指示 2026-12-08）。
-    private func historyName(_ row: JSONValue) -> String {
-        if let name = row["recipient"]["name"].string, !name.isEmpty { return name }
-        return model.profile.value?["name"].string ?? ""
-    }
-    func historyRow(_ row: JSONValue) -> some View {
-        HStack(alignment: .center, spacing: 4) {
-            Image("settings-invite").resizable().scaledToFit().frame(width: 29, height: 29).padding(.trailing, 8).accessibilityHidden(true)
-            Text(verbatim: row["recipient"]["withdrawn"].bool ? Copy("txt.common.withdrawn_person").text : "@" + historyName(row))
-                .accessibilityIdentifier("invite.history.row.recipient")
-            Text(verbatim: "→").accessibilityHidden(true)
-            CopyText(SettingsPresentation.stateCopy(row["state"].string ?? "")).accessibilityIdentifier("invite.history.row.state")
-            Spacer(minLength: 4)
-            if SettingsPresentation.canReissue(row) {
-                Button { Task { await model.issue(id: row["id"].string) } } label: { CopyText(Copy("txt.invite.reissue")).font(.system(size: 13)).frame(width: 105, height: 32) }
-                    .buttonStyle(.borderless).foregroundStyle(.blue).disabled(model.issueDisabled).accessibilityIdentifier("invite.history.row.act.reissue")
-            }
-        }.font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(.black).frame(height: 55).background(.white).disabled(model.busy)
     }
     // 下のページの知らせは、戻るボタンと見出しのすぐ下の真ん中に出す（オーナーの指示 2026-12-08）。
     @ViewBuilder private var pageToast: some View {
