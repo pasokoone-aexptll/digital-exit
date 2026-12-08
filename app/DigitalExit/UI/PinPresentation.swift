@@ -179,10 +179,15 @@ extension GeoCoordinate {
         } catch { homeLoad.failed(); homeNotice = homeLoad.stateKey == "st.error" ? Copy("txt.common.failed") : Copy("txt.common.offline_read") }
     }
     func open(_ pin: PinRecord) async {
-        guard !working else { return }
+        guard prepareOpen(pin) else { return }
+        await refreshDetail()
+    }
+    // Home から開くときは、地図へ移る前に sheet の状態を決めておき、移る動きと sheet が同時に出るようにする。
+    @discardableResult func prepareOpen(_ pin: PinRecord) -> Bool {
+        guard !working else { return false }
         selected = pin; surface = .detail; sheetLevel = .half; joined = false; notice = nil; errorWord = nil
         focus = pin.place; focusRevision = UUID(); detailLoad = .ready(true); detailGeneration = UUID()
-        await refreshDetail()
+        return true
     }
     func refreshDetail() async {
         guard !working else { return }
@@ -210,8 +215,15 @@ extension GeoCoordinate {
         if let selected, selected.expires <= now, surface == .detail { errorWord = "not_found"; notice = Copy("txt.pin.gone") }
     }
     func beginCreate() async {
-        guard !working else { return }
+        guard prepareCreate() else { return }
+        await loadCreate()
+    }
+    @discardableResult func prepareCreate() -> Bool {
+        guard !working else { return false }
         draft = PinDraft(); surface = .edit; sheetLevel = .half; clearEditingState()
+        return true
+    }
+    func loadCreate() async {
         await fetchStreet()
         if let profile = try? await api("profile_get", [:]) { draftHost = profile; await loadImages() }
     }

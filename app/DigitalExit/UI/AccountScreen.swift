@@ -10,7 +10,7 @@ struct CodeBoxes: View {
                 ForEach(0..<AuthRules.codeDigits, id: \.self) { index in
                     let digits = Array(code)
                     Text(verbatim: index < digits.count ? String(digits[index]) : "")
-                        .font(ComponentStyle.plain(37.754, .heavy)).frame(width: 47, height: 54.833)
+                        .font(ComponentStyle.rounded(37.754, .heavy)).frame(width: 47, height: 54.833)
                         .background(.black.opacity(0.04), in: .rect(cornerRadius: 11.686))
                 }
             }.accessibilityHidden(true)
@@ -72,8 +72,8 @@ struct AccountScreen: View {
             // 見出しは SettingsTitle（上に重ねる）。ここはその高さだけ空ける。
             Color.clear.frame(height: 48).padding(.top, 62)
             HStack(spacing: 10) {
-                Text(verbatim: "@").font(ComponentStyle.plain(22, .semibold)).foregroundStyle(Color(white: 168/255)).accessibilityHidden(true)
-                Text(verbatim: model.email).font(ComponentStyle.plain(17, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("account.email")
+                Text(verbatim: "@").font(ComponentStyle.rounded(22, .semibold)).foregroundStyle(Color(white: 168/255)).accessibilityHidden(true)
+                Text(verbatim: model.email).font(ComponentStyle.rounded(17, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("account.email")
             }.padding(.horizontal, 14).frame(height: 53).background(.white, in: .capsule).padding(.top, 58)
             accountRow(Copy("txt.account.change_email"), asset: "settings-account", action: model.begin).padding(.top, 14).accessibilityIdentifier("account.act.change_email")
             accountRow(Copy("txt.common.logout"), asset: "settings-logout") { settings.confirmingLogout = true }.padding(.top, 17).accessibilityIdentifier("account.act.logout")
@@ -87,11 +87,11 @@ struct AccountScreen: View {
             HStack(spacing: 10) {
                 Group {
                     if asset == "settings-account" {
-                        Text(verbatim: "@").font(ComponentStyle.plain(23.2, .bold)).foregroundStyle(.white.opacity(0.8)).frame(width: 29, height: 29)
+                        Text(verbatim: "@").font(ComponentStyle.rounded(23.2, .bold)).foregroundStyle(.white.opacity(0.8)).frame(width: 29, height: 29)
                             .background(LinearGradient(colors: [Color(red: 0, green: 165/255, blue: 1), Color(red: 166/255, green: 223/255, blue: 1)], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: 7.519))
                     } else { Image(asset).resizable().frame(width: 29, height: 29) }
                 }
-                CopyText(copy).font(ComponentStyle.plain(17, .semibold)); Spacer()
+                CopyText(copy).font(ComponentStyle.rounded(17, .semibold)); Spacer()
                 Image("settings-arrow").resizable().frame(width: 24, height: 24)
             }.padding(.leading, 17).padding(.trailing, 12).frame(height: 53).background(.white).contentShape(.capsule).clipShape(.capsule)
         }.buttonStyle(SettingsRowStyle()).foregroundStyle(.black).accessibilityLabel(copy.text)
@@ -101,32 +101,32 @@ struct AccountScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 if model.result == "done" {
                     Image("account-done").resizable().frame(width: 57, height: 57).frame(maxWidth: .infinity).padding(.top, 420)
-                    CopyText(Copy("txt.account.changed")).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 33).accessibilityIdentifier("account.change.st.done")
+                    CopyText(Copy("txt.account.changed")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 33).accessibilityIdentifier("account.change.st.done")
                 } else {
-                    CopyText(Copy("txt.account.change_email")).font(ComponentStyle.plain(25, .semibold)).frame(height: 34).padding(.top, 186)
+                    CopyText(Copy("txt.account.change_email")).font(ComponentStyle.rounded(25, .semibold)).frame(height: 34).padding(.top, 186)
                     Group {
                         if model.pending || model.step == .email {
                             HStack(spacing: 10) {
-                                Text(verbatim: "@").font(ComponentStyle.plain(22, .semibold)).foregroundStyle(Color(white: 168/255)).accessibilityHidden(true)
+                                Text(verbatim: "@").font(ComponentStyle.rounded(22, .semibold)).foregroundStyle(Color(white: 168/255)).accessibilityHidden(true)
                                 TextField("", text: $model.newEmail, prompt: Text(Copy("txt.account.new_email_label").text).foregroundStyle(Color(white: 200/255))).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                                    .font(ComponentStyle.plain(17, .semibold))
+                                    .font(ComponentStyle.rounded(17, .semibold))
                                     .accessibilityLabel(Copy("txt.account.new_email_label").text).accessibilityIdentifier("account.change.act.new_email").disabled(model.pending)
                             }.padding(.horizontal, 14).frame(height: 53).background(.white, in: .capsule).padding(.top, 29)
-                            if model.pending { CopyText(Copy("txt.account.change_pending")).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.top, 48).accessibilityIdentifier("account.change.st.pending") }
+                            if model.pending { CopyText(Copy("txt.account.change_pending")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).multilineTextAlignment(.center).padding(.top, 48).accessibilityIdentifier("account.change.st.pending") }
                             SafetyButton(copy: Copy("txt.common.next")) { if model.pending { model.resume() } else { Task { await model.submit() } } }.disabled(!model.pending && !model.canSubmit).frame(maxWidth: .infinity).padding(.top, model.pending ? 210 : 292).modifier(KeyboardLift()).accessibilityIdentifier("account.change.act.submit")
                         } else {
-                            CopyText(Copy("txt.account.codes_sent")).font(ComponentStyle.plain(15, .semibold)).foregroundStyle(.gray).fixedSize(horizontal: false, vertical: true).padding(.top, 24).accessibilityIdentifier("account.change.st.sent")
-                            CopyText(Copy(model.step == .currentCode ? "txt.account.code_current_label" : "txt.account.code_new_label")).font(ComponentStyle.plain(15, .semibold)).frame(height: 21).padding(.top, 24)
+                            CopyText(Copy("txt.account.codes_sent")).font(ComponentStyle.rounded(15, .semibold)).foregroundStyle(.gray).fixedSize(horizontal: false, vertical: true).padding(.top, 24).accessibilityIdentifier("account.change.st.sent")
+                            CopyText(Copy(model.step == .currentCode ? "txt.account.code_current_label" : "txt.account.code_new_label")).font(ComponentStyle.rounded(15, .semibold)).frame(height: 21).padding(.top, 24)
                             CodeBoxes(code: Binding(get: { model.code }, set: { model.code = String($0.filter { $0.isASCII && $0.isNumber }.prefix(AuthRules.codeDigits)) }), label: Copy(model.step == .currentCode ? "txt.account.code_current_label" : "txt.account.code_new_label"))
                                 .padding(.top, 11).modifier(OptionalIdentifier(identifier: model.step == .currentCode ? "account.change.act.code_current" : "account.change.act.code_new"))
                             Group {
                                 if model.step == .newCode { CopyText(Copy("txt.account.one_left")).accessibilityIdentifier("account.change.st.one_left") }
                                 else { Text(verbatim: "") }
-                            }.font(ComponentStyle.plain(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).frame(height: 19).padding(.top, 23)
+                            }.font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).frame(height: 19).padding(.top, 23)
                             SafetyButton(copy: Copy("txt.common.next")) { Task { await model.submit() } }.disabled(!model.canSubmit).frame(maxWidth: .infinity).padding(.top, 31).modifier(KeyboardLift()).accessibilityIdentifier("account.change.act.submit")
                         }
                     }.id(model.step).transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
-                    if let message = model.message { CopyText(message).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 31).accessibilityIdentifier("account.change.st.failed") }
+                    if let message = model.message { CopyText(message).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray).frame(maxWidth: .infinity).padding(.top, 31).accessibilityIdentifier("account.change.st.failed") }
                 }
             }.padding(.horizontal, 25).padding(.bottom, 20).disabled(model.busy)
                 .contentShape(.rect).onTapGesture { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
@@ -136,10 +136,11 @@ struct AccountScreen: View {
 
 // キーボードが出たら、ボタンがキーボードの上に見えるところまで、キーボードと同じ動きで上げる（オーナーの指示 2026-12-08）。
 struct KeyboardLift: ViewModifier {
-    var gap: CGFloat = 16
+    var gap: CGFloat = 20
     @State private var bottom: CGFloat = 0
     func body(content: Content) -> some View {
-        let keyboard = KeyboardInset.shared.visibleHeight
+        // 予測の帯もキーボードに含めて、その上に出す（見た目の上端ではなく、知らせてくる枠の上端を使う）。
+        let keyboard = KeyboardInset.shared.height
         let limit = UIScreen.main.bounds.height - keyboard - gap
         content
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom = $0 }

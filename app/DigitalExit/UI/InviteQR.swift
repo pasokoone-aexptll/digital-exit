@@ -11,8 +11,9 @@ enum InviteQR {
     static let eccCount = 28
     static let mask = 0
     static let quietModules: CGFloat = 1.25
-    static let logoWidth: CGFloat = 58
-    static let logoHeight: CGFloat = 68
+    static let logoWidth: CGFloat = 62
+    static let logoHeight: CGFloat = 62
+    static let centerSide: CGFloat = 48
     static let moduleRadius: CGFloat = 0.42
     static let expiryTicks = 35
     static let displaySide: CGFloat = 215
@@ -148,6 +149,7 @@ enum InviteQR {
 
 struct InviteQRView: View {
     let code: String
+    private var matrixUnit: CGFloat { InviteQR.matrixSide / CGFloat(InviteQR.size) }
     var body: some View {
         if let matrix = try? InviteQR.modules(code) {
             Canvas { context, size in
@@ -160,14 +162,16 @@ struct InviteQRView: View {
                 context.fill(InviteQR.contour(body, unit: unit), with: .color(.white), style: FillStyle(eoFill: true))
                 for (x, y) in finders {
                     let outer = CGRect(x: CGFloat(x)*unit, y: CGFloat(y)*unit, width: 7*unit, height: 7*unit)
-                    var ring = Path(roundedRect: outer, cornerRadius: unit)
-                    ring.addRoundedRect(in: outer.insetBy(dx: unit, dy: unit), cornerSize: CGSize(width: unit * 0.7, height: unit * 0.7))
+                    // 角の丸みは、モックの緑の背景の角と同じ連続曲線で、外 1.24・穴 0.92・中 0.68 モジュール。
+                    var ring = Path(roundedRect: outer, cornerRadius: unit * 1.24, style: .continuous)
+                    ring.addRoundedRect(in: outer.insetBy(dx: unit, dy: unit), cornerSize: CGSize(width: unit * 0.92, height: unit * 0.92), style: .continuous)
                     context.fill(ring, with: .color(.white), style: FillStyle(eoFill: true))
-                    context.fill(Path(roundedRect: outer.insetBy(dx: 2*unit, dy: 2*unit), cornerRadius: unit * 0.5), with: .color(.white))
+                    context.fill(Path(roundedRect: outer.insetBy(dx: 2*unit, dy: 2*unit), cornerRadius: unit * 0.68, style: .continuous), with: .color(.white))
                 }
             }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
                 .background(Color(red: 0, green: 175/255, blue: 107/255), in: .rect(cornerRadius: 22.477))
-                .overlay { InvitePerson().frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).background(.white, in: .rect(cornerRadius: 4)) }
+                .overlay { Color.white.frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: matrixUnit * 1.24, style: .continuous))
+                    .overlay { Image("invite-center").resizable().scaledToFit().frame(width: InviteQR.centerSide, height: InviteQR.centerSide) } }
                 .scaleEffect(InviteQR.displaySide / InviteQR.renderedSide)
                 .frame(width: InviteQR.displaySide, height: InviteQR.displaySide)
         }
@@ -187,9 +191,4 @@ struct InviteExpiryBar: View {
     }
 }
 
-// 素材の人の輪郭をベクターのまま使用する。
-private struct InvitePerson: View {
-    var body: some View {
-        Image("invite-person").resizable().scaledToFit()
-    }
-}
+

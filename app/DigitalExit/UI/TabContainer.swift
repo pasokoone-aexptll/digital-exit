@@ -45,6 +45,8 @@ struct TabContainer: View {
         return AnyView(EmptyView())
     }
     var body: some View {
+        // 中身（地図など）が安全域の外へ広がっても、外の枠の大きさを変えない（タブのバーが下から出てくるのを防ぐ）。
+        GeometryReader { frame in
         ZStack {
         Group {
             if let operations, operations.visible, session?.router.account?.isOperator == true {
@@ -64,8 +66,8 @@ struct TabContainer: View {
             } else if tab == .home, let pins, let session {
                 HomeScreen(model: pins, ghost: session.visit?.ghost == true ? .ghost : .public,
                     selectGhost: { value in Task { await session.visit?.selectGhost(value) } },
-                    create: { selection = .map; Task { await pins.beginCreate() } },
-                    open: { pin in selection = .map; Task { await pins.open(pin) } },
+                    create: { let ready = pins.prepareCreate(); selection = .map; if ready { Task { await pins.loadCreate() } } },
+                    open: { pin in let ready = pins.prepareOpen(pin); selection = .map; if ready { Task { await pins.refreshDetail() } } },
                     invite: { settings?.open(.invite, from: .home); openSettingsOver() },
                     bottomBar: space)
                     .task { pins.homeVisible = true; session.openedHome(); await pins.refreshHome() }
@@ -76,6 +78,7 @@ struct TabContainer: View {
                 Color.white.ignoresSafeArea()
             }
         }.id(settingsVisible ? "settings-over" : tab.rawValue).transition(.push(from: slideEdge))
+        }.frame(width: frame.size.width, height: frame.size.height)
         }
         .overlay {
             // キーボードの後ろでも、画面の下の端に付けたままにする。
@@ -144,6 +147,8 @@ struct TabContainer: View {
             withAnimation(.smooth(duration: 0.35)) { shownTab = new }
         }
         .onChange(of: session?.signals.revision) { _, _ in Task { await pins?.refreshSignal() } }
+        // 起動して最初のタブの切り替えでも滑らせるため、表示中のタブを最初に決めておく。
+        .onAppear { if shownTab == nil { shownTab = selection } }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))

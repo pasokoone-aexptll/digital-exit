@@ -19,18 +19,10 @@ struct HomeScreen: View {
     var open: (PinRecord) -> Void
     var invite: () -> Void = {}
     var bottomBar: AnyView
+    private func headerBottom(_ geometry: GeometryProxy) -> CGFloat { TabHeaderStyle.top(safeTop: geometry.safeAreaInsets.top) + TabHeaderStyle.height }
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                // 見出しは地図と同じ置き方（TabHeaderStyle）。＋は地図の＋と同じ 45 の丸。
-                HStack(spacing: TabHeaderStyle.spacing) {
-                    DenshinLogo().accessibilityIdentifier("home.logo")
-                    GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
-                    Spacer(minLength: 0)
-                    Button(action: create) { Image(systemName: "plus").font(.system(size: 21, weight: .medium)).frame(width: 45, height: 45) }
-                        .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
-                        .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
-                }.tabHeaderPlacement(safeTop: geometry.safeAreaInsets.top)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         if case .loading = model.homeLoad { ProgressView().frame(maxWidth: .infinity) }
@@ -53,8 +45,25 @@ struct HomeScreen: View {
                         if model.pins.isEmpty, model.homeLoad.stateKey != "st.loading", model.homeLoad.stateKey != "st.error" {
                             CopyText(Copy("txt.home.empty")).frame(maxWidth: .infinity).accessibilityIdentifier("home.st.empty")
                         }
-                    }.padding(.horizontal, 20).padding(.top, 43).padding(.bottom, 16)
+                    }.padding(.horizontal, 20).padding(.top, 43 + headerBottom(geometry)).padding(.bottom, 16)
                 }.refreshable { await model.refreshHome() }.accessibilityIdentifier("home.act.refresh")
+                // 上の端：地図と同じく、見出しの後ろをぼかして、一覧を下へ潜らせる（オーナーの指示 2026-12-08）。
+                .overlay(alignment: .top) {
+                    ZStack(alignment: .top) {
+                        Rectangle().fill(.ultraThinMaterial)
+                            .mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.6), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
+                            .frame(height: headerBottom(geometry) + 22).allowsHitTesting(false)
+                    // 見出しは地図と同じ置き方（TabHeaderStyle）。＋は地図の＋と同じ 45 の丸。
+                    HStack(spacing: TabHeaderStyle.spacing) {
+                        DenshinLogo().accessibilityIdentifier("home.logo")
+                        GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
+                        Spacer(minLength: 0)
+                        Button(action: create) { Image(systemName: "plus").font(.system(size: 21, weight: .medium)).frame(width: 45, height: 45) }
+                            .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
+                            .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
+                    }.tabHeaderPlacement(safeTop: geometry.safeAreaInsets.top)
+                    }
+                }
                 if let remaining = model.remaining {
                     Button(action: invite) {
                         HStack(spacing: 0) {

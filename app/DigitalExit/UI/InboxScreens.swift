@@ -84,7 +84,7 @@ struct InboxScreen: View {
             ZStack(alignment: .topLeading) {
                 DenshinLogo()
                 CurvedBubble {
-                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.plain(16, .semibold)).foregroundStyle(Color.green)
+                    CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
                 }.fixedSize().accessibilityIdentifier("inbox.title").offset(x: 53, y: 17)
                 if let day = pinnedDay {
                     dayHeading(day).offset(x: 147, y: 4)
@@ -109,6 +109,7 @@ struct InboxScreen: View {
                                     ForEach(day.items) { item in
                                         InboxRow(item: item, image: item.value["actor"].storageImage().flatMap { model.images[$0] }, now: now) { model.open(item) }
                                             .padding(.bottom, InboxStyle.rowSpacing)
+                                            .riseIn(model.items.firstIndex(where: { $0.id == item.id }) ?? 0)
                                     }
                                     Color.clear.frame(height: 29)
                                 } header: {
@@ -131,7 +132,7 @@ struct InboxScreen: View {
         }.accessibilityIdentifier(model.load.stateKey).accessibilityIdentifier("inbox")
     }
     private func dayHeading(_ date: Date) -> some View {
-        Text(verbatim: InboxPresentation.heading(date, now: now)).font(ComponentStyle.plain(24, .semibold))
+        Text(verbatim: InboxPresentation.heading(date, now: now)).font(ComponentStyle.rounded(24, .semibold))
             .foregroundStyle(Color(white: 199/255)).accessibilityIdentifier("inbox.day_heading")
     }
     private var emptyContent: some View {
@@ -141,7 +142,7 @@ struct InboxScreen: View {
                 VStack(spacing: 0) {
                     ExitArtwork(width: 150, animated: true).scaleEffect(264/150, anchor: .top).frame(height: 292, alignment: .top)
                     CopyText(Copy(model.load.stateKey == "st.error" ? "txt.common.failed" : "txt.inbox.empty"))
-                        .font(ComponentStyle.plain(14, .semibold)).foregroundStyle(Color(white: 199/255)).multilineTextAlignment(.center)
+                        .font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 199/255)).multilineTextAlignment(.center)
                         .modifier(OptionalIdentifier(identifier: model.load.stateKey == "st.error" ? nil : "inbox.st.empty"))
                     if model.load.stateKey == "st.error" {
                         AuthButton(copy: Copy("txt.common.retry")) { Task { await model.refresh() } }.frame(width: 196).padding(.top, 52)
@@ -165,11 +166,11 @@ struct InboxRow: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: InboxStyle.timeSpacing) {
                     VStack(alignment: .leading, spacing: InboxStyle.titleSpacing) {
-                        CopyText(item.text).font(ComponentStyle.plain(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
-                        if item.isPin { Text(verbatim: item.body).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }
+                        CopyText(item.text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
+                        if item.isPin { Text(verbatim: item.body).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 158/255)).lineLimit(1) }
                     }.frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("inbox.items.row.text")
                     Text(verbatim: ChatDate.text(item.created, key: "txt.format.time", now: now))
-                        .font(ComponentStyle.plain(12, .semibold)).foregroundStyle(Color(white: 158/255)).accessibilityIdentifier("inbox.items.row.time")
+                        .font(ComponentStyle.rounded(12, .semibold)).foregroundStyle(Color(white: 158/255)).accessibilityIdentifier("inbox.items.row.time")
                 }
                 Group {
                     if let image { Image(uiImage: image).resizable().scaledToFill() }
@@ -191,10 +192,10 @@ struct InboxDetail: View {
                 .padding(.leading, 23).padding(.top, 62)
             ScrollView {
                 VStack(spacing: 0) {
-                    CopyText(item.text).font(ComponentStyle.plain(26, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+                    CopyText(item.text).font(ComponentStyle.rounded(26, .semibold)).frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 40).accessibilityIdentifier("inbox_detail.text")
                     HStack(alignment: .center, spacing: 12) {
-                        Text(verbatim: item.body).font(ComponentStyle.plain(17, .semibold))
+                        Text(verbatim: item.body).font(ComponentStyle.rounded(17, .semibold))
                             .frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("inbox_detail.pin_body")
                         if model.canOpenTarget {
                             AuthButton(copy: Copy("txt.inbox.open_target"), tint: .green, action: openTarget).frame(width: 80).disabled(model.working)
@@ -203,7 +204,7 @@ struct InboxDetail: View {
                     }.padding(18).background(.white, in: .rect(cornerRadius: 24)).padding(.horizontal, 30).padding(.top, 30)
                     AuthButton(copy: Copy("txt.inbox.ack")) { Task { await model.acknowledge() } }
                         .frame(width: 196).disabled(model.working).accessibilityIdentifier("inbox_detail.act.ack").padding(.top, 63)
-                    if let notice = model.notice { CopyText(notice).font(ComponentStyle.plain(14)).padding(20) }
+                    if let notice = model.notice { CopyText(notice).font(ComponentStyle.rounded(14)).padding(20) }
                 }.padding(.top, 90)
             }.scrollIndicators(.hidden)
         }.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityIdentifier("inbox_detail")
@@ -216,10 +217,10 @@ struct InboxPushCard: View {
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: "bell.badge.fill").font(.system(size: 23)).foregroundStyle(LinearGradient(colors: [Color(white: 0.34), Color(red: 0.50, green: 0.65, blue: 0.55)], startPoint: .top, endPoint: .bottom)).accessibilityHidden(true)
-            CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(Color(white: 0.56))
+            CopyText(Copy("txt.inbox.enable_push")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(Color(white: 0.56))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { Task { await push.enable() } } label: {
-                CopyText(Copy("txt.inbox.enable_push_button")).font(ComponentStyle.plain(14, .semibold))
+                CopyText(Copy("txt.inbox.enable_push_button")).font(ComponentStyle.rounded(14, .semibold))
             }.buttonStyle(.glassProminent).tint(.green).buttonBorderShape(.capsule).disabled(push.working)
                 .accessibilityIdentifier("inbox.act.enable_push")
         }.padding(.horizontal, 15).padding(.vertical, 9).background(.white, in: .rect(cornerRadius: 15))

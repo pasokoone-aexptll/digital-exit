@@ -15,17 +15,13 @@ enum ComponentStyle {
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }
-    // 通知と設定の画面は、オーナーの mock（design/mock/7）と同じ標準の字（SF Pro）にする（オーナーの指示 2026-12-08）。
-    static func plain(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight)
-    }
 }
 
-// 設定の下のページの見出し（mock 7）：戻るボタン（左23・上62・48）と同じ高さの真ん中に、画面の真ん中ぞろえで 17 Semibold。
+// 設定の下のページの見出し（mock 7）：戻るボタン（左23・上62・48）と同じ高さの真ん中に、画面の真ん中ぞろえで 17 Semibold（SF Rounded）。
 struct SettingsTitle: View {
     let copy: Copy
     var body: some View {
-        CopyText(copy).font(ComponentStyle.plain(17, .semibold)).foregroundStyle(.black).lineLimit(1)
+        CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black).lineLimit(1)
             .frame(maxWidth: .infinity).frame(height: 48).padding(.horizontal, 80).padding(.top, 62)
             .allowsHitTesting(false)
     }
@@ -171,6 +167,8 @@ enum ToastStyle {
     static let horizontalPadding: CGFloat = 10
     static let verticalPadding: CGFloat = 8
     static let minimumHeight: CGFloat = 38
+    static let lightVerticalPadding: CGFloat = 13
+    static let lightMinimumHeight: CGFloat = 48
     static let maximumWidth: CGFloat = 363
     static let actionSide: CGFloat = 22
 }
@@ -224,8 +222,9 @@ struct Toast: View {
                             .accessibilityLabel(Copy("txt.common.close").text)
                     }
                 }.foregroundStyle(.white.opacity(0.78))
-                    .padding(.horizontal, ToastStyle.horizontalPadding).padding(.vertical, ToastStyle.verticalPadding)
-                    .frame(minHeight: ToastStyle.minimumHeight)
+                    // 明るい画面（設定・通知・Home）の知らせは、上下を地図の知らせより広くあける（オーナーの指示 2026-12-08）。
+                    .padding(.horizontal, light ? ToastStyle.horizontalPadding + 4 : ToastStyle.horizontalPadding).padding(.vertical, light ? ToastStyle.lightVerticalPadding : ToastStyle.verticalPadding)
+                    .frame(minHeight: light ? ToastStyle.lightMinimumHeight : ToastStyle.minimumHeight)
                     .frame(maxWidth: ToastStyle.maximumWidth).glassEffect(.regular, in: .capsule)
                     .environment(\.colorScheme, .dark)
                     .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
@@ -473,10 +472,12 @@ enum BubbleStyle {
 }
 struct CurvedBubble<Content: View>: View {
     var color: Color = .white
+    var shadow = false
     @ViewBuilder var content: () -> Content
     var body: some View {
         content().padding(.horizontal, BubbleStyle.curvedHorizontal).padding(.vertical, BubbleStyle.curvedVertical)
             .bubbleSurface(tail: .curved, color: color)
+            .shadow(color: .black.opacity(shadow ? 0.12 : 0), radius: 10, y: 6)
     }
 }
 struct TriangleBubble<Content: View>: View {
@@ -689,6 +690,25 @@ extension View {
     func tabHeaderPlacement(safeTop: CGFloat) -> some View {
         frame(height: TabHeaderStyle.height).padding(.horizontal, TabHeaderStyle.side).padding(.top, TabHeaderStyle.top(safeTop: safeTop))
     }
+}
+// 読み込みの間に、要素を順に下から浮かび上がらせる（設定と通知。オーナーの指示 2026-12-08）。
+// テストのホストでは動かさない（画像にした比べで、出る前の透明な姿を写さない）。
+struct RiseIn: ViewModifier {
+    let order: Int
+    private static let still = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = RiseIn.still
+    func body(content: Content) -> some View {
+        content.opacity(shown ? 1 : 0).offset(y: shown ? 0 : 14)
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true; return }
+                withAnimation(.smooth(duration: 0.45).delay(Double(min(order, 8)) * 0.06)) { shown = true }
+            }
+    }
+}
+extension View {
+    func riseIn(_ order: Int) -> some View { modifier(RiseIn(order: order)) }
 }
 struct DenshinLogo: View {
     var dark = false

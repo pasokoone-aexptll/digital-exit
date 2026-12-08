@@ -46,7 +46,7 @@ class AppInterfaceTests(unittest.TestCase):
             (self.assertNotIn if name == 'CurvedBubble' else self.assertIn)('shadow: true', body)
         # 入街の sheet をやめたので、MapScreen に吹き出しはない（オーナーの決定 2026-12-08）。
         expected = {'PinScreens.swift': (2, 0), 'MapScreen.swift': (0, 0),
-                    'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (1, 1)}
+                    'InboxScreens.swift': (1, 0), 'SettingsScreens.swift': (2, 0)}  # 気配の吹き出しは丸い尾（モック7 city pool icon）
         for filename, counts in expected.items():
             source = (SOURCES / filename).read_text()
             self.assertEqual(len(re.findall(r'CurvedBubble(?:\([^)]*\))? \{', source)), counts[0])
@@ -258,8 +258,9 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
         self.assertIn('.onTapGesture(perform: open)', screens)
-        self.assertIn('selection = .map; Task { await pins.beginCreate() }', tabs)
-        self.assertIn('selection = .map; Task { await pins.open(pin) }', tabs)
+        # 地図へ移る前に sheet の状態を決め、移る動きと sheet を同時に出す（オーナーの指示 2026-12-08）。
+        self.assertIn('let ready = pins.prepareCreate(); selection = .map; if ready { Task { await pins.loadCreate() } }', tabs)
+        self.assertIn('let ready = pins.prepareOpen(pin); selection = .map; if ready { Task { await pins.refreshDetail() } }', tabs)
         self.assertIn('session.openedHome()', tabs)
         self.assertIn('.environment(\\.mapTouchDown, model.touchDown)', map_screen)
         self.assertIn('MapObjectButtonStyle()', (SOURCES/'Components.swift').read_text())
