@@ -346,9 +346,9 @@ struct TicketInviteScreen: View {
     let close: () -> Void
     private var remaining: String { String(Int(model.invites.value?["remaining"].number ?? 0)) }
     // 添付の画像（2026-12-08、2枚目）から測った色と寸法（画面の幅 393 のとき）。
-    private static let red = Color(red: 244/255, green: 68/255, blue: 75/255)
-    private static let chip = Color(red: 250/255, green: 123/255, blue: 132/255)
-    private static let expires = Color(red: 244/255, green: 117/255, blue: 128/255)
+    private static let red = InviteQR.pinkInk
+    private static let chip = InviteQR.pinkInk
+    private static let expires = InviteQR.pinkInk
     private var qrRadius: CGFloat { 22.477 * InviteQR.displaySide / InviteQR.renderedSide * TicketInviteStyle.scale }
     var body: some View {
         ZStack(alignment: .top) {
@@ -360,7 +360,7 @@ struct TicketInviteScreen: View {
                     // QR：台は Liquid Glass（触ると伸びて大きくなる）。
                     ZStack {
                         if let code = model.current?["code"].string {
-                            Color.clear.glassEffect(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
+                            Color.clear.contentShape(.rect(cornerRadius: qrRadius, style: .continuous)).glassEffect(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
                             InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale).allowsHitTesting(false)
                                 .accessibilityIdentifier("invite.qr")
                         } else {
@@ -393,7 +393,7 @@ struct TicketInviteScreen: View {
                             .accessibilityIdentifier("invite.expires")
                         InviteExpiryBar(fraction: model.expiryFraction, glass: true).padding(.top, 8)
                     }
-                }.frame(maxWidth: .infinity).padding(.top, 246).padding(.bottom, 36)
+                }.frame(maxWidth: .infinity).padding(.top, 246).padding(.bottom, 63)
             }
             // 上：真ん中に見出し、右に閉じる（Liquid Glass）。
             ZStack {
@@ -415,6 +415,18 @@ struct TicketInviteScreen: View {
     }
 }
 
+// 中身に安全域を渡さない入れ物。縮めて動かす途中で上の安全域に触れても、中身の配置が変わらない（跳ばない）。
+struct SafeAreaFree<Content: View>: UIViewControllerRepresentable {
+    let content: Content
+    func makeUIViewController(context: Context) -> UIHostingController<Content> {
+        let controller = UIHostingController(rootView: content)
+        controller.safeAreaRegions = []
+        controller.view.backgroundColor = .clear
+        return controller
+    }
+    func updateUIViewController(_ controller: UIHostingController<Content>, context: Context) { controller.rootView = content }
+}
+
 // Home のチケットから招待の画面へ（と、その逆）。start はチケットの画面上の枠、expanded で全画面へ広がる。
 // 押した時点でチケットは消え、その枠から招待の画面が（縦横の比を保って）大きくなりながら濃くなる（オーナーの指示 2026-12-08）。
 struct TicketMorph: View {
@@ -422,6 +434,8 @@ struct TicketMorph: View {
     let start: CGRect
     let expanded: Bool
     var reveal: Double = 0
+    // 戻るとき、背景のピンクをチケットの色へ少しずつ変える（0〜1）。
+    var tint: Double = 0
     let remaining: Int?
     let close: () -> Void
     var body: some View {
@@ -433,16 +447,20 @@ struct TicketMorph: View {
             let radius: CGFloat = expanded ? 0 : 16
             ZStack(alignment: .topLeading) {
                 // 背景は画像の色そのまま（灰色の混ざるガラスを重ねない。オーナーの指示 2026-12-08）。
-                TicketInviteStyle.background
+                // 戻るとき、背景はチケットの色へ変わる。右の半券の所は、チケットの中身と一緒に Home の地の色へ変え、本物のチケットと同じ見え方で終わる。
+                TicketInviteStyle.background.overlay { InviteTicket.color.opacity(tint) }
+                    .overlay(alignment: .trailing) { Color(white: 242/255).frame(width: 72).opacity(reveal) }
                     .frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
-                TicketInviteScreen(model: settings, close: close)
+                SafeAreaFree(content: TicketInviteScreen(model: settings, close: close))
                     .frame(width: screen.width, height: screen.height)
-                    .scaleEffect(min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)))
-                    .position(x: rect.midX, y: rect.midY).opacity(expanded ? 1 : 0)
-                // 戻るとき、縮んだ枠に合わせたチケットの中身を濃くしていき、そのまま Home のチケットに替わる。
-                if let remaining, reveal > 0 {
-                    InviteTicket(remaining: remaining, identified: false).frame(width: from.width, height: from.height)
-                        .scaleEffect(x: rect.width / max(from.width, 1), y: rect.height / max(from.height, 1))
+                    // 置き場所は画面いっぱいのまま、絵だけを縮めて動かす（配置で動かすと、上の安全域を越えたところで中身の配置が変わって跳ぶ）。
+                    .visualEffect { [scale = min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)), dx = rect.midX - screen.midX, dy = rect.midY - screen.midY] content, _ in
+                        content.scaleEffect(scale).offset(x: dx, y: dy)
+                    }.opacity(expanded ? 1 : 0)
+                // 戻るとき、全画面に引き延ばしたチケットを縮めながら濃くしていき、そのまま Home のチケットに替わる（オーナーの指示 2026-12-08）。
+                // 枠と同じ大きさに置く（縮めて伸ばすのでなく、枠の形のまま。角の丸みは円のまま）。
+                if let remaining {
+                    InviteTicket(remaining: remaining, identified: false, height: rect.height).frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY).opacity(reveal).allowsHitTesting(false)
                 }
             }.frame(width: screen.width, height: screen.height)
