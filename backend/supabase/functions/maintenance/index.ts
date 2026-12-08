@@ -49,8 +49,11 @@ export async function handler(request: Request): Promise<Response> {
             if (!active) { await tx`update private.push_outbox set state='cancelled',finished_at=clock_timestamp() where id=${item.id}`; return; }
             const text = texts[('txt.push.' + notice.kind) as keyof typeof texts];
             if (!text) throw new Error('unknown_push_kind');
+            // アイコンの数：送る時点の、その人のお知らせの一覧の件数（3 の 2-11。一覧と同じ条件で数える）。
+            const [{ badge }] = await tx`select count(*)::int badge from private.notifications n
+              where n.recipient_id=${notice.recipient_id} and private.notification_active(n,clock_timestamp())`;
             let result: 'sent' | 'invalid' | 'retry' = 'retry';
-            try { result = await apns!.send(device as Device, text); } catch { /* DB に再試行だけを記録。 */ }
+            try { result = await apns!.send(device as Device, text, badge); } catch { /* DB に再試行だけを記録。 */ }
             if (result === 'retry') failed = true;
             else {
               await tx`insert into private.push_deliveries values(${item.id},${device.session_id}) on conflict do nothing`;
