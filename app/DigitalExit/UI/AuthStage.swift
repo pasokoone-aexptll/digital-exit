@@ -45,13 +45,6 @@ struct AuthStage: View {
     static let enteringOut: CGFloat = -0.7
     static let green = ExitSign.green
 
-    private var identifier: String {
-        switch phase {
-        case .welcome: "welcome"
-        case .email: "auth_email"
-        case .code: "auth_code"
-        }
-    }
     private var busy: Bool { model.busy || demoBusy }
     private var verified: Bool { model.verified || success }
 
@@ -85,7 +78,9 @@ struct AuthStage: View {
         .task { await AnimatedGIF.preload("auth-character") }
         .onChange(of: phase) { _, next in move(to: next) }
         .onChange(of: verified) { _, next in if next { celebrate() } }
-        .accessibilityIdentifier(identifier)
+        .modifier(OptionalIdentifier(identifier: phase == .welcome ? "welcome" : nil))
+        .modifier(OptionalIdentifier(identifier: phase == .email ? "auth_email" : nil))
+        .modifier(OptionalIdentifier(identifier: phase == .code ? "auth_code" : nil))
     }
 
     // MARK: 題
@@ -115,17 +110,18 @@ struct AuthStage: View {
                     .opacity(welcomeLink ? 1 : 0)
             }
             if phase == .email {
-                backButton(label: Copy("txt.common.back"), action: model.back).accessibilityIdentifier("auth_email.act.back")
+                backButton(action: model.back).accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("auth_email.act.back")
             }
             if phase == .code && !verified {
-                backButton(label: Copy("txt.auth.change_email"), action: model.changeEmail).accessibilityIdentifier("auth_code.act.change_email")
+                backButton(action: model.changeEmail).accessibilityLabel(Copy("txt.auth.change_email").text).accessibilityIdentifier("auth_code.act.change_email")
             }
         }.disabled(busy)
     }
-    private func backButton(label: Copy, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(.black.opacity(0.39)).frame(width: 36, height: 36)
-        }.buttonStyle(.plain).contentShape(.rect).accessibilityLabel(label.text).offset(x: 30, y: 72)
+    private func backButton(action: @escaping () -> Void) -> some View {
+        // 戻るはほかの画面（設定・安全）と同じ Liquid Glass の丸い chevron。
+        Button(action: action) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
+            .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
+            .offset(x: 23, y: 62)
     }
 
     // MARK: ようこそ
@@ -433,7 +429,7 @@ struct CharacterButton: View {
                     .offset(x: 127.7, y: 732.9)
                     .offset(x: shown ? 0 : 140, y: shown ? 0 : 140)
                 SpeechBubble(copy: Copy("txt.auth.touch_to_send"))
-                    .offset(x: 93.6, y: 728.1)
+                    .offset(x: 93.6, y: 730.1)
                     .opacity(bubble ? 1 : 0).scaleEffect(bubble ? 1 : 0.9, anchor: .bottomTrailing)
             }.frame(width: 402, height: 874, alignment: .topLeading)
                 .contentShape(Rectangle().size(width: 308.4, height: 145.9).offset(x: 93.6, y: 728.1))
@@ -441,18 +437,18 @@ struct CharacterButton: View {
             .accessibilityLabel(Copy("txt.auth.send_code").text).accessibilityIdentifier("auth_email.act.send")
     }
 }
+// 吹き出しは既存の CurvedBubble を左右に返して、尾を右下にする（動画のとおり）。
 struct SpeechBubble: View {
     let copy: Copy
     static let blue = Color(red: 67 / 255, green: 163 / 255, blue: 1)
     var body: some View {
-        CopyText(copy).font(.system(size: 17, weight: .medium)).foregroundStyle(.white.opacity(0.95))
-            .lineLimit(1).frame(width: 223.3, height: 37.6)
-            .background(Self.blue, in: .capsule)
-            .overlay(alignment: .bottomTrailing) {
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: 0)); path.addLine(to: CGPoint(x: 14, y: 0)); path.addLine(to: CGPoint(x: 12, y: 13)); path.closeSubpath()
-                }.fill(Self.blue).frame(width: 14, height: 13).offset(x: -16, y: 15)
-            }
+        CurvedBubble(color: Self.blue) {
+            CopyText(copy).font(.system(size: 17, weight: .medium)).foregroundStyle(.white.opacity(0.95))
+                .lineLimit(1).fixedSize().padding(.vertical, 1.5)
+                .scaleEffect(x: -1)
+        }.scaleEffect(x: -1)
+            // 尾（右下）の位置を変えないよう、右の端を揃える。左右の余白は既存の吹き出しのまま。
+            .frame(width: 223.3, alignment: .trailing)
     }
 }
 

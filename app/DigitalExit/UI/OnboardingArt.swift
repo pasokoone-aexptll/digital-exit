@@ -187,13 +187,11 @@ struct ExitSign: View, @preconcurrency Animatable {
     }
 }
 
-// 起動の下の DreamCloud。書体（平成丸ゴシック W8）は同梱できないので、仮の字（オーナーの素材と差し替える）。
+// 起動の下の DreamCloud（オーナーの素材 DreamCloud Logo.svg、147×22）。色は動画のとおり灰 186。
 struct DreamCloudMark: View {
     var body: some View {
-        HStack(spacing: 6) {
-            Image("dreamcloud-glyph").resizable().renderingMode(.template).frame(width: 21, height: 17)
-            Text(verbatim: "DreamCloud").font(.system(size: 16, weight: .black, design: .rounded))
-        }.foregroundStyle(Color(white: 186 / 255)).accessibilityHidden(true)
+        Image("dreamcloud-logo").resizable().renderingMode(.template).frame(width: 147, height: 22)
+            .foregroundStyle(Color(white: 186 / 255)).accessibilityHidden(true)
     }
 }
 
