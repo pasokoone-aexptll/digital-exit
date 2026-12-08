@@ -27,9 +27,9 @@ Deno.test('HTTP/2 APNs: ES256・全7文言・環境・接続終了・再署名�
     refreshSeconds: c.apns_refresh_seconds, timeoutMS: c.worker_timeout_ms, development: endpoints[0], production: endpoints[1] }, () => time);
   try {
     for (const [i, text] of Object.values(texts).entries()) {
-      assert(await apns.send({ session_id: 'test', token: 'ab12', environment: i % 2 ? 'production' : 'development' }, text) === 'sent', '送信成功');
+      assert(await apns.send({ session_id: 'test', token: 'ab12', environment: i % 2 ? 'production' : 'development' }, text, 3) === 'sent', '送信成功');
       const item = records.at(-1)!;
-      assert(item.body === JSON.stringify({ aps: { alert: text, sound: 'default' } }), '本文・名前・バッジなし、固定文言と音だけ');
+      assert(item.body === JSON.stringify({ aps: { alert: text, sound: 'default', badge: 3 } }), '本文・名前なし、固定文言と音と一覧の件数だけ');
       assert(item.headers[':path'] === '/3/device/ab12' && item.headers['apns-topic'] === 'sh.dreamcloud.exit' && item.headers['apns-push-type'] === 'alert', 'APNsヘッダー');
       assert(item.environment === (i % 2 ? 'production' : 'development'), '環境の分離');
     }
@@ -44,10 +44,10 @@ Deno.test('HTTP/2 APNs: ES256・全7文言・環境・接続終了・再署名�
     time++;
     assert(await apns.authorization() !== token, '更新時刻で再署名');
     for (const invalid of ['BadDeviceToken', 'DeviceTokenNotForTopic', 'Unregistered']) {
-      reason = invalid; assert(await apns.send({ session_id: 'test', token: 'ab12', environment: 'development' }, texts['txt.push.mention']) === 'invalid', '使えないトークン');
+      reason = invalid; assert(await apns.send({ session_id: 'test', token: 'ab12', environment: 'development' }, texts['txt.push.mention'], 1) === 'invalid', '使えないトークン');
     }
     reason = 'InternalServerError';
-    assert(await apns.send({ session_id: 'test', token: 'ab12', environment: 'development' }, texts['txt.push.mention']) === 'retry', '通常のエラーは再試行');
+    assert(await apns.send({ session_id: 'test', token: 'ab12', environment: 'development' }, texts['txt.push.mention'], 1) === 'retry', '通常のエラーは再試行');
     await new Promise(resolve => setTimeout(resolve, 50));
     assert(opened === closed, '全HTTP/2接続が閉じられた');
   } finally { await Promise.all(servers.map(server => new Promise<void>(resolve => server.close(() => resolve())))); }

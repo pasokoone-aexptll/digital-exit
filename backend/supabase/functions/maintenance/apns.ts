@@ -19,7 +19,7 @@ export class APNs {
     this.cached = { token, issued };
     return token;
   }
-  async send(device: Device, text: string): Promise<'sent' | 'invalid' | 'retry'> {
+  async send(device: Device, text: string, badge: number): Promise<'sent' | 'invalid' | 'retry'> {
     const authorization = await this.authorization();
     const endpoint = device.environment === 'development'
       ? this.config.development ?? 'https://api.sandbox.push.apple.com'
@@ -43,7 +43,8 @@ export class APNs {
           try { reason = JSON.parse(body).reason; } catch { /* 成功は本文なし。 */ }
           finish(status === 200 ? 'sent' : ['BadDeviceToken', 'DeviceTokenNotForTopic', 'Unregistered'].includes(reason ?? '') ? 'invalid' : 'retry');
         });
-        stream.end(JSON.stringify({ aps: { alert: text, sound: 'default' } }));
+        // badge：送る時点の、その人のお知らせの一覧の件数（3 の 2-11）。
+        stream.end(JSON.stringify({ aps: { alert: text, sound: 'default', badge } }));
       });
     } finally {
       // 成功・APNs の拒否・通信例外とも HTTP/2 の接続を残さない。
