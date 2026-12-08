@@ -328,7 +328,7 @@ struct SettingsScreens: View {
 // Home のチケットから開く招待の画面（オーナーの添付の画像 2026-12-08 に合わせる）。
 // ピンクの背景はチケットが広がったもの（入れ物が描く）。ここは中身だけを描く。タブのバーは出さず、右上の × で閉じる。
 enum TicketInviteStyle {
-    static let side: CGFloat = 222
+    static let side: CGFloat = 215
     static let scale = side / InviteQR.displaySide
     static var background: some View {
         ZStack {
@@ -357,7 +357,7 @@ struct TicketInviteScreen: View {
                     ZStack {
                         if let code = model.current?["code"].string {
                             InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale)
-                                .accessibilityIdentifier("invite.qr")
+                                .modifier(GlassTouch()).accessibilityIdentifier("invite.qr")
                         } else {
                             Button { Task { await model.issue() } } label: {
                                 CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white)
@@ -385,13 +385,13 @@ struct TicketInviteScreen: View {
                             CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(.white).lineLimit(1)
                             CopyText(Copy("txt.invite.remaining_format", remaining)).font(ComponentStyle.rounded(14, .bold)).foregroundStyle(Color(red: 1, green: 94/255, blue: 117/255))
                                 .padding(.horizontal, 9).frame(height: 28).background(.white, in: .capsule).accessibilityIdentifier("invite.remaining")
-                        }.padding(.leading, 16).padding(.trailing, 10).frame(height: 47).contentShape(.capsule)
-                    }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule).disabled(model.issueDisabled)
+                        }.padding(.leading, 16).padding(.trailing, 10).frame(height: 48).contentShape(.capsule)
+                    }.buttonStyle(.plain).background { WhiteGlass(shape: Capsule(), fill: 0.08) }.modifier(GlassTouch()).disabled(model.issueDisabled)
                         .accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                 }
                 Spacer(minLength: 12)
                 Button(action: close) { Image(systemName: "xmark").font(.system(size: 21, weight: .semibold)).foregroundStyle(.white).frame(width: 48, height: 48).contentShape(.circle) }
-                    .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
+                    .buttonStyle(.plain).background { WhiteGlass(shape: Circle(), fill: 0.08) }.modifier(GlassTouch())
                     .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("invite.act.back")
             }.padding(.leading, 27).padding(.trailing, 27).padding(.top, 75)
             if model.busy || model.message != nil {
@@ -405,7 +405,7 @@ struct TicketInviteScreen: View {
 }
 
 // Home のチケットから招待の画面へ（と、その逆）。start はチケットの画面上の枠、expanded で全画面へ広がる。
-// 招待の画面は、チケットの真ん中から（縦横の比を保って）大きくなりながら濃くなる。チケットは引き伸ばされながら薄くなる。
+// 押した時点でチケットは消え、その枠から招待の画面が（縦横の比を保って）大きくなりながら濃くなる（オーナーの指示 2026-12-08）。
 struct TicketMorph: View {
     let settings: SettingsPresentation
     let start: CGRect
@@ -420,19 +420,13 @@ struct TicketMorph: View {
             let rect = expanded ? screen : from
             let radius: CGFloat = expanded ? 0 : 16
             ZStack(alignment: .topLeading) {
-                // 背景も Liquid Glass（ピンクの色を少し透かして、後ろの Home がぼけて見える。オーナーの指示 2026-12-08）。
-                TicketInviteStyle.background.opacity(0.96)
-                    .glassEffect(.regular, in: .rect(cornerRadius: radius, style: .continuous))
+                // 背景は画像の色そのまま（灰色の混ざるガラスを重ねない。オーナーの指示 2026-12-08）。
+                TicketInviteStyle.background
                     .frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
                 TicketInviteScreen(model: settings, close: close)
                     .frame(width: screen.width, height: screen.height)
                     .scaleEffect(min(rect.width / max(screen.width, 1), rect.height / max(screen.height, 1)))
                     .position(x: rect.midX, y: rect.midY).opacity(expanded ? 1 : 0)
-                if let remaining {
-                    InviteTicket(remaining: remaining, identified: false).frame(width: from.width, height: from.height)
-                        .scaleEffect(x: rect.width / max(from.width, 1), y: rect.height / max(from.height, 1))
-                        .position(x: rect.midX, y: rect.midY).opacity(expanded ? 0 : 1).allowsHitTesting(false)
-                }
             }.frame(width: screen.width, height: screen.height)
                 .mask { RoundedRectangle(cornerRadius: radius, style: .continuous).frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY) }
         }.ignoresSafeArea()

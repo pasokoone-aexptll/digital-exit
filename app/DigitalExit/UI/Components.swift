@@ -289,7 +289,7 @@ struct TabBar: View {
                                     .offset(x: ComponentStyle.badgeX).accessibilityIdentifier("cmp.tab_bar.inbox_badge")
                             }
                         }
-                }.buttonStyle(.plain).accessibilityLabel(tab.label.text)
+                }.buttonStyle(PressFeedback(scale: 1.15)).accessibilityLabel(tab.label.text)
                     .accessibilityAddTraits(tab == selected ? .isSelected : [])
                     .accessibilityIdentifier(tab.identifier)
             }
@@ -775,5 +775,42 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     }
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         viewControllers.count > 1
+    }
+}
+
+
+// 押した感触：押した瞬間に少し大きく・少し薄くし、離すとばねで戻る（Home・通知・下のタブ。オーナーの指示 2026-12-08）。
+struct PressFeedback: ButtonStyle {
+    var scale: CGFloat = 1.04
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.contentShape(.rect)
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .opacity(configuration.isPressed ? 0.72 : 1)
+            .animation(configuration.isPressed ? nil : .spring(response: 0.32, dampingFraction: 0.55), value: configuration.isPressed)
+    }
+}
+
+// 招待の画面（ピンク）のガラス：灰色を入れず、白に不透明度をかけた台と、白の細い縁（添付の画像の色から測った）。
+struct WhiteGlass<S: InsettableShape>: View {
+    let shape: S
+    var fill: Double = 0.17
+    var body: some View {
+        shape.fill(.white.opacity(fill))
+            .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.18), .white.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1) }
+    }
+}
+
+// 触ったとき、Liquid Glass のように指へ引っ張られて少し伸び、大きくなる。離すとばねで戻る。
+struct GlassTouch: ViewModifier {
+    @GestureState private var drag: CGSize?
+    private func pull(_ value: CGFloat) -> CGFloat { (value >= 0 ? 1 : -1) * 14 * (1 - 1 / (1 + abs(value) / 90)) }
+    func body(content: Content) -> some View {
+        let translation = drag ?? .zero
+        let pressed = drag != nil
+        content
+            .scaleEffect(x: pressed ? 1.06 + abs(pull(translation.width)) / 200 : 1, y: pressed ? 1.06 + abs(pull(translation.height)) / 200 : 1)
+            .offset(x: pull(translation.width), y: pull(translation.height))
+            .animation(.spring(response: 0.3, dampingFraction: 0.55), value: drag)
+            .simultaneousGesture(DragGesture(minimumDistance: 0).updating($drag) { value, state, _ in state = value.translation })
     }
 }

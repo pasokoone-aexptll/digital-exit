@@ -149,7 +149,7 @@ enum InviteQR {
 
 struct InviteQRView: View {
     let code: String
-    // チケットから開く招待の画面（ピンク）：白の模様、Liquid Glass の台、真ん中は白の角丸にピンクの丸（添付の画像 2026-12-08）。
+    // チケットから開く招待の画面（ピンク）：白の模様、白に不透明度をかけたガラスの台、真ん中は白の角丸にピンクの丸（添付の画像 2026-12-08）。
     var glass = false
     private var matrixUnit: CGFloat { InviteQR.matrixSide / CGFloat(InviteQR.size) }
     var body: some View {
@@ -174,8 +174,8 @@ struct InviteQRView: View {
             }.frame(width: InviteQR.matrixSide, height: InviteQR.matrixSide).padding(InviteQR.quietSide)
                 .background {
                     if glass {
-                        // 台は Liquid Glass（オーナーの指示 2026-12-08）。
-                        Color.clear.glassEffect(.clear, in: .rect(cornerRadius: 22.477))
+                        // 台は白に不透明度をかけたガラス（灰色を入れない。オーナーの指示 2026-12-08）。
+                        WhiteGlass(shape: RoundedRectangle(cornerRadius: 22.477))
                     } else { RoundedRectangle(cornerRadius: 22.477).fill(Color(red: 0, green: 175/255, blue: 107/255)) }
                 }
                 .overlay { Color.white.frame(width: InviteQR.logoWidth, height: InviteQR.logoHeight).clipShape(.rect(cornerRadius: glass ? 14 : matrixUnit * 1.24, style: .continuous))
@@ -188,20 +188,20 @@ struct InviteQRView: View {
 
 struct InviteExpiryBar: View {
     let fraction: Double
-    // チケットから開く招待の画面（ピンク）では、白い目盛りと Liquid Glass の台にする。
+    // チケットから開く招待の画面（ピンク）では、白い目盛りと 白に不透明度をかけたガラスの台にする。
     var glass = false
     var body: some View {
         if glass { glassBody } else { plainBody }
     }
-    // 添付の画像の寸法：台 222×30、目盛り 35 本・幅 3.3・高さ 16、左右の余白 10.5。
+    // 添付の画像の寸法：台 217×30、目盛り 35 本・幅 3.3・高さ 16、左右の余白 10.5。
     private var glassBody: some View {
-        let width: CGFloat = 222, inset: CGFloat = 10.5, tick: CGFloat = 3.3
+        let width: CGFloat = 217, inset: CGFloat = 10.5, tick: CGFloat = 3.3
         return HStack(spacing: (width - inset * 2 - CGFloat(InviteQR.expiryTicks) * tick) / CGFloat(InviteQR.expiryTicks - 1)) {
             ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
                 Capsule().fill(Color.white.opacity(InviteQR.tickOpacity(index, fraction: fraction))).frame(width: tick, height: 16)
             }
         }.frame(width: width, height: 30)
-            .glassEffect(.clear, in: .capsule).accessibilityHidden(true)
+            .background { WhiteGlass(shape: Capsule()) }.accessibilityHidden(true)
     }
     private var plainBody: some View {
         HStack(spacing: (InviteQR.displaySide - InviteQR.gaugeInset * 2 - CGFloat(InviteQR.expiryTicks) * InviteQR.tickWidth) / CGFloat(InviteQR.expiryTicks - 1)) {

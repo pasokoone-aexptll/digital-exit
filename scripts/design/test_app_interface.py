@@ -258,7 +258,8 @@ class AppInterfaceTests(unittest.TestCase):
         for key in ['txt.common.close', 'txt.pin.create_title']:  # 場所選びの戻るは仕様から消えた
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
-        self.assertIn('.onTapGesture(perform: open)', screens)
+        # 行ぜんたいを1つのボタンにし、押した感触を出す（オーナーの指示 2026-12-08）。
+        self.assertIn('}.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("home.pins.row.act.open")', screens)
         # 地図へ移る前に sheet の状態を決め、移る動きと sheet を同時に出す（オーナーの指示 2026-12-08）。
         self.assertIn('let ready = pins.prepareCreate(); selection = .map; if ready { Task { await pins.loadCreate() } }', tabs)
         self.assertIn('let ready = pins.prepareOpen(pin); selection = .map; if ready { Task { await pins.refreshDetail() } }', tabs)

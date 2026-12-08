@@ -70,7 +70,7 @@ struct HomeScreen: View {
                     Button(action: invite) {
                         InviteTicket(remaining: remaining)
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { ticketFrame($0) }
-                    }.buttonStyle(.plain).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
+                    }.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
                 }
                 bottomBar
             }.background(alignment: .bottomTrailing) { Image("home-cloud").resizable().scaledToFit().frame(width: 300).offset(x: 65, y: -190) }
@@ -111,6 +111,8 @@ struct HomePinRow: View {
     let pin: PinRecord
     let open: () -> Void
     var body: some View {
+        // 行ぜんたいを1つのボタンにして、押した感触（少し大きく・少し薄く）を行ぜんたいに出す（オーナーの指示 2026-12-08）。
+        Button(action: open) {
         HStack(alignment: .center, spacing: 12) {
             model.photo(pin.host).resizable().scaledToFill().frame(width: 58, height: 58).clipShape(.rect(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 3) {
@@ -119,16 +121,15 @@ struct HomePinRow: View {
                     PersonChip(photo: model.photo(pin.host), name: pin.host["name"].string ?? "", withdrawn: pin.host["withdrawn"].bool, isSelf: pin.mine, nameOnly: true, nameColor: .black.opacity(0.34), nameFont: ComponentStyle.rounded(14.979, .medium), onSelect: {}, person: pin.host).accessibilityIdentifier("home.pins.row.host")
                     if pin.recruiting { Text(verbatim: pin.counts).font(ComponentStyle.rounded(14.979, .medium)).foregroundStyle(.black.opacity(0.34)).accessibilityIdentifier("home.pins.row.counts") }
                 }
-                Button(action: open) { Text(verbatim: pin.body).font(ComponentStyle.rounded(17.2, .medium)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).lineLimit(2).accessibilityIdentifier("home.pins.row.body") }
-                    .accessibilityIdentifier("home.pins.row.act.open")
-                Button(action: open) {
-                    HStack(spacing: 4) { Image("home-locate").resizable().frame(width: 9, height: 9); CopyText(Copy("txt.home.locate")) }
-                        .font(ComponentStyle.rounded(9.678, .medium)).foregroundStyle(.black.opacity(0.28))
-                }.accessibilityIdentifier("home.pins.row.act.locate")
+                Text(verbatim: pin.body).font(ComponentStyle.rounded(17.2, .medium)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).lineLimit(2).accessibilityIdentifier("home.pins.row.body")
+                HStack(spacing: 4) { Image("home-locate").resizable().frame(width: 9, height: 9); CopyText(Copy("txt.home.locate")) }
+                    .font(ComponentStyle.rounded(9.678, .medium)).foregroundStyle(.black.opacity(0.28))
+                    .accessibilityIdentifier("home.pins.row.act.locate")
                 if pin.section == .joined { CopyText(Copy(pin.state == "planned" ? "txt.pin.state_planned" : "txt.pin.state_arrived")).font(ComponentStyle.rounded(11)).foregroundStyle(.green).accessibilityIdentifier("home.pins.row.my_state") }
             }
         }.overlay(alignment: .trailing) { if pin.recruiting { AvatarStack(photos: pin.arrived.map(model.photo), total: pin.arrivedCount, light: true, surfaceColor: Color(white: 242/255)).accessibilityIdentifier("home.pins.row.arrived").allowsHitTesting(false) } }
-            .buttonStyle(.plain).contentShape(.rect).onTapGesture(perform: open).padding(.bottom, 7)
+            .contentShape(.rect)
+        }.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("home.pins.row.act.open").padding(.bottom, 7)
     }
 }
 

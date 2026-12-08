@@ -249,7 +249,7 @@ struct InboxRow: View {
                     else { Image(systemName: item.kind == "mention" ? "at" : item.kind == "report_handled" ? "checkmark" : "mappin").foregroundStyle(.gray) }
                 }.frame(width: 30, height: 30).clipShape(.circle).accessibilityIdentifier("inbox.items.row.icon")
             }.contentShape(.rect)
-        }.buttonStyle(.plain).accessibilityIdentifier("inbox.items.row.act.open")
+        }.buttonStyle(PressFeedback(scale: 1.03)).accessibilityIdentifier("inbox.items.row.act.open")
     }
 }
 struct InboxDetail: View {
