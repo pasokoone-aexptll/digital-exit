@@ -15,6 +15,28 @@ enum ComponentStyle {
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }
+    // 通知と設定の画面は、オーナーの mock（design/mock/7）と同じ標準の字（SF Pro）にする（オーナーの指示 2026-12-08）。
+    static func plain(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight)
+    }
+}
+
+// 設定の下のページの見出し（mock 7）：戻るボタン（左23・上62・48）と同じ高さの真ん中に、画面の真ん中ぞろえで 17 Semibold。
+struct SettingsTitle: View {
+    let copy: Copy
+    var body: some View {
+        CopyText(copy).font(ComponentStyle.plain(17, .semibold)).foregroundStyle(.black).lineLimit(1)
+            .frame(maxWidth: .infinity).frame(height: 48).padding(.horizontal, 80).padding(.top, 62)
+            .allowsHitTesting(false)
+    }
+}
+// 設定の行を押している間、行を少し暗くする（標準の一覧と同じ手ごたえ）。
+struct SettingsRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .overlay { Color.black.opacity(configuration.isPressed ? 0.08 : 0).allowsHitTesting(false) }
+            .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.25), value: configuration.isPressed)
+    }
 }
 
 struct PersonChip: View {
@@ -271,6 +293,7 @@ struct TabBar: View {
             .background(dark ? Color(white: 27/255) : Color(white: 250/255))
             .overlay(alignment: .top) { Rectangle().fill(dark ? .white.opacity(0.12) : Color(white: 229/255)).frame(height: 0.978) }
             .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.tab_bar")
+            .animation(.easeInOut(duration: 0.35), value: selected)
     }
 }
 

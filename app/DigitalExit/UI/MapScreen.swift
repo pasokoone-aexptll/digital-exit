@@ -18,14 +18,14 @@ struct MapScreen: View {
     var bottomBar: AnyView?
     @State private var fullHeight: CGFloat = 0
     @State private var boundary = MapBoundary()
-    @State private var objectScale: CGFloat = 1
+    @State private var objectScale: CGFloat = MapViewport.memory.map { MapObjectStyle.scale(distance: $0.camera.distance) } ?? 1
     @State private var presenceCenters: [Int: CGPoint] = [:]
     // PIN を押したときは MapKit の選択で受ける（印が指を取らないので、地図の2本指の操作が効く）。
     @State private var mapSelection: String?
     // 指が触れている地図の上のもの（少し大きくする）。PIN の大きさは押した所を調べるために覚えておく。
     @State private var pressedObject: String?
     @State private var pinSizes: [String: CGSize] = [:]
-    @State private var viewport = MapViewport()
+    @State private var viewport = MapViewport.remembered()
     @State private var pinDragging = false
     @State private var pinLandedAt = Date.now
     @State private var chatOwnsKeyboard = false
@@ -241,6 +241,8 @@ struct MapScreen: View {
                 }
                 .onChange(of: model.street, initial: true) { old, street in
                     let area = street?["area"].list.compactMap(\.coordinate) ?? []
+                    // 覚えた視点が別の街のものなら使わない。
+                    if let id = street?["id"].string, let memory = MapViewport.memory, memory.street != id { MapViewport.memory = nil; viewport.forget() }
                     viewport.initialize(area.isEmpty ? street?["stickers"].list.compactMap(\.coordinate) ?? [] : area)
                     if boundary.coordinates.isEmpty || old?["area"] != street?["area"] {
                         boundary.update(area, distance: viewport.current?.distance ?? viewport.position.camera?.distance ?? 600)
@@ -346,6 +348,7 @@ struct MapScreen: View {
                 .onMapCameraChange(frequency: .continuous) { context in
                     objectScale = MapObjectStyle.scale(distance: context.camera.distance)
                     let cameraChanged = viewport.observe(context.camera)
+                    if cameraChanged, let id = model.street?["id"].string { MapViewport.memory = (id, context.camera) }
                     #if DEBUG
                     if cameraChanged { GestureTrace.shared.record(["cameraLat": context.camera.centerCoordinate.latitude,
                         "cameraLon": context.camera.centerCoordinate.longitude, "distance": context.camera.distance,
@@ -484,6 +487,7 @@ struct LiveMapScreen: View {
     @Binding var selection: MemberTab
     let hasNotifications: Bool
     var pins: PinPresentation?
+    var bottomBar: AnyView
     var replaceImage: () -> Void = {}
     @State private var model: MapPresentation?
     @State private var chat: ChatPresentation?
@@ -494,7 +498,7 @@ struct LiveMapScreen: View {
                 MapScreen(model: model, chat: chat, pins: pins, review: session.router.account?.review == true,
                           hiddenImages: !(session.router.account?.hiddenImages.isEmpty ?? true), replaceImage: replaceImage,
                           externalToast: session.push?.mapToastKey, offline: session.signals.offline,
-                          bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { selection = $0 }))
+                          bottomBar: bottomBar)
                     .task(id: phase) {
                         guard phase == .active else { model.hide(); chat?.hide(); return }
                         await model.show()

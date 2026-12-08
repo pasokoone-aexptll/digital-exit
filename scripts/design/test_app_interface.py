@@ -270,7 +270,7 @@ class AppInterfaceTests(unittest.TestCase):
         screens=(SOURCES/'InboxScreens.swift').read_text()
         tabs=(SOURCES/'TabContainer.swift').read_text()
         presentation=(SOURCES/'Presentation.swift').read_text()
-        self.assertIn('LiveInboxScreen(session: session, pins: pins, selection: $selection)', tabs)
+        self.assertIn('LiveInboxScreen(session: session, pins: pins, selection: $selection, bottomBar: space, reselect: reselect)', tabs)
         self.assertIn('await model.refresh()', screens)
         self.assertIn('session.signals.notificationRevision', screens)
         self.assertIn('selection = .map; await pins?.open(pin)', screens)

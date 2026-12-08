@@ -12,6 +12,14 @@ struct MapViewport {
     private(set) var current: MapCamera?
     private(set) var targetDistance = 0.0
 
+    // タブを切り替えて地図を作り直しても、前の視点から始める（日本全体からのズームを毎回しない。オーナーの指示 2026-12-08）。
+    @MainActor static var memory: (street: String, camera: MapCamera)?
+    @MainActor static func remembered() -> MapViewport {
+        var viewport = MapViewport()
+        if let camera = memory?.camera { viewport.position = .camera(camera); viewport.current = camera; viewport.initialized = true; viewport.targetDistance = camera.distance }
+        return viewport
+    }
+    mutating func forget() { initialized = false; current = nil; position = .automatic }
     mutating func initialize(_ coordinates: [GeoCoordinate]) {
         guard !initialized, let first = coordinates.first else { return }
         if position.positionedByUser { initialized = true; return }

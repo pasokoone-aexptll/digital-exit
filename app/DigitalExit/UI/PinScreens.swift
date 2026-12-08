@@ -215,6 +215,7 @@ struct PinSheetTitle: View {
             Text(verbatim: text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
                 .lineLimit(1).frame(height: 24).fixedSize().offset(x: 72, y: 14)
         }.frame(width: 72 + Self.textWidth(text), height: 42, alignment: .topLeading)
+            .padding(.leading, 5)  // 左に5空ける（オーナーの指示 2026-12-08）
     }
 }
 struct PinClose: View {
@@ -276,26 +277,23 @@ struct PinDetail: View {
                         }
                         VStack(alignment: .leading, spacing: 12) {
                             CopyText(Copy("txt.pin.arrived_heading")).font(ComponentStyle.rounded(13, .semibold)).accessibilityIdentifier("pin.arrived.heading")
-                            ScrollView {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    HStack { model.chip(pin.host, mine: pin.mine).accessibilityIdentifier("pin.arrived.first"); CopyText(Copy("txt.pin.host_mark")) }
-                                    ForEach(Array(pin.arrived.enumerated()), id: \.offset) { _, person in model.chip(person) }
-                                }.frame(maxWidth: .infinity, alignment: .leading)
-                            }.frame(height: model.expanded ? min(CGFloat(pin.arrived.count + 1) * 47 - 12, 140) : 35)
+                            // 名簿は中身の高さのまま並べ、sheet ごとスクロールして読む（オーナーの指示 2026-12-08）。
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack { model.chip(pin.host, mine: pin.mine).accessibilityIdentifier("pin.arrived.first"); CopyText(Copy("txt.pin.host_mark")) }
+                                ForEach(Array(pin.arrived.enumerated()), id: \.offset) { _, person in model.chip(person) }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                         }.accessibilityElement(children: .contain).accessibilityIdentifier("pin.arrived_list")
                         if !pin.planned.isEmpty {
                             VStack(alignment: .leading, spacing: 12) {
                                 CopyText(Copy("txt.pin.planned_heading")).font(ComponentStyle.rounded(13, .semibold)).accessibilityIdentifier("pin.planned.heading")
-                                ScrollView {
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        ForEach(Array(pin.planned.enumerated()), id: \.offset) { index, person in
-                                            model.chip(person).modifier(OptionalIdentifier(identifier: index == 0 ? "pin.planned.first" : nil))
-                                        }
-                                    }.frame(maxWidth: .infinity, alignment: .leading)
-                                }.frame(height: model.expanded ? min(CGFloat(pin.planned.count) * 47 - 12, 140) : 35)
+                                VStack(alignment: .leading, spacing: 12) {
+                                    ForEach(Array(pin.planned.enumerated()), id: \.offset) { index, person in
+                                        model.chip(person).modifier(OptionalIdentifier(identifier: index == 0 ? "pin.planned.first" : nil))
+                                    }
+                                }.frame(maxWidth: .infinity, alignment: .leading)
                             }.accessibilityElement(children: .contain).accessibilityIdentifier("pin.planned_list")
                         }
-                    }.padding(.top, 18)
+                    }.padding(.top, 18).padding(.bottom, 96)
                 }
             }.padding(.horizontal, 22)
                 // 操作のボタンは浮かせる。行をまるごと空けず、内容はボタンの下まで使う。

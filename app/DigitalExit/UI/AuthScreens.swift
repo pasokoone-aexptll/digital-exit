@@ -52,17 +52,35 @@ struct ExitArtwork: View {
             let boxHeight: CGFloat = height * 0.4436
             let vectorWidth = hypot(0.606944 * boxWidth, 0.357944 * boxHeight)
             let vectorHeight = hypot(0.393056 * boxWidth, 0.642056 * boxHeight)
-            Image("auth-person").resizable().frame(width: vectorWidth, height: vectorHeight)
-                .transformEffect(CGAffineTransform(a: -0.606944 * boxWidth / vectorWidth,
-                    b: -0.357944 * boxHeight / vectorWidth, c: -0.393056 * boxWidth / vectorHeight,
-                    d: 0.642056 * boxHeight / vectorHeight, tx: boxWidth, ty: 0.357944 * boxHeight))
-                .keyframeAnimator(initialValue: ExitArtworkMotion(), repeating: animated) { content, value in
-                    content.offset(x: animated ? value.x * width / 264 : 0, y: animated ? value.y * width / 264 : 0)
-                        .opacity(animated ? value.opacity : 1)
-                } keyframes: { _ in
-                    KeyframeTrack(\.x) { LinearKeyframe(-55.584969, duration: 1.82434); LinearKeyframe(-17.578827, duration: 0.17566) }
-                    KeyframeTrack(\.y) { LinearKeyframe(-27.304834, duration: 1.82434); LinearKeyframe(-8.635194, duration: 0.17566) }
-                    KeyframeTrack(\.opacity) { LinearKeyframe(0, duration: 1.82434); CubicKeyframe(0.81947, duration: 0.17566) }
+            // 通知が空のときの動き：人がドアの中へ、ゆっくり入ってきて止まり、しばらくして消える。人はドアの形で切る
+            // （ドアの左の端は少しずつ見えるようにする。mock 7「通知(まだ何もない時)」）。オーナーの指示 2026-12-08。
+            ZStack(alignment: .topLeading) {
+                Image("auth-person").resizable().frame(width: vectorWidth, height: vectorHeight)
+                    .transformEffect(CGAffineTransform(a: -0.606944 * boxWidth / vectorWidth,
+                        b: -0.357944 * boxHeight / vectorWidth, c: -0.393056 * boxWidth / vectorHeight,
+                        d: 0.642056 * boxHeight / vectorHeight, tx: boxWidth, ty: 0.357944 * boxHeight))
+                    .keyframeAnimator(initialValue: ExitArtworkMotion(), repeating: animated) { content, value in
+                        content.offset(x: animated ? value.x * width / 264 : 0, y: animated ? value.y * width / 264 : 0)
+                            .opacity(animated ? value.opacity : 1)
+                    } keyframes: { _ in
+                        KeyframeTrack(\.x) {
+                            CubicKeyframe(0, duration: 1.4); LinearKeyframe(0, duration: 3.2); LinearKeyframe(-55.584969, duration: 0.01); LinearKeyframe(-55.584969, duration: 0.6)
+                        }
+                        KeyframeTrack(\.y) {
+                            CubicKeyframe(0, duration: 1.4); LinearKeyframe(0, duration: 3.2); LinearKeyframe(-27.304834, duration: 0.01); LinearKeyframe(-27.304834, duration: 0.6)
+                        }
+                        KeyframeTrack(\.opacity) {
+                            CubicKeyframe(1, duration: 0.6); LinearKeyframe(1, duration: 3.6); CubicKeyframe(0, duration: 0.4); LinearKeyframe(0, duration: 0.61)
+                        }
+                    }
+            }.frame(width: width, height: height, alignment: .topLeading)
+                .mask(alignment: .topLeading) {
+                    if animated {
+                        // ドアの四角（exit.svg の 0…76.3954 × 0…113.536）。
+                        LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white, location: 0.3), .init(color: .white, location: 1)], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: width * 0.7451 * 76.3954 / 196.716, height: height * 0.9815 * 113.536 / 311.072)
+                            .offset(x: width * 0.2549, y: height * 0.0185)
+                    } else { Color.white }
                 }
         }.frame(width: width, height: height, alignment: .topLeading).accessibilityHidden(true)
     }

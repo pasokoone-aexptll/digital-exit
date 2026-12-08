@@ -54,9 +54,9 @@ private struct BlockHeader: View {
     let back: () -> Void
     var body: some View {
         ZStack {
-            CopyText(Copy("txt.settings.blocks")).font(ComponentStyle.rounded(17, .semibold))
-            HStack { SafetyBack(action: back); Spacer() }
-        }.frame(height: 48).padding(.horizontal, 23)
+            SettingsTitle(copy: Copy("txt.settings.blocks")).padding(.top, -62)
+            HStack { SafetyBack(action: back); Spacer() }.padding(.horizontal, 23)
+        }.frame(height: 48)
     }
 }
 
@@ -91,7 +91,7 @@ struct BlocksScreen: View {
                                 if model.blocks.value?["people"].list.isEmpty == true {
                                     VStack(spacing: 0) {
                                         ExitArtwork(width: 264, height: 317).padding(.top, 106)
-                                        CopyText(Copy("txt.block.list_empty")).font(ComponentStyle.rounded(14, .semibold))
+                                        CopyText(Copy("txt.block.list_empty")).font(ComponentStyle.plain(14, .semibold))
                                             .foregroundStyle(Color(white: 0.75)).frame(maxWidth: .infinity)
                                             .accessibilityIdentifier("blocks.list.st.empty")
                                     }
@@ -104,7 +104,7 @@ struct BlocksScreen: View {
                                 if model.blocks.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
                                 if model.blocks.stateKey == "st.error" {
                                     VStack(spacing: 0) {
-                                        CopyText(Copy("txt.common.failed")).font(ComponentStyle.rounded(14, .semibold))
+                                        CopyText(Copy("txt.common.failed")).font(ComponentStyle.plain(14, .semibold))
                                             .foregroundStyle(Color(white: 158/255)).multilineTextAlignment(.center)
                                             .frame(maxWidth: .infinity).frame(minHeight: 38, alignment: .top)
                                         SafetyButton(copy: Copy("txt.common.retry")) { Task { await model.refreshBlocks(); await model.search() } }
@@ -113,7 +113,7 @@ struct BlocksScreen: View {
                                 }
                             }
                             if model.results.value?["people"].list.isEmpty == true && !model.query.isEmpty {
-                                CopyText(Copy("txt.block.not_found")).font(ComponentStyle.rounded(14, .semibold)).foregroundStyle(.gray)
+                                CopyText(Copy("txt.block.not_found")).font(ComponentStyle.plain(14, .semibold)).foregroundStyle(.gray)
                                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 25)
                                     .frame(height: 86).accessibilityIdentifier("blocks.results.st.empty")
                             }
@@ -135,22 +135,32 @@ struct BlocksScreen: View {
                                     }
                                 }.frame(maxHeight: 86).padding(.horizontal, 25)
                             }
-                            HStack(spacing: 8) {
-                                Text(verbatim: "@").foregroundStyle(Color(white: 168/255))
-                                TextField(Copy("txt.block.search_placeholder").text, text: $model.query)
+                            HStack(spacing: 10) {
+                                Text(verbatim: "@").font(ComponentStyle.plain(22, .semibold)).foregroundStyle(Color(white: 168/255))
+                                TextField("", text: $model.query, prompt: Text(Copy("txt.block.search_placeholder").text).foregroundStyle(Color(white: 200/255)))
+                                    .font(ComponentStyle.plain(17, .semibold))
                                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                                     .accessibilityLabel(Copy("txt.block.search_placeholder").text).accessibilityIdentifier("blocks.act.search")
-                            }.font(ComponentStyle.rounded(17, .semibold)).padding(.horizontal, 18).frame(height: 53)
+                                // 入力を消す（標準の消去ボタンと同じ）。
+                                if !model.query.isEmpty {
+                                    Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 20)).foregroundStyle(Color(white: 196/255)) }
+                                        .buttonStyle(.plain).accessibilityLabel(Copy("txt.common.cancel").text)
+                                }
+                            }.padding(.horizontal, 14).frame(height: 53)
                                 .background(.white, in: .capsule).padding(.horizontal, 25)
-                            CopyText(Copy("txt.block.note")).font(ComponentStyle.rounded(12, .semibold))
+                            CopyText(Copy("txt.block.note")).font(ComponentStyle.plain(12, .semibold))
                                 .foregroundStyle(Color(white: 158/255)).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 30).padding(.vertical, 16)
                                 .accessibilityIdentifier("blocks.note")
                         }
-                        if model.results.stateKey == "st.offline" { CopyText(Copy("txt.common.offline_read")).foregroundStyle(.gray) }
-                        if let message = model.message { CopyText(message).font(.footnote) }
                         bottomBar
-                    }.padding(.top, safe.safeAreaInsets.top).accessibilityIdentifier(model.blocksLoad.stateKey)
+                    // 戻るボタンは、ほかの設定のページと同じく画面の上から 62（設定の中へ push しても上に隠れない）。
+                    }.padding(.top, 62).accessibilityIdentifier(model.blocksLoad.stateKey)
+                    // 知らせは戻るボタンと見出しのすぐ下の真ん中に出す。
+                    Group {
+                        if let message = model.message { Toast(copy: message, light: true) }
+                        else if model.results.stateKey == "st.offline" { Toast(copy: Copy("txt.common.offline_read"), light: true) }
+                    }.padding(.top, 118).padding(.horizontal, 16)
                     BlockConfirmation(model: model)
                 }.frame(width: geo.size.width, height: geo.size.height)
             }.ignoresSafeArea()
@@ -168,7 +178,7 @@ struct BlocksScreen: View {
                         } else { Color(white: 0.88) }
                     }.frame(width: BlockLayout.photoSide, height: BlockLayout.photoSide)
                         .clipShape(.rect(cornerRadius: BlockLayout.photoRadius))
-                    Text(verbatim: SafetyPresentation.blockListName(person)).font(ComponentStyle.rounded(20, .bold)).foregroundStyle(Color(white: 38/255))
+                    Text(verbatim: SafetyPresentation.blockListName(person)).font(ComponentStyle.plain(20, .bold)).foregroundStyle(Color(white: 38/255))
                         .lineLimit(1)
                 }
             }.buttonStyle(.plain)
@@ -193,7 +203,7 @@ private struct BlockPersonDetails: View {
                     if searchResult { RoundedRectangle(cornerRadius: 30).stroke(.white, lineWidth: 8).padding(-4) }
                 }
                 .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.avatar"))
-            Text(verbatim: "@" + (person["name"].string ?? "")).font(ComponentStyle.rounded(searchResult ? 27 : 25, .heavy))
+            Text(verbatim: "@" + (person["name"].string ?? "")).font(ComponentStyle.plain(searchResult ? 27 : 25, .heavy))
                 .frame(height: 34).padding(.top, 25)
                 .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.name"))
             SafetyButton(copy: Copy(blocked ? "txt.block.unblock" : "txt.block.block"), tint: .red) {
@@ -201,7 +211,7 @@ private struct BlockPersonDetails: View {
             }.padding(.top, 79)
                 .modifier(OptionalIdentifier(identifier: searchResult ? "blocks.results.row.act.block" : "person.act.block"))
             Button { model.openReport(.avatar(person)) } label: {
-                CopyText(Copy("txt.report.report")).font(ComponentStyle.rounded(16, .semibold))
+                CopyText(Copy("txt.report.report")).font(ComponentStyle.plain(16, .semibold))
                     .foregroundStyle(Color(white: 158/255)).frame(height: 44, alignment: .top)
             }.padding(.top, 19).disabled(ReportTarget.avatar(person) == nil)
                 .modifier(OptionalIdentifier(identifier: searchResult ? nil : "person.act.report"))

@@ -181,7 +181,7 @@ import SwiftUI
         stale.invites = .ready(list(code: String(repeating: "A", count: OnboardingRules.inviteLength)))
         stale.invites.failed()
         func render(_ value: SettingsPresentation) throws -> Data {
-            let renderer = ImageRenderer(content: SettingsScreens(model: value, back: {}, bottomBar: AnyView(EmptyView())).frame(width: 393, height: 852))
+            let renderer = ImageRenderer(content: SettingsScreens(model: value, back: {}, bottomBar: AnyView(EmptyView())).page.frame(width: 393, height: 852))
             return try #require(renderer.uiImage?.pngData())
         }
         #expect(empty.qrUnavailable && stale.qrUnavailable)
