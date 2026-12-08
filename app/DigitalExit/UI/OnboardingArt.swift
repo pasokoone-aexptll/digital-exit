@@ -203,6 +203,8 @@ struct SplashLaunch: View {
     @State private var start: Date?
     @State private var exitAt: Date?
     @State private var held = false
+    // task の中の ready は始めの値のまま。いまの値はここで持つ（ログイン済みだと、待ちの前に ready になる）。
+    @State private var readyNow = false
 
     // 動画の時刻から、この演出の時刻へ（起動 0.79、広がり 1.62）。
     private static let reveal = Keyframes([(0, 0), (0.01, 0.025), (0.03, 0.045), (0.05, 0.075), (0.07, 0.16), (0.09, 0.2), (0.11, 0.26),
@@ -231,9 +233,13 @@ struct SplashLaunch: View {
             start = .now
             try? await Task.sleep(for: .seconds(Self.hold))
             held = true
-            if ready { begin() }
+            if readyNow { begin() }
         }
-        .onChange(of: ready) { _, next in if next && held { begin() } }
+        .onAppear { readyNow = ready }
+        .onChange(of: ready) { _, next in
+            readyNow = next
+            if next && held { begin() }
+        }
     }
     private func begin() {
         guard exitAt == nil else { return }

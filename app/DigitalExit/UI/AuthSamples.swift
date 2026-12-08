@@ -45,9 +45,14 @@ struct AuthSamples: View {
 private struct AuthFlowSample: View {
     let model: AuthPresentation
     @State private var launched = false
+    // ログイン済みの起動と同じく、待ちの途中（0.5 秒）で行き先が決まる。
+    @State private var ready = false
     var body: some View {
         if launched { AuthStage(model: model, review: {}, demo: true) }
-        else { SplashLaunch(ready: true) { model.back(); launched = true } }
+        else {
+            SplashLaunch(ready: ready) { model.back(); launched = true }
+                .task { try? await Task.sleep(for: .milliseconds(500)); ready = true }
+        }
     }
 }
 #endif
