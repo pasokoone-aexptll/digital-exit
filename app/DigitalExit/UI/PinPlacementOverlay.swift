@@ -23,6 +23,8 @@ struct PinPlacementOverlay: View {
     @Binding var landedAt: Date
     @State private var origin: CGPoint?
     @State private var translation = CGSize.zero
+    // 最初のタップでは PIN の初めての描画に時間がかかり、降りる動きが飛ばされる。描画が済んでから動きを始める。
+    @State private var armed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -32,7 +34,7 @@ struct PinPlacementOverlay: View {
                 let ground = CGPoint(x: (origin ?? projected).x + translation.width,
                                      y: (origin ?? projected).y + translation.height)
                 TimelineView(.animation(paused: reduceMotion)) { context in
-                    let elapsed = max(0, context.date.timeIntervalSince(landedAt))
+                    let elapsed = armed ? max(0, context.date.timeIntervalSince(landedAt)) : 0
                     let progress = reduceMotion || dragging ? 1 : min(1, elapsed / PinPlacementMotion.fallDuration)
                     let ringProgress = reduceMotion ? 1 : min(1, elapsed / PinPlacementMotion.ringDuration)
                     ZStack {
@@ -59,6 +61,12 @@ struct PinPlacementOverlay: View {
                         .mapPinPosition(ground, recruiting: model.draft.recruiting, scale: scale,
                                         lift: PinPlacementMotion.fallHeight * pow(1 - progress, 3))
                 }.allowsHitTesting(false)
+                .task {
+                    guard !armed else { return }
+                    try? await Task.sleep(for: .milliseconds(80))
+                    landedAt = .now; armed = true
+                }
+                .onDisappear { armed = false }
                 PlacementTouchSurface { delta, phase in
                     if phase == .began { origin = projected; dragging = true }
                     if phase == .began || phase == .changed { translation = delta }

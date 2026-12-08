@@ -114,8 +114,23 @@ struct PinOverlay: View {
     var currentLocation: GeoCoordinate?
     @State private var counterReturnLevel: PinSheetLevel?
     @State private var bodyHeight: CGFloat = 50
+    // 本文の入力中の sheet の高さ。キーボードが本文の欄に届かなければ sheet は動かさず、届く分だけ上げる。
+    // 入力を始めたときの sheet の上端と欄の下端を覚え、キーボードと同じ動き（同じ更新）で高さを決める。
+    @State private var sheetTop: CGFloat = 0
+    @State private var fieldBottom: CGFloat = 0
+    @State private var typingStart: (top: CGFloat, field: CGFloat)?
+    private var keyboard: KeyboardInset { KeyboardInset.shared }
+    static let keyboardGap: CGFloat = 14
+    // キーボードの上に浮く sheet は、指定した高さより約 23 高く見える（シミュレータの画像で測った）。
+    static let floatingExtra: CGFloat = 23
+    private var typingHeight: CGFloat? {
+        guard model.editingBody, let typingStart, keyboard.height > 0 else { return nil }
+        let keyboardTop = UIScreen.main.bounds.height - keyboard.height
+        let lift = max(0, typingStart.field + Self.keyboardGap - keyboardTop)
+        return max(120, keyboardTop - (typingStart.top - lift) - Self.floatingExtra)
+    }
     private var detent: PresentationDetent {
-        if model.editingBody { return .height(bodyHeight + 74) }
+        if let typingHeight { return .height(typingHeight) }
         switch model.sheetLevel {
         case .half: return .fraction(0.5)
         case .threeQuarter: return .fraction(0.75)
@@ -135,10 +150,10 @@ struct PinOverlay: View {
             .sheet(isPresented: sheetPresented) {
                 StandardSheet(close: model.surface == .edit ? model.closeEditor : model.close, beforeClose: model.surface == .detail ? AnyView(PinMore(model: model)) : nil, identifier: model.surface == .edit ? "pin_edit.act.close" : "pin.act.close", disabled: model.working) {
                     ZStack(alignment: .top) {
-                        if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation, bodyHeightChanged: { bodyHeight = $0 }).transition(.opacity) }
+                        if model.surface == .edit { PinEditor(model: model, currentLocation: currentLocation, bodyHeightChanged: { bodyHeight = $0 }, fieldBottomChanged: { if typingStart == nil { fieldBottom = $0 } }).transition(.opacity) }
                         else { PinDetail(model: model).transition(.opacity) }
                         if model.deleteVisible || model.blockTarget != nil {
-                            ConfirmDialog(title: Copy(model.deleteVisible ? "txt.pin.delete_confirm" : "txt.block.confirm"), detail: nil,
+                            ConfirmDialog(title: Copy(model.deleteVisible ? (model.draft.original?.recruiting == true ? "txt.pin.delete_confirm" : "txt.pin.delete_confirm_plain") : "txt.block.confirm"), detail: nil,
                                 yes: Copy(model.deleteVisible ? "txt.pin.delete" : "txt.block.block"), destructive: true,
                                 onConfirm: { Task { if model.deleteVisible { await model.confirmDelete() } else { await model.confirmBlock() } } },
                                 onCancel: { if model.deleteVisible { model.cancelDelete() } else { model.cancelBlock() } })
@@ -146,8 +161,10 @@ struct PinOverlay: View {
                     }
                 }
                 .animation(PinSheetMotion.sheet, value: model.surface)
-                .presentationDetents(model.editingBody ? [.height(bodyHeight + 74)] : [.fraction(0.5), .fraction(0.75), .large], selection: Binding(get: { detent }, set: {
-                    guard !model.editingBody else { return }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { if typingStart == nil { sheetTop = $0 } }
+                .onChange(of: model.editingBody) { _, editing in typingStart = editing ? (sheetTop, fieldBottom) : nil }
+                .presentationDetents(typingHeight.map { [.height($0)] } ?? [.fraction(0.5), .fraction(0.75), .large], selection: Binding(get: { detent }, set: {
+                    guard typingHeight == nil else { return }
                     model.sheetLevel = $0 == .large ? .full : $0 == .fraction(0.75) ? .threeQuarter : .half
                 }))
                 // 画面が切り替わるとき、高さの候補の入れ替えで sheet が大きくなることがある。決めた高さを置き直す。
@@ -170,7 +187,8 @@ struct PinOverlay: View {
                 }
                 .presentationDragIndicator(.visible)
                 .nonDimmingSheet()
-                .interactiveDismissDisabled(model.working)
+                // 入力中に sheet の外（地図）を押したら、sheet は閉じずにキーボードだけ閉じる。
+                .interactiveDismissDisabled(model.working || model.editingBody)
                 .preferredColorScheme(.dark)
                 .fullScreenCover(isPresented: $model.joined) { PinJoined(model: model).preferredColorScheme(.dark) }
             }
@@ -179,12 +197,12 @@ struct PinOverlay: View {
             .onDisappear { mapToast(nil) }
     }
 }
-// PIN の sheet の見出し（詳細・作成・編集で共通）。Figma「PINのsheet」の見出し：ロゴ 62×24（素材の外周を含む）、間 10、17pt Semibold、白 29%、ロゴの下端と文字の並びの線をそろえる。
+// PIN の sheet の見出し（詳細・作成・編集で共通）。ロゴ 72×30（オーナーの指示で Figma の 62×24 より大きく）、間 10、17pt Semibold、白 29%、ロゴの下端と文字の並びの線をそろえる。
 struct PinSheetTitle: View {
     let text: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            PinBrandLogo().frame(width: 62, height: 24)
+            PinBrandLogo().frame(width: 72, height: 30)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
             Text(verbatim: text).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white.opacity(0.29))
         }.fixedSize()
@@ -446,6 +464,7 @@ struct PinEditor: View {
     @Bindable var model: PinPresentation
     var currentLocation: GeoCoordinate?
     var bodyHeightChanged: (CGFloat) -> Void = { _ in }
+    var fieldBottomChanged: (CGFloat) -> Void = { _ in }
     @FocusState private var bodyFocused: Bool
     @State private var capacityIncreasing = true
     @State private var durationIncreasing = true
@@ -464,6 +483,7 @@ struct PinEditor: View {
                         .submitLabel(.done)
                         // 本文の欄の外を押したら、キーボードを閉じて sheet を元の高さに戻す。
                         .background(ChatOutsideTap(active: bodyFocused) { bodyFocused = false })
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { fieldBottomChanged($0) }
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                             bodyHeightChanged(height)
 #if DEBUG
@@ -471,7 +491,7 @@ struct PinEditor: View {
 #endif
                         }
                         .simultaneousGesture(TapGesture().onEnded { closeCounter() })
-                    if !bodyFocused {
+                    Group {
                     VStack(spacing: 0) {
                         toggle("txt.pin.recruit_label", asset: "pin-recruit-switch", value: $model.draft.recruiting).accessibilityIdentifier("pin_edit.act.recruit_switch")
                         if model.draft.recruiting {
@@ -527,7 +547,7 @@ struct PinEditor: View {
                     }
                     CopyText(Copy("txt.pin.limits_note", String(PinRules.daily), String(PinRules.active))).font(ComponentStyle.rounded(10)).foregroundStyle(.white.opacity(0.48)).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("pin_edit.limits_note")
                     }
-                }.disabled(model.working).padding(.horizontal, 22).padding(.top, 30).padding(.bottom, bodyFocused ? 0 : 30)
+                }.disabled(model.working).padding(.horizontal, 22).padding(.top, 30).padding(.bottom, 30)
             }.scrollDismissesKeyboard(.interactively)
         }.opacity(model.working ? 0.35 : 1)
         if model.working {
@@ -549,7 +569,7 @@ struct PinEditor: View {
                 }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint((model.bodyIsValid ? Color.green : Color.gray).opacity(0.55)).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassEffect(.regular.tint(model.bodyIsValid ? Color.green : Color.gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
                 }.sharedBackgroundVisibility(.hidden)
             }

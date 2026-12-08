@@ -180,7 +180,7 @@ extension GeoCoordinate {
     }
     func open(_ pin: PinRecord) async {
         guard !working else { return }
-        selected = pin; surface = .detail; sheetLevel = .threeQuarter; joined = false; notice = nil; errorWord = nil
+        selected = pin; surface = .detail; sheetLevel = .half; joined = false; notice = nil; errorWord = nil
         focus = pin.place; focusRevision = UUID(); detailLoad = .ready(true); detailGeneration = UUID()
         await refreshDetail()
     }
@@ -224,10 +224,10 @@ extension GeoCoordinate {
         do { street = try await api("street_get", [:]); if area == nil { notice = Copy("txt.map.area_unpublished") } }
         catch { await failure(error, writing: false) }
     }
-    // 編集の × は、編集の前に見ていた PIN の sheet へ戻る（PIN を押して開いたときと同じ高さ）。作成の × は閉じる。
+    // 編集の × は、編集の前に見ていた PIN の sheet へ戻る（sheet は小さい高さ）。作成の × は閉じる。
     func closeEditor() {
         guard draft.original != nil, selected != nil else { close(); return }
-        draft = PinDraft(); candidate = nil; deleteVisible = false; clearEditingState(); sheetLevel = .threeQuarter; surface = .detail
+        draft = PinDraft(); candidate = nil; deleteVisible = false; clearEditingState(); sheetLevel = .half; surface = .detail
         focus = selected?.place; focusRevision = UUID()
     }
     func close() { surface = .none; draft = PinDraft(); candidate = nil; joined = false; deleteVisible = false; blockTarget = nil; clearEditingState() }
@@ -259,7 +259,7 @@ extension GeoCoordinate {
         working = true; detailGeneration = UUID(); defer { working = false }
         do {
             let value = try await submit(draft.original == nil ? .pinCreate : .pinEdit, draft.payload)
-            editingBody = false; try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); sheetLevel = .threeQuarter
+            editingBody = false; try accept(value); draft = PinDraft(); surface = .detail; detailLoad = .ready(true); sheetLevel = .half
             focus = selected?.place; focusRevision = UUID(); notice = nil; errorWord = nil; await loadImages()
         } catch { await failure(error) }
     }

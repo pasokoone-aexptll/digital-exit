@@ -8,6 +8,7 @@ struct SettingsScreens: View {
     let back: () -> Void
     var bottomBar: AnyView
     @State private var picking = false
+    @State private var titleShown = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
     private let pink = Color(red: 1, green: 206/255, blue: 221/255)
@@ -17,7 +18,7 @@ struct SettingsScreens: View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
                 Color(white: 246/255)
-                if model.screen == .settings || model.screen == .profile_edit { pink.frame(height: 195) }
+                if model.screen == .profile_edit { pink.frame(height: 195) }
                 if model.screen == .street_icon {
                     LinearGradient(colors: [Color(red: 2/255, green: 136/255, blue: 1), Color(red: 151/255, green: 203/255, blue: 250/255), Color(white: 246/255)], startPoint: .top, endPoint: .bottom).frame(height: 336)
                 }
@@ -88,13 +89,17 @@ struct SettingsScreens: View {
             }.padding(.leading, 17).padding(.trailing, 12).frame(height: 53).background(.white)
         }.buttonStyle(.plain).foregroundStyle(.black).accessibilityLabel(copy.text)
     }
+    private var userName: String { "@" + (model.profile.value?["name"].string ?? "") }
+    // iOS の標準の設定画面と同じく、見出し（写真と名前）も行と一緒に流れる。名前が上に隠れたら、上の真ん中に名前を出す。
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 24) {
-                profilePhoto
-                Text(verbatim: "@" + (model.profile.value?["name"].string ?? "")).font(ComponentStyle.rounded(27, .heavy)).padding(.leading, 6)
-            }.padding(.leading, 26).padding(.top, 149).accessibilityIdentifier("settings.me")
+        NavigationStack {
             ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 24) {
+                        profilePhoto
+                        Text(verbatim: userName).font(ComponentStyle.rounded(27, .heavy)).padding(.leading, 6)
+                    // 写真の上端は画面の上から 149（上のバーの下端から 43）。
+                    }.padding(.leading, 26).padding(.top, 43).accessibilityIdentifier("settings.me")
                 VStack(spacing: 26) {
                     VStack(spacing: 0) {
                         row(Copy("txt.settings.profile"), asset: "settings-profile") { model.open(.profile_edit) }.accessibilityIdentifier("settings.act.profile")
@@ -115,8 +120,20 @@ struct SettingsScreens: View {
                     }.clipShape(.rect(cornerRadius: 25))
                     row(Copy("txt.common.logout"), asset: "settings-logout") { model.confirmingLogout = true }.accessibilityIdentifier("settings.act.logout").clipShape(.rect(cornerRadius: 25))
                     status
-                }.padding(.horizontal, 25).padding(.bottom, 20)
-            }.padding(.top, 16)
+                }.padding(.horizontal, 25).padding(.top, 16).padding(.bottom, 20)
+                }.background(alignment: .top) { pink.frame(height: 84 + 1000).offset(y: -1000) }
+            }
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 150 } action: { _, shown in
+                    withAnimation(.easeInOut(duration: 0.2)) { titleShown = shown }
+                }
+                .background(Color(white: 246/255))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text(verbatim: userName).font(ComponentStyle.rounded(17, .semibold)).opacity(titleShown ? 1 : 0)
+                            .accessibilityHidden(!titleShown)
+                    }
+                }
         }.accessibilityIdentifier("settings")
     }
     private func external(_ kind: String) { Task { if let url = await model.externalURL(kind) { openURL(url) } } }

@@ -285,10 +285,10 @@ struct MarkerBubble: View {
     var body: some View {
         TriangleBubble(color: .white.opacity(0.86)) {
             HStack(spacing: 4) {
-                if recruiting { Image("pin-recruiting-icon").renderingMode(preview ? .template : .original).resizable().frame(width: 19, height: 19).foregroundStyle(.white) }
+                if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
                 if placeholder {
-                    Image(systemName: "ellipsis").font(.system(size: 16, weight: .bold)).foregroundStyle(Color(white: 89/255))
-                        .frame(minWidth: 28, minHeight: 21).transition(.opacity)
+                    HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: 6, height: 6) } }
+                        .foregroundStyle(Color(white: 89/255)).padding(.horizontal, 8).frame(minHeight: 21).transition(.opacity)
                 } else {
                     Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
                         .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :
@@ -302,21 +302,6 @@ struct MarkerBubble: View {
         // 文字が変わるときは溶けるように、吹き出しの大きさはなめらかに変える。
         .animation(.smooth(duration: 0.25), value: text)
         .animation(.smooth(duration: 0.25), value: placeholder)
-    }
-}
-
-// preview の PIN を囲む点線。
-struct PreviewOutline: ViewModifier {
-    let active: Bool
-    var radius: CGFloat = 22
-    func body(content: Content) -> some View {
-        content.overlay {
-            if active {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                    .padding(-6).allowsHitTesting(false)
-            }
-        }
     }
 }
 
@@ -354,7 +339,7 @@ struct PinMarker: View {
                 if recruiting {
                     // 素材の下中央の3pt上が接地点。ラベルの寸法は地図の anchor に影響させない。
                     Image("pin-recruiting").resizable().frame(width: MapPinGeometry.materialWidth, height: MapPinGeometry.materialHeight)
-                        .opacity(markerOpacity).modifier(PreviewOutline(active: preview))
+                        .opacity(markerOpacity)
                         .overlay(alignment: .top) {
                             if showsBubble { MarkerBubble(text: bodyText, recruiting: true, preview: preview)
                                 .overlay(alignment: .topLeading) {
@@ -379,7 +364,7 @@ struct PinMarker: View {
                 } else {
                     VStack(spacing: 5) {
                         if showsBubble { MarkerBubble(text: bodyText, preview: preview).accessibilityIdentifier("cmp.pin_marker.bubble") }
-                        MarkerPhoto(photo: photo).opacity(markerOpacity).modifier(PreviewOutline(active: preview))
+                        MarkerPhoto(photo: photo).opacity(markerOpacity)
                             .accessibilityIdentifier("cmp.pin_marker.photo")
                     }.accessibilityIdentifier("cmp.pin_marker.st.plain")
                 }

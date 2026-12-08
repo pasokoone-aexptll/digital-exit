@@ -56,7 +56,7 @@ import Observation
         model.detailLoad = .ready(true)
         model.surface = sample.hasPrefix("home") ? .none : sample.hasPrefix("pin_edit") ? .edit : sample.hasPrefix("pin_place") ? .place : .detail
         model.joined = sample.hasPrefix("pin_joined"); model.joinedUnknown = sample == "pin_joined-unknown"
-        model.sheetLevel = sample == "pin-expanded" ? .full : model.surface == .detail ? .threeQuarter : .half
+        model.sheetLevel = sample == "pin-expanded" ? .full : .half
         model.draft = PinDraft(); model.draft.recruiting = true; model.draft.capacityEnabled = true; model.draft.capacity = 4; model.draft.durationEnabled = true; model.draft.durationIndex = PinRules.durations.count - 1
         if sample == "pin_edit-editing" || sample == "pin_edit-delete" { model.draft = PinDraft(pin: model.selected); model.draft.capacity = 4 }
         if sample == "pin_edit-delete" { model.deleteVisible = true }

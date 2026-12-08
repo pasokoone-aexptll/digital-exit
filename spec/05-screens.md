@@ -387,7 +387,7 @@
 | `pin_edit.act.place` | 作る：`txt.pin.insert_map`、場所があれば `txt.pin.change_map` → `pin_place`（別の画面を開かない・画面が移ったように見せない。sheet を一時的に下へ閉じ、同じ地図の画面のまま、チャットを隠して地図だけにする）。完了で sheet がまた出る。場所を決めて戻ったら、PIN の印が sheet のすぐ上に見えるように地図を動かす | |
 | `pin_edit.preview` | 場所が下書きにある間、地図にその場所の仮置きの PIN の印を出す。sheet で変えた内容（本文・募集モード・定員など）をすぐに印へ映す。作成中と分かるように、仮置きの印は不透明度を下げる。ただし吹き出しは不透明度を下げず、吹き出しの形に沿った点線で囲む。吹き出しの出口のアイコンは緑でなく白の単色。本文が空の間は吹き出しを出さない。吹き出しの上の名前は、角の丸みの分だけあけて左に寄せる | |
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く。本文が空（3 の 1-5 を満たさない）の間は、押せない見た目にし、押したら `txt.pin.body_required` を `cmp.toast` で出して送らない。送っている間（`pin_edit.st.saving`）は、sheet の中央で回る印を出し、sheet のほかの要素の不透明度を下げる | `pin_create`、`pin_edit` |
-| `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（`txt.pin.delete_confirm`） | `pin_delete` |
+| `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（募集モードの PIN は `txt.pin.delete_confirm`、募集モードでない PIN は `txt.pin.delete_confirm_plain`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close`。保存していない変更は、確かめずに捨てる | |
 | `pin_edit.act.expand` | 上端のつまみ。sheet の高さは、下半分・75%・全画面の3つ。高さはアニメーションで変える（瞬時に変えない）。本文の欄でキーボードを出したときは、sheet を広げず、本文の欄のすぐ下にキーボードが来る高さにする（地図を見ながら書ける） | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
@@ -810,6 +810,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.pin.create` | 作成 |
 | `txt.pin.delete` | 電信PINを削除 |
 | `txt.pin.delete_confirm` | 電信PINを削除しますか？参加者に通知されます。 |
+| `txt.pin.delete_confirm_plain` | 電信PINを削除しますか？ |
 | `txt.pin.limits_note` | 1日（数）個まで・同時に（数）個まで（募集は1つまで） |
 | `txt.pin.place_guide` | ピンをドラッグして場所を調整 |
 | `txt.pin.place_outside` | 街の範囲の中を選んでください |

@@ -33,6 +33,8 @@ extension JSONValue {
     var entryStatus = "entry.st.reading"
     var entryCopy = Copy("txt.entry.reading")
     var entryBusy = false
+    // 実機の NFC では iOS の読み取りの画面が出る。UI テストの見本では出ない。
+    var systemReaderShown = !ProcessInfo.processInfo.arguments.contains("--ui-testing")
     var exitVisible = false
     var located: GeoCoordinate?
     var locateFailed = false

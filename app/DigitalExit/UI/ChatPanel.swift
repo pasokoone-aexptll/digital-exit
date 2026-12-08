@@ -195,8 +195,8 @@ struct ChatInputField: UIViewRepresentable {
     static let font = UIFont(descriptor: UIFont.systemFont(ofSize: ChatLayout.inputFont).fontDescriptor.withDesign(.rounded)!, size: ChatLayout.inputFont)
     static let singleHeight: CGFloat = 36
     static let maxLines: CGFloat = 4
-    // 欄の左の余白（17）の半分から、欄の上下の余白（4）を引いた分。
-    static let multilineTop: CGFloat = 17 / 2 - 4
+    // 複数行の文字の上の余白は、欄の外周から12（欄の上下の余白 4 を引いた分）。
+    static let multilineTop: CGFloat = 12 - 4
     static var singleInset: CGFloat { (singleHeight - font.lineHeight) / 2 }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -247,10 +247,10 @@ struct ChatInputField: UIViewRepresentable {
     }
     static func height(for text: String, width: CGFloat, multiline: Bool) -> CGFloat {
         guard multiline else { return singleHeight }
-        let measured = (text.isEmpty ? " " : text as NSString).boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
-        // 末尾の改行は boundingRect に入らないので1行足す。
-        let lines = text.hasSuffix("\n") ? measured + font.lineHeight : measured
-        return min(ceil(lines), font.lineHeight * maxLines) + multilineTop * 2
+        // 改行の直後の空の行も、文字を入れた行と同じ高さで測る。
+        let measuring = text.isEmpty || text.hasSuffix("\n") ? text + " " : text
+        let lines = (measuring as NSString).boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
+        return min(ceil(lines), ceil(font.lineHeight * maxLines)) + multilineTop * 2
     }
     static let duration: TimeInterval = 0.25
 
@@ -259,7 +259,8 @@ struct ChatInputField: UIViewRepresentable {
         var animateNext = false
         init(_ parent: ChatInputField) { self.parent = parent }
         func textViewDidChange(_ view: UITextView) {
-            if parent.text != view.text { parent.text = view.text }
+            // 欄の大きさの変化（ガラスの形を含む）を、送信ボタンの移動と同じ動きでアニメーションする。
+            if parent.text != view.text { withAnimation(.smooth(duration: ChatInputField.duration)) { parent.text = view.text } }
             animateNext = true
             measure(view)
         }

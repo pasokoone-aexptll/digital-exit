@@ -38,6 +38,10 @@ struct ChatBackdrop: View {
 @MainActor @Observable final class KeyboardInset {
     static let shared = KeyboardInset()
     var height: CGFloat = 0
+    // iOS 26 のキーボードは、知らせてくる枠の上端が見た目の上端より約 35 上にある（シミュレータの画像で測った）。
+    static let frameAboveVisible: CGFloat = 35
+    // 見た目のキーボードの上端までの高さ（画面の下端から）。
+    var visibleHeight: CGFloat { max(0, height - Self.frameAboveVisible) }
     private init() {
         NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { note in
             let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect) ?? .zero

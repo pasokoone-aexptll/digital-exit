@@ -24,9 +24,11 @@ struct MapScreen: View {
     @State private var pinDragging = false
     @State private var pinLandedAt = Date.now
     @State private var chatOwnsKeyboard = false
+    @State private var focusedOnce = false
     private var keyboard: KeyboardInset { KeyboardInset.shared }
     // チャットの入力中だけ、キーボードと同じ動きで持ち上げる。タブはキーボードの後ろに残す。
-    private var chatLift: CGFloat { chatOwnsKeyboard ? max(ComponentStyle.tabHeight, keyboard.height) : ComponentStyle.tabHeight }
+    // キーボードと入力欄の間は、入力欄の左右の余白（14）と同じにする。
+    private var chatLift: CGFloat { chatOwnsKeyboard ? max(ComponentStyle.tabHeight, keyboard.visibleHeight) : ComponentStyle.tabHeight }
     @Environment(\.openURL) private var openURL
 
     private var state: VisitLocationState { model.displayState }
@@ -48,8 +50,13 @@ struct MapScreen: View {
                         .ignoresSafeArea().allowsHitTesting(false)
                         .animation(.easeInOut(duration: 0.35), value: chat?.expanded)
                 }
-                LinearGradient(colors: [.black.opacity(0.63), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 187).allowsHitTesting(false)
+                // 上の端：見出し（ロゴ・スイッチ）の後ろをぼかし、黒の透明度で暗くする。
+                ZStack {
+                    if pins?.surface != .place {
+                        MapBackdrop().mask(LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.5), .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom))
+                    }
+                    LinearGradient(colors: [.black.opacity(0.63), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                }.frame(height: 187).allowsHitTesting(false)
                 VStack(spacing: 9) {
                     Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
@@ -72,7 +79,7 @@ struct MapScreen: View {
                         .modifier(OptionalIdentifier(identifier: chat.expanded ? "map.st.chat_expanded" : nil))
                         .modifier(OptionalIdentifier(identifier: chat.keyboard ? "map.st.keyboard" : nil))
                     // キーボードの角の後ろに地図が見えないよう、チャットの下の色で埋める。
-                    ChatBackdrop.base.opacity(0.84).frame(height: chatOwnsKeyboard ? keyboard.height : 0)
+                    ChatBackdrop.base.opacity(0.84).frame(height: chatOwnsKeyboard ? keyboard.visibleHeight : 0)
                         .frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false)
                 }
                 // 見出しはチャットの広げたぼかしより上に置く。
@@ -127,7 +134,8 @@ struct MapScreen: View {
 
             }
             .environment(\.mapToast, MapToastAction { model.overlayToast = $0 })
-            .sheet(isPresented: Binding(get: { model.entryVisible }, set: { if !$0 { model.closeEntry() } })) {
+            // NFC の読み取り中は、iOS の読み取りの画面だけを出す（後ろに入街の sheet を重ねない）。
+            .sheet(isPresented: Binding(get: { model.entryVisible && !(model.entryStatus == "entry.st.reading" && model.systemReaderShown) }, set: { if !$0, !(model.entryStatus == "entry.st.reading" && model.systemReaderShown) { model.closeEntry() } })) {
                 StandardSheet(close: model.closeEntry, identifier: "entry.act.close") {
                     EntrySheet(model: model, openSettings: { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } })
                 }
@@ -238,7 +246,8 @@ struct MapScreen: View {
             Toggle(isOn: Binding(get: { model.showsJoined }, set: { _ in model.requestSwitch(review: review) })) { EmptyView() }
                 .labelsHidden().tint(.green).fixedSize()
                 // 上下左右の余白をそろえる（Figma：72×37、スイッチ 63×28 → 4.5）。
-                .padding(.horizontal, 4.5).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+                // iOS のスイッチは配置の幅より右に約 2.2 はみ出して描かれるため、右を足す（シミュレータの画像で測った）。
+                .padding(.leading, 4.5).padding(.trailing, 6.7).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -358,16 +367,22 @@ struct MapScreen: View {
         }
     }
     // 指で動かしたあとの視点は「利用者が動かした」状態で、そこからの最初の移動はアニメーションしない。
-    // いまの視点をアニメーションなしで置き直してから、次の描画で動かす（1回目のタップから動く）。
+    // いまの視点をアニメーションなしで置き直してから動かす。地図を開いて最初の移動は、sheet の初めての表示で
+    // 描画が詰まり動きが飛ばされるため、少し待ってから動かす（1回目のタップから動く）。
     private func animateFocus(_ point: CLLocationCoordinate2D, distance: Double) {
-        if viewport.position.positionedByUser || viewport.position.camera == nil, let current = viewport.current {
+        let first = !focusedOnce
+        focusedOnce = true
+        let reset = viewport.position.positionedByUser || viewport.position.camera == nil
+        if reset, let current = viewport.current {
             var transaction = Transaction(); transaction.disablesAnimations = true
             withTransaction(transaction) { viewport.position = .camera(current) }
-            Task { @MainActor in
-                await Task.yield()
-                withAnimation(MapViewport.focusAnimation) { viewport.focus(point, distance: distance) }
-            }
-        } else {
+        }
+        guard reset || first else {
+            withAnimation(MapViewport.focusAnimation) { viewport.focus(point, distance: distance) }
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(first ? 250 : 30))
             withAnimation(MapViewport.focusAnimation) { viewport.focus(point, distance: distance) }
         }
     }

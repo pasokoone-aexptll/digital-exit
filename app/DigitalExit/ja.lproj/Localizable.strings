@@ -292,6 +292,7 @@
 "txt.pin.create" = "作成";
 "txt.pin.delete" = "電信PINを削除";
 "txt.pin.delete_confirm" = "電信PINを削除しますか？参加者に通知されます。";
+"txt.pin.delete_confirm_plain" = "電信PINを削除しますか？";
 "txt.pin.limits_note" = "1日{0}個まで・同時に{1}個まで（募集は1つまで）";
 "txt.pin.place_guide" = "ピンをドラッグして場所を調整";
 "txt.pin.place_outside" = "街の範囲の中を選んでください";

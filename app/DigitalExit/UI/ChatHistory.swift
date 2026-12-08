@@ -14,6 +14,10 @@ enum ChatLayout {
     static let inputFont: CGFloat = 15.64
     // 指を動かし始めた速さがこれより速ければ「シュッ」。広げずに、小さいまま慣性でスクロールする。
     static let flickVelocity: CGFloat = 800
+    // 触ってからこの時間、速く動いていなければ、ゆっくりの操作として広げる。
+    static let expandDelay: CFTimeInterval = 0.1
+    // 離したときにこの速さ（pt/ms）より速ければ、慣性に任せる。
+    static let releaseFlick: CGFloat = 0.35
 }
 
 struct ChatHistory: UIViewControllerRepresentable {
@@ -74,6 +78,8 @@ struct ChatHistory: UIViewControllerRepresentable {
         private var jumping = false
         private var fingerRow: String?
         private var flicking = false
+        private var dragStartedAt: CFTimeInterval = 0
+        private var expandPending = false
         private var appearedAt: CFTimeInterval = 0
         private var hadRows = false
         private var displayLink: CADisplayLink?
@@ -234,9 +240,19 @@ struct ChatHistory: UIViewControllerRepresentable {
             jumping = false
             let point = scrollView.panGestureRecognizer.location(in: scrollView)
             fingerRow = orderedIDs.first { sizes[$0]?.contains(point) == true }
-            flicking = abs(scrollView.panGestureRecognizer.velocity(in: scrollView).y) > ChatLayout.flickVelocity
+            // 速さは動き出しでは小さく出るので、広げるかどうかは少し待って決める。
+            flicking = false; expandPending = !model.historyDragging; dragStartedAt = CACurrentMediaTime()
             record()
-            model.scrollStarted(expand: !flicking); model.keyboard = false
+            model.scrollStarted(expand: model.historyDragging); model.keyboard = false
+            view.setNeedsLayout(); view.layoutIfNeeded(); sampleForMotion()
+        }
+        private func decideExpand(_ scrollView: UIScrollView) {
+            guard expandPending, scrollView.isTracking else { return }
+            let speed = abs(scrollView.panGestureRecognizer.velocity(in: scrollView).y)
+            if speed > ChatLayout.flickVelocity { expandPending = false; flicking = true; return }
+            guard CACurrentMediaTime() - dragStartedAt >= ChatLayout.expandDelay else { return }
+            expandPending = false
+            model.historyDragging = true
             view.setNeedsLayout(); view.layoutIfNeeded(); sampleForMotion()
         }
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -246,13 +262,16 @@ struct ChatHistory: UIViewControllerRepresentable {
                 let reading = away || scrollView.isDragging || scrollView.isDecelerating
                 if model.readingHistory != reading { model.readingHistory = reading }
             }
+            decideExpand(scrollView)
             publishVisibleAuthors()
             publishHitRegions()
             if (scrollView.isDragging || scrollView.isDecelerating) && scrollView.contentOffset.y <= 0 { Task { await model.loadOlder() } }
             record()
         }
         func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
-            // ゆっくり動かして広げたときは、指を離した所で止める。シュッとしたときは慣性に任せる。
+            // ゆっくり動かしたときは、指を離した所で止める。シュッとしたときは慣性に任せる。
+            expandPending = false
+            if abs(velocity.y) > ChatLayout.releaseFlick { flicking = true }
             if !flicking { targetContentOffset.pointee = scrollView.contentOffset }
         }
         func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
@@ -263,7 +282,7 @@ struct ChatHistory: UIViewControllerRepresentable {
         }
         func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { finishScroll(scrollView) }
         private func finishScroll(_ scrollView: UIScrollView) {
-            flicking = false
+            flicking = false; expandPending = false
             model.scrollEnded(awayFromLatest: scrollView.contentSize.height - scrollView.bounds.height - scrollView.contentOffset.y > ChatLayout.latestTolerance)
             view.setNeedsLayout(); view.layoutIfNeeded(); sampleForMotion(); record()
         }
