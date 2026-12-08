@@ -72,8 +72,8 @@ struct ExitArtwork: View {
                     } else { Color.white }
                 }
         }.frame(width: width, height: height, alignment: .topLeading)
-            // 左に絵の幅の 1/3 をあけて、全体の釣り合いをとる（どこで使っても同じ。オーナーの指示 2026-12-08）。
-            .padding(.leading, width / 3).accessibilityHidden(true)
+            // 左に絵の幅の 1/6 をあけて、全体の釣り合いをとる（どこで使っても同じ。1/3 は多すぎたので半分に。オーナーの指示 2026-12-08）。
+            .padding(.leading, width / 6).accessibilityHidden(true)
             .onAppear {
                 guard animated, !entered else { return }
                 withAnimation(.spring(duration: 0.42, bounce: 0.45).delay(0.15)) { entered = true }

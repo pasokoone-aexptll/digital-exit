@@ -18,6 +18,8 @@ struct HomeScreen: View {
     var create: () -> Void
     var open: (PinRecord) -> Void
     var invite: () -> Void = {}
+    // チケットを押すと、その場で拡大して招待の QR のページになる（共有要素の移り方。オーナーの指示 2026-12-08）。
+    var ticketZoom: Namespace.ID? = nil
     var bottomBar: AnyView
     private func headerBottom(_ geometry: GeometryProxy) -> CGFloat { TabHeaderStyle.top(safeTop: geometry.safeAreaInsets.top) + TabHeaderStyle.height }
     var body: some View {
@@ -79,6 +81,7 @@ struct HomeScreen: View {
                             Image("home-ticket").resizable().frame(width: 2, height: 73)
                             Color(red: 1, green: 94/255, blue: 117/255).opacity(0.65).frame(width: 70)
                         }.frame(height: 73).clipShape(.rect(cornerRadius: 16)).foregroundStyle(.white)
+                            .modifier(TicketZoomSource(namespace: ticketZoom))
                     }.buttonStyle(.plain).accessibilityIdentifier("home.invite_banner.act.open").padding(.horizontal, 16).padding(.bottom, 15)
                 }
                 bottomBar
@@ -93,6 +96,14 @@ struct HomeScreen: View {
                 .animation(.easeInOut(duration: 0.2), value: model.homeLoad.stateKey)
                 .animation(.easeInOut(duration: 0.2), value: model.pins.isEmpty)
         }.ignoresSafeArea().preferredColorScheme(.light)
+    }
+}
+struct TicketZoomSource: ViewModifier {
+    static let id = "invite-ticket"
+    let namespace: Namespace.ID?
+    func body(content: Content) -> some View {
+        if let namespace { content.matchedTransitionSource(id: Self.id, in: namespace) { $0.clipShape(.rect(cornerRadius: 16)) } }
+        else { content }
     }
 }
 struct HomePinRow: View {

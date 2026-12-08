@@ -12,6 +12,9 @@ struct TabContainer: View {
     @State private var account: AccountPresentation?
     @State private var safetyPage: String?
     @State private var withdrawal: OnboardingPresentation?
+    @State private var mapModels = LiveMapModels()
+    @State private var inviteCover = false
+    @Namespace private var ticketZoom
     // タブを変えるときは、タブの並び（Home・地図・通知・設定）の向きに画面だけを滑らせる（標準の push の移り方）。
     // タブのバーは1つだけで、動かさない。地図のときの色へは、ぬるっと変える（オーナーの指示 2026-12-08）。
     @State private var shownTab: MemberTab?
@@ -62,13 +65,14 @@ struct TabContainer: View {
             } else if tab == .map, let session {
                 LiveMapScreen(session: session, selection: $selection, hasNotifications: hasNotifications, pins: pins, bottomBar: space, replaceImage: {
                     settings?.open(session.router.account?.hiddenImages.contains(.avatar) == true ? .profile_edit : .street_icon); openSettingsOver()
-                }).ignoresSafeArea(.container)
+                }, models: mapModels).ignoresSafeArea(.container)
             } else if tab == .home, let pins, let session {
                 HomeScreen(model: pins, ghost: session.visit?.ghost == true ? .ghost : .public,
                     selectGhost: { value in Task { await session.visit?.selectGhost(value) } },
                     create: { let ready = pins.prepareCreate(); selection = .map; if ready { Task { await pins.loadCreate() } } },
                     open: { pin in let ready = pins.prepareOpen(pin); selection = .map; if ready { Task { await pins.refreshDetail() } } },
-                    invite: { settings?.open(.invite, from: .home); openSettingsOver() },
+                    invite: { settings?.open(.invite, from: .home); inviteCover = true },
+                    ticketZoom: ticketZoom,
                     bottomBar: space)
                     .task { pins.homeVisible = true; session.openedHome(); await pins.refreshHome() }
                     .onDisappear { pins.homeVisible = false }
@@ -79,6 +83,17 @@ struct TabContainer: View {
             }
         }.id(settingsVisible ? "settings-over" : tab.rawValue).transition(.push(from: slideEdge))
         }.frame(width: frame.size.width, height: frame.size.height)
+        // キーボードで外の枠を縮めない（縮めると中の入力欄が作り直され、文字を打てなくなる）。
+        }.ignoresSafeArea(.keyboard)
+        // Home のチケットから、その場で拡大して招待の QR のページを開く。閉じるとチケットへ縮んで戻る。
+        .fullScreenCover(isPresented: $inviteCover, onDismiss: { _ = settings?.back() }) {
+            if let settings {
+                SettingsScreens(model: settings, back: { inviteCover = false },
+                    bottomBar: AnyView(TabBar(selected: selection, hasNotifications: hasNotifications) { value in
+                        inviteCover = false; if value != selection { selection = value }
+                    }), standalone: true)
+                    .navigationTransition(.zoom(sourceID: TicketZoomSource.id, in: ticketZoom))
+            }
         }
         .overlay {
             // キーボードの後ろでも、画面の下の端に付けたままにする。

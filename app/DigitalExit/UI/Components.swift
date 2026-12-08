@@ -206,7 +206,11 @@ struct Toast: View {
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let retry {
-                        Button(action: retry) { Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)) }
+                        Button(action: retry) {
+                            // 字形の箱の真ん中は矢じりを含むので、円の輪の中心がボタンの真ん中に来るよう、輪で合わせる（オーナーの指示 2026-12-08。
+                            // シミュレータの画像で、輪の中心がボタンの中心より約 1.4 下だったので上げる）。
+                            Image(systemName: "arrow.clockwise").font(ComponentStyle.rounded(12.71)).offset(y: -1.4)
+                        }
                             .buttonStyle(.bordered).buttonBorderShape(.circle).controlSize(.mini)
                             .frame(width: ToastStyle.actionSide, height: ToastStyle.actionSide)
                             .accessibilityLabel(Copy("txt.common.retry").text)
@@ -677,13 +681,13 @@ struct StandardSheet<Content: View>: View {
 }
 
 // タブの画面の見出しの置き方。地図の見出し（MapScreen.header）と同じ数にそろえる（オーナーの指示 2026-12-08）：
-// ロゴ 94×39 の上端を画面の上から max(安全域+10, 69.7)、左右 20、部品の間 14、部品の高さ 37。
+// ロゴ 94×39 の上端を画面の上から max(安全域+5, 64.7)（オーナーの指示で 5 減らした）、左右 20、部品の間 14、部品の高さ 37。
 enum TabHeaderStyle {
     static let side: CGFloat = 20
     static let spacing: CGFloat = 14
     static let height: CGFloat = 39
     static let control: CGFloat = 37
-    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 10, 69.7) }
+    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 5, 64.7) }
 }
 extension View {
     // 画面の上（安全域を含む）からの見出しの位置。呼び出し側は安全域を無視した画面で使う。

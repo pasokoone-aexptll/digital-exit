@@ -19,6 +19,8 @@ struct SettingsScreens: View {
     // 見た目（独自の戻るボタン・背景）は今のまま。
     var safetyPage: Binding<String?> = .constant(nil)
     var safetyContent: (String) -> AnyView = { _ in AnyView(EmptyView()) }
+    // Home のチケットから拡大して開くとき（fullScreenCover）は、下のページだけを描く（設定の最初の画面を通さない）。
+    var standalone = false
     // 戻る動きの間も、閉じたページを描き続ける。
     @State private var lastScreen: SettingsPresentation.Screen = .settings
     @State private var lastSafety = ""
@@ -27,6 +29,7 @@ struct SettingsScreens: View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
+                    if standalone { page } else {
                     NavigationStack {
                         settings
                             .navigationDestination(isPresented: Binding(get: { model.screen != .settings }, set: { if !$0, model.screen != .settings { back() } })) {
@@ -35,6 +38,7 @@ struct SettingsScreens: View {
                             .navigationDestination(isPresented: Binding(get: { safetyPage.wrappedValue != nil }, set: { if !$0 { safetyPage.wrappedValue = nil } })) {
                                 safetyContent(safetyPage.wrappedValue ?? lastSafety).ignoresSafeArea().toolbar(.hidden, for: .navigationBar)
                             }
+                    }
                     }
                     bottomBar
                 }

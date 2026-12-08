@@ -94,7 +94,7 @@ struct MapScreen: View {
                 }
                 // 見出しはチャットの広げたぼかしより上に置く。
                 if pins?.surface != .place {
-                    header.padding(.horizontal, 20).padding(.top, max(geometry.safeAreaInsets.top + 10, 69.7))
+                    header.padding(.horizontal, 20).padding(.top, TabHeaderStyle.top(safeTop: geometry.safeAreaInsets.top))
                 }
                 if let chat, chat.blockTarget != nil {
                     ConfirmDialog(title: Copy("txt.block.confirm"), detail: nil, yes: Copy("txt.block.block"), destructive: true, stacked: true,
@@ -482,6 +482,11 @@ enum ToastTiming {
     static let presenceUpdating = "txt.map.presence_updating"
 }
 
+@MainActor @Observable final class LiveMapModels {
+    var model: MapPresentation?
+    var chat: ChatPresentation?
+}
+
 struct LiveMapScreen: View {
     let session: AppSession
     @Binding var selection: MemberTab
@@ -489,8 +494,17 @@ struct LiveMapScreen: View {
     var pins: PinPresentation?
     var bottomBar: AnyView
     var replaceImage: () -> Void = {}
-    @State private var model: MapPresentation?
-    @State private var chat: ChatPresentation?
+    // 地図と会話の中身はタブの入れ物が持ち続ける。タブを移るたびに作り直すと、最初の一瞬が読み込み中になり、
+    // 滑る動きと PIN の sheet が地図の後から出てしまう（オーナーの指示 2026-12-08）。
+    var models: LiveMapModels
+    private var model: MapPresentation? {
+        get { models.model }
+        nonmutating set { models.model = newValue }
+    }
+    private var chat: ChatPresentation? {
+        get { models.chat }
+        nonmutating set { models.chat = newValue }
+    }
     @Environment(\.scenePhase) private var phase
     var body: some View {
         Group {

@@ -135,15 +135,18 @@ struct AccountScreen: View {
 }
 
 // キーボードが出たら、ボタンがキーボードの上に見えるところまで、キーボードと同じ動きで上げる（オーナーの指示 2026-12-08）。
+// 下の端は、キーボードが出ていない（上げていない）ときにだけ測る。上げた後の位置を測ると、上げる量が揺れ続けて画面が固まる。
 struct KeyboardLift: ViewModifier {
     var gap: CGFloat = 20
-    @State private var bottom: CGFloat = 0
+    @State private var restingBottom: CGFloat = 0
     func body(content: Content) -> some View {
         // 予測の帯もキーボードに含めて、その上に出す（見た目の上端ではなく、知らせてくる枠の上端を使う）。
         let keyboard = KeyboardInset.shared.height
         let limit = UIScreen.main.bounds.height - keyboard - gap
         content
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom = $0 }
-            .offset(y: keyboard > 0 ? -max(0, bottom - limit) : 0)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { value in
+                if KeyboardInset.shared.height == 0 { restingBottom = value }
+            }
+            .offset(y: keyboard > 0 ? -max(0, restingBottom - limit) : 0)
     }
 }
