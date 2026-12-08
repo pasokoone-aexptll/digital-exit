@@ -47,11 +47,11 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 12-auth_email.md | welcome　ようこそ（作成／ログインを選ぶ） | 2 | 1 |
 | 13-consent.md | consent　年齢と同意 | 20 | 11 |
 | 13-consent.md | withdraw　退会の確かめ | 7 | 6 |
-| 14-invite_scan.md | invite_scan　招待QR を読む | 11 | 5 |
+| 14-invite_scan.md | invite_scan　招待QR を読む | 12 | 5 |
 | 14-invite_scan.md | invite_checking　招待を確かめている | 6 | 5 |
-| 15-setup_name.md | setup_name　名前 | 10 | 7 |
-| 15-setup_name.md | setup_avatar　プロフィール写真 | 17 | 11 |
-| 15-setup_name.md | setup_icon　街のアイコンの画像 | 13 | 13 |
+| 15-setup_name.md | setup_name　名前 | 11 | 7 |
+| 15-setup_name.md | setup_avatar　プロフィール写真 | 18 | 11 |
+| 15-setup_name.md | setup_icon　街のアイコンの画像 | 14 | 13 |
 | 16-blocked_access.md | blocked_access　利用停止・退会済み | 7 | 4 |
 | 17-home.md | home　Home（タブ1） | 33 | 25 |
 | 18-map.md | map　地図（タブ2）とチャット | 73 | 66 |

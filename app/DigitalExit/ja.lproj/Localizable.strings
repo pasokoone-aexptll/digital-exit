@@ -191,6 +191,7 @@
 "txt.consent.decline_unregistered" = "同意せずにやめる";
 "txt.consent.decline_member" = "同意せず退会";
 "txt.invite.scan_title" = "招待を受け取る";
+"txt.invite.scan_button" = "QRコードをスキャンする";
 "txt.invite.scan_guide" = "友達から届いた招待QRを枠に合わせてください";
 "txt.invite.camera_denied" = "設定からカメラへのアクセスを許可してください。";
 "txt.invite.not_invite" = "電信出口の招待QRではありません。";
@@ -204,6 +205,9 @@
 "txt.profile.pick_photo" = "写真を選ぶ";
 "txt.profile.upload_failed" = "画像を送信できませんでした。接続を確認して、もう一度お試しください。";
 "txt.icon.pool_note" = "匿名性を守るため、地図上の気配に表示されるアイコンはPoolの中からランダムに選ばれます";
+"txt.setup.name_title" = "名前を決める";
+"txt.setup.avatar_title" = "プロフィール写真";
+"txt.setup.icon_title" = "Pool Random写真を追加";
 "txt.setup.done_name" = "{0}さん";
 "txt.setup.done_message" = "利用を始めましょう！";
 "txt.setup.done_countdown" = "{0}秒後に自動でホームへ移ります";

@@ -203,6 +203,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `invite_scan.title` | `txt.invite.scan_title` | |
+| `invite_scan.act.open_camera` | `txt.invite.scan_button`（見出しとこたつの絵の下の青いボタン）→ カメラの画面（見出しも `txt.invite.scan_button`、下に `invite_scan.guide`） | |
 | `invite_scan.guide` | `txt.invite.scan_guide` | |
 | `invite_scan.camera` | カメラの画面と枠 | |
 | `invite_scan.st.camera_denied` | `txt.invite.camera_denied` | |
@@ -217,6 +218,7 @@
 | キー | 中身 | 元 |
 | --- | --- | --- |
 | `setup_name.act.name` | 名前の欄（`@` 付き。見本 `txt.profile.name_placeholder`） | |
+| `setup_name.title` / `setup_avatar.title` / `setup_icon.title` | `txt.setup.name_title` / `txt.setup.avatar_title` / `txt.setup.icon_title` | |
 | `setup_name.act.next` | `txt.common.next` | `profile_save` |
 | `setup_name.st.taken` | `txt.profile.name_taken` | `name_taken` |
 | `setup_name.st.invalid` | `txt.profile.name_invalid` | `invalid_input` |
@@ -646,6 +648,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.consent.decline_unregistered` | 同意せずにやめる |
 | `txt.consent.decline_member` | 同意せず退会 |
 | `txt.invite.scan_title` | 招待を受け取る |
+| `txt.invite.scan_button` | QRコードをスキャンする |
 | `txt.invite.scan_guide` | 友達から届いた招待QRを枠に合わせてください |
 | `txt.invite.camera_denied` | 設定からカメラへのアクセスを許可してください。 |
 | `txt.invite.not_invite` | 電信出口の招待QRではありません。 |
@@ -664,6 +667,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `txt.icon.today` | 今日の画像 |
 | `txt.icon.replace` | 画像を差し替える |
 | `txt.icon.hidden_notice` | あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。 |
+| `txt.setup.name_title` | 名前を決める |
+| `txt.setup.avatar_title` | プロフィール写真 |
+| `txt.setup.icon_title` | Pool Random写真を追加 |
 | `txt.setup.done_name` | （名前）さん |
 | `txt.setup.done_message` | 利用を始めましょう！ |
 | `txt.setup.done_countdown` | （秒）秒後に自動でホームへ移ります |
@@ -1020,6 +1026,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `withdraw.detail` | 画面だけ |
 | `withdraw.st.working` | ← `withdraw_prepare`・`withdraw_confirm` を送っている間 |
 | `invite_scan.title` | 画面だけ |
+| `invite_scan.act.open_camera` | 画面だけ |
 | `invite_scan.guide` | 画面だけ |
 | `invite_scan.camera` | 端末だけ（カメラで招待QR を読む。2 の 4-2）→ `invite_accept.code` |
 | `invite_scan.st.camera_denied` | 端末だけ（カメラの許可がない） |
@@ -1029,6 +1036,9 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `invite_checking.st.failed` | ← `invite_accept` の誤り `invalid_input` |
 | `invite_checking.act.rescan` | → 画面 `invite_scan` |
 | `setup_name.act.name` | → `profile_save.name` |
+| `setup_name.title` | 画面だけ |
+| `setup_avatar.title` | 画面だけ |
+| `setup_icon.title` | 画面だけ |
 | `setup_name.st.taken` | ← `profile_save` の誤り `name_taken` |
 | `setup_name.st.invalid` | ← `profile_save` の誤り `invalid_input`、← 3 の 1-1（名前の文字数） |
 | `setup_name.act.logout` | → ログアウト（6 §1） |
