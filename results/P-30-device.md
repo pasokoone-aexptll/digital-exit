@@ -151,3 +151,8 @@ R27 の直しと結果は `results/P-30.md` の「R27」にある。R28 で直�
 - 単体テスト：P30MapTests と P32PinTests は失敗なし。
 - 静的な確認：`interface_map.py` は A:0/B:0/C:0/D:1/E:0/F:0、`test_app_interface.py` は 19 件中 19 件 OK（通知の日付の見出しの位置の確認を新しい位置 147,4 に直した）。
 - UI テストは流していない。
+
+### 試しの通知（R31、2026-12-08）
+
+- オーナーの端末で `mock-data.py --apply` を本番に流した（1回目は接続の入力で中止、2回目で成功）。結果は「テスト会員・PIN・通知6種類」。オーナーに募集中の PIN がなかったため「参加されました」（pin_joined）は入っていない。テスト会員の募集中の PIN（24時間）が街にある。
+- 消すときは `python3 -B scripts/prod/mock-data.py --ref <本番のproject-ref> --remove`。
