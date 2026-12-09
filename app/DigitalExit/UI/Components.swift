@@ -927,3 +927,31 @@ extension ToolbarContent {
         if #available(iOS 26.0, *) { sharedBackgroundVisibility(.hidden) } else { self }
     }
 }
+
+// 入力欄の外を押したら、入力をやめてキーボードを閉じる（オーナーの指示 2026-12-09）。
+// 窓に1つだけ置く tap の認識で、ほかの部品の tap・スクロールは奪わない。入力欄そのものを押したときは何もしない。
+// 地図のタブ（チャット・PIN の入力）は、地図の側の動きのままにする（paused）。
+@MainActor final class OutsideTapDismiss: NSObject, UIGestureRecognizerDelegate {
+    static let shared = OutsideTapDismiss()
+    var paused = false
+    private weak var window: UIWindow?
+    func install() {
+        guard let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow, window !== self.window else { return }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+        tap.cancelsTouchesInView = false
+        tap.delegate = self
+        window.addGestureRecognizer(tap)
+        self.window = window
+    }
+    @objc private func tapped() { window?.endEditing(true) }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard !paused else { return false }
+        var view = touch.view
+        while let current = view {
+            if current is UITextField || current is UITextView { return false }
+            view = current.superview
+        }
+        return true
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+}

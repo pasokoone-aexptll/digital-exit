@@ -13,6 +13,7 @@ struct DigitalExitApp: App {
 
     var body: some Scene {
         WindowGroup {
+            Group {
 #if DEBUG
             if let sample = OperatorSamples.requested { OperatorSamples(sample: sample) }
             else if let sample = SafetySamples.requested { SafetySamples(sample: sample) }
@@ -28,6 +29,7 @@ struct DigitalExitApp: App {
 #else
             AppRootView()
 #endif
+            }.onAppear { OutsideTapDismiss.shared.install() }
         }
     }
 }

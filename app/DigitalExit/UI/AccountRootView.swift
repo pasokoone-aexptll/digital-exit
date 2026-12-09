@@ -21,6 +21,11 @@ struct AccountRootView: View {
     @State private var declining = false
     @State private var onboarding: OnboardingPresentation
     @State private var launchCompleted = false
+    // 起動の演出のあと、すぐタブに入るときだけ、タブは下から上へ入る（オーナーの指示 2026-12-09）。
+    @State private var homeFromSplash = false
+    private var homeTransition: AnyTransition {
+        homeFromSplash ? .asymmetric(insertion: .move(edge: .bottom), removal: .move(edge: .leading)) : Self.slide
+    }
     @State private var authFlow: AuthPresentation
     init(model: AppSession) {
         self.model = model
@@ -46,7 +51,7 @@ struct AccountRootView: View {
     var body: some View {
         Group {
             if !launchCompleted {
-                SplashLaunch(ready: model.router.destination != .launch || model.router.stateKey == "st.offline") { launchCompleted = true }
+                SplashLaunch(ready: model.router.destination != .launch || model.router.stateKey == "st.offline") { homeFromSplash = rootKey == "home"; launchCompleted = true }
             } else if authFlow.formVisible && authFlow.screen == .review {
                 ReviewLoginScreen(model: authFlow).transition(Self.slide)
             } else if authFlow.formVisible || model.router.destination == .welcome {
@@ -65,7 +70,7 @@ struct AccountRootView: View {
                         authFlow.signedOut()
                     }, withdraw: { onboarding.error = nil; declining = true }).transition(Self.slide)
             } else if model.router.destination == .home {
-                MemberTabsView(signals: model.signals, push: model.push, session: model).transition(Self.slide)
+                MemberTabsView(signals: model.signals, push: model.push, session: model).transition(homeTransition)
             } else {
                 OnboardingScreens(model: onboarding).transition(Self.slide)
             }
@@ -75,6 +80,7 @@ struct AccountRootView: View {
         .overlay(alignment: .top) {
             if authFlow.registeredNotice { RegisteredNotice().padding(.horizontal, 35).padding(.top, 60) }
         }
+        .onChange(of: rootKey) { _, next in if next != "home" { homeFromSplash = false } }
         .onChange(of: model.router.account) { _, _ in authFlow.accountUpdated() }
         .onChange(of: model.router.destination) { _, next in
             declining = false

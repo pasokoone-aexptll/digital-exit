@@ -180,6 +180,7 @@ struct TabContainer: View {
         .onChange(of: safetyPage) { _, page in if page != "account" { account?.cancel() } }
         .onChange(of: selection) { old, new in
             operations?.close(); safetyPage = nil; settingsVisible = false; settings?.open(.settings); ticketShown = false
+            OutsideTapDismiss.shared.paused = new == .map
             guard old != new else { return }
             let order = MemberTab.allCases
             slideEdge = (order.firstIndex(of: new) ?? 0) > (order.firstIndex(of: old) ?? 0) ? .trailing : .leading
@@ -187,7 +188,8 @@ struct TabContainer: View {
         }
         .onChange(of: session?.signals.revision) { _, _ in Task { await pins?.refreshSignal() } }
         // 起動して最初のタブの切り替えでも滑らせるため、表示中のタブを最初に決めておく。
-        .onAppear { if shownTab == nil { shownTab = selection } }
+        .onAppear { if shownTab == nil { shownTab = selection }; OutsideTapDismiss.shared.paused = selection == .map }
+        .onDisappear { OutsideTapDismiss.shared.paused = false }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
