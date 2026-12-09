@@ -4,18 +4,18 @@
 <path d="M96.2753 36.4355C99.1584 31.6371 105.598 30.0275 110.395 32.9099C115.193 35.7922 116.642 42.1426 113.759 46.941C110.875 51.7406 104.681 53.2857 99.8843 50.4033C95.0872 47.521 93.3913 41.2352 96.2753 36.4355Z" fill="url(#paint2_linear_784_3313)"/>
 <defs>
 <linearGradient id="paint0_linear_784_3313" x1="169.863" y1="5.99927" x2="169.884" y2="260.633" gradientUnits="userSpaceOnUse">
-<stop stop-color="#00AF6B"/>
-<stop offset="0.457775" stop-color="#00AF6B"/>
-<stop offset="0.458503" stop-color="#6CD1A9"/>
+<stop stop-color="white"/>
+<stop offset="0.457775" stop-color="white"/>
+<stop offset="0.458503" stop-color="white" stop-opacity="0.45"/>
 <stop offset="1" stop-color="white" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="paint1_linear_784_3313" x1="92.9985" y1="81.9993" x2="54.4985" y2="81.9993" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="white" stop-opacity="0"/>
+<stop stop-color="#00AF6B"/>
+<stop offset="1" stop-color="#00AF6B" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="paint2_linear_784_3313" x1="92.9985" y1="81.9993" x2="54.4985" y2="81.9993" gradientUnits="userSpaceOnUse">
-<stop stop-color="white"/>
-<stop offset="1" stop-color="white" stop-opacity="0"/>
+<stop stop-color="#00AF6B"/>
+<stop offset="1" stop-color="#00AF6B" stop-opacity="0"/>
 </linearGradient>
 </defs>
 </svg>

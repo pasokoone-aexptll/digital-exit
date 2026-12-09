@@ -753,5 +753,5 @@ struct WithdrawScreen: View {
     }
 }
 
-// 既定の街のアイコン（Apple 標準のグレーの人の形。オーナーの決定、results/P-30.md）。中身は Components.swift。
+// 既定の街のアイコン（オーナーの灰色のアイコン、背景 #E3E3E3。2026-12-09）。中身は Components.swift。
 enum DefaultStreetIcon {}
