@@ -133,6 +133,11 @@ actor AuthSession {
             } catch {
                 try validate(expected)
                 if refresh?.0 == id { refresh = nil }
+                // ログインの利用者が消えたとき（本番のデータを初めに戻したなど）、更新の鍵が見つからず 400 で返る
+                // （手元の Supabase で見た：error_code refresh_token_not_found）。401 と同じく、ログインし直しにする。
+                if let failure = error as? APIError, failure.authCode == "refresh_token_not_found" {
+                    throw APIError("unauthorized", status: failure.status, authCode: failure.authCode)
+                }
                 throw error
             }
         }
