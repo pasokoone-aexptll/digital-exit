@@ -223,7 +223,9 @@ struct SplashLaunch: View {
     private static let footer = Keyframes([(0, 0), (0.06, 0), (0.1, 8), (0.13, 19), (0.16, 40), (0.18, 60)])
     static let exitLength: Double = 0.88
 
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         TimelineView(.animation) { timeline in
             let time = start.map { CGFloat(timeline.date.timeIntervalSince($0)) } ?? 0
             let exit = exitAt.map { CGFloat(timeline.date.timeIntervalSince($0)) } ?? 0
@@ -299,4 +301,29 @@ struct SplashFrame: View {
             }
         }.ignoresSafeArea().preferredColorScheme(.light).statusBarHidden()
     }
+}
+
+// オンボーディングの画面は、位置を動画の画面（402×874）で測った値で置いている。
+// それより背の低い画面（iPhone SE の 375×667 など）では、高さが 874 になる広さで描いて、全体を縮めて収める
+// （部品が重ならない。横は余った分だけ広くなる）。874 以上の画面では何もしない。
+struct VideoCanvas: ViewModifier {
+    static let height: CGFloat = 874
+    func body(content: Content) -> some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let scale = min(1, size.height / Self.height)
+            content
+                .environment(\.videoCanvasScale, scale)
+                .frame(width: size.width / scale, height: size.height / scale)
+                .scaleEffect(scale, anchor: .topLeading)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+        }.ignoresSafeArea().ignoresSafeArea(.keyboard)
+    }
+}
+extension EnvironmentValues {
+    // 画面の点 ÷ この値 = 描く広さの点（キーボードの高さを直すのに使う）。
+    @Entry var videoCanvasScale: CGFloat = 1
+}
+extension View {
+    func videoCanvas() -> some View { modifier(VideoCanvas()) }
 }
