@@ -78,20 +78,20 @@
 
 ### 6-1. 審査用の街と審査用のアカウント（3 の §4）
 
-- 本番の Supabase の中に、審査用の街を1つ作る（名前「審査用の街」、範囲は 3 の §4）。
+- 本番の Supabase の中に、審査用の街を1つ作る（名前「審査用の街」、範囲は 3 の §4 の池袋全体を囲む7点。本番の範囲は写さない。審査用の点に NFC は書かない）。
 - 審査用のアカウントを2つ作る（PIN への参加やチャットのやりとりを、2人で試せるように）。メールアドレスは `review1@dreamcloud.sh` と `review2@dreamcloud.sh`（メールを受け取れなくてよい）、パスワードは安全な乱数で作る（16文字以上）。パスワードは App Store Connect の審査情報にだけ書き、リポジトリに書かない。
 - 見本のデータ（審査用の街だけ。1時間ごとに作り直し、期限で消えないようにする。3 の §4）：
-  - 見本の会員3人（審査用のアカウントとは別）：名前 `sample_aoi`・`sample_ren`・`sample_mio`。プロフィール写真と街のアイコンは、オーナーが用意した見本の画像（人の顔でないもの）。
+  - 見本の会員3人（審査用のアカウントとは別）：名前 `sample_aoi`・`sample_ren`・`sample_mio`。プロフィール写真と街のアイコンは、プロジェクトにある `app/DigitalExit/Assets.xcassets/icon-art-1〜3.imageset/icon.png` を512px以下の正方形 JPEG にして使う。画像を新たに足さず、同じ画像を重複して持たない（オーナーの決定 2026-12-09）。
   - 気配：3人の点を、決まった点から東へ5m・西へ5m・東へ80m の所（10m の格子の中心に丸める）に置く。どれかが審査用の街の範囲の外になるなら、その点は決まった点に寄せる。
   - PIN：`sample_aoi` の募集モードの PIN（本文「公園でボードゲームしてます。途中参加OK」、定員6、`sample_ren` が現地）と、`sample_mio` の募集モードでない PIN（本文「この辺り、今日は静か」）。場所は、募集モードのものが決まった点、もう1つが決まった点から西へ30m（範囲の外になるなら、範囲の中のいちばん近い点に寄せる。2026-11-30、Claude Code が P-16 で足した）。どちらも表示時間24時間。1時間ごとの作り直しで、期限まで1時間を切っていれば作り直す（作り直すときは、お知らせを出さない。審査担当の参加は、新しい PIN には引き継がない）。
   - チャット：見本の会員の投稿3件（「こんばんは」「公園のほう、人いますか？」「3人くらいいます」）。
-- 審査用のアカウントの名前は `review_one`・`review_two`。写真と街のアイコンは見本の画像。
+- 審査用のアカウントの名前は `review_one`・`review_two`。写真と街のアイコンは上記の既存画像を使う。
 
 ### 6-2. 審査メモ（App Store Connect の「メモ」。英語）
 
 > This app is invite-only and uses NFC stickers placed in a real city district. For review, please use the demo accounts below.
 >
-> 1. On the welcome screen, tap "App Review ログイン" at the bottom and sign in with the demo account (email and password are provided in the Sign-In Information).
+> 1. On the welcome screen, tap "App Review ログイン" at the top right and sign in with the demo account (email and password are provided in the Sign-In Information).
 > 2. The demo account is connected to a review-only district. You can join the district without NFC: tap the large switch at the top of the Map tab, then tap "審査用入口：タップして入街" in the sheet.
 > 3. While joined, your presence is shown on the map only as an anonymous, rounded marker. Location permission ("While Using the App") is requested but your real location is not used for the review district.
 > 4. You can view and join Denshin PINs (map pins), use the district chat, and report or block users from a profile or a PIN.
@@ -102,8 +102,8 @@
 ### 6-3. 提出の前に確かめること
 
 1. 7 の受け入れ条件のテストが、すべて通っている。
-2. 実機の R-1〜R-11 が、すべて合格（記録がある）。
-3. 審査用のアカウントで、6-2 の手順がそのとおりにできる（Claude Code がシミュレーターで確かめ、オーナーが実機で確かめる）。
+2. 実機の R-1〜R-11 は、審査提出・公開のあと P-27・P-36 で確認する（オーナーの決定 2026-12-09）。
+3. 審査用のアカウントで、6-2 の手順がそのとおりにできる（提出前にシミュレーターで確かめ、実機は公開後の P-36 でオーナーが確かめる）。
 4. 本番の会員から、審査用の街とアカウントが見えない（7 の §1 の 5）。
 5. 規約・プライバシー・サポートのページが開ける。
 
@@ -115,7 +115,7 @@ Claude Code が下書きし、オーナーが確かめて `hello.dreamcloud.sh`�
 - 対象の年齢と、13〜17歳の保護者の同意（2 §1-4）。
 - 集める情報と使い道：メールアドレス、名前、プロフィール写真、街のアイコンの画像、チャットと PIN、年齢の区分と同意、招待、通報とブロック、Push のトークン、位置（入街している間、裏でも測る。サーバーに送るのは 10m の格子の中心の点だけで、緯度経度そのものは送らない。ゴーストのときは点を送らない）。
 - ほかの人に見えるもの：名前・写真・投稿・PIN・参加、チャットのレベル（ゴーストでなければ、今街にいることが名前つきで分かる）。気配は名前なしだが、完全な匿名は約束しない。
-- 残す期間と消し方：3 §5 の表のとおり（チャット72時間、PIN は表示時間、気配10分、通報30日・180日、運営の記録90日、など）。バックアップはデータベースを7日。
+- 残す期間と消し方：3 §5 の表のとおり（チャット72時間、PIN は表示時間、気配10分、通報30日・180日、運営の記録90日、など）。当面の Supabase Free にはバックアップがない。Pro に移るとオーナーが決めたときに、公式文書でバックアップの有無と保持期間を確かめ、ページを更新する（オーナーの決定 2026-12-10）。
 - 退会のしかたと、消えるもの（3 §5-2）。同意の取り消し方（退会。アプリの中でできる）。
 - 外のサービス：Supabase（データベース・ログイン・画像・合図・定期の処理）、Resend（ログインのメール）、Vercel（このページ）、Apple Maps、Apple Push Notification service。各サービスが自動で持つ通信の記録（IP アドレスなど。期間は書かない）と、情報が日本の外の事業者に渡ることがあること。
 - 禁止のこと、投稿の前の禁止語、通報・ブロック、運営が消す・止めること（2 §9・§10）。
