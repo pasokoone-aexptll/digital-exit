@@ -28,8 +28,8 @@ struct SetupStatus: View {
         CopyText(copy).font(OnboardingFont.intern(13)).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
     }
 }
-// 下の帯のボタン（「次へ →」）。Liquid Glass に色を付ける（オーナーの指示 2026-12-09）。
-// 押せないときは薄い灰色のガラスに、読める濃さの字。
+// 下の帯のボタン（「次へ →」）。色を付けない透明な Liquid Glass に黒い字（オーナーの答え 2026-12-09）。
+// color は字の色（退会の確かめでは赤）。押せないときは字を薄く。
 struct ArrowButton: View {
     let copy: Copy
     var color: Color = .black
@@ -42,11 +42,11 @@ struct ArrowButton: View {
                 CopyText(copy)
                 Image(systemName: "arrow.right").font(.system(size: 15, weight: .regular)).accessibilityHidden(true)
                 Spacer(minLength: 0)
-                if busy { ProgressView().tint(.white).padding(.trailing, 22) }
-            }.font(OnboardingFont.intern(20)).foregroundStyle(enabled ? .white.opacity(0.9) : .black.opacity(0.5))
+                if busy { ProgressView().tint(color).padding(.trailing, 22) }
+            }.font(OnboardingFont.intern(20)).foregroundStyle(color.opacity(enabled ? 0.85 : 0.45))
                 .padding(.leading, 26).frame(height: 55.9).frame(maxWidth: .infinity).contentShape(.capsule)
         }.buttonStyle(.plain)
-            .glassEffect(enabled ? .regular.tint(color).interactive() : .regular.tint(Color(white: 0.88)), in: .capsule)
+            .glassEffect(enabled ? .regular.interactive() : .regular, in: .capsule)
             .disabled(!enabled).accessibilityLabel(copy.text)
             .animation(.smooth(duration: 0.25), value: enabled)
     }
@@ -267,9 +267,9 @@ struct InviteScanScreen: View {
             Image("onboarding-kotatsu").resizable().frame(width: 356.5, height: 408.3)
                 .offset(x: 0, y: SetupStyle.bottom(355, size)).accessibilityHidden(true)
             Button(action: openCamera) {
-                CopyText(Copy("txt.invite.scan_button")).font(OnboardingFont.intern(20)).foregroundStyle(.white)
+                CopyText(Copy("txt.invite.scan_button")).font(OnboardingFont.intern(20)).foregroundStyle(.black.opacity(0.85))
                     .frame(maxWidth: .infinity).frame(height: 56).contentShape(.capsule)
-            }.buttonStyle(.plain).glassEffect(.regular.tint(SetupStyle.blue).interactive(), in: .capsule).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
+            }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
                 .padding(.horizontal, 33.1).frame(width: size.width).offset(y: SetupStyle.bottom(784, size))
                 .opacity(expanding ? 0 : 1)
             SetupLink(copy: Copy("txt.common.other_account")) { model.confirmingLogout = true }

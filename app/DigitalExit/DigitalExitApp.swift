@@ -5,6 +5,9 @@ struct DigitalExitApp: App {
     @UIApplicationDelegateAdaptor(PushDelegate.self) private var pushDelegate
     init() {
         HTTPTransport.disableCaches()
+        // 書体は最初の画面より前に登録する。画面が先に描かれると、その字は代わりの書体のまま残る
+        // （ログインしたまま起動すると、ドットの字にならなかった）。
+        OnboardingFont.prepare()
         try? TemporaryPhotos.application.cleanup()
     }
 
