@@ -18,7 +18,7 @@ struct SheetActionGlass: ViewModifier {
             content.glassEffect(.regular.tint(tint).interactive(),
                 in: ConcentricRectangle(corners: .concentric(minimum: 24), isUniform: true))
         } else {
-            content.glassSurface(.regular.tint(tint).interactive(), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            content.glassSurface(.regular.tint(tint == .clear ? nil : tint).interactive().asButton(), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
     }
 }

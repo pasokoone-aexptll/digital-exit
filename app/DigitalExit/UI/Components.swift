@@ -4,7 +4,12 @@ import SwiftUI
 enum ComponentStyle {
     static let avatarLimit = 3
     // 下のタブのバーは、アイコンの上の余白を 5 減らす（バーの上の端を 5 下げ、アイコンの位置は変えない。オーナーの指示 2026-12-08）。
-    static let tabHeight: CGFloat = 85
+    // ホームボタンのある iPhone（SE など。画面の高さ 800 未満）は、上の状態の帯が 20 で、下にホームの線がない。
+    // そこでは上の余白と下のタブのバーを、その分だけ詰める（オーナーの指示 2026-12-09）。
+    static let homeButton: Bool = MainActor.assumeIsolated { UIScreen.main.bounds.height < 800 }
+    static let tabHeight: CGFloat = homeButton ? 59 : 85
+    // 設定などのページの、戻るボタンの上の位置（顔認証の iPhone は 62 = 状態の帯のすぐ下）。
+    static let screenTop: CGFloat = homeButton ? 26 : 62
     static let tabTop: CGFloat = 10.73
     static let mapMarkerScale: CGFloat = 0.9
     static let tabIcon: CGFloat = 34.11
@@ -24,7 +29,7 @@ struct SettingsTitle: View {
     var body: some View {
         // 少し太く大きく（17 Semibold → 19 Bold。オーナーの指示 2026-12-08）。
         CopyText(copy).font(ComponentStyle.rounded(19, .bold)).foregroundStyle(.black).lineLimit(1)
-            .frame(maxWidth: .infinity).frame(height: 48).padding(.horizontal, 80).padding(.top, 62)
+            .frame(maxWidth: .infinity).frame(height: 48).padding(.horizontal, 80).padding(.top, ComponentStyle.screenTop)
             .allowsHitTesting(false)
     }
 }
@@ -47,18 +52,25 @@ struct PersonChip: View {
     var nameFont: Font = ComponentStyle.rounded(13.62, .semibold)
     let onSelect: () -> Void
     var person: JSONValue? = nil
+    // true なら押しても開かない（押すのは外側の行に任せる。行を長押しすると開く：ホームの PIN の行）。
+    var tapThrough = false
     @Environment(\.safety) private var safety
     var label: String { withdrawn ? Copy("txt.common.withdrawn_person").text : "@" + name }
     func select() { if !isSelf { if let person { safety?.openPerson(person) } else { onSelect() } } }
+    private var content: some View {
+        HStack(alignment: .center, spacing: 8) {
+            if !nameOnly { photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8)) }
+            Text(verbatim: label).font(nameFont).foregroundStyle(nameColor)
+        }
+        .accessibilityElement(children: .combine)
+        .modifier(OptionalIdentifier(identifier: withdrawn ? "cmp.person_chip.st.withdrawn" : nil))
+    }
     var body: some View {
-        Button(action: select) {
-            HStack(alignment: .center, spacing: 8) {
-                if !nameOnly { photo.resizable().scaledToFill().frame(width: 35, height: 35).clipShape(.rect(cornerRadius: 8)) }
-                Text(verbatim: label).font(nameFont).foregroundStyle(nameColor)
-            }
-            .accessibilityElement(children: .combine)
-            .modifier(OptionalIdentifier(identifier: withdrawn ? "cmp.person_chip.st.withdrawn" : nil))
-        }.buttonStyle(.plain).accessibilityLabel(label).accessibilityIdentifier("cmp.person_chip")
+        if tapThrough {
+            content.accessibilityLabel(label).accessibilityIdentifier("cmp.person_chip")
+        } else {
+            Button(action: select) { content }.buttonStyle(.plain).accessibilityLabel(label).accessibilityIdentifier("cmp.person_chip")
+        }
     }
 }
 
@@ -722,7 +734,8 @@ enum TabHeaderStyle {
     static let spacing: CGFloat = 14
     static let height: CGFloat = 39
     static let control: CGFloat = 37
-    static func top(safeTop: CGFloat) -> CGFloat { max(safeTop + 10, 69.7) }
+    // ホームボタンのある iPhone は、状態の帯（20）のすぐ下から（顔認証の iPhone 向けの下限 69.7 を使わない）。
+    static func top(safeTop: CGFloat) -> CGFloat { ComponentStyle.homeButton ? max(safeTop, 20) + 10 : max(safeTop + 10, 69.7) }
 }
 extension View {
     // 画面の上（安全域を含む）からの見出しの位置。呼び出し側は安全域を無視した画面で使う。
@@ -847,11 +860,14 @@ struct GlassStyle {
     var identity = false
     var tint: Color?
     var interactive = false
+    // ボタンの台。iOS 26 より前は、標準のボタン（灰色の塗り、色付きなら色の塗り）にする（オーナーの指示 2026-12-09）。
+    var button = false
     static var regular: GlassStyle { GlassStyle() }
     static var clear: GlassStyle { GlassStyle(clear: true) }
     static var identity: GlassStyle { GlassStyle(identity: true) }
     func tint(_ color: Color?) -> GlassStyle { var style = self; style.tint = color; return style }
     func interactive(_ on: Bool = true) -> GlassStyle { var style = self; style.interactive = on; return style }
+    func asButton() -> GlassStyle { var style = self; style.button = true; return style }
 
     @available(iOS 26.0, *)
     var glass: Glass {
@@ -868,6 +884,8 @@ extension View {
             glassEffect(style.glass, in: shape)
         } else if style.identity {
             self
+        } else if style.button {
+            background { shape.fill(style.tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(Color(uiColor: .tertiarySystemFill))) }
         } else {
             background {
                 ZStack {

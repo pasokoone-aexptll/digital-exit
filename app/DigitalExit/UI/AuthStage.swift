@@ -124,7 +124,7 @@ struct AuthStage: View {
     private func backButton(action: @escaping () -> Void) -> some View {
         // 戻るはほかの画面（設定・安全）と同じ Liquid Glass の丸い chevron。
         Button(action: action) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
-            .buttonStyle(.plain).glassSurface(.regular, in: .circle).foregroundStyle(.black)
+            .buttonStyle(.plain).glassSurface(.regular.asButton(), in: .circle).foregroundStyle(.black)
             .offset(x: 23, y: 62)
     }
 

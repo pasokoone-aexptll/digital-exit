@@ -11,18 +11,19 @@ import Testing
         #expect(SafetyPresentation.blockListName(person) == "sample")
         #expect(SafetyPresentation.blockListName(.object(["withdrawn": .bool(true)])) == Copy("txt.common.withdrawn_person").text)
     }
-    @Test func foundProfileOnlyForOneResultAndNonemptyQuery() {
+    @Test func foundProfileOnlyAfterChoosingSuggestion() {
         let m = safety()
         m.results = .ready(.object(["people": .array([person])]))
-        #expect(m.blockSearchPerson == nil)
+        #expect(m.blockSuggestions.isEmpty)
         m.query = "sample"
+        #expect(m.blockSuggestions == [person])
+        #expect(m.blockSearchPerson == nil)
+        m.chooseBlockResult(person)
         #expect(m.blockSearchPerson == person)
-        m.results = .ready(.object(["people": .array([person, person])]))
+        m.closeBlockResult()
         #expect(m.blockSearchPerson == nil)
         m.results = .ready(.object(["people": .array([])]))
-        #expect(m.blockSearchPerson == nil)
-        m.results = .loading; m.results.failed()
-        #expect(m.blockSearchPerson == nil)
+        #expect(m.blockSuggestions.isEmpty)
     }
     @Test func selfChipDoesNotOpenAndOtherOpens() {
         let m = safety(); m.openPerson(.object(["id": .string("self")])); #expect(m.personID == nil)

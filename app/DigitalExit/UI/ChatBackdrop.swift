@@ -39,7 +39,8 @@ struct ChatBackdrop: View {
     static let shared = KeyboardInset()
     var height: CGFloat = 0
     // iOS 26 のキーボードは、知らせてくる枠の上端が見た目の上端より約 35 上にある（シミュレータの画像で測った）。
-    static let frameAboveVisible: CGFloat = 35
+    // iOS 18〜25 のキーボードにはこのずれがない（iPhone SE・iOS 18 で入力欄がキーボードに隠れていた）。
+    static var frameAboveVisible: CGFloat { if #available(iOS 26.0, *) { 35 } else { 0 } }
     // 見た目のキーボードの上端までの高さ（画面の下端から）。
     var visibleHeight: CGFloat { max(0, height - Self.frameAboveVisible) }
     private init() {

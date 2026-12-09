@@ -65,7 +65,7 @@ struct MapScreen: View {
                     LinearGradient(colors: [.black.opacity(0.63), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                 }.frame(height: 187).allowsHitTesting(false)
                 VStack(spacing: 9) {
-                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassSurface(.regular, in: .circle) }
+                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassSurface(.regular.asButton(), in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task {
                         await model.locate(review: review)
@@ -73,10 +73,10 @@ struct MapScreen: View {
                             animateFocus(point.mapCoordinate, distance: MapViewport.locateDistance)
                         }
                     } } label: {
-                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassSurface(.regular, in: .circle)
+                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassSurface(.regular.asButton(), in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
-                    .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, ComponentStyle.homeButton ? max(geometry.safeAreaInsets.top, 20) + 141 : max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
                 // 入力欄の下（キーボードの角の後ろ、キーボードが出入りする間）に地図が見えないよう、
                 // いつも入力欄の下端の高さまでチャットの下の色で埋める。キーボードがないときはタブ（不透明）の後ろに隠れる。
                 if chat != nil, pins?.surface != .place {
@@ -138,7 +138,7 @@ struct MapScreen: View {
                         }.padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 20)).accessibilityIdentifier("map.hidden_image_notice")
                     }
                     if case .loading = model.load { ProgressView() }
-                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, max(geometry.safeAreaInsets.top + 58, 118))
+                }.font(ComponentStyle.rounded(13)).padding(.horizontal, 15).padding(.top, ComponentStyle.homeButton ? max(geometry.safeAreaInsets.top, 20) + 58 : max(geometry.safeAreaInsets.top + 58, 118))
 
 
             }

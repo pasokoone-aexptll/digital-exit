@@ -61,7 +61,7 @@ struct HomeScreen: View {
                         GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
                         Spacer(minLength: 0)
                         Button(action: create) { Image(systemName: "plus").font(.system(size: 21, weight: .medium)).frame(width: 45, height: 45) }
-                            .buttonStyle(.plain).glassSurface(.regular.interactive(), in: .circle)
+                            .buttonStyle(.plain).glassSurface(.regular.interactive().asButton(), in: .circle)
                             .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
                     }.tabHeaderPlacement(safeTop: geometry.safeAreaInsets.top)
                     }
@@ -113,15 +113,27 @@ struct HomePinRow: View {
     let model: PinPresentation
     let pin: PinRecord
     let open: () -> Void
+    @Environment(\.safety) private var safety
+    // 長押しで人の sheet を開いたとき、指を離したときの行の「押した」を PIN を開くのに使わない。
+    @State private var heldAt: Date?
+    private func tap() {
+        if let heldAt, Date().timeIntervalSince(heldAt) < 3 { self.heldAt = nil; return }
+        open()
+    }
+    private func hold() {
+        guard !pin.mine, safety != nil else { return }
+        heldAt = Date(); safety?.openPerson(pin.host)
+    }
     var body: some View {
         // 行ぜんたいを1つのボタンにして、押した感触（少し大きく・少し薄く）を行ぜんたいに出す（オーナーの指示 2026-12-08）。
-        Button(action: open) {
+        // 押すと PIN、長押しするとホストのプロフィール（ブロック・通報）を開く（オーナーの指示 2026-12-09）。
+        Button(action: tap) {
         HStack(alignment: .center, spacing: 12) {
             model.photo(pin.host).resizable().scaledToFill().frame(width: 58, height: 58).clipShape(.rect(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     // 行の人物も共通 PersonChip の自己判定と読み上げを使用する。
-                    PersonChip(photo: model.photo(pin.host), name: pin.host["name"].string ?? "", withdrawn: pin.host["withdrawn"].bool, isSelf: pin.mine, nameOnly: true, nameColor: .black.opacity(0.34), nameFont: ComponentStyle.rounded(14.979, .medium), onSelect: {}, person: pin.host).accessibilityIdentifier("home.pins.row.host")
+                    PersonChip(photo: model.photo(pin.host), name: pin.host["name"].string ?? "", withdrawn: pin.host["withdrawn"].bool, isSelf: pin.mine, nameOnly: true, nameColor: .black.opacity(0.34), nameFont: ComponentStyle.rounded(14.979, .medium), onSelect: {}, person: pin.host, tapThrough: true).accessibilityIdentifier("home.pins.row.host")
                     if pin.recruiting { Text(verbatim: pin.counts).font(ComponentStyle.rounded(14.979, .medium)).foregroundStyle(.black.opacity(0.34)).accessibilityIdentifier("home.pins.row.counts") }
                 }
                 Text(verbatim: pin.body).font(ComponentStyle.rounded(17.2, .medium)).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading).lineLimit(2).accessibilityIdentifier("home.pins.row.body")
@@ -132,7 +144,11 @@ struct HomePinRow: View {
             }
         }.overlay(alignment: .trailing) { if pin.recruiting { AvatarStack(photos: pin.arrived.map(model.photo), total: pin.arrivedCount, light: true, surfaceColor: Color(white: 242/255)).accessibilityIdentifier("home.pins.row.arrived").allowsHitTesting(false) } }
             .contentShape(.rect)
-        }.buttonStyle(PressFeedback(scale: 1.06)).accessibilityIdentifier("home.pins.row.act.open").padding(.bottom, 7)
+        }.buttonStyle(PressFeedback(scale: 1.06))
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in hold() })
+            .sensoryFeedback(.impact(weight: .medium), trigger: heldAt) { _, new in new != nil }
+            .accessibilityAction(named: Text(verbatim: "@" + (pin.host["name"].string ?? ""))) { hold() }
+            .accessibilityIdentifier("home.pins.row.act.open").padding(.bottom, 7)
     }
 }
 
@@ -155,6 +171,8 @@ struct PinOverlay: View {
         guard model.editingBody, let typingStart, keyboard.height > 0 else { return nil }
         let keyboardTop = UIScreen.main.bounds.height - keyboard.height
         let lift = max(0, typingStart.field + Self.keyboardGap - keyboardTop)
+        // iOS 18〜25 の sheet は、指定した高さのまま見える（26 のように約 23 高くは見えない。iPhone SE・iOS 18 のシミュレータで見た）。
+        if #unavailable(iOS 26.0) { return max(120, keyboardTop - (typingStart.top - lift)) }
         return max(120, keyboardTop - (typingStart.top - lift) - Self.floatingExtra)
     }
     private var detent: PresentationDetent {
@@ -600,7 +618,7 @@ struct PinEditor: View {
                 }.hiddenSharedBackground()
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassSurface(.regular.tint(model.bodyIsValid ? Color.green : Color.gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassSurface(.regular.tint(model.bodyIsValid ? Color.green : Color.gray).interactive().asButton(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
                 }.hiddenSharedBackground()
             }

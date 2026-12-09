@@ -25,7 +25,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertNotIn('PinMapToast', self.source)
         host = (SOURCES / 'MapScreen.swift').read_text()
         self.assertLess(host.index('PinOverlay(model:'), host.index('if let toast {'))
-        self.assertIn('.padding(.top, max(geometry.safeAreaInsets.top + 58, 118))', host)
+        self.assertIn('max(geometry.safeAreaInsets.top + 58, 118))', host)
         self.assertIn('pins?.dismissMapNotice(); model.overlayToast = nil', host)
     def test_bubbles_use_only_two_shared_components(self):
         components = (SOURCES / 'Components.swift').read_text()
@@ -259,7 +259,7 @@ class AppInterfaceTests(unittest.TestCase):
             self.assertIn(key, screens)
         self.assertIn('.accessibilityLabel(model.main.copy.text)', screens)
         # 行ぜんたいを1つのボタンにし、押した感触を出す（オーナーの指示 2026-12-08）。
-        self.assertIn('}.buttonStyle(PressFeedback(scale: 1.06)).accessibilityIdentifier("home.pins.row.act.open")', screens)
+        self.assertRegex(screens, r'\}\.buttonStyle\(PressFeedback\(scale: 1\.06\)\)[\s\S]{0,400}?\.accessibilityIdentifier\("home\.pins\.row\.act\.open"\)')
         # 地図へ移る前に sheet の状態を決め、移る動きと sheet を同時に出す（オーナーの指示 2026-12-08）。
         self.assertIn('let ready = pins.prepareCreate(); selection = .map; if ready { Task { await pins.loadCreate() } }', tabs)
         self.assertIn('let ready = pins.prepareOpen(pin); selection = .map; if ready { Task { await pins.refreshDetail() } }', tabs)
@@ -283,7 +283,7 @@ class AppInterfaceTests(unittest.TestCase):
         for key in ['txt.inbox.enable_push', 'txt.inbox.open_target', 'txt.inbox.ack']:
             self.assertIn('Copy("'+key+'")', screens)
         self.assertIn('onScrollGeometryChange', screens)  # 日付の見出しはスクロールの量で動かす（設定の名前と同じ）
-        self.assertIn('static let pinnedOrigin = CGPoint(x: TabHeaderStyle.side + 147, y: TabHeaderStyle.top(safeTop: 0) + 4)', screens)
+        self.assertIn('static let pinnedOrigin = CGPoint(x: TabHeaderStyle.side + 147, y: TabHeaderStyle.top(safeTop: ComponentStyle.homeButton ? 20 : 0) + 4)', screens)
 
     def test_owner_inbox_card_and_invite_history(self):
         inbox = (SOURCES/'InboxScreens.swift').read_text()

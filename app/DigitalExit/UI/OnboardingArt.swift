@@ -6,26 +6,23 @@ import UIKit
 
 // 書体は SIL OFL 1.1。手を加えずに同梱する（ThirdPartyNotices）。
 enum OnboardingFont {
-    private static let registered: Void = {
-        for name in ["font-kh-dot", "font-intern-regular", "font-intern-medium", "font-intern-semibold"] {
-            guard let data = NSDataAsset(name: name)?.data, let provider = CGDataProvider(data: data as CFData),
-                  let font = CGFont(provider) else { continue }
-            CTFontManagerRegisterGraphicsFont(font, nil)
-        }
-    }()
-    static func prepare() { _ = registered }
-    static func dot(_ size: CGFloat) -> Font {
-        _ = registered
+    // 「static let x: Void = {…}()」と「_ = x」の形は、Release の最適化で登録が消えることがあった
+    // （TestFlight の版でドットの字が出なかった）。はっきりした関数と印で、一度だけ登録する。
+    @MainActor private static var registered = false
+    @MainActor static func prepare() {
+        guard !registered else { return }
+        registered = true
+        guard let data = NSDataAsset(name: "font-kh-dot")?.data, let provider = CGDataProvider(data: data as CFData),
+              let font = CGFont(provider) else { return }
+        CTFontManagerRegisterGraphicsFont(font, nil)
+    }
+    @MainActor static func dot(_ size: CGFloat) -> Font {
+        prepare()
         return .custom("KH-Dot-Kodenmachou-16-Ki", fixedSize: size)
     }
+    // 本文はアプリ本体と同じ SF Pro Rounded（オーナーの答え 2026-12-09「sf roundedもなってない」）。
     static func intern(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        _ = registered
-        let name = switch weight {
-        case .semibold: "Intern-SemiBold"
-        case .medium: "Intern-Medium"
-        default: "Intern-Regular"
-        }
-        return .custom(name, fixedSize: size)
+        ComponentStyle.rounded(size, weight)
     }
 }
 

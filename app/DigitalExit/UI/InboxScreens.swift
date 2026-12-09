@@ -92,11 +92,11 @@ struct InboxScreen: View {
         }.ignoresSafeArea().preferredColorScheme(.light)
     }
     // 見出し（ロゴ・「通知」）の下の端。ここより上へ流れた一覧は、ぼかしの下へ潜る。
-    static var headerBottom: CGFloat { TabHeaderStyle.top(safeTop: 0) + TabHeaderStyle.height }
+    static var headerBottom: CGFloat { TabHeaderStyle.top(safeTop: ComponentStyle.homeButton ? 20 : 0) + TabHeaderStyle.height }
     // 一覧の上の端（前の作りでスクロールが始まっていた所）。日付の見出しはここから上の止まる所へ滑らかに移る。
     static var listTop: CGFloat { headerBottom + 32 }
     // 止まった日付の見出しの置き場（ロゴの右。前と同じ位置）。
-    static let pinnedOrigin = CGPoint(x: TabHeaderStyle.side + 147, y: TabHeaderStyle.top(safeTop: 0) + 4)
+    static let pinnedOrigin = CGPoint(x: TabHeaderStyle.side + 147, y: TabHeaderStyle.top(safeTop: ComponentStyle.homeButton ? 20 : 0) + 4)
     private var header: some View {
         // 見出しは地図・Home と同じ置き方（TabHeaderStyle）。「通知」の吹き出しはロゴの右下に重ねる（mock 7/通知）。
         ZStack(alignment: .topLeading) {
@@ -104,7 +104,7 @@ struct InboxScreen: View {
             CurvedBubble {
                 CopyText(Copy("txt.inbox.title")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(Color.green)
             }.fixedSize().accessibilityIdentifier("inbox.title").offset(x: 53, y: 17)
-        }.frame(maxWidth: .infinity, alignment: .topLeading).tabHeaderPlacement(safeTop: 0)
+        }.frame(maxWidth: .infinity, alignment: .topLeading).tabHeaderPlacement(safeTop: ComponentStyle.homeButton ? 20 : 0)
     }
     @ViewBuilder private var topNotices: some View {
         if push.showEnable {
@@ -261,7 +261,7 @@ struct InboxDetail: View {
             Button(action: model.back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 34, height: 34) }
                 .glassButton().buttonBorderShape(.circle).foregroundStyle(.black).disabled(model.working)
                 .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("inbox_detail.act.back")
-                .padding(.leading, 23).padding(.top, 62)
+                .padding(.leading, 23).padding(.top, ComponentStyle.screenTop)
             ScrollView {
                 VStack(spacing: 0) {
                     CopyText(item.text).font(ComponentStyle.rounded(26, .semibold)).frame(maxWidth: .infinity, alignment: .leading)

@@ -21,7 +21,7 @@ flowchart LR
   n_be4b8963136f6cc1["home.section.recruiting.st.empty<br>その区分が0件：見出しごと出さない"]
   n_2ba4a330758b09a5["home.section.plain.st.empty<br>その区分が0件：見出しごと出さない"]
   n_14a3bac9b36bba9b["home.section.joined.st.empty<br>その区分が0件：見出しごと出さない"]
-  n_6fd7a3eb5189e1fb["home.pins.row.host<br>cmp.person_chip"]
+  n_6fd7a3eb5189e1fb["home.pins.row.host<br>cmp.person_chip（押しても開かない。行を押すと PIN、行を長押しするとホストの person。2026-12-09、オーナーが決定）"]
   n_02e3e7e4c5ef3275["home.pins.row.counts<br>現地の人数/定員（（現地の人数）/（定員）人。定員なしは（現地の人数）人）"]
   n_66fbb0b331fccc37["home.pins.row.body<br>本文"]
   n_410a8b40c2e1ce46["home.pins.row.arrived<br>cmp.avatar_stack"]

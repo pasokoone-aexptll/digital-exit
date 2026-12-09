@@ -52,6 +52,8 @@ struct ReportTarget: Equatable {
     var blocks: LoadPresentation<JSONValue> = .loading
     var results: LoadPresentation<JSONValue> = .loading
     var query = ""
+    // 候補の一覧から選んだ人（選ぶと、その人をブロックする画面へ滑って移る。オーナーの指示 2026-12-09）。
+    var blockSelected: JSONValue?
     var confirmation: (id: String, blocked: Bool)?
     var busy = false
     var images: [StorageImage: UIImage] = [:]
@@ -88,11 +90,14 @@ struct ReportTarget: Equatable {
     static func blockListName(_ person: JSONValue) -> String {
         person["withdrawn"].bool ? Copy("txt.common.withdrawn_person").text : (person["name"].string ?? "")
     }
-    var blockSearchPerson: JSONValue? {
-        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        let people = results.value?["people"].list ?? []
-        return people.count == 1 ? people.first : nil
+    // 打った字で1人に絞れても、すぐには移らない。候補の一覧で人を押したときだけ。
+    var blockSearchPerson: JSONValue? { blockSelected }
+    var blockSuggestions: [JSONValue] {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
+        return results.value?["people"].list ?? []
     }
+    func chooseBlockResult(_ person: JSONValue) { guard !busy else { return }; message = nil; blockSelected = person }
+    func closeBlockResult() { blockSelected = nil; confirmation = nil }
     var blocksLoad: LoadPresentation<JSONValue> {
         if blocks.stateKey == "st.ready", blocks.value?["people"].list.isEmpty == true { return .empty(Copy("txt.block.list_empty")) }
         return blocks
@@ -127,6 +132,8 @@ struct ReportTarget: Equatable {
             let value = try await api("block_set", ["id": .string(request.id), "blocked": .bool(request.blocked)])
             guard value["blocked"] == .bool(request.blocked) else { throw ClientFailure.invalidResponse }
             if personID == request.id, case .object(var p) = person.value { p["blocked_by_me"] = value["blocked"]; person = .ready(.object(p)) }
+            // 検索から選んでブロックしたら、Block settings の一覧へ戻る。
+            if request.blocked, blockSelected?["id"].string == request.id { blockSelected = nil; query = "" }
             await refreshBlocks(); await changed()
         } catch { message = OnboardingPresentation.failure(error, screen: .home) }
     }

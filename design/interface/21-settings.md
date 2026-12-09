@@ -167,8 +167,8 @@ flowchart LR
   n_f92345b4d14302d7["blocks.note<br>ブロックすると、お互いのチャット・入街の行・PINが表示されなくなります。街の人数や匿名の気配は変わりません。"]
   n_6bf26d1cc1727643["blocks.act.back<br>左上の「‹」（読み上げに 戻る）→ settings"]
   n_f4e8f6b530ef1a46["blocks.act.search<br>名前の欄（見本 ブロックするユーザー名を入力）"]
-  n_10d525023315e66a["blocks.results.row<br>cmp.person_chip と blocks.results.row.act.block（ブロック）"]
-  n_e990c25d3629218e["blocks.results.row.act.block<br>cmp.person_chip と blocks.results.row.act.block（ブロック）"]
+  n_10d525023315e66a["blocks.results.row<br>打った字に合う人の候補の一覧（写真と @名前）。1人に絞れても自分からは移らない。押すと、その人をブロックする画面（写真・@名前・blocks.results.row.act.block（ブロック）・通報）が右から滑って入る。戻る・ブロックすると右へ滑って出て、一覧へ戻る（2026-12-09、オーナーが決定）"]
+  n_e990c25d3629218e["blocks.results.row.act.block<br>打った字に合う人の候補の一覧（写真と @名前）。1人に絞れても自分からは移らない。押すと、その人をブロックする画面（写真・@名前・blocks.results.row.act.block（ブロック）・通報）が右から滑って入る。戻る・ブロックすると右へ滑って出て、一覧へ戻る（2026-12-09、オーナーが決定）"]
   n_d2ddee844a8f2f0b["blocks.results.st.empty<br>この名前のユーザーは見つかりませんでした"]
   n_60b7f3efa1eaf301["blocks.list.row<br>cmp.person_chip と blocks.list.row.act.unblock（解除）"]
   n_4c73e24d1b9d6c88["blocks.list.row.act.unblock<br>cmp.person_chip と blocks.list.row.act.unblock（解除）"]
@@ -178,9 +178,11 @@ flowchart LR
   n_6bf26d1cc1727643 -->|"画面 settings"| n_5f5e6ebb55169502
   n_33cd443b89d89a19("member_search<br>名前で探す")
   n_f4e8f6b530ef1a46 -->|"名前で探す（member_search）（どの画面から呼んだか（for）: ブロック（block））"| n_33cd443b89d89a19
+  n_33cd443b89d89a19 -->|"名前で探す（member_search）、ブロック・解除（block_set）"| n_10d525023315e66a
   n_75abaf8088aab360("block_set<br>ブロック・解除")
-  n_75abaf8088aab360 -->|"ブロック・解除（block_set）"| n_10d525023315e66a
-  n_e990c25d3629218e -->|"ブロック・解除（block_set）"| n_75abaf8088aab360
+  n_75abaf8088aab360 -->|"名前で探す（member_search）、ブロック・解除（block_set）"| n_10d525023315e66a
+  n_e990c25d3629218e -->|"名前で探す（member_search）、ブロック・解除（block_set）"| n_33cd443b89d89a19
+  n_e990c25d3629218e -->|"名前で探す（member_search）、ブロック・解除（block_set）"| n_75abaf8088aab360
   n_33cd443b89d89a19 -->|"名前で探す（member_search） の 人の見え方（people）（0件）"| n_d2ddee844a8f2f0b
   n_8d98cbf55f468a26("block_list<br>ブロックの一覧")
   n_8d98cbf55f468a26 -->|"ブロックの一覧（block_list）、ブロック・解除（block_set）"| n_60b7f3efa1eaf301

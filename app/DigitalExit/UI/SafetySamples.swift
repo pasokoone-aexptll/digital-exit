@@ -17,11 +17,12 @@ struct SafetySamples: View {
         self.sample = sample
         let person: JSONValue = sample.hasPrefix("blocks") ? .object(["id": .string("sample"), "name": .string("nyan_x"), "avatar_path": .string("avatar"), "avatar_version": .number(1)]) : Self.person
         let value: JSONValue = .object(["person": person, "blocked_by_me": .bool(false)])
-        let model = SafetyPresentation(offline: { false }, api: { op, _ in
+        let model = SafetyPresentation(offline: { false }, api: { op, payload in
             if sample == "blocks_error" { throw ClientFailure.offline }
             if sample == "person_gone" { throw APIError("not_found") }
             if op == "profile_view" { return value }
             if op == "block_list" { return .object(["people": .array(sample == "blocks_empty" ? [] : [person])]) }
+            if op == "block_set" { return .object(["blocked": payload["blocked"] ?? .bool(true)]) }
             if op == "member_search" { return .object(["people": .array(["blocks_empty", "blocks_results_empty"].contains(sample) ? [] : [person])]) }
             return .object(["id": .string("report")])
         })

@@ -54,12 +54,12 @@ struct AccountScreen: View {
                 }
                 if !change { SettingsTitle(copy: Copy("txt.settings.account")) }
                 // 知らせは戻るボタンと見出しのすぐ下の真ん中に出す。
-                if !change, let message = settings.message { Toast(copy: message, light: true).padding(.top, 118).padding(.horizontal, 16) }
+                if !change, let message = settings.message { Toast(copy: message, light: true).padding(.top, ComponentStyle.screenTop + 56).padding(.horizontal, 16) }
                 HStack {
                     SafetyBack(cancel: model.changing || model.pending) { if model.changing || model.pending { model.cancel() } else { back() } }
                         .modifier(OptionalIdentifier(identifier: model.changing || model.pending ? "account.change.act.cancel" : "account.act.back"))
                     Spacer()
-                }.padding(.horizontal, 23).padding(.top, 62)
+                }.padding(.horizontal, 23).padding(.top, ComponentStyle.screenTop)
                 if settings.confirmingLogout {
                     ConfirmDialog(title: Copy("txt.settings.logout_confirm"), detail: nil, yes: Copy("txt.common.logout"), no: Copy("txt.common.cancel"), destructive: true,
                         onConfirm: { Task { await settings.confirmLogout() } }, onCancel: settings.cancelLogout).frame(maxHeight: .infinity)
@@ -70,7 +70,7 @@ struct AccountScreen: View {
     private var account: some View {
         VStack(spacing: 0) {
             // 見出しは SettingsTitle（上に重ねる）。ここはその高さだけ空ける。
-            Color.clear.frame(height: 48).padding(.top, 62)
+            Color.clear.frame(height: 48).padding(.top, ComponentStyle.screenTop)
             HStack(spacing: 10) {
                 Text(verbatim: "@").font(ComponentStyle.rounded(22, .semibold)).foregroundStyle(Color(white: 168/255)).accessibilityHidden(true)
                 Text(verbatim: model.email).font(ComponentStyle.rounded(17, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("account.email")

@@ -254,7 +254,7 @@
 | `home.act.refresh` | 一覧を下へ引いて取り直す（取れていた内容は出したまま） | `pin_list`、`invite_list` |
 | `home.section.mine` / `.recruiting` / `.plain` / `.joined` | 区分の見出し `txt.home.section_mine` / `_recruiting` / `_plain` / `_joined` | 2. 要件 8-1 |
 | `home.section.*.st.empty` | その区分が0件：見出しごと出さない | |
-| `home.pins.row.host` | `cmp.person_chip` | `pin.host` |
+| `home.pins.row.host` | `cmp.person_chip`（押しても開かない。行を押すと PIN、行を長押しするとホストの `person`。2026-12-09、オーナーが決定） | `pin.host` |
 | `home.pins.row.counts` | 現地の人数/定員（`txt.pin.count_format`） | `pin.counts`、`pin.capacity` |
 | `home.pins.row.body` | 本文 | `pin.body` |
 | `home.pins.row.arrived` | `cmp.avatar_stack` | `pin.arrived` |
@@ -472,7 +472,7 @@
 | `blocks.note` | `txt.block.note` | |
 | `blocks.act.back` | 左上の「‹」（読み上げに `txt.common.back`）→ `settings` | |
 | `blocks.act.search` | 名前の欄（見本 `txt.block.search_placeholder`） | `member_search`（`for: block`） |
-| `blocks.results.row` | `cmp.person_chip` と `blocks.results.row.act.block`（`txt.block.block`） | `block_set` |
+| `blocks.results.row` | 打った字に合う人の候補の一覧（写真と `@名前`）。1人に絞れても自分からは移らない。押すと、その人をブロックする画面（写真・`@名前`・`blocks.results.row.act.block`（`txt.block.block`）・通報）が右から滑って入る。戻る・ブロックすると右へ滑って出て、一覧へ戻る（2026-12-09、オーナーが決定） | `member_search`、`block_set` |
 | `blocks.results.st.empty` | `txt.block.not_found` | |
 | `blocks.list.row` | `cmp.person_chip` と `blocks.list.row.act.unblock`（`txt.block.unblock`） | `block_list`、`block_set` |
 | `blocks.list.st.empty` | `txt.block.list_empty` | |
