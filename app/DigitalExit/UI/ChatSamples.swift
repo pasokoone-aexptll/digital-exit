@@ -101,6 +101,6 @@ import MapKit
     }
     // Figma の写真見本。Debug のデータだけに含める。
     static let photos: [String: UIImage] = samplePhotos()
-    private static func samplePhotos() -> [String: UIImage] { ["9080c": UIImage(data: Data(base64Encoded: "")!)!,"13b99": UIImage(data: Data(base64Encoded: "")!)!,"d70da": UIImage(data: Data(base64Encoded: "")!)!] }
+    private static func samplePhotos() -> [String: UIImage] { ["9080c": UIImage(named: "icon-art-3")!,"13b99": UIImage(named: "icon-art-1")!,"d70da": UIImage(named: "icon-art-2")!] }
 }
 #endif

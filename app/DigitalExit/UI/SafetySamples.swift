@@ -76,8 +76,7 @@ struct SafetySamples: View {
         }.statusBarHidden().environment(\.safety, safety)
     }
     static func sampleImage(block: Bool) -> UIImage? {
-        let encoded = block ? "" : ""
-        return Data(base64Encoded: encoded).flatMap(UIImage.init(data:))
+        return UIImage(named: block ? "icon-art-1" : "icon-art-3")
     }
 }
 #endif

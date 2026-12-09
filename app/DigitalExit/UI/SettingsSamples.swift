@@ -41,7 +41,7 @@ struct SettingsSamples: View {
         model.images[StorageImage(path: "sample-recipient")] = UIImage(named: "icon-art-2")
         _model = State(initialValue: model)
     }
-    static var sampleImage: UIImage? { UIImage(data: Data(base64Encoded: "")!) }
+    static var sampleImage: UIImage? { UIImage(named: "icon-art-2") }
     @State private var ticketFrame: CGRect = .zero
     @State private var ticketShown = false
     @State private var ticketExpanded = false

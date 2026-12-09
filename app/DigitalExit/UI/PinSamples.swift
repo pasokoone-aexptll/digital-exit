@@ -90,8 +90,8 @@ import Observation
         if sample == "pin_edit-area_unpublished" { model.street = .object(["area": .null]) }
         _model = State(initialValue: model); _map = State(initialValue: map)
     }
-    private static let hostPhoto = UIImage(data: Data(base64Encoded: "")!)!
-    private static let guestPhoto = UIImage(data: Data(base64Encoded: "")!)!
+    private static let hostPhoto = UIImage(named: "icon-art-3")!
+    private static let guestPhoto = UIImage(named: "icon-art-1")!
     var body: some View {
         Group {
             if sample.hasPrefix("home") {
