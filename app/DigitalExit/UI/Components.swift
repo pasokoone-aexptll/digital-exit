@@ -803,7 +803,7 @@ struct PinBrandLogo: View {
 extension DefaultStreetIcon {
     // オーナーの素材（灰色の人の形の丸）を、#E3E3E3 の正方形の上に置く。丸の外が抜けて見えないように（オーナーの指示 2026-12-09）。
     @MainActor static let image: Image = {
-        guard let icon = UIImage(named: "default-street-icon") else { return Image(uiImage: UIImage()) }
+        guard let icon = UIImage(named: "icon-art-2") else { return Image(uiImage: UIImage()) }
         let bitmap = UIGraphicsImageRenderer(size: icon.size).image { context in
             UIColor(red: 0xE3 / 255, green: 0xE3 / 255, blue: 0xE3 / 255, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: icon.size))

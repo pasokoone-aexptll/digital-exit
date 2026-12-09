@@ -85,7 +85,7 @@ class AppInterfaceTests(unittest.TestCase):
         self.assertEqual(pin.count('PinBrandLogo().frame(width: 62 + 4.43 * 2, height: 21 + 4.43 * 2)'), 1)
         self.assertEqual(pin.count('PinSheetTitle(text:'), 3)
         self.assertNotIn('SheetPinLogo()', pin)
-        asset = (ROOT / 'app/DigitalExit/Assets.xcassets/pin-logo.imageset/c2506.svg').read_text()
+        asset = (ROOT / 'app/DigitalExit/Assets.xcassets/map-logo.imageset/logo.svg').read_text()
         self.assertIn('<mask id="outlineCutout"', asset)
         self.assertIn('mask="url(#outlineCutout)"', asset)
         self.assertNotIn('#575C6D', asset)

@@ -13,7 +13,7 @@ import SwiftUI
         #expect(triangle.height == 21 + 2 * BubbleStyle.triangleVertical + BubbleTail.triangle.height)
     }
     @Test func pinLogoUsesVisibleTransparentArtwork() throws {
-        let image = try #require(UIImage(named: "pin-logo"))
+        let image = try #require(UIImage(named: "map-logo"))
         #expect(image.size.width > 0 && image.size.height > 0)
         let rendered = try #require(ImageRenderer(content: PinBrandLogo().frame(width: 62, height: 24)).uiImage)
         #expect(rendered.size == CGSize(width: 62, height: 24))
