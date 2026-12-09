@@ -26,13 +26,13 @@ flowchart LR
   n_6776d5ce7c26dfe2("Auth/token<br>ログイン・メール")
   n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:119"| n_6776d5ce7c26dfe2
   n_f2022ce544cb8f58("Auth/otp<br>ログイン・メール")
-  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:144"| n_f2022ce544cb8f58
+  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:149"| n_f2022ce544cb8f58
   n_56ef4c677a185931("Auth/verify<br>ログイン・メール")
-  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:148"| n_56ef4c677a185931
+  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:153"| n_56ef4c677a185931
   n_680b33317aa05f97("Auth/user<br>ログイン・メール")
-  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:163"| n_680b33317aa05f97
+  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:168"| n_680b33317aa05f97
   n_36e5425cb64630cb("Auth/logout<br>ログイン・メール")
-  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:190"| n_36e5425cb64630cb
+  n_240ecccae7788069 -->|"呼び出し Core/AuthSession.swift:195"| n_36e5425cb64630cb
   n_505688350abaf36d("account_access<br>アカウントの状態を取り直す")
   n_8c343585f12a8d25 -->|"呼び出し Core/AccountRouter.swift:83"| n_505688350abaf36d
   n_79dc01f5716ca4c6("command_prepare<br>操作の受付")

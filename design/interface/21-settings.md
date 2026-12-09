@@ -20,6 +20,7 @@ flowchart LR
   n_55fb8362e14e07cb["settings.act.support<br>サポート（外のページ。新しく作るもの）"]
   n_138d7d2511ff897c["settings.act.operator<br>運営（運営の人だけ）→ op_home"]
   n_5150f1d9dbec8aaa["settings.act.logout<br>ログアウト → cmp.confirm_dialog（ログアウトしますか？）"]
+  n_0a607be5a16e9971["settings.brand<br>いちばん下に DreamCloud のロゴと著作権（© 2026 DreamCloud）。上に画面の高さの 1/8 をあける（オーナーの決定 2026-12-09）"]
   end
   n_b582f9f6fe975427("profile_get<br>プロフィール")
   n_b582f9f6fe975427 -->|"プロフィール（profile_get）"| n_03614466f8694d7d

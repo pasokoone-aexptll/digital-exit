@@ -174,6 +174,13 @@ struct SettingsScreens: View {
                                 row(Copy("txt.common.logout"), asset: "settings-logout") { model.confirmingLogout = true }.accessibilityIdentifier("settings.act.logout")
                             }.riseIn(5)
                             status
+                            // 下に DreamCloud のロゴと著作権。上に画面の高さの 1/8 をあける（オーナーの指示 2026-12-09）。
+                            VStack(spacing: 10) {
+                                Image("dreamcloud-logo").resizable().renderingMode(.template).frame(width: 147, height: 22)
+                                Text(verbatim: "© 2026 DreamCloud").font(ComponentStyle.rounded(12, .medium))
+                            }.foregroundStyle(Color(white: 168 / 255)).frame(maxWidth: .infinity)
+                                .padding(.top, geo.size.height / 8 - 26)
+                                .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: "DreamCloud © 2026 DreamCloud")).accessibilityIdentifier("settings.brand")
                         }.padding(.horizontal, 25).padding(.top, 16).padding(.bottom, 20)
                     }.background(alignment: .top) { pink.frame(height: 1000 + Self.photoTop + 48).offset(y: -1000) }
                 }

@@ -63,7 +63,7 @@ A: 0 | B: 0 | C: 0 | D: 1 | E: 0 | F: 0
 | 19-pin.md | pin_place　PIN の場所を選ぶ | 9 | 7 |
 | 20-inbox.md | inbox　お知らせの一覧（タブ3） | 11 | 10 |
 | 20-inbox.md | inbox_detail　お知らせの詳細 | 10 | 12 |
-| 21-settings.md | settings　設定（タブ4） | 22 | 12 |
+| 21-settings.md | settings　設定（タブ4） | 23 | 12 |
 | 21-settings.md | profile_edit　プロフィールを直す | 16 | 23 |
 | 21-settings.md | street_icon　街のアイコン | 12 | 11 |
 | 21-settings.md | invite　招待QR | 14 | 13 |

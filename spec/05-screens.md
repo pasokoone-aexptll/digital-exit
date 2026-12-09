@@ -439,6 +439,7 @@
 | `settings.act.terms` / `.act.privacy` / `.act.support` | `txt.settings.terms` / `txt.settings.privacy` / `txt.settings.support`（外のページ。新しく作るもの） | 00-tech-baseline.md |
 | `settings.act.operator` | `txt.settings.operator`（運営の人だけ）→ `op_home` | `account_access.operator` |
 | `settings.act.logout` | `txt.common.logout` → `cmp.confirm_dialog`（`txt.settings.logout_confirm`） | 6 §1 |
+| `settings.brand` | いちばん下に DreamCloud のロゴと著作権（`© 2026 DreamCloud`）。上に画面の高さの 1/8 をあける（オーナーの決定 2026-12-09） | |
 
 **`profile_edit`**：`profile_edit.avatar`、`profile_edit.act.pick`（`txt.profile.change_photo`）、`profile_edit.act.name`（見本 `txt.profile.name_placeholder`）、`profile_edit.act.save`（`txt.common.save`）、`profile_edit.st.saved`（`txt.common.saved`）、`.st.taken`、`.st.invalid`、`.st.upload_failed`、`profile_edit.act.back`（左上の「‹」、読み上げに `txt.common.back` → `settings`）。
 
@@ -1159,6 +1160,7 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | `inbox_detail.act.open_target` | ← `notification_list.items.kind`、← `notification_list.items.pin_id`、← `notification_list.items.message_id`、→ 画面 `map`（PIN の place へ）、→ 画面 `pin`（PIN）、→ 画面 `map`（チャット） |
 | `inbox_detail.act.back` | → 画面 `inbox` |
 | `settings.act.profile` | → 画面 `profile_edit` |
+| `settings.brand` | 画面だけ |
 | `profile_edit.act.back` | → 画面 `settings` |
 | `street_icon.act.back` | → 画面 `settings` |
 | `invite.act.back` | → 画面 `settings`、→ 画面 `home` |
