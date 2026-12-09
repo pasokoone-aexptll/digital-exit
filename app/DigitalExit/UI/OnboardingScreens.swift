@@ -753,5 +753,5 @@ struct WithdrawScreen: View {
     }
 }
 
-// 仮：Figma §6-3 の街のアイコン。正式な素材への差し替え口はここだけ。
-enum DefaultStreetIcon { static let asset = "onboarding-default-icon" }
+// 既定の街のアイコン（Apple 標準のグレーの人の形。オーナーの決定、results/P-30.md）。中身は Components.swift。
+enum DefaultStreetIcon {}
