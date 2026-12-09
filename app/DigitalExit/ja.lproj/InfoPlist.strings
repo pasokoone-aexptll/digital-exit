@@ -1,0 +1,8 @@
+/* spec/05 §4-11: txt.plist.location_when_in_use */
+"NSLocationWhenInUseUsageDescription" = "街に入っている間、あなたが街の中にいるかを確かめ、名前のない気配を地図に出すために使います。正確な位置はサーバーに送りません。";
+
+"NFCReaderUsageDescription" = "街に貼られた電信出口のステッカーを読むために使います。";
+
+/* spec/05 §4-11: txt.plist.camera / txt.plist.photo_library */
+"NSCameraUsageDescription" = "招待QRを読み取るために使います。";
+"NSPhotoLibraryUsageDescription" = "プロフィール写真と街のアイコンの画像を選ぶために使います。";

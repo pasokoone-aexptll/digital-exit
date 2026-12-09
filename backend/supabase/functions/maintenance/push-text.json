@@ -1,0 +1,9 @@
+{
+  "txt.push.pin_joined": "あなたの電信PINに参加がありました",
+  "txt.push.pin_changed": "参加中の電信PINが変更されました",
+  "txt.push.pin_deleted": "参加中の電信PINが削除されました",
+  "txt.push.pin_ended": "参加中の電信PINの募集が終了しました",
+  "txt.push.pin_removed": "電信PINの参加が取り消されました",
+  "txt.push.mention": "チャットでメンションされました",
+  "txt.push.report_handled": "通報を確認し、対応しました"
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NFCReaderUsageDescription</key>
+    <string>txt.plist.nfc</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>txt.plist.location_when_in_use</string>
+    <key>UIBackgroundModes</key>
+    <array><string>location</string></array>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>txt.plist.photo_library</string>
+    <key>NSCameraUsageDescription</key>
+    <string>txt.plist.camera</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>SupabaseURL</key>
+    <string>$(SUPABASE_URL)</string>
+    <key>SupabasePublicKey</key>
+    <string>$(SUPABASE_PUBLIC_KEY)</string>
+</dict>
+</plist>

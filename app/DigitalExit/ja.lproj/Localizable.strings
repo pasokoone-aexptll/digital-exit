@@ -1,0 +1,462 @@
+"txt.entry.nfc_prompt" = "電信出口のステッカーにiPhoneの上部を近づけてください";
+"txt.exit.notification" = "街の範囲から出たため、街から退出しました。";
+
+"txt.push.pin_changed" = "参加中の電信PINが変更されました";
+
+"txt.op.write_guide" = "ステッカーにiPhoneの上部を近づけてください（書き込み・照合・ロック）";
+
+
+"txt.op.write_done" = "書き込み・照合・ロックが完了しました";
+
+"txt.op.write_mismatch" = "読み直した内容が違います。もう一度書き込んでください。";
+
+"txt.op.write_locked" = "このステッカーは書き込めません。新しいステッカーを使ってください。";
+
+"txt.common.back" = "戻る";
+
+"txt.common.saving" = "保存しています…";
+
+"txt.common.other_account" = "別のアカウントでログイン";
+
+"txt.common.next" = "次へ";
+
+"txt.common.logout" = "ログアウト";
+
+"txt.map.locate_failed" = "現在地を取得できませんでした";
+
+"txt.common.close" = "閉じる";
+
+"txt.common.done" = "完了";
+
+"txt.common.cancel" = "キャンセル";
+
+"txt.common.save" = "保存";
+
+"txt.common.saved" = "保存しました";
+
+"txt.common.delete" = "削除";
+
+"txt.common.open_settings" = "設定を開く";
+
+"txt.common.offline_write" = "通信できません。接続を確認して、もう一度お試しください。";
+
+"txt.common.offline_read" = "オフラインです。最後に取得した内容を表示しています。";
+
+"txt.common.restricted" = "投稿が制限されています（{0}まで）。";
+
+"txt.common.rate_limited" = "短い時間に続けて操作しています。少し待ってからお試しください。";
+
+"txt.common.failed" = "うまくいきませんでした。もう一度お試しください。";
+
+"txt.common.retry" = "もう一度";
+
+"txt.common.withdrawn_person" = "退会した人";
+
+"txt.err.unauthorized" = "もう一度ログインしてください。";
+
+"txt.err.not_found" = "見つかりませんでした。";
+
+"txt.err.daily_limit" = "今日作れる PIN は{0}個までです。";
+
+"txt.err.active_limit" = "同時に立てておける PIN は{0}個までです。";
+
+"txt.err.recruit_limit" = "募集は1つまでです。";
+
+"txt.err.not_recruiting" = "この PIN は募集をしていません。";
+
+"txt.err.content_blocked" = "使えない言葉が含まれています。言い方を変えてください。";
+
+"txt.err.version_conflict" = "ほかで変更されました。最新の内容を確認してください。";
+
+"txt.err.expired" = "時間切れです。もう一度お試しください。";
+
+"txt.state.not_joined" = "未参加";
+
+"txt.state.observing" = "気配を観測中";
+
+"txt.state.ghost" = "ゴーストモード";
+
+"txt.state.switching_to_ghost" = "ゴーストに切り替えています";
+
+"txt.state.switching_to_public" = "通常に切り替えています。新しい位置を確認中";
+
+"txt.state.exiting" = "退出を反映中";
+
+"txt.state.exit_pending" = "退出は通信が戻ってから反映します";
+
+"txt.state.other_device" = "別の端末で参加中";
+
+"txt.state.offline" = "気配が更新できません。現在デバイスはオフライン";
+
+"txt.state.location_lost" = "位置情報が許可されていません。街への参加は期限まで続きます";
+
+"txt.state.no_location" = "現在地を取得できません";
+
+"txt.state.expired" = "参加の期限が切れました。もう一度入るにはNFCが必要です";
+
+"txt.state.ended" = "街から退出しました";
+
+"txt.state.check_required" = "参加状態を確認してください";
+
+"txt.state.update_failed" = "気配を更新できませんでした。古い気配は期限で消えます";
+
+"txt.map.presence_label" = "ここに{0}人の気配";
+"txt.map.presence_updating" = "気配を更新中…";
+
+"txt.map.area_unpublished" = "この街の範囲はまだ準備中です。";
+
+"txt.map.ghost_on" = "ゴーストモードに切り替えました";
+
+"txt.map.ghost_off" = "通常モードに切り替えました";
+
+"txt.map.ghost_note" = "ゴースト中も人数に含まれます。気配を隠します。チャットとPINには名前が表示されます。";
+
+"txt.map.mode_public" = "通常モード";
+
+"txt.map.mode_ghost" = "ゴーストモード";
+
+"txt.map.pin_changed" = "参加中の電信PINが変更されました";
+
+"txt.invite.limit" = "招待は{0}日間に{1}件までです。";
+
+"txt.invite.paused" = "今は招待を発行できません。";
+
+"txt.profile.name_taken" = "この名前はすでに使われています。";
+
+"txt.pin.full" = "満員です";
+
+"txt.entry.sticker_inactive" = "このステッカーは今使えません。";
+
+"txt.entry.location_denied" = "街に入るには、位置情報の利用（使用中のみ）を許可してください。";
+
+"txt.exit.title" = "街から出ますか？";
+
+"txt.exit.detail" = "出ると、気配とレベルが消えます。";
+
+"txt.exit.confirm" = "出る";
+
+"txt.block.confirm" = "このユーザーをブロックしますか？";
+
+"txt.block.note" = "ブロックすると、お互いのチャット・入街の行・PINが表示されなくなります。街の人数や匿名の気配は変わりません。";
+
+"txt.block.block" = "ブロック";
+
+"txt.block.unblock_confirm" = "ブロックを解除しますか？";
+
+"txt.block.unblock" = "解除";
+
+"txt.home.empty" = "PINがまだありません";
+
+"txt.tab.home" = "Home";
+
+"txt.tab.map" = "Map";
+
+"txt.tab.inbox" = "通知";
+
+"txt.tab.settings" = "Settings";
+"txt.auth.welcome_title" = "ようこそ";
+"txt.auth.create_account" = "アカウントを作成する";
+"txt.auth.have_account" = "すでにアカウントを持っている";
+"txt.auth.invite_required" = "アカウント作成またはログインには招待が必要です";
+"txt.auth.touch_to_send" = "僕をタッチして次へ進む";
+"txt.auth.code_title" = "コードを入力";
+"txt.auth.verified" = "認証できました";
+"txt.auth.email_title_create" = "登録するメールアドレスを入力";
+"txt.auth.email_title_login" = "登録済みのメールアドレスを入力";
+"txt.auth.email_placeholder" = "メールアドレスを入力";
+"txt.auth.send_code" = "コードを送る";
+"txt.auth.sending" = "メールを送っています…";
+"txt.auth.code_sent" = "{0}桁のコードをメールに送信しました";
+"txt.auth.resend" = "メッセージを再送信";
+"txt.auth.resend_wait" = "送信されませんでしたか？{0}秒後に再送信";
+"txt.auth.verifying" = "認証中";
+"txt.auth.already_registered" = "このメールは登録済みです。ログインしました";
+"txt.auth.code_wrong" = "コードが違うか、期限が切れています。";
+"txt.auth.email_invalid" = "メールアドレスの形が正しくありません。";
+"txt.auth.change_email" = "メールアドレスを変更";
+"txt.auth.login" = "ログイン";
+"txt.auth.review_entry" = "App Review ログイン";
+"txt.auth.review_note" = "審査専用の街に接続します。";
+"txt.auth.review_failed" = "ログインできませんでした。審査用の認証情報と接続を確認してください。";
+"txt.access.suspended" = "banned";
+"txt.access.withdrawn" = "退会済みです。";
+"txt.settings.logout_confirm" = "ログアウトしますか？";
+"txt.account.delete" = "アカウントを削除";
+"txt.consent.title" = "年齢の確認";
+"txt.consent.guardian" = "親権者などの保護者に利用規約とプライバシーポリシーを確認してもらい、利用の同意を得ています。";
+"txt.consent.age_private" = "年齢情報は他の利用者には表示しません。";
+"txt.consent.meetup_notice" = "成人を含む他の利用者と現地で合流できるサービスです。";
+"txt.consent.agree_label" = "利用規約と、プライバシーポリシー（外国にある事業者への情報の提供を含む）に同意します";
+"txt.consent.next" = "同意して次へ";
+"txt.consent.decline_unregistered" = "同意せずにやめる";
+"txt.consent.decline_member" = "同意せず退会";
+"txt.invite.scan_title" = "招待を受け取る";
+"txt.invite.scan_button" = "QRコードをスキャンする";
+"txt.invite.scan_guide" = "友達から届いた招待QRを枠に合わせてください";
+"txt.invite.camera_denied" = "設定からカメラへのアクセスを許可してください。";
+"txt.invite.not_invite" = "電信出口の招待QRではありません。";
+"txt.invite.checking" = "センターに問い合わせています";
+"txt.invite.accepted" = "招待を受け付けました。";
+"txt.invite.failed" = "この招待は使えません。期限・使用済みを確認してください。";
+"txt.invite.rescan" = "もう一度読み取る";
+"txt.profile.name_placeholder" = "名前を入力";
+"txt.profile.name_invalid" = "名前は{0}〜{1}文字で入力してください。";
+"txt.profile.avatar_note" = "チャットや電信PINで、名前と一緒に表示されます。";
+"txt.profile.pick_photo" = "写真を選ぶ";
+"txt.profile.upload_failed" = "画像を送信できませんでした。接続を確認して、もう一度お試しください。";
+"txt.icon.pool_note" = "匿名性を守るため、地図上の気配に表示されるアイコンはPoolの中からランダムに選ばれます";
+"txt.setup.name_title" = "名前を決める";
+"txt.setup.avatar_title" = "プロフィール写真";
+"txt.setup.icon_title" = "Pool Random写真を追加";
+"txt.setup.done_name" = "{0}さん";
+"txt.setup.done_message" = "利用を始めましょう！";
+"txt.setup.done_countdown" = "{0}秒後に自動でホームへ移ります";
+"txt.setup.go_home" = "ホームへ進む";
+"txt.withdraw.title" = "アカウントを削除しますか？";
+"txt.withdraw.detail" = "投稿、PIN、プロフィール、街のアイコンなど、あなたのデータはすべて削除されます。元には戻せません。";
+"txt.withdraw.confirm" = "削除する";
+"txt.withdraw.working" = "削除しています…";
+"txt.consent.age_under13" = "13 歳未満";
+"txt.consent.age_13_17" = "13 ～ 17 歳";
+"txt.consent.age_18_plus" = "18 歳以上";
+"txt.consent.read_terms" = "利用規約を読む";
+"txt.consent.read_privacy" = "プライバシーポリシーを読む";
+"txt.consent.under13_blocked" = "13歳未満の方は利用できません。";
+"txt.entry.count_format" = "{0}回目";
+"txt.entry.reading" = "ログインしています…";
+"txt.entry.success" = "ログイン成功";
+"txt.entry.nfc_failed" = "NFCを読み取れませんでした。ステッカーに近づけて、もう一度お試しください。";
+"txt.entry.network_failed" = "通信できませんでした。接続を確認して、もう一度お試しください。";
+"txt.entry.review_note" = "審査用入口：タップして入街";
+"txt.entry.review_enter" = "入街する";
+"txt.icon.hidden_notice" = "あなたの画像は運営により非公開になりました。新しい画像に差し替えてください。";
+"txt.icon.replace" = "画像を差し替える";
+"txt.report.report" = "通報";
+
+"txt.format.time" = "時:分（24時間、2桁。例 09:05）";
+
+"txt.format.date" = "年-月-日（例 2026-12-01）";
+
+"txt.format.datetime" = "月/日 時:分（例 12/1 09:05）。年が今と違うときは 年/月/日 時:分";
+
+
+"txt.chat.title" = "街のチャット";
+
+"txt.chat.empty" = "まだ会話はありません";
+
+"txt.chat.input_placeholder" = "入力…";
+
+"txt.chat.send" = "送信";
+
+"txt.chat.level_format" = "Lv{0}";
+
+"txt.chat.arrival_format" = "{0}が街に参加";
+
+"txt.chat.jump_latest" = "最新へ";
+
+"txt.chat.mention_limit" = "一度にメンションできるのは{0}人までです。";
+"txt.home.section_mine" = "自分が作ったPIN";
+"txt.home.section_recruiting" = "募集中";
+"txt.home.section_plain" = "電信PIN";
+"txt.home.section_joined" = "参加中";
+"txt.home.locate" = "位置を確認する";
+"txt.home.invite_banner" = "招待QRで友達を招待しよう！";
+"txt.home.invite_remaining" = "残り{0}招待";
+"txt.pin.count_format" = "（現地の人数）/（定員）人。定員なしは（現地の人数）人";
+"txt.pin.state_planned" = "参加予定";
+"txt.pin.state_arrived" = "現地にいます";
+"txt.pin.recruiting" = "募集中";
+"txt.pin.remaining_format" = "残り{0}";
+"txt.pin.arrived_heading" = "現地にいる人";
+"txt.pin.planned_heading" = "参加予定の人";
+"txt.pin.host_mark" = "(ホスト)";
+"txt.pin.join" = "参加する！";
+"txt.pin.joined_title" = "参加確定";
+"txt.pin.joined_message" = "ありがとうございます。お会いできるのを楽しみにしています！";
+"txt.pin.joined_unknown" = "現在の参加状態を確認できません。詳細画面で確認してください。";
+"txt.pin.arrive" = "現地につきました";
+"txt.pin.cancel" = "取り消し";
+"txt.pin.leave" = "現地を離れる";
+"txt.pin.edit" = "編集";
+"txt.pin.gone" = "この電信PINは終了したか、表示できなくなりました。";
+"txt.pin.deleted_body" = "削除されました";
+"txt.pin.create_title" = "電信PINを作成";
+"txt.pin.edit_title" = "電信PINを編集";
+"txt.pin.body_placeholder" = "ステータスメッセージ";
+"txt.pin.duration_label" = "表示時間を設定";
+"txt.pin.duration_15m" = "15m";
+"txt.pin.duration_30m" = "30m";
+"txt.pin.duration_1h" = "01h";
+"txt.pin.duration_3h" = "03h";
+"txt.pin.duration_6h" = "06h";
+"txt.pin.duration_12h" = "12h";
+"txt.pin.duration_24h" = "24h";
+"txt.pin.body_required" = "ステータスメッセージの入力が必要です";
+"txt.pin.duration_fixed" = "表示時間は作成後に変更できません";
+"txt.pin.recruit_label" = "募集モード";
+"txt.pin.number_label" = "数値";
+"txt.pin.capacity_label" = "最大募集人数を設定";
+"txt.pin.insert_map" = "マップを挿入";
+"txt.pin.change_map" = "マップを変更する";
+"txt.pin.create" = "作成";
+"txt.pin.delete" = "電信PINを削除";
+"txt.pin.delete_confirm" = "電信PINを削除しますか？参加者に通知されます。";
+"txt.pin.delete_confirm_plain" = "電信PINを削除しますか？";
+"txt.pin.limits_note" = "1日{0}個まで・同時に{1}個まで（募集は1つまで）";
+"txt.pin.place_guide" = "ピンをドラッグして場所を調整";
+"txt.pin.place_outside" = "街の範囲の中を選んでください";
+"txt.format.remaining" = "1時間以上：{0}時間{1}分。1分以上：{2}分。1分未満：1分未満。分は切り捨て";
+
+"txt.inbox.title" = "通知";
+"txt.inbox.today" = "Today";
+"txt.inbox.empty" = "まだ何もありません";
+"txt.inbox.enable_push" = "プッシュ通知を有効にする";
+"txt.inbox.open_target" = "開く";
+"txt.inbox.ack" = "了解しました";
+"txt.notice.pin_joined" = "{0}があなたの電信PINに参加しました";
+"txt.notice.pin_changed" = "参加中の電信PINが変更されました";
+"txt.notice.pin_deleted" = "参加中の電信PINが削除されました";
+"txt.notice.pin_ended" = "参加中の電信PINの募集が終了しました";
+"txt.notice.pin_removed" = "定員が変わり、電信PINの参加が取り消されました";
+"txt.notice.mention" = "{0}がチャットであなたをメンションしました";
+"txt.notice.report_handled" = "通報を確認し、対応しました";
+"txt.settings.profile" = "Profile";
+"txt.settings.street_icon" = "My city pool icon";
+"txt.settings.invite" = "Invite friends to the app";
+"txt.settings.blocks" = "Block settings";
+"txt.settings.account" = "Account settings";
+"txt.settings.operator" = "運営";
+"txt.settings.terms" = "利用規約";
+"txt.settings.privacy" = "プライバシーポリシー";
+"txt.settings.support" = "サポート";
+"txt.invite.expires_format" = "期限 {0}";
+"txt.invite.remaining_format" = "残り{0}招待";
+"txt.invite.issue" = "招待QRを発行";
+"txt.invite.reissue" = "招待を再発行";
+"txt.invite.revoke" = "削除";
+"txt.invite.revoke_confirm" = "招待を削除しますか？このQRは使用できなくなります。";
+"txt.invite.history_empty" = "まだ招待していません";
+"txt.invite.state_usable" = "未使用";
+"txt.invite.state_expired" = "期限切れ";
+"txt.invite.state_used" = "登録済み";
+"txt.invite.state_revoked" = "削除済み";
+"txt.profile.change_photo" = "写真を変更";
+"txt.icon.today" = "今日の画像";
+"txt.account.change_email" = "メールアドレスを変更";
+"txt.account.codes_sent" = "今と新しいメールアドレスに、コードを送りました";
+"txt.account.one_left" = "もう一方のメールのコードも入力してください";
+"txt.account.changed" = "メールアドレスを変更しました";
+"txt.account.new_email_label" = "新しいメールアドレス";
+"txt.account.code_current_label" = "今のメールアドレスに届いたコード";
+"txt.account.code_new_label" = "新しいメールアドレスに届いたコード";
+"txt.account.change_pending" = "メールアドレスの変更が途中です。続けるか、やめるかを選んでください。";
+"txt.block.search_placeholder" = "ブロックするユーザー名を入力";
+"txt.block.not_found" = "この名前のユーザーは見つかりませんでした";
+"txt.block.list_empty" = "ブロックしている人はいません";
+"txt.report.title" = "通報する理由";
+"txt.report.reason_spam" = "スパム";
+"txt.report.reason_harassment" = "嫌がらせ";
+"txt.report.reason_other" = "その他";
+"txt.report.description_placeholder" = "説明（任意）";
+"txt.report.privacy_note" = "通報者の情報は相手に公開されません。";
+"txt.report.target_avatar" = "通報するプロフィール画像";
+"txt.report.target_street_icon" = "通報する街のアイコン";
+"txt.report.send" = "運営へ送信";
+"txt.report.sent" = "通報を受け付けました。";
+"txt.report.failed" = "送信できませんでした。通信を確認して、もう一度お試しください。";
+"txt.person.gone" = "このユーザーは表示できません。";
+
+
+"txt.op.home_members" = "参加者・招待枠・利用停止";
+
+"txt.op.home_reports" = "通報対応";
+
+"txt.op.home_stickers" = "ステッカー管理";
+
+"txt.op.suspend_confirm" = "利用を停止しますか？";
+
+"txt.op.unsuspend_confirm" = "利用停止を解除しますか？";
+
+"txt.op.sticker_suspend_confirm" = "このステッカーを停止しますか？";
+
+"txt.op.sticker_replace_confirm" = "交換用ステッカーを準備しますか？";
+
+"txt.op.area_publish_confirm" = "この範囲を公開しますか？";
+
+"txt.op.policy_raise_confirm" = "規約の版を上げますか？会員は、同意し直すまで使えなくなります。";
+
+"txt.inbox.enable_push_button" = "有効にする";
+"txt.op.home_title" = "運営";
+"txt.op.home_invites" = "招待の一覧";
+"txt.op.home_policy" = "規約の版";
+"txt.op.home_filter" = "禁止語";
+"txt.op.members_title" = "参加者";
+"txt.op.members_search" = "名前で探す";
+"txt.op.member_status_active" = "利用中";
+"txt.op.member_status_suspended" = "停止中";
+"txt.op.member_status_restricted" = "制限中";
+"txt.op.member_restricted_until_format" = "{0}まで制限";
+"txt.op.member_invites_format" = "招待の上限{0}件";
+"txt.op.member_invites_paused" = "招待を止めている";
+"txt.op.suspend" = "利用を停止";
+"txt.op.unsuspend" = "停止を解除";
+"txt.op.restrict" = "制限する";
+"txt.op.unrestrict" = "制限を解除";
+"txt.op.restrict_until" = "制限の終わり";
+"txt.op.invite_limit" = "招待の上限の数";
+"txt.op.invite_pause" = "招待を止める";
+"txt.op.reports_title" = "通報";
+"txt.op.reports_open" = "未対応";
+"txt.op.reports_closed" = "対応済み";
+"txt.op.report_kind_message" = "投稿";
+"txt.op.report_kind_pin" = "PIN";
+"txt.op.report_kind_avatar" = "プロフィール画像";
+"txt.op.report_kind_street_icon" = "街のアイコン";
+"txt.op.report_reporter" = "通報した人";
+"txt.op.report_target" = "対象の人";
+"txt.op.report_evidence" = "通報された内容";
+"txt.op.delete_message" = "投稿を消す";
+"txt.op.delete_pin" = "PIN を消す";
+"txt.op.hide_image" = "画像を非公開にする";
+"txt.op.resolve_handled" = "対応して完了";
+"txt.op.resolve_no_action" = "対応せず完了";
+"txt.op.invites_title" = "招待";
+"txt.op.invite_state_usable" = "未使用";
+"txt.op.invite_state_used" = "登録済み";
+"txt.op.invite_state_expired" = "期限切れ";
+"txt.op.invite_state_revoked" = "無効";
+"txt.op.invite_disable" = "無効にする";
+"txt.op.stickers_title" = "ステッカー";
+"txt.op.sticker_state_registered" = "登録";
+"txt.op.sticker_state_verified_locked" = "照合済み";
+"txt.op.sticker_state_installed" = "設置済み";
+"txt.op.sticker_state_published" = "公開中";
+"txt.op.sticker_state_suspended" = "停止";
+"txt.op.sticker_state_replaced" = "交換済み";
+"txt.op.sticker_create" = "ステッカーを登録";
+"txt.op.area_section" = "街の範囲";
+"txt.op.area_select_note" = "範囲に入れるステッカーを選ぶ（設置済み・公開中だけ）";
+"txt.op.area_preview" = "範囲を確かめる";
+"txt.op.area_publish" = "範囲を公開";
+"txt.op.area_current" = "今の範囲";
+"txt.op.area_next" = "公開したあとの範囲";
+"txt.op.sticker_new_title" = "新しいステッカー";
+"txt.op.sticker_name" = "名前";
+"txt.op.sticker_place" = "場所を選ぶ";
+"txt.op.sticker_register" = "登録する";
+"txt.op.place_done" = "この場所にする";
+"txt.op.sticker_write" = "書き込み・照合・ロック";
+"txt.op.sticker_installed" = "貼ったことを確かめた";
+"txt.op.sticker_move" = "移設する";
+"txt.op.sticker_replace" = "交換する";
+"txt.op.sticker_suspend" = "停止する";
+"txt.op.filter_title" = "禁止語";
+"txt.op.filter_add" = "語を足す";
+"txt.op.filter_save" = "保存";
+"txt.op.policy_title" = "規約の版";
+"txt.op.policy_current" = "今の版";
+"txt.op.policy_new_version" = "新しい版";
+"txt.op.policy_raise" = "版を上げる";
+
+"txt.op.sticker_delete" = "削除する";
+"txt.op.sticker_delete_confirm" = "このステッカーを削除しますか？元に戻せません。";

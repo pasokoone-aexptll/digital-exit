@@ -1,0 +1,20 @@
+.DS_Store
+.build/
+node_modules/
+xcuserdata/
+web/node_modules/
+web/dist/
+web/.astro/
+web/.vercel/
+backend/supabase/filter_words.local.txt
+
+backend/supabase/functions/.env
+backend/supabase/functions/.env.*
+app/Config/Local.xcconfig
+
+app/Config/Production.xcconfig
+
+backend/supabase/functions/.secrets/
+
+# Figma のモックの画像（見本の絵が写っている。公開しない。オーナーの決定 2026-12-09）
+design/mock/

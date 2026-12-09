@@ -1,0 +1,4 @@
+#include? "Local.xcconfig"
+INFOPLIST_FILE = Config/Info.plist
+
+CODE_SIGN_ENTITLEMENTS = Config/DigitalExit.entitlements

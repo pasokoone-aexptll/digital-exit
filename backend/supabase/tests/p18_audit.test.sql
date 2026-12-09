@@ -1,0 +1,74 @@
+begin;
+select no_plan();
+create function pg_temp.uid(n int) returns uuid language sql as $$select ('18000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid$$;
+create function pg_temp.login(n int) returns void language sql as $$select set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.uid(n),'session_id',pg_temp.uid(n),'role','authenticated')::text,true)$$;
+create function pg_temp.cleanup_denied(n int,op text) returns text language plpgsql as $$begin
+ perform pg_temp.login(n); return throws_ok(format('select public.street_api(%L,%L::jsonb)',op,'{}'),'PT403','membership_required','3: '||n||' / '||op); end$$;
+create function pg_temp.signal_denied(n int) returns text language plpgsql as $$begin
+ perform pg_temp.login(n); return ok(not private.signal_authorized('user:'||pg_temp.uid(n)),'4: 停止・退会・未登録の本人チャンネル拒否 '||n); end$$;
+insert into auth.users(id) select pg_temp.uid(n) from generate_series(1,6) n;
+insert into auth.sessions(id,user_id) select pg_temp.uid(n),pg_temp.uid(n) from generate_series(1,6) n;
+insert into private.members(id) select pg_temp.uid(n) from generate_series(1,5) n;
+insert into private.consents select pg_temp.uid(n),'18_plus',false,(select version from private.policy),now() from generate_series(1,4) n;
+insert into private.profiles(id,name,name_normalized,avatar_path) select pg_temp.uid(n),'試験',pg_temp.uid(n)::text,pg_temp.uid(n)||'/avatar.jpg' from generate_series(1,2) n;
+create temp table icons(person uuid, result jsonb);
+select pg_temp.login(1);
+insert into icons select pg_temp.uid(1),public.street_api('street_icon_prepare','{}');
+select pg_temp.login(2);
+insert into icons select pg_temp.uid(2),public.street_api('street_icon_prepare','{}');
+select ok(bool_and(result->>'upload_path'=(result->>'id')||'.jpg'),'1: prepare は画像 ID だけのパス') from icons;
+select ok(private.image_writable('street-icons',(select result->>'upload_path' from icons where person=pg_temp.uid(2))),'1: 本人の未公開画像は書ける');
+select ok(not private.image_writable('street-icons',(select result->>'upload_path' from icons where person=pg_temp.uid(1))),'1: 他人の未公開画像は書けない');
+insert into private.street_icons(id,owner_id,street_id,path,hidden,retired_at) select pg_temp.uid(90),pg_temp.uid(2),id,pg_temp.uid(2)||'/legacy.jpg',true,now() from private.streets where not review;
+select throws_ok($$select public.street_api('street_icon_publish',jsonb_build_object('id',pg_temp.uid(90)))$$,'PT404','not_found','1: 旧形式の画像を再公開できない');
+update private.street_icons set published=true,published_at=now() where owner_id in(pg_temp.uid(1),pg_temp.uid(2)) and not hidden;
+select ok(not private.image_writable('street-icons',(select result->>'upload_path' from icons where person=pg_temp.uid(2))),'1: 公開後の上書き拒否');
+select ok(position(pg_temp.uid(1)::text in public.street_api('street_icon_get','{}')->>'today_path')=0,'1: today_path に提供者 ID がない');
+update private.streets set area_xy='[{"x":-100,"y":-100},{"x":100,"y":-100},{"x":100,"y":100},{"x":-100,"y":100}]' where not review;
+insert into private.visits(id,person_id,street_id,writer_session,expires_at,ghost,mode_version)
+ select pg_temp.uid(1),pg_temp.uid(1),id,pg_temp.uid(1),now()+make_interval(secs=>(private.constants()->>'visit_seconds')::int),false,0 from private.streets where not review;
+insert into private.presence values(pg_temp.uid(1),pg_temp.uid(1),'{"x":0,"y":0}',now(),now()+make_interval(secs=>(private.constants()->>'presence_seconds')::int));
+delete from private.presence_cache;
+select ok(position(pg_temp.uid(2)::text in public.street_api('presence_get','{}')::text)=0,'1: presence の icon_path に提供者 ID がない');
+-- 次の取得を呼ばず、元の気配が更新された場合もコピーした古い点は消す。
+update private.presence_cache set groups=jsonb_build_array(jsonb_build_array(jsonb_build_object('person_id',pg_temp.uid(1),'visit_id',pg_temp.uid(1),'point',jsonb_build_object('x',0,'y',0),'received_at',private.utc(now()-make_interval(secs=>(private.constants()->>'presence_seconds')::int)))));
+select private.cleanup();
+select is((select count(*)::int from private.presence_cache),0,'2: 更新済みの元行が残っても期限切れのコピーを清掃');
+select is((select count(*)::int from private.presence where person_id=pg_temp.uid(1)),1,'2: 新しい元の気配は残す');
+select public.street_api('presence_get','{}');
+select private.cleanup();
+select is((select count(*)::int from private.presence_cache),1,'2: 期限前のキャッシュは残す');
+update private.presence set expires_at=now() where person_id=pg_temp.uid(1);
+update private.presence_cache set groups=jsonb_build_array(jsonb_build_array(jsonb_build_object('received_at',private.utc(now()-make_interval(secs=>(private.constants()->>'presence_seconds')::int)))));
+select private.cleanup();
+select is((select count(*)::int from private.presence_cache),0,'2: 取得なしで元行とキャッシュを清掃');
+select is((select count(*)::int from private.presence where person_id=pg_temp.uid(1)),0,'2: 元の期限切れ気配も削除');
+-- cleanup の全操作を共通の門で確認。入力が不足していても会員検査を先にする。
+update private.members set suspended_at=now() where id=pg_temp.uid(3);
+update private.members set withdrawn_at=now() where id=pg_temp.uid(4);
+select pg_temp.cleanup_denied(n,name) from generate_series(3,6) n cross join private.operations() where audience='cleanup' and n<>5;
+
+select pg_temp.login(5);
+select lives_ok($$select public.street_api('visit_get','{}')$$,'3: 同意待ち会員は後始末可能');
+select pg_temp.login(1);
+select lives_ok($$select public.street_api('visit_get','{}')$$,'3: 利用中は後始末可能');
+update private.profiles set name=null where id=pg_temp.uid(2);
+select pg_temp.login(2);
+select lives_ok($$select public.street_api('visit_get','{}')$$,'3: 初期設定中も後始末可能');
+select ok(private.signal_authorized('user:'||pg_temp.uid(2)),'4: 初期設定中の本人チャンネルは可');
+select ok(not private.signal_authorized('street:'||(select id from private.streets where not review)),'4: 初期設定中の街は拒否');
+select pg_temp.login(5);
+select ok(private.signal_authorized('user:'||pg_temp.uid(5)),'4: 同意待ちの本人チャンネルは可');
+select pg_temp.signal_denied(n) from generate_series(3,6) n where n<>5;
+select pg_temp.login(1);
+select ok(private.signal_authorized('street:'||(select id from private.streets where not review)),'4: 利用中の街は可');
+update auth.sessions set not_after=now() where id=pg_temp.uid(1);
+select ok(not private.signal_authorized('user:'||pg_temp.uid(1)),'4: 期限切れセッション拒否');
+update auth.sessions set not_after=null,user_id=pg_temp.uid(2) where id=pg_temp.uid(1);
+select ok(not private.signal_authorized('user:'||pg_temp.uid(1)),'4: 他人のセッション拒否');
+delete from auth.sessions where id=pg_temp.uid(1);
+select ok(not private.signal_authorized('user:'||pg_temp.uid(1)) and not private.signal_authorized('street:'||(select id from private.streets where not review)),'4: 削除済みセッションでは本人・街とも拒否');
+select set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.uid(1),'session_id','broken')::text,true);
+select ok(not private.signal_authorized('user:'||pg_temp.uid(1)),'4: 壊れた session_id は拒否');
+select * from finish();
+rollback;
