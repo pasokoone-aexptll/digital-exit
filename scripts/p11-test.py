@@ -128,7 +128,7 @@ try:
     # 版の競合も二つの受付のうち一つだけ成功。
     commands=[prepare('pin_edit'),prepare('pin_edit')]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        edits=list(pool.map(lambda x:raw('command_execute',{'id':x[0],'body':target|{'version':pin['version'],'body':str(x[1])+'変更'}}),zip(commands,range(2))))
+        edits=list(pool.map(lambda x:raw('command_execute',{'id':x[0],'body':target|{'version':pin['version'],'body':'編集試験'+str(x[1])}}),zip(commands,range(2))))
     check(sorted(code for code,_ in edits)==[200,409],'同時編集は1回だけ')
     check(next(data for code,data in edits if code==409)['message']=='version_conflict','同時編集の版競合')
     current=rpc('pin_get',target)

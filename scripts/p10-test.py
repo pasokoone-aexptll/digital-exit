@@ -125,6 +125,22 @@ try:
     rpc('presence_mode_set',{'ghost':True,'mode_version':0,'request_id':str(uuid.uuid4())},person=1)
     result=rpc('presence_get')
     check(result['count']==2 and sum(len(g['members']) for g in result['groups'])==1,'ゴーストは人数に残り気配から消える')
+    # 通信を待たず、各「まだいる」の間に点とキャッシュを経過時間の分だけ古くする。
+    interval = C['presence_seconds'] // 2
+    initial_center = result['groups'][0]['center']
+    for seq, elapsed in enumerate(range(interval, C['level_seconds'] + 1, interval), start=2):
+        sql(f"""update private.presence
+          set received_at=received_at-make_interval(secs=>{interval}),
+              expires_at=expires_at-make_interval(secs=>{interval})
+          where person_id='{PEOPLE[0]}';
+          update private.presence_cache set built_at=built_at-make_interval(secs=>{interval}) where street_id='{STREET}';""")
+        observation = {'visit_id':visits[0]['id'], 'seq':seq, 'area_version':1,
+                       'observed_at':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
+                       'accuracy_m':0, 'verdict':'inside', 'mode_version':0}
+        check(rpc('visit_observe', observation)['result']=='accepted', f'§3-19 {elapsed}秒の点なし観測')
+        groups = rpc('presence_get')['groups']
+        check(len(groups)==1 and len(groups[0]['members'])==1 and groups[0]['center']==initial_center,
+              f'§3-19 {elapsed}秒でも同じ点の気配が取得できる')
     rpc('visit_end',{'visit_id':visits[0]['id'],'reason':'manual'})
     check(rpc('presence_get')['groups']==[],'退出はキャッシュ中でも消える')
     check(request('/rest/v1/presence_cache',token=TOKENS[0])[0]==404,'キャッシュ表は非公開')

@@ -105,5 +105,13 @@ select is((select count(*)::int from private.attendances a join private.review_s
 update private.presence set received_at=now()-interval '1 minute' where person_id in(select person_id from private.review_samples);
 select private.review_refresh(false);
 select ok((select bool_and(received_at>now()-interval '1 second') from private.presence where person_id in(select person_id from private.review_samples)),'気配を更新');
+
+insert into private.notifications(id,recipient_id,kind,created_at)
+values
+ (pg_temp.uid(101),pg_temp.uid(1),'report_handled',now()-pg_temp.age('notification_days')-interval '1 second'),
+ (pg_temp.uid(102),pg_temp.uid(1),'report_handled',now()-pg_temp.age('notification_days')+interval '1 minute');
+select private.cleanup();
+select ok(not exists(select from private.notifications where id=pg_temp.uid(101)),'§7-2 清掃で期限切れのお知らせを削除');
+select ok(exists(select from private.notifications where id=pg_temp.uid(102)),'§7-2 清掃でも期限前のお知らせを保持');
 select * from finish();
 rollback;

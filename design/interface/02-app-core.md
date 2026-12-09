@@ -46,23 +46,23 @@ flowchart LR
   n_d6759460b63235d3("time<br>サーバーの時刻を返す")
   n_5dfa1502654f1859 -->|"呼び出し Core/ServerClock.swift:40"| n_d6759460b63235d3
   n_3ade176e997c055c("checkin_prepare_review<br>NFC を読んだことにする")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:122"| n_3ade176e997c055c
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:125"| n_3ade176e997c055c
   n_3128ffb2e94be889("checkin_prepare<br>入街の試みを受け付ける")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:122"| n_3128ffb2e94be889
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:125"| n_3128ffb2e94be889
   n_1f85af1579b69132("checkin_commit<br>入街を確かめる")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:140"| n_1f85af1579b69132
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:143"| n_1f85af1579b69132
   n_ba9415faaf885c7d("checkin_result<br>入街の試みの結果を確かめる")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:149"| n_ba9415faaf885c7d
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:158"| n_ba9415faaf885c7d
   n_77e5a958fd825287("visit_get<br>今の滞在を取る")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:175"| n_77e5a958fd825287
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:184"| n_77e5a958fd825287
   n_1ca562d386044ba7("street_get<br>街の範囲を取る")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:182"| n_1ca562d386044ba7
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:191"| n_1ca562d386044ba7
   n_8bd442f8afa8a83d("checkin_cancel<br>入街の試みを取り消す")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:264"| n_8bd442f8afa8a83d
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:273"| n_8bd442f8afa8a83d
   n_3a96cc32fc4c65ec("visit_end<br>滞在を終える")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:268"| n_3a96cc32fc4c65ec
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:277"| n_3a96cc32fc4c65ec
   n_88ba585c5fc51810("presence_mode_set<br>ゴーストの切り替え")
-  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:314"| n_88ba585c5fc51810
+  n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:323"| n_88ba585c5fc51810
   n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:85"| n_1ca562d386044ba7
   n_54b75bd0c73da4dd("visit_observe<br>位置の観測")
   n_1ce9d441d27b6727 -->|"呼び出し Core/Location/LocationObserver.swift:304"| n_54b75bd0c73da4dd
