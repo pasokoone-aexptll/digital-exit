@@ -9,7 +9,6 @@ enum MapRules {
     static let presenceLifetime: TimeInterval = 600
     static let fadeAfter: TimeInterval = 300
     static let minimumOpacity = 0.3
-    static let entryMinimum: TimeInterval = 3
     static let entryResultDuration: TimeInterval = 3
 }
 
@@ -215,10 +214,6 @@ extension JSONValue {
                 entryStatus = "entry.st.network_failed"; entryCopy = Self.errorCopy(word); entryBusy = false; return
             }
             entryVisible = false; entryBusy = false; return
-        }
-        if result == "entry.st.success", let started = visit.nfcStartedAt {
-            let remaining = MapRules.entryMinimum - (clock.monotonic() - started)
-            if remaining > 0 { try? await sleep(remaining) }
         }
         entryStatus = result
         entryCopy = Copy(result == "entry.st.success" ? "txt.entry.success" : result == "entry.st.nfc_failed" ? "txt.entry.nfc_failed" : "txt.entry.network_failed")

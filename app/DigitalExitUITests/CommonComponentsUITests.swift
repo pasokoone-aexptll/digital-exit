@@ -56,7 +56,7 @@ final class CommonComponentsUITests: XCTestCase {
         }
     }
 
-    @MainActor func testDefaultStreetIconUsesGraySystemSymbol() throws {
+    @MainActor func testDefaultStreetIconUsesOwnerArtwork() throws {
         let app = SampleApp.launch(.components, "default-icon")
         let screenshot = app.screenshot()
         let source = try XCTUnwrap(screenshot.image.cgImage)
@@ -66,11 +66,9 @@ final class CommonComponentsUITests: XCTestCase {
         let context = try XCTUnwrap(CGContext(data: &rgba, width: 1, height: 1, bitsPerComponent: 8,
             bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        UIColor.systemGray.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
-            .getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        for (actual, expected) in zip(rgba.prefix(3), [red, green, blue]) {
-            XCTAssertLessThanOrEqual(abs(Int(actual) - Int((expected * 255).rounded())), 2, "gray pixel: \(rgba)")
+        // 同じ位置に出るオーナー素材の灰色を確かめる。
+        for (actual, expected) in zip(rgba.prefix(3), [0x74, 0x77, 0x81]) {
+            XCTAssertLessThanOrEqual(abs(Int(actual) - expected), 2, "artwork pixel: \(rgba)")
         }
         shot(app, "default-icon")
     }

@@ -138,6 +138,27 @@ class AppInterfaceTests(unittest.TestCase):
         for text in re.findall(r'"((?:[^"\\]|\\.)*)"', production_source):
             self.assertFalse(re.search(r'[ぁ-んァ-ヶ一-龠]', text), text)
 
+    def test_app_has_no_diagnostic_logging(self):
+        app = SOURCES.parent
+        log_call = re.compile(r'\b(?:print|debugPrint|dump|NSLog|os_log|os_signpost|Logger|OSLog)\s*\(')
+        for path in app.rglob('*.swift'):
+            with self.subTest(file=path.relative_to(app)):
+                self.assertNotRegex(path.read_text(), log_call)
+
+    def test_tab_buttons_use_copy_as_accessibility_labels(self):
+        components = (SOURCES / 'Components.swift').read_text()
+        presentation = (SOURCES / 'Presentation.swift').read_text()
+        self.assertIn('.accessibilityLabel(tab.label.text)', components)
+        for tab in ('home', 'map', 'inbox', 'settings'):
+            with self.subTest(tab=tab):
+                key = f'txt.tab.{tab}'
+                self.assertIn(f'case .{tab}: Copy("{key}")', presentation)
+                self.assertTrue(self.strings[key])
+
+    def test_map_shows_chat_without_an_entry_gate(self):
+        screen = (SOURCES / 'MapScreen.swift').read_text()
+        self.assertRegex(screen, r'if let chat, pins\?\.surface != \.place \{\s*ChatPanel\(model: chat\)')
+
     def test_localized_words_equal_canonical_table(self):
         text=(ROOT/'spec/05-screens.md').read_text()
         for key,value in self.strings.items():

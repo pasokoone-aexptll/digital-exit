@@ -149,9 +149,13 @@ class ProductionTests(unittest.TestCase):
 
     def test_resume_seven_syncs(self):
         calls = []
-        with patch.object(sys, 'argv', ['deploy.py','--step','7','--ref','a'*20]), patch.object(deploy, 'generate'), patch.object(deploy, 'cli'), patch.object(deploy, 'db_url', return_value='synthetic'), patch.object(deploy, 'set_secrets', side_effect=lambda *a: calls.append(6) or 'abcd'), patch.object(deploy, 'confirm'), patch.object(deploy, 'sql', side_effect=lambda *a: calls.append(7)), patch('subprocess.run') as run, contextlib.redirect_stdout(io.StringIO()):
-            run.return_value.returncode = 0
-            deploy.main()
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'backend/supabase/filter_words.local.txt'
+            source.parent.mkdir(parents=True)
+            source.write_text('synthetic\n')
+            with patch.object(deploy, 'ROOT', Path(temp)), patch.object(sys, 'argv', ['deploy.py','--step','7','--ref','a'*20]), patch.object(deploy, 'generate'), patch.object(deploy, 'cli'), patch.object(deploy, 'db_url', return_value='synthetic'), patch.object(deploy, 'set_secrets', side_effect=lambda *a: calls.append(6) or 'abcd'), patch.object(deploy, 'confirm'), patch.object(deploy, 'sql', side_effect=lambda *a: calls.append(7)), patch('subprocess.run') as run, contextlib.redirect_stdout(io.StringIO()):
+                run.return_value.returncode = 0
+                deploy.main()
         self.assertEqual(calls, [6,7])
 
     def test_public_key_only(self):

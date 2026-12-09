@@ -9,12 +9,14 @@ import Testing
     var waitsForRead = false
     var waiter: CheckedContinuation<NFCReadResult, Never>?
     var cancels = 0
+    private(set) var completions: [Bool] = []
     func read() async -> NFCReadResult {
         reads += 1
         if waitsForRead { return await withCheckedContinuation { waiter = $0 } }
         return result
     }
     func cancel() { cancels += 1; waiter?.resume(returning: .canceled); waiter = nil }
+    func complete(success: Bool) { completions.append(success) }
 }
 actor VisitAPI: StreetCalling {
     let time: TestTime
@@ -85,12 +87,13 @@ actor VisitAPI: StreetCalling {
         try! AccountAccess(.object(["status": .string(status), "consented": .bool(true), "operator": .bool(false),
             "review": .bool(review), "hidden_images": .array([]), "restricted_until": .null]))
     }
-    func fixture(review: Bool = false, notify: @escaping @MainActor (String) -> Void = { _ in }) throws -> (VisitCoordinator, VisitAPI, IntentStore, FakeLocationSource, FakeNFC, TestTime) {
+    func fixture(review: Bool = false, notify: @escaping @MainActor (String) -> Void = { _ in },
+                 sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { _ in }) throws -> (VisitCoordinator, VisitAPI, IntentStore, FakeLocationSource, FakeNFC, TestTime) {
         let time = TestTime(), source = FakeLocationSource(), nfc = FakeNFC()
         // API と時計は同じ TestTime を使う。
         let shared = VisitAPI(time: time)
         let store = try IntentStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), endpoint: URL(string: "https://example.invalid")!, sessionID: UUID())
-        let coordinator = VisitCoordinator(api: shared, store: store, serverClock: ServerClock(source: time.source), connection: ConnectionState(), source: source, nfc: nfc, clock: time.source, automatic: false, account: { Self.account(review: review) }, notify: notify)
+        let coordinator = VisitCoordinator(api: shared, store: store, serverClock: ServerClock(source: time.source), connection: ConnectionState(), source: source, nfc: nfc, clock: time.source, automatic: false, account: { Self.account(review: review) }, notify: notify, sleep: sleep)
         return (coordinator, shared, store, source, nfc, time)
     }
     func position(_ time: TestTime, outside: Bool = false, accuracy: Double = 0) -> LocationEvent {

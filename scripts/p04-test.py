@@ -106,6 +106,37 @@ def rpc(op, payload, token, expected=200, error=None):
     return body
 
 
+def check_email_change_expiry(email, token, uid):
+    new_email = 'p04-change-'+secrets.token_hex(10)+'@example.com'
+    status, _ = request('/auth/v1/user', {'email': new_email}, token, 'PUT')
+    check(status == 200, '§2-14 メール変更のコードを送る')
+    codes = {}
+    for _ in range(50):
+        for item in mail_request('/api/v1/messages').get('messages', []):
+            if item['ID'] in MAIL_IDS:
+                continue
+            for recipient in item.get('To', []):
+                address = recipient.get('Address')
+                if address not in (email, new_email) or address in codes:
+                    continue
+                message = mail_request('/api/v1/message/'+item['ID'])
+                MAIL_IDS.append(item['ID'])
+                code = re.search(r'\b[0-9]{'+str(AUTH['otp_length'])+r'}\b', message.get('Text', ''))
+                if code:
+                    codes[address] = code.group()
+        if len(codes) == 2:
+            break
+        time.sleep(.1)
+    check(len(codes) == 2, '§2-14 メール変更の両方のコードを受け取る')
+    status, _ = request('/auth/v1/verify', {'type': 'email_change', 'email': email, 'token': codes[email]})
+    check(status == 200, '§2-14 今のメールのコードを確認する')
+    sql(f"update auth.users set email_change_sent_at=now()-make_interval(secs=>{AUTH['otp_expiry'] + 1}) where id='{uid}';")
+    status, _ = request('/auth/v1/verify', {'type': 'email_change', 'email': new_email, 'token': codes[new_email]})
+    check(status == 403, '§2-14 期限を過ぎた残りの変更コードを拒否する')
+    status, user = request('/auth/v1/user', token=token, method='GET')
+    check(status == 200 and user['email'] == email, '§2-14 期限切れの確認でメールアドレスは変わらない')
+
+
 CONSTANTS = json.loads(sql('select private.constants();'))
 # Auth の数の正本は CLI 設定。テスト側には数を書き写さない。
 CONFIG = (ROOT/'backend/supabase/config.jsonc').read_text()
@@ -197,6 +228,7 @@ try:
     check(sql("select not exists(select 1 from auth.users where id='"+did+"') and not exists(select 1 from private.consents where id='"+did+"');") == 't', '§2-10 Auth と同意が消える')
     rpc('time', {}, dt, 401, 'unauthorized')
     otp_login(expired=True)
+    check_email_change_expiry(email, token, uid)
     # セッションをログアウトで失効させ、署名は有効な JWT の拒否を確認。
     status, _ = request('/auth/v1/logout?scope=local', {}, token)
     check(status == 204, 'Auth local logout')

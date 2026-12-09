@@ -269,22 +269,33 @@ actor MapTestSleeper {
         #expect(await api.bodies("checkin_prepare").isEmpty)
     }
     @Test func entryWaitsFromNFCStartAndCloseDoesNotCancelCoreOrObservation() async throws {
-        let (visit, api, _, source, _, time) = try P24VisitTests().fixture()
-        let sleeper = MapTestSleeper(); var feedback: [Bool] = []
-        let screen = model(visit, clock: time.source, sleeper: sleeper, feedback: { feedback.append($0) })
+        let nfcWait = MapTestSleeper(), resultWait = MapTestSleeper()
+        let (visit, api, _, source, nfc, time) = try P24VisitTests().fixture(sleep: { await nfcWait.sleep($0) })
+        nfc.waitsForRead = true
+        var feedback: [Bool] = []
+        let screen = model(visit, clock: time.source, sleeper: resultWait, feedback: { feedback.append($0) })
         screen.requestSwitch(review: false)
-        await until { await sleeper.count() == 1 }
+        await until { nfc.waiter != nil }
         #expect(visit.nfcStartedAt == time.source.monotonic())
-        #expect(screen.entryStatus == "entry.st.reading"); #expect(visit.observer != nil)
-        #expect(await sleeper.durations == [MapRules.entryMinimum])
-        let stops = source.stops
+        let readingTime = VisitCoordinator.minimumNFCEntryTime / 2
+        time.advance(readingTime)
+        nfc.waiter?.resume(returning: nfc.result); nfc.waiter = nil
+        await until { await nfcWait.count() == 1 }
+        #expect(await nfcWait.durations == [VisitCoordinator.minimumNFCEntryTime - readingTime])
+        #expect(screen.entryStatus == "entry.st.reading")
+        #expect(nfc.completions.isEmpty && feedback.isEmpty && !visit.showsJoined)
         screen.closeEntry(); #expect(!screen.entryVisible)
-        time.advance(MapRules.entryMinimum); await sleeper.release()
-        await until { await sleeper.count() == 2 }
+        time.advance(VisitCoordinator.minimumNFCEntryTime - readingTime); await nfcWait.release()
+        await until { await resultWait.count() == 1 }
         #expect(screen.entryStatus == "entry.st.success"); #expect(feedback == [true])
-        #expect(await sleeper.durations == [MapRules.entryMinimum, MapRules.entryResultDuration])
-        #expect(await api.bodies("checkin_cancel").isEmpty); #expect(visit.showsJoined); #expect(source.stops == stops)
-        await sleeper.release(); await until { !screen.entryBusy }; #expect(!screen.entryVisible)
+        #expect(nfc.completions == [true])
+        #expect(await resultWait.durations == [MapRules.entryResultDuration])
+        #expect(await api.bodies("checkin_cancel").isEmpty)
+        #expect(visit.showsJoined)
+        let observer = try #require(visit.observer)
+        let stops = source.stops
+        await resultWait.release(); await until { !screen.entryBusy }; #expect(!screen.entryVisible)
+        #expect(visit.observer === observer && source.stops == stops)
     }
     // 失敗は alert に出し、利用者が押すまで残す（オーナーの決定 R29：入街は iOS の読み取りの画面だけ）。
     @Test func nfcFailureShowsAlertUntilTapped() async throws {
@@ -355,14 +366,17 @@ actor MapTestSleeper {
         #expect(screen.toast(offline: true, external: push.mapToastKey)?.key == "txt.state.offline")
     }
     @Test func slowSuccessfulEntryDoesNotWaitAnotherMinimum() async throws {
-        let (visit, api, _, _, _, time) = try P24VisitTests().fixture()
+        let nfcWait = MapTestSleeper()
+        let (visit, api, _, _, nfc, time) = try P24VisitTests().fixture(sleep: { await nfcWait.sleep($0) })
         await api.hold("checkin_prepare")
         let sleeper = MapTestSleeper(), screen = model(visit, clock: time.source, sleeper: sleeper)
         screen.requestSwitch(review: false)
         await until { await api.bodies("checkin_prepare").count == 1 }
-        time.advance(MapRules.entryMinimum); await api.release()
+        time.advance(VisitCoordinator.minimumNFCEntryTime); await api.release()
         await until { await sleeper.count() == 1 }
         #expect(screen.entryStatus == "entry.st.success")
+        #expect(await nfcWait.durations.isEmpty)
+        #expect(nfc.completions == [true])
         #expect(await sleeper.durations == [MapRules.entryResultDuration])
         await sleeper.release(); await until { !screen.entryBusy }
     }

@@ -3,6 +3,7 @@ import Observation
 
 // アカウントのセッションごとに作り、相手が変わったら invalidate する。
 @MainActor @Observable final class VisitCoordinator {
+    static let minimumNFCEntryTime: TimeInterval = 3
     private(set) var localState: VisitLocationState = .notJoined
     private(set) var observer: LocationObserver?
     private(set) var entryState: String?
@@ -25,6 +26,7 @@ import Observation
     private let source: any LocationSource
     private let nfc: any NFCReading
     private let clock: ClockSource
+    private let sleep: @Sendable (TimeInterval) async throws -> Void
     private let notify: @MainActor (String) -> Void
     private let account: @MainActor () -> AccountAccess?
     private let automatic: Bool
@@ -43,10 +45,11 @@ import Observation
     init(api: any StreetCalling, store: IntentStore, serverClock: ServerClock, connection: ConnectionState,
          source: any LocationSource, nfc: any NFCReading, clock: ClockSource = .continuous,
          automatic: Bool = true, account: @escaping @MainActor () -> AccountAccess?,
-         notify: @escaping @MainActor (String) -> Void = ExitNotification.post) {
+         notify: @escaping @MainActor (String) -> Void = ExitNotification.post,
+         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.api = api; self.store = store; self.serverClock = serverClock; self.connection = connection
         self.source = source; self.nfc = nfc; self.clock = clock; self.automatic = automatic
-        self.account = account; self.notify = notify
+        self.account = account; self.notify = notify; self.sleep = sleep
     }
     func invalidate() {
         valid = false; retry?.cancel(); nfc.cancel(); observer?.stop(); observer = nil; joined = false
@@ -139,8 +142,14 @@ import Observation
     private func commit(_ id: UUID) async throws {
         let result = try await call("checkin_commit", ["attempt_id": .id(id)])
         guard !exitRequested else { return }
-        visitCount = Int(result["visit_count"].number ?? Double(visitCount))
         try await store.update { $0.attempt = nil }
+        if let started = nfcStartedAt {
+            let remaining = Self.minimumNFCEntryTime - (clock.monotonic() - started)
+            if remaining > 0 { try await sleep(remaining) }
+        }
+        try check()
+        guard !exitRequested else { return }
+        visitCount = Int(result["visit_count"].number ?? Double(visitCount))
         try await refreshVisit()
         entryState = "entry.st.success"
     }

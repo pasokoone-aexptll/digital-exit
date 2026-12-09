@@ -159,14 +159,14 @@ try:
         insert into private.consents values('{uid}','18_plus',false,(select version from private.policy),now());
         insert into private.profiles(id,name,name_normalized,avatar_path,avatar_version,avatar_upload_path) values('{uid}','t{uid[:8]}','t{uid[:8]}','{uid}/avatar.jpg',now(),'{uid}/upload.jpg');
         insert into private.street_icons(owner_id,street_id,path,published,published_at) values('{uid}','{street}','{uid}/icon.jpg',true,now());""")
-    for environment in ['development','production']:
+    for badge, environment in enumerate(('development', 'production'), start=1):
         rpc('push_registration',{'action':'register','environment':environment,'token':'ab12'})
         nid=notify()
         check(worker('push')==200, 'Edgeから偽物APNsにHTTP/2配信')
         check(outbox(nid)['state']=='sent','送信完了を記録')
         state=fake()
         check(state['records'][-1]['environment']==environment,'sandboxと本番の送り先を分離')
-        check(state['records'][-1]['body']=={'aps':{'alert':'チャットでメンションされました','sound':'default'}},'本文・名前・バッジなし')
+        check(state['records'][-1]['body']=={'aps':{'alert':'チャットでメンションされました','sound':'default','badge':badge}},'固定文言と未了解の件数だけを配信し、投稿の本文と名前を含めない')
     for kind in ['pin_joined','pin_changed','pin_deleted','pin_ended','pin_removed','report_handled']:
         nid=notify(kind)
         check(worker('push')==200 and outbox(nid)['state']=='sent',kind+' を配信')
