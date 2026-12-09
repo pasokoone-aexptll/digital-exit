@@ -208,7 +208,7 @@ struct InviteExpiryBar: View {
         }.frame(width: InviteQR.displaySide, height: InviteQR.gaugeHeight)
             .background {
                 if glass {
-                    Color.clear.glassEffect(.clear, in: .capsule)
+                    Color.clear.glassSurface(.clear, in: .capsule)
                 } else { RoundedRectangle(cornerRadius: 8).fill(.white) }
             }.accessibilityHidden(true)
     }
@@ -233,7 +233,7 @@ struct TickGauge: View {
                 Capsule().fill(ink.opacity(Self.opacity(index, count: count, fraction: fraction))).frame(width: Self.tick, height: 17)
             }
         }.frame(width: width, height: Self.height)
-            .glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).accessibilityHidden(true)
+            .glassSurface(.clear.interactive(), in: .capsule).modifier(GlassTouch()).accessibilityHidden(true)
     }
     static func opacity(_ index: Int, count: Int, fraction: Double) -> Double {
         let position = Double(index) / Double(count - 1)

@@ -5,7 +5,7 @@ struct SafetyBack: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
-            .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
+            .buttonStyle(.plain).glassSurface(.regular, in: .circle).foregroundStyle(.black)
             .accessibilityLabel(Copy(cancel ? "txt.common.cancel" : "txt.common.back").text)
     }
 }
@@ -19,10 +19,10 @@ struct SafetyButton: View {
         Group {
             if height < 49 {
                 Button(action: action) { CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(width: width, height: height) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint(tint), in: .capsule)
+                    .buttonStyle(.plain).glassSurface(.regular.tint(tint), in: .capsule)
             } else {
                 Button(action: action) { CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity) }
-                    .buttonStyle(.glassProminent).tint(tint).controlSize(.large).frame(width: width, height: height)
+                    .glassButton(prominent: true).tint(tint).controlSize(.large).frame(width: width, height: height)
             }
         }.accessibilityLabel(copy.text)
     }

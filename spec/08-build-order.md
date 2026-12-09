@@ -14,7 +14,7 @@
 
 | 依頼 | 作るもの | 終わりの確かめ |
 | --- | --- | --- |
-| 0-1 | リポジトリの形：`backend/`（Supabase：migrations、テスト、Edge Functions）と `app/`（Xcode のプロジェクト。SwiftUI、iOS 26 以上、Swift 6）。ローカルの Supabase が起動し、空のテストが通る | ローカルで Supabase が起動し、アプリがシミュレーターで起動する |
+| 0-1 | リポジトリの形：`backend/`（Supabase：migrations、テスト、Edge Functions）と `app/`（Xcode のプロジェクト。SwiftUI、iOS 18 以上（spec/00）、Swift 6）。ローカルの Supabase が起動し、空のテストが通る | ローカルで Supabase が起動し、アプリがシミュレーターで起動する |
 | 0-1b | **技術の確かめ（作り始める前）**：Postgres の関数から `realtime.send` で private チャンネルに送った合図が、iPhone のアプリ（自分で作った Realtime の受け口）に届くか（Push と裏での位置は、確かめてある：00・02 §2-3） | 確かめた結果を `results/P-02.md` に書く。**できなければ、先へ進まずオーナーに伝える** |
 | 0-2 | サーバーの土台：入口 `street_api`、誤りの語と HTTP の変換、共通の門（4 の 0-1〜0-5）、`time`、`account_access`、`policy_get`。Auth の設定（4 §1。メールの送り元の SMTP はオーナーから受け取る）。初めの準備（4 §18）のうち 1〜3 | 7 の §1 |
 | 0-3 | 初めの準備（4 §18）の 4〜6：オーナーを最初の会員・運営にする。B1-2 と、アプリのログイン・同意・初期設定（A1・仮の画面）ができてから行う | オーナーがアプリで運営として入れる |

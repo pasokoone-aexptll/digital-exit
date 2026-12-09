@@ -19,7 +19,7 @@ struct ChatPanel: View {
                 .contentShape(.interaction, ChatHistoryHitShape(regions: hitRegions))
                 .overlay(alignment: .bottom) {
                     if model.showsJump {
-                        Button { model.jumpLatest() } label: { Image(systemName: "chevron.down").font(.system(size: 13)).frame(width: 46, height: 26).glassEffect(.regular, in: .capsule) }
+                        Button { model.jumpLatest() } label: { Image(systemName: "chevron.down").font(.system(size: 13)).frame(width: 46, height: 26).glassSurface(.regular, in: .capsule) }
                             .buttonStyle(.plain).accessibilityLabel(Copy("txt.chat.jump_latest").text).accessibilityIdentifier("map.chat.act.jump_latest")
                     }
                 }
@@ -69,7 +69,7 @@ struct ChatPanel: View {
                         if multiline { Color.clear.frame(height: 36).allowsHitTesting(false) }
                     }
                     Button { Task { await model.send() } } label: {
-                        Image("chat-send").resizable().scaledToFit().frame(width: 17, height: 18).frame(width: 55, height: 36).glassEffect(.regular.tint(Color(red: 0, green: 122/255, blue: 1)), in: .capsule)
+                        Image("chat-send").resizable().scaledToFit().frame(width: 17, height: 18).frame(width: 55, height: 36).glassSurface(.regular.tint(Color(red: 0, green: 122/255, blue: 1)), in: .capsule)
                     }.buttonStyle(.plain).disabled(model.sending || model.writing)
                         .accessibilityLabel(Copy("txt.chat.send").text).accessibilityIdentifier("map.chat.act.send")
                         // 送信中は見た目を出さない（toast も出さない）。状態の目印だけ。
@@ -79,7 +79,7 @@ struct ChatPanel: View {
                 .animation(.smooth(duration: ChatInputField.duration), value: ChatInputField.height(for: model.body, width: inputWidth, multiline: multiline))
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { inputWidth = $0 }
                 .padding(.leading, 17).padding(.trailing, 4).padding(.vertical, 4)
-                .glassEffect(.regular, in: inputShape)
+                .glassSurface(.regular, in: inputShape)
                 .background(ChatOutsideTap(active: model.keyboard) { model.keyboard = false })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                     #if DEBUG

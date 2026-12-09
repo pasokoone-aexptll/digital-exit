@@ -135,7 +135,7 @@ struct PinPlacementFooter: View {
             Button(action: model.finishPlace) {
                 CopyText(Copy("txt.common.done")).font(ComponentStyle.rounded(18, .semibold))
                     .frame(maxWidth: .infinity).padding(.vertical, 6).contentShape(.rect)
-            }.buttonStyle(.glass).buttonBorderShape(.capsule)
+            }.glassButton().buttonBorderShape(.capsule)
                 .disabled(!model.canPlace).accessibilityIdentifier("pin_place.act.done")
         }.padding(.horizontal, 26).padding(.bottom, 18).padding(.top, 150)
             .background { Image("pin-place-shade").resizable().frame(height: 324).frame(maxHeight: .infinity, alignment: .bottom).allowsHitTesting(false) }

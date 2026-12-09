@@ -70,8 +70,8 @@ class AppInterfaceTests(unittest.TestCase):
 
     def test_toast_retry_replaces_close(self):
         toast = (SOURCES / 'Components.swift').read_text().split('struct Toast: View {')[1].split('struct ConfirmDialog')[0]
-        self.assertRegex(toast, r'if let retry \{[\s\S]*?\} else \{\s*Button\(role: \.close\)')
-        self.assertEqual(toast.count('Button('), 2)
+        self.assertRegex(toast, r'if let retry \{[\s\S]*?\} else \{\s*(?:Button\(role: \.close\)|CloseButton)')
+        self.assertEqual(toast.count('Button(') + toast.count('CloseButton {'), 2)
         self.assertEqual(toast.count('.buttonBorderShape(.circle).controlSize(.mini)'), 2)
 
     def test_pin_heading_uses_original_mask_artwork(self):

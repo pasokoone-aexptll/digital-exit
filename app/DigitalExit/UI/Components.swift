@@ -85,7 +85,7 @@ struct AvatarStack: View {
                         .overlay { Circle().strokeBorder(surfaceColor, lineWidth: 2.516) }
                 } else {
                     photos[index].resizable().scaledToFill().frame(width: 30, height: 30).clipShape(.circle)
-                        .frame(width: side, height: side).glassEffect(.regular, in: .circle)
+                        .frame(width: side, height: side).glassSurface(.regular, in: .circle)
                 }
             }
             if more > 0 {
@@ -96,7 +96,7 @@ struct AvatarStack: View {
                         if let surfaceColor {
                             Circle().fill(.ultraThinMaterial).overlay { Circle().fill(.black.opacity(0.09)) }
                                 .overlay { Circle().strokeBorder(surfaceColor, lineWidth: 2.516) }
-                        } else { Circle().fill(.clear).glassEffect(.regular, in: .circle) }
+                        } else { Circle().fill(.clear).glassSurface(.regular, in: .circle) }
                     }
                     .accessibilityIdentifier("cmp.avatar_stack.more")
             }
@@ -138,7 +138,7 @@ struct GhostToggle: View {
                     .frame(width: 14, height: 14)
                 Image(systemName: "chevron.down").font(.system(size: 17, weight: .semibold)).foregroundStyle(light ? Color.gray : .white.opacity(0.72))
                     .frame(width: 19, height: 24)
-            }.frame(width: 58, height: 36).glassEffect(.regular, in: .capsule)
+            }.frame(width: 58, height: 36).glassSurface(.regular, in: .capsule)
                 .accessibilityIdentifier(state.identifier)
         }.buttonStyle(.plain).menuOrder(.fixed)
             .environment(\.colorScheme, light ? .light : .dark)
@@ -218,7 +218,7 @@ struct Toast: View {
                             .accessibilityLabel(Copy("txt.common.retry").text)
                             .accessibilityIdentifier("cmp.toast.act.retry")
                     } else {
-                        Button(role: .close) {
+                        CloseButton {
                             withAnimation(ToastMotion.animation) {
                                 presentation.dismiss(copy)
                                 onClose?()
@@ -231,7 +231,7 @@ struct Toast: View {
                     // 明るい画面（設定・通知・Home）の知らせは、上下を地図の知らせより広くあける（オーナーの指示 2026-12-08）。
                     .padding(.horizontal, light ? ToastStyle.horizontalPadding + 4 : ToastStyle.horizontalPadding).padding(.vertical, light ? ToastStyle.lightVerticalPadding : ToastStyle.verticalPadding)
                     .frame(minHeight: light ? ToastStyle.lightMinimumHeight : ToastStyle.minimumHeight)
-                    .frame(maxWidth: ToastStyle.maximumWidth).glassEffect(.regular, in: .capsule)
+                    .frame(maxWidth: ToastStyle.maximumWidth).glassSurface(.regular, in: .capsule)
                     .environment(\.colorScheme, .dark)
                     .accessibilityElement(children: .contain).accessibilityIdentifier("cmp.toast")
                     .opacity(appeared ? 1 : 0)
@@ -628,7 +628,7 @@ struct BlurRimIcon<Outer: Shape, Inner: Shape>: View {
         ZStack {
             photo.resizable().scaledToFill().frame(width: outer, height: outer)
                 .blur(radius: MarkerPhoto.blur, opaque: true).clipShape(outerShape)
-            Color.clear.frame(width: outer, height: outer).glassEffect(.regular, in: outerShape)
+            Color.clear.frame(width: outer, height: outer).glassSurface(.regular, in: outerShape)
             photo.resizable().scaledToFill().frame(width: inner, height: inner).clipShape(innerShape)
         }.frame(width: outer, height: outer)
     }
@@ -705,7 +705,7 @@ struct StandardSheet<Content: View>: View {
                         ToolbarItem(placement: .topBarTrailing) { beforeClose }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(role: .close, action: close)
+                        CloseButton(action: close)
                             .disabled(disabled)
                             .accessibilityLabel(Copy("txt.common.close").text)
                             .accessibilityIdentifier(identifier)
@@ -835,5 +835,77 @@ struct GlassTouch: ViewModifier {
             .offset(x: pull(translation.width), y: pull(translation.height))
             .animation(.spring(response: 0.3, dampingFraction: 0.55), value: drag)
             .simultaneousGesture(DragGesture(minimumDistance: 0).updating($drag) { value, state, _ in state = value.translation })
+    }
+}
+
+
+// Liquid Glass は iOS 26 から。iOS 18〜25 では、同じ形の半透明の素材で代わりに見せる（オーナーの指示 2026-12-09：iOS 18 に対応）。
+// 画面からは SwiftUI の glassEffect・glass のボタン・閉じるボタンを直接使わず、ここの部品を使う。
+
+struct GlassStyle {
+    var clear = false
+    var identity = false
+    var tint: Color?
+    var interactive = false
+    static var regular: GlassStyle { GlassStyle() }
+    static var clear: GlassStyle { GlassStyle(clear: true) }
+    static var identity: GlassStyle { GlassStyle(identity: true) }
+    func tint(_ color: Color?) -> GlassStyle { var style = self; style.tint = color; return style }
+    func interactive(_ on: Bool = true) -> GlassStyle { var style = self; style.interactive = on; return style }
+
+    @available(iOS 26.0, *)
+    var glass: Glass {
+        var glass: Glass = identity ? .identity : clear ? .clear : .regular
+        if let tint { glass = glass.tint(tint) }
+        if interactive { glass = glass.interactive() }
+        return glass
+    }
+}
+
+extension View {
+    @ViewBuilder func glassSurface<S: Shape>(_ style: GlassStyle = .regular, in shape: S) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(style.glass, in: shape)
+        } else if style.identity {
+            self
+        } else {
+            background {
+                ZStack {
+                    shape.fill(style.clear ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(.regularMaterial))
+                    if let tint = style.tint { shape.fill(tint.opacity(0.85)) }
+                    shape.stroke(.white.opacity(0.5), lineWidth: 0.5)
+                }.shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+            }
+        }
+    }
+    @ViewBuilder func glassSurface(_ style: GlassStyle = .regular) -> some View {
+        glassSurface(style, in: Capsule())
+    }
+    // ガラスのボタン（prominent は色の付いたガラス）。iOS 26 より前は標準の bordered に。
+    @ViewBuilder func glassButton(prominent: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            if prominent { buttonStyle(.glassProminent) } else { buttonStyle(.glass) }
+        } else {
+            if prominent { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered) }
+        }
+    }
+}
+
+// 閉じるボタン（iOS 26 の role: .close。より前は × の印）。
+struct CloseButton: View {
+    let action: () -> Void
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .close, action: action)
+        } else {
+            Button(action: action) { Image(systemName: "xmark") }
+        }
+    }
+}
+
+extension ToolbarContent {
+    // ツールバーの項目のガラスの台を消す（iOS 26 から。より前は台がない）。
+    @ToolbarContentBuilder func hiddenSharedBackground() -> some ToolbarContent {
+        if #available(iOS 26.0, *) { sharedBackgroundVisibility(.hidden) } else { self }
     }
 }

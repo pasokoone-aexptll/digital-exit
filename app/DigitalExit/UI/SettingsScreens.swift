@@ -77,7 +77,7 @@ struct SettingsScreens: View {
             if shown != .settings {
                 HStack {
                     Button(action: back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 48, height: 48) }
-                        .buttonStyle(.plain).glassEffect(.regular, in: .circle).foregroundStyle(.black)
+                        .buttonStyle(.plain).glassSurface(.regular, in: .circle).foregroundStyle(.black)
                         .accessibilityLabel(Copy("txt.common.back").text)
                         .modifier(OptionalIdentifier(identifier: shown == .profile_edit ? "profile_edit.act.back" : nil))
                         .modifier(OptionalIdentifier(identifier: shown == .street_icon ? "street_icon.act.back" : nil))
@@ -85,7 +85,7 @@ struct SettingsScreens: View {
                     Spacer()
                     if shown == .profile_edit {
                         Button { Task { await model.saveProfile() } } label: { Image(systemName: "checkmark").font(.system(size: 24)).frame(width: 49, height: 49) }
-                            .buttonStyle(.plain).foregroundStyle(.white).glassEffect(.regular.tint(purple), in: .circle).disabled(model.busy || model.profile.value == nil)
+                            .buttonStyle(.plain).foregroundStyle(.white).glassSurface(.regular.tint(purple), in: .circle).disabled(model.busy || model.profile.value == nil)
                             .accessibilityLabel(Copy("txt.common.save").text).accessibilityIdentifier("profile_edit.act.save")
                     }
                 }.padding(.horizontal, 23).padding(.top, 62)
@@ -273,11 +273,11 @@ struct SettingsScreens: View {
                 }
                 if let current = model.current {
                     Button { Task { await model.issue(id: current["id"].string) } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(16, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
-                        .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 32).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                        .buttonStyle(.plain).glassSurface(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 32).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                     CopyText(Copy("txt.invite.expires_format", SettingsPresentation.date(current["expires_at"]))).font(ComponentStyle.rounded(13)).foregroundStyle(Color(white: 0.76)).padding(.top, 8).accessibilityIdentifier("invite.expires")
                 } else if model.invites.value != nil {
                     Button { Task { await model.issue() } } label: { CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 50).multilineTextAlignment(.center).contentShape(.capsule) }
-                        .buttonStyle(.plain).glassEffect(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 53).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
+                        .buttonStyle(.plain).glassSurface(.regular.tint(green).interactive(), in: .capsule).frame(width: model.limited ? 300 : 196).padding(.top, 53).disabled(model.issueDisabled).accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                 }
                 Group {
                     if model.paused { CopyText(Copy("txt.invite.paused")).accessibilityIdentifier("invite.st.paused") }
@@ -360,14 +360,14 @@ struct TicketInviteScreen: View {
                     // QR：台は Liquid Glass（触ると伸びて大きくなる）。
                     ZStack {
                         if let code = model.current?["code"].string {
-                            Color.clear.contentShape(.rect(cornerRadius: qrRadius, style: .continuous)).glassEffect(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
+                            Color.clear.contentShape(.rect(cornerRadius: qrRadius, style: .continuous)).glassSurface(.clear.interactive(), in: .rect(cornerRadius: qrRadius, style: .continuous))
                             InviteQRView(code: code, glass: true).scaleEffect(TicketInviteStyle.scale).allowsHitTesting(false)
                                 .accessibilityIdentifier("invite.qr")
                         } else {
                             Button { Task { await model.issue() } } label: {
                                 CopyText(model.limited ? model.limitCopy : Copy("txt.invite.issue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red)
                                     .multilineTextAlignment(.center).padding(.horizontal, 20).frame(minHeight: 48).contentShape(.capsule)
-                            }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).disabled(model.issueDisabled)
+                            }.buttonStyle(.plain).glassSurface(.clear.interactive(), in: .capsule).disabled(model.issueDisabled)
                                 .accessibilityIdentifier("invite.act.issue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                         }
                     }.frame(width: TicketInviteStyle.side, height: TicketInviteStyle.side).modifier(GlassTouch())
@@ -379,7 +379,7 @@ struct TicketInviteScreen: View {
                                     .padding(.horizontal, 10).frame(height: 28).background(Self.chip, in: .capsule).accessibilityIdentifier("invite.remaining")
                                 CopyText(model.limited ? model.limitCopy : Copy("txt.invite.reissue")).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(Self.red).lineLimit(1)
                             }.padding(.leading, 10).padding(.trailing, 20).frame(height: 48).contentShape(.capsule)
-                        }.buttonStyle(.plain).glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).disabled(model.issueDisabled)
+                        }.buttonStyle(.plain).glassSurface(.clear.interactive(), in: .capsule).modifier(GlassTouch()).disabled(model.issueDisabled)
                             .accessibilityIdentifier("invite.act.reissue").modifier(OptionalIdentifier(identifier: model.limited ? "invite.st.limit" : nil))
                             .padding(.top, 42)
                     }
@@ -401,7 +401,7 @@ struct TicketInviteScreen: View {
                 HStack {
                     Spacer(minLength: 0)
                     Button(action: close) { Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(.white).frame(width: 41, height: 41).contentShape(.circle) }
-                        .buttonStyle(.plain).glassEffect(.clear.interactive(), in: .circle).modifier(GlassTouch())
+                        .buttonStyle(.plain).glassSurface(.clear.interactive(), in: .circle).modifier(GlassTouch())
                         .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier("invite.act.back")
                 }.padding(.trailing, 25)
             }.frame(height: 41).padding(.top, 76)

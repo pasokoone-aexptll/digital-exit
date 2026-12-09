@@ -10,7 +10,7 @@
 
 ## アプリ
 
-- iOS だけ。SwiftUI、Swift 6（strict concurrency）、Observation、async/await。最低 iOS 26。iOS 26 の Liquid Glass を基本の素材にする。
+- iOS だけ。SwiftUI、Swift 6（strict concurrency）、Observation、async/await。最低 iOS 18。iOS 26 以上では Liquid Glass を基本の素材にし、iOS 18〜25 では同じ形の半透明の素材で代わりに見せる（2026-12-09、オーナーが決定：iPhone SE（iOS 18）で使うため）。
 - Bundle ID：`sh.dreamcloud.exit`。表示名：「電信出口」。
 - アーキテクチャのフレームワーク（TCA など）は使わない。外部ライブラリは最小限。同じ部品は1つの実装にする。
 - 地図：Apple の地図（MapKit）。見た目は Figma で決める。

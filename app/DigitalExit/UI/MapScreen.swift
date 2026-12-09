@@ -65,7 +65,7 @@ struct MapScreen: View {
                     LinearGradient(colors: [.black.opacity(0.63), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                 }.frame(height: 187).allowsHitTesting(false)
                 VStack(spacing: 9) {
-                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassEffect(.regular, in: .circle) }
+                    Button { Task { await pins?.beginCreate() } } label: { Image("map-plus").resizable().scaledToFit().frame(width: 21, height: 21).frame(width: 45, height: 45).glassSurface(.regular, in: .circle) }
                         .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("map.act.create_pin")
                     Button { Task {
                         await model.locate(review: review)
@@ -73,7 +73,7 @@ struct MapScreen: View {
                             animateFocus(point.mapCoordinate, distance: MapViewport.locateDistance)
                         }
                     } } label: {
-                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassEffect(.regular, in: .circle)
+                        Image("map-locate").resizable().scaledToFit().frame(width: 17, height: 17).frame(width: 45, height: 45).glassSurface(.regular, in: .circle)
                     }.accessibilityIdentifier("map.act.locate_me")
                 }.buttonStyle(.plain).opacity(chat?.expanded == true || pins?.surface == .place ? 0 : 1).allowsHitTesting(pins?.surface != .place)
                     .padding(.top, max(geometry.safeAreaInsets.top + 141, 200.81)).padding(.trailing, 15).frame(maxWidth: .infinity, alignment: .trailing)
@@ -266,7 +266,7 @@ struct MapScreen: View {
                 if let count = model.presence?["count"].number { Text(verbatim: String(Int(count))) }
                 else { Text(verbatim: "—").scaleEffect(x: 0.65, y: 1).frame(width: 14).padding(.horizontal, 2).accessibilityIdentifier("map.street_count.st.unknown") }
             }.font(ComponentStyle.rounded(19.55, .semibold)).padding(.horizontal, 10).frame(height: 37)
-                .glassEffect(.regular.tint(Color(red: 150/255, green: 79/255, blue: 232/255)), in: .capsule).accessibilityIdentifier("map.street_count")
+                .glassSurface(.regular.tint(Color(red: 150/255, green: 79/255, blue: 232/255)), in: .capsule).accessibilityIdentifier("map.street_count")
             Spacer(minLength: 0)
             GhostToggle(state: [.switchingToGhost, .switchingToPublic].contains(state) ? .switching : model.ghost ? .ghost : .public,
                         currentGhost: model.ghost) { value in Task { await model.selectGhost(value) } }
@@ -275,7 +275,7 @@ struct MapScreen: View {
                 .labelsHidden().tint(.green).fixedSize()
                 // 上下左右の余白をそろえる（Figma：72×37、スイッチ 63×28 → 4.5）。
                 // iOS のスイッチは配置の幅より右に約 2.2 はみ出して描かれるため、右を足す（シミュレータの画像で測った）。
-                .padding(.leading, 4.5).padding(.trailing, 6.7).frame(height: 37).glassEffect(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
+                .padding(.leading, 4.5).padding(.trailing, 6.7).frame(height: 37).glassSurface(.regular, in: .capsule).disabled(model.entryBusy || state == .exiting)
                 .modifier(OptionalIdentifier(identifier: model.entryBusy || state == .exiting ? "map.act.entry_switch.st.working" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && state != .exiting && !model.showsJoined ? "map.act.entry_switch.st.off" : nil))
                 .modifier(OptionalIdentifier(identifier: !model.entryBusy && model.showsJoined ? "map.act.entry_switch.st.on" : nil))
@@ -729,7 +729,7 @@ private struct StickerPoint: View {
     static let size = CGSize(width: 28, height: 37.8)
     var body: some View {
         ZStack(alignment: .top) {
-            Color.clear.glassEffect(.regular, in: StickerOutline())
+            Color.clear.glassSurface(.regular, in: StickerOutline())
             Image("map-sticker-glyph").resizable().scaledToFit().frame(width: 7.871, height: 12.32)
                 .frame(width: 22.4, height: 22.4).background(.black.opacity(0.27), in: .circle).padding(.top, 2.8)
         }.frame(width: Self.size.width, height: Self.size.height)

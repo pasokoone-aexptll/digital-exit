@@ -61,7 +61,7 @@ struct HomeScreen: View {
                         GhostToggle(state: ghost, currentGhost: ghost == .ghost, onSelect: selectGhost, light: true).accessibilityIdentifier("home.ghost_toggle")
                         Spacer(minLength: 0)
                         Button(action: create) { Image(systemName: "plus").font(.system(size: 21, weight: .medium)).frame(width: 45, height: 45) }
-                            .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
+                            .buttonStyle(.plain).glassSurface(.regular.interactive(), in: .circle)
                             .accessibilityLabel(Copy("txt.pin.create_title").text).accessibilityIdentifier("home.act.create_pin")
                     }.tabHeaderPlacement(safeTop: geometry.safeAreaInsets.top)
                     }
@@ -246,7 +246,7 @@ struct PinClose: View {
     let identifier: String
     let action: () -> Void
     var body: some View {
-        Button(role: .close, action: action)
+        CloseButton(action: action)
             .accessibilityLabel(Copy("txt.common.close").text).accessibilityIdentifier(identifier)
     }
 }
@@ -333,7 +333,7 @@ struct PinDetail: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     PinSheetTitle(text: String(Copy("txt.home.section_plain").text.dropFirst(2)))
-                }.sharedBackgroundVisibility(.hidden)
+                }.hiddenSharedBackground()
 
             }
     }
@@ -360,7 +360,7 @@ struct PinMainButton: View {
     @Bindable var model: PinPresentation
     var body: some View {
         Group {
-            if model.main == .working { HStack { ProgressView(); CopyText(model.main.copy) }.font(ComponentStyle.rounded(16, .semibold)).frame(width: 164, height: 48).glassEffect(.regular, in: .capsule) }
+            if model.main == .working { HStack { ProgressView(); CopyText(model.main.copy) }.font(ComponentStyle.rounded(16, .semibold)).frame(width: 164, height: 48).glassSurface(.regular, in: .capsule) }
             else if model.main == .none || model.errorWord == "not_found" { Color.clear.frame(width: 0, height: 0) }
             else {
                 Button { Task { if model.main == .edit { await model.beginEdit() } else { await model.attend(model.main.rawValue) } } } label: {
@@ -402,7 +402,7 @@ struct PinJoined: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     PinSheetTitle(text: String(Copy("txt.home.section_plain").text.dropFirst(2)))
-                }.sharedBackgroundVisibility(.hidden)
+                }.hiddenSharedBackground()
                 ToolbarItem(placement: .topBarTrailing) { PinClose(identifier: "pin_joined.act.close") { model.joined = false } }
             }
         }.presentationBackground(.ultraThinMaterial)
@@ -597,12 +597,12 @@ struct PinEditor: View {
                 ToolbarItem(placement: .topBarLeading) {
                     PinSheetTitle(text: String(Copy(model.draft.original == nil ? "txt.pin.create_title" : "txt.pin.edit_title").text.dropFirst(2)))
                         .opacity(model.working ? 0.35 : 1).accessibilityIdentifier("pin_edit.title")
-                }.sharedBackgroundVisibility(.hidden)
+                }.hiddenSharedBackground()
                 ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.save() } } label: { Image("pin-check").resizable().scaledToFit().frame(width: 18, height: 14).frame(width: 42, height: 42) }
-                    .buttonStyle(.plain).glassEffect(.regular.tint(model.bodyIsValid ? Color.green : Color.gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
+                    .buttonStyle(.plain).glassSurface(.regular.tint(model.bodyIsValid ? Color.green : Color.gray).interactive(), in: .circle).opacity(model.working ? 0.35 : model.bodyIsValid ? 1 : 0.5).disabled(model.working || model.area == nil)
                     .accessibilityLabel(Copy(model.draft.original == nil ? "txt.pin.create" : "txt.common.save").text).accessibilityIdentifier("pin_edit.act.save")
-                }.sharedBackgroundVisibility(.hidden)
+                }.hiddenSharedBackground()
             }
     }
     private func closeCounter() { withAnimation(PinSheetMotion.counter) { model.counter = nil } }

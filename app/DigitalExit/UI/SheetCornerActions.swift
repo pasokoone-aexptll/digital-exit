@@ -14,14 +14,18 @@ struct SheetCornerActions<Content: View>: View {
 struct SheetActionGlass: ViewModifier {
     var tint: Color = .clear
     func body(content: Content) -> some View {
-        content.glassEffect(.regular.tint(tint).interactive(),
-            in: ConcentricRectangle(corners: .concentric(minimum: 24), isUniform: true))
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.tint(tint).interactive(),
+                in: ConcentricRectangle(corners: .concentric(minimum: 24), isUniform: true))
+        } else {
+            content.glassSurface(.regular.tint(tint).interactive(), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
     }
 }
 
 struct SheetPinLogo: View {
     var body: some View {
-        Color.clear.glassEffect(.regular, in: .rect)
+        Color.clear.glassSurface(.regular, in: .rect)
             .mask { Image("pin-logo").resizable().scaledToFit() }
     }
 }

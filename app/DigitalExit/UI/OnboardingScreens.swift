@@ -46,7 +46,7 @@ struct ArrowButton: View {
             }.font(OnboardingFont.intern(20)).foregroundStyle(color.opacity(enabled ? 0.85 : 0.45))
                 .padding(.leading, 26).frame(height: 55.9).frame(maxWidth: .infinity).contentShape(.capsule)
         }.buttonStyle(.plain)
-            .glassEffect(enabled ? .regular.interactive() : .regular, in: .capsule)
+            .glassSurface(enabled ? .regular.interactive() : .regular, in: .capsule)
             .disabled(!enabled).accessibilityLabel(copy.text)
             .animation(.smooth(duration: 0.25), value: enabled)
     }
@@ -269,7 +269,7 @@ struct InviteScanScreen: View {
             Button(action: openCamera) {
                 CopyText(Copy("txt.invite.scan_button")).font(OnboardingFont.intern(20)).foregroundStyle(.black.opacity(0.85))
                     .frame(maxWidth: .infinity).frame(height: 56).contentShape(.capsule)
-            }.buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
+            }.buttonStyle(.plain).glassSurface(.regular.interactive(), in: .capsule).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
                 .padding(.horizontal, 33.1).frame(width: size.width).offset(y: SetupStyle.bottom(784, size))
                 .opacity(expanding ? 0 : 1)
             SetupLink(copy: Copy("txt.common.other_account")) { model.confirmingLogout = true }

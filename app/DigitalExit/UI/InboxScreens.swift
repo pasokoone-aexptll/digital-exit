@@ -259,7 +259,7 @@ struct InboxDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: model.back) { Image(systemName: "chevron.left").font(.system(size: 22)).frame(width: 34, height: 34) }
-                .buttonStyle(.glass).buttonBorderShape(.circle).foregroundStyle(.black).disabled(model.working)
+                .glassButton().buttonBorderShape(.circle).foregroundStyle(.black).disabled(model.working)
                 .accessibilityLabel(Copy("txt.common.back").text).accessibilityIdentifier("inbox_detail.act.back")
                 .padding(.leading, 23).padding(.top, 62)
             ScrollView {
@@ -293,7 +293,7 @@ struct InboxPushCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { Task { await push.enable() } } label: {
                 CopyText(Copy("txt.inbox.enable_push_button")).font(ComponentStyle.rounded(14, .semibold))
-            }.buttonStyle(.glassProminent).tint(.green).buttonBorderShape(.capsule).disabled(push.working)
+            }.glassButton(prominent: true).tint(.green).buttonBorderShape(.capsule).disabled(push.working)
                 .accessibilityIdentifier("inbox.act.enable_push")
         }.padding(.horizontal, 15).padding(.vertical, 9).background(.white, in: .rect(cornerRadius: 15))
     }

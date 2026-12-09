@@ -28,7 +28,7 @@ struct AuthButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) { CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity) }
-            .buttonStyle(.glassProminent).tint(tint).controlSize(.large).accessibilityLabel(copy.text)
+            .glassButton(prominent: true).tint(tint).controlSize(.large).accessibilityLabel(copy.text)
     }
 }
 struct AuthLogo: View {
@@ -199,7 +199,7 @@ private struct AccessStatusButton: View {
         Button(action: action) {
             CopyText(copy).font(ComponentStyle.rounded(17, .semibold)).foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
-        }.buttonStyle(.glassProminent).controlSize(.large)
+        }.glassButton(prominent: true).controlSize(.large)
             .tint(Color(red: 108 / 255, green: 209 / 255, blue: 169 / 255)).accessibilityLabel(copy.text)
     }
 }
