@@ -37,6 +37,7 @@ struct AuthStage: View {
     @State private var codeGauge = false
     @State private var success = false
     @State private var demoBusy = false
+    @State private var demoSent = Date.now
     @FocusState private var emailFocused: Bool
     @FocusState private var codeFocused: Bool
 
@@ -156,23 +157,24 @@ struct AuthStage: View {
     private func emailParts(_ size: CGSize) -> some View {
         let fieldBottom = keyboard > 0 ? size.height - keyboard - 25 : size.height - 198.4
         return ZStack(alignment: .topLeading) {
-            CharacterButton(shown: character, bubble: bubble, sending: busy) { send() }
+            CharacterButton(shown: character, bubble: bubble, sending: busy && phase == .email) { send() }
                 .offset(x: size.width - 402, y: size.height - 874)
                 .opacity(keyboard > 0 ? 0 : 1)
+                .allowsHitTesting(phase == .email && !busy)
             VStack(alignment: .leading, spacing: 0) {
                 if let error = model.error, phase == .email {
-                    CopyText(error).font(OnboardingFont.intern(13)).foregroundStyle(.black.opacity(0.39))
+                    CopyText(error).font(ComponentStyle.rounded(13)).foregroundStyle(.black.opacity(0.39))
                         .padding(.bottom, 10).accessibilityIdentifier("auth_email.error")
                 } else if busy && phase == .email {
-                    CopyText(Copy("txt.auth.sending")).font(OnboardingFont.intern(13)).foregroundStyle(.black.opacity(0.39))
+                    CopyText(Copy("txt.auth.sending")).font(ComponentStyle.rounded(13)).foregroundStyle(.black.opacity(0.39))
                         .padding(.bottom, 10).accessibilityIdentifier("auth_email.st.sending")
                 }
                 CopyText(Copy(model.creating ? "txt.auth.email_title_create" : "txt.auth.email_title_login"))
-                    .font(OnboardingFont.intern(17)).foregroundStyle(.black.opacity(0.39)).padding(.leading, 3.5)
+                    .font(ComponentStyle.rounded(17, .medium)).foregroundStyle(.black.opacity(0.45)).padding(.leading, 3.5)
                     .opacity(emailLabel ? 1 : 0)
                 TextField("", text: $model.email, prompt: Text(verbatim: Copy("txt.auth.email_placeholder").text)
-                    .font(OnboardingFont.intern(20)).foregroundColor(.black.opacity(0.13)))
-                    .font(OnboardingFont.intern(20, .semibold)).foregroundStyle(.black.opacity(0.8))
+                    .font(ComponentStyle.rounded(19, .semibold)).foregroundColor(.black.opacity(0.2)))
+                    .font(ComponentStyle.rounded(19, .semibold)).foregroundStyle(.black.opacity(0.85))
                     .keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .submitLabel(.send).onSubmit { send() }
                     .focused($emailFocused)
@@ -181,8 +183,8 @@ struct AuthStage: View {
                     .padding(.top, 18.1).opacity(emailField ? 1 : 0).offset(y: emailField ? 0 : (shown == .code ? 20 : -19.4))
             }
             .padding(.horizontal, 33.1).frame(width: size.width, height: fieldBottom, alignment: .bottomLeading)
+            .disabled(busy || phase != .email)
         }
-        .disabled(busy || phase != .email)
         .allowsHitTesting(phase == .email)
         .accessibilityHidden(phase != .email)
     }
@@ -193,26 +195,26 @@ struct AuthStage: View {
         let boxesBottom = keyboard > 0 ? size.height - keyboard - 14 : size.height - 255.6
         return ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: 0) {
-                CopyText(Copy("txt.auth.code_title")).font(OnboardingFont.dot(28)).foregroundStyle(.black.opacity(0.67))
+                CopyText(Copy("txt.auth.code_title")).font(OnboardingFont.dot(28)).foregroundStyle(.black)
                     .padding(.leading, -0.6).opacity(codeTitle ? 1 : 0)
-                CopyText(Copy("txt.auth.code_sent", String(AuthRules.codeDigits))).font(OnboardingFont.intern(15)).foregroundStyle(.black.opacity(0.29))
+                CopyText(Copy("txt.auth.code_sent", String(AuthRules.codeDigits))).font(ComponentStyle.rounded(15, .medium)).foregroundStyle(.black.opacity(0.4))
                     .padding(.top, 18.7).accessibilityIdentifier("auth_code.sent").opacity(codeSub ? 1 : 0)
                 CodeDigits(code: model.code, verified: verified, focused: $codeFocused) { value in edit(value) }
                     .padding(.top, 17).opacity(codeBoxes ? 1 : 0).scaleEffect(codeBoxes ? 1 : 0.6)
                     .accessibilityIdentifier("auth_code.act.code")
                 if let error = model.error, phase == .code {
-                    CopyText(error).font(OnboardingFont.intern(13)).foregroundStyle(.black.opacity(0.39))
+                    CopyText(error).font(ComponentStyle.rounded(13)).foregroundStyle(.black.opacity(0.39))
                         .padding(.top, 10).accessibilityIdentifier("auth_code.error").frame(height: 0, alignment: .top)
                 }
             }
             .padding(.leading, 33.7).frame(width: size.width, height: boxesBottom, alignment: .bottomLeading)
-            ResendGauge(remaining: demo ? Int(DeviceRules.codeResendInterval) : model.remaining, busy: busy) {
-                if demo { return }
+            ResendGauge(remaining: { demo ? max(0, DeviceRules.codeResendInterval - Date.now.timeIntervalSince(demoSent)) : model.remainingTime }, busy: busy) {
+                if demo { demoSent = .now; return }
                 Task { await model.send() }
             }
             .opacity(codeGauge && !busy && !verified ? 1 : 0)
             .offset(x: 32, y: size.height - 874 + 682.9)
-            if busy && !verified {
+            if busy && !verified && phase == .code {
                 RingSpinner().frame(width: 58.8, height: 58.8).accessibilityElement().accessibilityLabel(Copy("txt.auth.verifying").text)
                     .offset(x: size.width / 2 - 31.4, y: size.height - 874 + 730.9)
                     .accessibilityIdentifier("auth_code.st.verifying")
@@ -317,6 +319,7 @@ struct AuthStage: View {
         withAnimation(.spring(duration: 0.22, bounce: 0.35).delay(0.9)) { codeBoxes = true }
         withAnimation(.easeOut(duration: 0.14).delay(1.24)) { entering = 0 }
         withAnimation(.easeOut(duration: 0.3).delay(1.67)) { codeGauge = true }
+        demoSent = .now
     }
     private func hideCode() {
         codeFocused = false
@@ -347,7 +350,12 @@ struct AuthStage: View {
     private func send() {
         guard !busy else { return }
         emailFocused = false
-        if demo { model.screen = .code; return }
+        if demo {
+            // 見本：送っている間の吹き出しを見せてから、コードへ進む。
+            demoBusy = true
+            Task { try? await Task.sleep(for: .seconds(1.6)); demoBusy = false; model.screen = .code }
+            return
+        }
         Task { await model.send() }
     }
     private func edit(_ value: String) {
@@ -425,30 +433,39 @@ struct CharacterButton: View {
         Button(action: action) {
             ZStack(alignment: .topLeading) {
                 Group { if shown { AnimatedGIF(name: "auth-character") } }
-                    .frame(width: 280.6, height: 156.4)
-                    .offset(x: 127.7, y: 732.9)
+                    // 最後のこまで手と頭が上へ出るので、素材の上に余白を足した（元の素材の上を切りすぎていた）。
+                    .frame(width: 280.6, height: 188.7)
+                    .offset(x: 127.7, y: 700.7)
                     .offset(x: shown ? 0 : 140, y: shown ? 0 : 140)
-                SpeechBubble(copy: Copy("txt.auth.touch_to_send"))
+                SpeechBubble(copy: Copy("txt.auth.touch_to_send"), sending: sending)
                     .offset(x: 93.6, y: 730.1)
                     .opacity(bubble ? 1 : 0).scaleEffect(bubble ? 1 : 0.9, anchor: .bottomTrailing)
             }.frame(width: 402, height: 874, alignment: .topLeading)
                 .contentShape(Rectangle().size(width: 308.4, height: 145.9).offset(x: 93.6, y: 728.1))
-        }.buttonStyle(.plain).disabled(!shown || sending)
+        }.buttonStyle(.plain).allowsHitTesting(shown && !sending)
             .accessibilityLabel(Copy("txt.auth.send_code").text).accessibilityIdentifier("auth_email.act.send")
     }
 }
 // 吹き出しは既存の CurvedBubble を左右に返して、尾を右下にする（動画のとおり）。
+// 送っている間は、文字の代わりに「…」の印（PIN の preview の空のときと同じ大きさ・余白）が動く。
 struct SpeechBubble: View {
     let copy: Copy
+    var sending = false
     static let blue = Color(red: 67 / 255, green: 163 / 255, blue: 1)
     var body: some View {
         CurvedBubble(color: Self.blue) {
-            CopyText(copy).font(.system(size: 17, weight: .medium)).foregroundStyle(.white.opacity(0.95))
-                .lineLimit(1).fixedSize().padding(.vertical, 1.5)
-                .scaleEffect(x: -1)
+            Group {
+                if sending {
+                    TypingDots(color: .white, animated: true).transition(.opacity)
+                } else {
+                    CopyText(copy).font(.system(size: 17, weight: .medium)).foregroundStyle(.white.opacity(0.95))
+                        .lineLimit(1).fixedSize().padding(.vertical, 1.5).transition(.opacity)
+                }
+            }.scaleEffect(x: -1)
         }.scaleEffect(x: -1)
             // 尾（右下）の位置を変えないよう、右の端を揃える。左右の余白は既存の吹き出しのまま。
             .frame(width: 223.3, alignment: .trailing)
+            .animation(.smooth(duration: 0.3), value: sending)
     }
 }
 
@@ -496,7 +513,7 @@ struct CodeDigits: View {
                     let digit = index < digits.count ? String(digits[index]) : "0"
                     ZStack {
                         Text(verbatim: digit).id(digit + "\(index < digits.count)")
-                            .font(OnboardingFont.intern(39, .semibold)).offset(y: 1.8)
+                            .font(ComponentStyle.rounded(38, .semibold)).offset(y: 1.2)
                             .foregroundStyle(verified ? AuthStage.green : Color.black)
                             .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .move(edge: .bottom).combined(with: .opacity)))
                     }
@@ -522,32 +539,33 @@ struct CodeDigits: View {
     }
 }
 
-// 再送までの目盛り（1秒に1本、残りが緑）と、再送の文字。
+// 再送までのゲージ（招待の QR と同じ TickGauge の緑）が時間と一緒に減り、下の文が「あと何秒」を数える。
+// 60秒たったら、文が青い押せる「メッセージを再送信」に変わる。
 struct ResendGauge: View {
-    let remaining: Int
+    let remaining: () -> TimeInterval
     let busy: Bool
     let resend: () -> Void
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
-            let total = Int(DeviceRules.codeResendInterval)
-            VStack(alignment: .leading, spacing: 5.7) {
-                HStack(spacing: 2.2) {
-                    ForEach(0..<total, id: \.self) { index in
-                        Capsule().fill(AuthStage.green.opacity(index < remaining ? 1 : 0.15)).frame(width: 3, height: 18.3)
-                    }
-                }
-                .padding(.horizontal, 6.8).frame(width: 327.7, height: 32.6, alignment: .leading)
-                .overlay { Capsule().stroke(AuthStage.green.opacity(0.15), lineWidth: 1) }
-                .accessibilityHidden(true)
-                HStack(spacing: 4) {
-                    if remaining > 0 {
-                        CopyText(Copy("txt.auth.resend_wait", String(remaining))).foregroundStyle(.black.opacity(0.29))
+        TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
+            let left = remaining()
+            let ready = left <= 0
+            VStack(alignment: .leading, spacing: 8) {
+                TickGauge(fraction: left / DeviceRules.codeResendInterval, ink: AuthStage.green, width: 327.7)
+                ZStack(alignment: .leading) {
+                    if ready {
+                        Button(action: resend) { CopyText(Copy("txt.auth.resend")) }
+                            .buttonStyle(.plain).foregroundStyle(Color(red: 0, green: 122 / 255, blue: 1))
+                            .disabled(busy).accessibilityIdentifier("auth_code.act.resend")
+                            .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                    } else {
+                        CopyText(Copy("txt.auth.resend_wait", String(Int(ceil(left))))).foregroundStyle(.black.opacity(0.35))
+                            .contentTransition(.numericText(countsDown: true))
                             .accessibilityIdentifier("auth_code.resend_wait")
+                            .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .top).combined(with: .opacity)))
                     }
-                    Button(action: resend) { CopyText(Copy("txt.auth.resend")) }
-                        .buttonStyle(.plain).foregroundStyle(Color(red: 0, green: 122 / 255, blue: 1).opacity(remaining > 0 ? 0.35 : 1))
-                        .disabled(remaining > 0 || busy).accessibilityIdentifier("auth_code.act.resend")
-                }.font(OnboardingFont.intern(15)).padding(.leading, 1.7)
+                }.font(ComponentStyle.rounded(15, .medium)).padding(.leading, 4).frame(height: 20, alignment: .leading).clipped()
+                    .animation(.smooth(duration: 0.35), value: ready)
+                    .animation(.smooth(duration: 0.25), value: Int(ceil(left)))
             }
         }
     }

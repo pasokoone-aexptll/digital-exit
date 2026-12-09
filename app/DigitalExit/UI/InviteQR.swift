@@ -198,16 +198,7 @@ struct InviteExpiryBar: View {
     var body: some View {
         if glass { glassBody } else { plainBody }
     }
-    // 添付の画像（2026-12-08、2枚目）の寸法：台 219×28.5（Liquid Glass、触ると伸びる）、#FF4747 90% の目盛り 35 本・幅 3.3・高さ 17、左右の余白 10.6。
-    private var glassBody: some View {
-        let width: CGFloat = 219, inset: CGFloat = 10.6, tick: CGFloat = 3.3
-        return HStack(spacing: (width - inset * 2 - CGFloat(InviteQR.expiryTicks) * tick) / CGFloat(InviteQR.expiryTicks - 1)) {
-            ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
-                Capsule().fill(InviteQR.pinkInk.opacity(InviteQR.tickOpacity(index, fraction: fraction))).frame(width: tick, height: 17)
-            }
-        }.frame(width: width, height: 28.5)
-            .glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).accessibilityHidden(true)
-    }
+    private var glassBody: some View { TickGauge(fraction: fraction, ink: InviteQR.pinkInk) }
     private var plainBody: some View {
         HStack(spacing: (InviteQR.displaySide - InviteQR.gaugeInset * 2 - CGFloat(InviteQR.expiryTicks) * InviteQR.tickWidth) / CGFloat(InviteQR.expiryTicks - 1)) {
             ForEach(0..<InviteQR.expiryTicks, id: \.self) { index in
@@ -223,4 +214,30 @@ struct InviteExpiryBar: View {
     }
 }
 
-
+// 目盛りのゲージ（Liquid Glass の台、触ると伸びる）。残りの割合 fraction の左側が濃く、境は 0.4 の幅でぼける。
+// 招待の画面（ピンク）とコードの再送（緑）で使う。
+// 寸法は添付の画像（2026-12-08、2枚目）：台 219×28.5、目盛り 幅 3.3・高さ 17、左右の余白 10.6、219 の幅に 35 本。
+struct TickGauge: View {
+    let fraction: Double
+    let ink: Color
+    var width: CGFloat = 219
+    static let height: CGFloat = 28.5
+    static let inset: CGFloat = 10.6
+    static let tick: CGFloat = 3.3
+    // 幅が変わっても目盛りの間隔は変えない。
+    private var count: Int { max(2, Int((CGFloat(InviteQR.expiryTicks) * width / 219).rounded())) }
+    var body: some View {
+        let count = count
+        HStack(spacing: (width - Self.inset * 2 - CGFloat(count) * Self.tick) / CGFloat(count - 1)) {
+            ForEach(0..<count, id: \.self) { index in
+                Capsule().fill(ink.opacity(Self.opacity(index, count: count, fraction: fraction))).frame(width: Self.tick, height: 17)
+            }
+        }.frame(width: width, height: Self.height)
+            .glassEffect(.clear.interactive(), in: .capsule).modifier(GlassTouch()).accessibilityHidden(true)
+    }
+    static func opacity(_ index: Int, count: Int, fraction: Double) -> Double {
+        let position = Double(index) / Double(count - 1)
+        let fade = min(1, max(0, (min(1, max(0, fraction)) - position) / 0.4))
+        return 0.12 + 0.88 * fade
+    }
+}

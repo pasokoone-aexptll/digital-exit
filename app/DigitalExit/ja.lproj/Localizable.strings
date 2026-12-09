@@ -167,8 +167,8 @@
 "txt.auth.send_code" = "コードを送る";
 "txt.auth.sending" = "メールを送っています…";
 "txt.auth.code_sent" = "{0}桁のコードをメールに送信しました";
-"txt.auth.resend" = "新しいコードを送る";
-"txt.auth.resend_wait" = "再送まで{0}秒";
+"txt.auth.resend" = "メッセージを再送信";
+"txt.auth.resend_wait" = "送信されませんでしたか？{0}秒後に再送信";
 "txt.auth.verifying" = "認証中";
 "txt.auth.already_registered" = "このメールは登録済みです。ログインしました";
 "txt.auth.code_wrong" = "コードが違うか、期限が切れています。";

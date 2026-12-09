@@ -28,11 +28,13 @@ struct SetupStatus: View {
         CopyText(copy).font(OnboardingFont.intern(13)).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
     }
 }
-// 黒い帯のボタン（「次へ →」）。
+// 下の帯のボタン（「次へ →」）。Liquid Glass に色を付ける（オーナーの指示 2026-12-09）。
+// 押せないときは薄い灰色のガラスに、読める濃さの字。
 struct ArrowButton: View {
     let copy: Copy
     var color: Color = .black
     var busy = false
+    var enabled = true
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -41,10 +43,12 @@ struct ArrowButton: View {
                 Image(systemName: "arrow.right").font(.system(size: 15, weight: .regular)).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 if busy { ProgressView().tint(.white).padding(.trailing, 22) }
-            }.font(OnboardingFont.intern(20)).foregroundStyle(.white.opacity(0.74))
-                .padding(.leading, 26).frame(height: 55.9).frame(maxWidth: .infinity)
-                .background(color, in: .capsule).contentShape(.capsule)
-        }.buttonStyle(.plain).accessibilityLabel(copy.text)
+            }.font(OnboardingFont.intern(20)).foregroundStyle(enabled ? .white.opacity(0.9) : .black.opacity(0.5))
+                .padding(.leading, 26).frame(height: 55.9).frame(maxWidth: .infinity).contentShape(.capsule)
+        }.buttonStyle(.plain)
+            .glassEffect(enabled ? .regular.tint(color).interactive() : .regular.tint(Color(white: 0.88)), in: .capsule)
+            .disabled(!enabled).accessibilityLabel(copy.text)
+            .animation(.smooth(duration: 0.25), value: enabled)
     }
 }
 // 灰色の小さな字のボタン（別のアカウント・削除・取り消し）。
@@ -61,16 +65,24 @@ struct SetupLink: View {
 
 struct OnboardingScreens: View {
     @Bindable var model: OnboardingPresentation
+    private var group: String {
+        switch model.router.destination {
+        case .setup_name, .setup_avatar, .setup_icon: "setup"
+        default: "\(model.router.destination)"
+        }
+    }
     var body: some View {
-        Group {
+        ZStack {
             switch model.router.destination {
-            case .consent: ConsentScreen(model: model)
-            case .invite_scan: InviteScanScreen(model: model)
-            case .setup_name, .setup_avatar, .setup_icon: SetupStage(model: model, step: SetupStage.Step(model.router.destination))
-            case .welcome_done: WelcomeDoneScreen(model: model)
+            case .consent: ConsentScreen(model: model).transition(AccountRootView.slide)
+            case .invite_scan: InviteScanScreen(model: model).transition(AccountRootView.slide)
+            case .setup_name, .setup_avatar, .setup_icon: SetupStage(model: model, step: SetupStage.Step(model.router.destination)).transition(AccountRootView.slide)
+            case .welcome_done: WelcomeDoneScreen(model: model).transition(AccountRootView.slide)
             default: EmptyView()
             }
         }
+        // 名前・写真・アイコンは1枚の中で入れ替わる。それ以外の画面は右から入る。
+        .animation(AccountRootView.slideMotion, value: group)
         .overlay(alignment: .top) {
             if model.router.stateKey == "st.offline" {
                 Toast(copy: Copy("txt.common.offline_read"), retry: { Task { await model.router.refresh() } }).padding(.top, 60)
@@ -131,9 +143,9 @@ struct ConsentScreen: View {
                     }
                 }.background(SetupStyle.field, in: .rect(cornerRadius: 27.7)).padding(.top, 14)
                 if let error = model.error { SetupStatus(copy: error).padding(.top, 12).padding(.leading, 6.8) }
-                ArrowButton(copy: Copy(model.busy ? "txt.common.saving" : "txt.consent.next"), busy: model.busy) {
+                ArrowButton(copy: Copy(model.busy ? "txt.common.saving" : "txt.consent.next"), busy: model.busy, enabled: model.canConsent || model.busy) {
                     Task { await model.acceptConsent() }
-                }.opacity(model.canConsent || model.busy ? 1 : 0.25).disabled(!model.canConsent)
+                }
                     .accessibilityIdentifier("consent.act.next").padding(.top, 26)
                 HStack {
                     Button { Task { await model.decline() } } label: {
@@ -163,8 +175,7 @@ struct ConsentScreen: View {
             HStack(alignment: .center, spacing: 12) {
                 CopyText(copy).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(AuthStage.green)
-                    .opacity(selected ? 1 : 0).accessibilityHidden(true)
+                CheckBox(checked: selected)
             }.font(OnboardingFont.intern(15)).foregroundStyle(.black.opacity(0.8))
                 .padding(.horizontal, 22).padding(.vertical, 15).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(copy.text)
@@ -189,6 +200,20 @@ struct ConsentScreen: View {
             }.font(OnboardingFont.intern(17)).foregroundStyle(.black.opacity(0.6))
                 .padding(.horizontal, 22).frame(height: 52).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(copy.text)
+    }
+}
+
+// 押せると分かる四角。押すと緑に塗られ、白いチェックが描かれる。
+struct CheckBox: View {
+    let checked: Bool
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(checked ? AuthStage.green : .white)
+            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(checked ? AuthStage.green : Color(white: 0.75), lineWidth: 2)
+            Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                .scaleEffect(checked ? 1 : 0.4).opacity(checked ? 1 : 0)
+        }.frame(width: 26, height: 26)
+            .animation(.spring(duration: 0.25, bounce: 0.4), value: checked).accessibilityHidden(true)
     }
 }
 
@@ -243,8 +268,8 @@ struct InviteScanScreen: View {
                 .offset(x: 0, y: SetupStyle.bottom(355, size)).accessibilityHidden(true)
             Button(action: openCamera) {
                 CopyText(Copy("txt.invite.scan_button")).font(OnboardingFont.intern(20)).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity).frame(height: 56).background(SetupStyle.blue, in: .capsule).contentShape(.capsule)
-            }.buttonStyle(.plain).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
+                    .frame(maxWidth: .infinity).frame(height: 56).contentShape(.capsule)
+            }.buttonStyle(.plain).glassEffect(.regular.tint(SetupStyle.blue).interactive(), in: .capsule).accessibilityLabel(Copy("txt.invite.scan_button").text).accessibilityIdentifier("invite_scan.act.open_camera")
                 .padding(.horizontal, 33.1).frame(width: size.width).offset(y: SetupStyle.bottom(784, size))
                 .opacity(expanding ? 0 : 1)
             SetupLink(copy: Copy("txt.common.other_account")) { model.confirmingLogout = true }
@@ -460,15 +485,9 @@ struct SetupStage: View {
             ZStack {
                 Circle().fill(.white)
                 Group {
+                    // 選ぶ前は superassets/icon.png（写真もアイコンも同じ）。選んだらその画像。
                     if let data = model.photo, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
-                    else if step == .icon { DefaultStreetIcon.image.resizable().scaledToFill() }
-                    else {
-                        ZStack {
-                            Color(white: 229 / 255)
-                            Image(systemName: "person.fill").resizable().scaledToFit().foregroundStyle(Color(white: 110 / 255))
-                                .frame(width: 30).offset(y: 6)
-                        }
-                    }
+                    else { Image("setup-badge").resizable().scaledToFill().frame(width: 57, height: 57) }
                 }.frame(width: 51, height: 51).clipShape(.circle)
             }.frame(width: 57, height: 57).shadow(color: .black.opacity(0.08), radius: 3, y: 1)
         }.buttonStyle(.plain)
@@ -601,6 +620,8 @@ struct WelcomeDoneScreen: View {
     @State private var named = false
     @State private var gauge = false
     @State private var start = Date()
+    // 写真は一度だけ読む（描き直すたびに読むと、文が出るときに写真がちらつく）。
+    @State private var photo: UIImage?
 
     private static let doorFull = ExitSign.door.width / ExitSign.reach
 
@@ -630,43 +651,38 @@ struct WelcomeDoneScreen: View {
             }.frame(width: size.width, height: size.height, alignment: .topLeading)
         }
         .ignoresSafeArea().preferredColorScheme(.light).statusBarHidden()
-        .onAppear { play() }
+        .onAppear { photo = model.avatar.flatMap(UIImage.init(data:)); play() }
         .accessibilityIdentifier("welcome_done")
     }
 
     // 小さいとき：直径 102、中心 (191.8, 280.7)。ドアから出る前はドアの中ほど。大きいとき：直径 241.5、中心 (192.2, 326.9)。
     private var avatar: some View {
-        let side: CGFloat = grown ? 241.5 : 102
+        // 大きいときの寸法で描き、拡大・縮小で動かす（写真の寸法を動かすと、写真だけ小さいまま残る）。
+        let full: CGFloat = 241.5
+        let side: CGFloat = grown ? full : 102
         let center = grown ? CGPoint(x: 192.2, y: 326.9) : avatarOut ? CGPoint(x: 191.8, y: 280.7) : CGPoint(x: 84.5, y: 272.4)
         return ZStack {
             Circle().fill(SetupStyle.ring)
             Group {
-                if let data = model.avatar, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() }
+                if let photo { Image(uiImage: photo).resizable().scaledToFill() }
                 else {
                     ZStack {
                         Color(white: 229 / 255)
                         Image(systemName: "person.fill").resizable().scaledToFit().foregroundStyle(Color(white: 110 / 255))
-                            .frame(width: side * 0.5).offset(y: side * 0.1)
+                            .frame(width: full * 0.5).offset(y: full * 0.1)
                     }
                 }
-            }.frame(width: side * 0.9, height: side * 0.9).clipShape(.circle)
-        }.frame(width: side, height: side).position(center).accessibilityHidden(true)
+            }.frame(width: full * 0.9, height: full * 0.9).clipShape(.circle)
+        }.frame(width: full, height: full).scaleEffect(side / full).position(center).accessibilityHidden(true)
     }
 
     private func countdown(_ size: CGSize) -> some View {
-        TimelineView(.periodic(from: start, by: 0.1)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30)) { context in
             let elapsed = context.date.timeIntervalSince(start)
             let left = max(0, 1 - elapsed / DeviceRules.welcomeDuration)
-            let total = 60
             VStack(alignment: .leading, spacing: 5.7) {
-                HStack(spacing: 2.2) {
-                    ForEach(0..<total, id: \.self) { index in
-                        Capsule().fill(AuthStage.green.opacity(Double(index) < left * Double(total) ? 1 : 0.15)).frame(width: 3, height: 18.3)
-                    }
-                }
-                .padding(.horizontal, 6.8).frame(width: 327.7, height: 32.6, alignment: .leading)
-                .overlay { Capsule().stroke(AuthStage.green.opacity(0.15), lineWidth: 1) }
-                .accessibilityHidden(true)
+                // コードの再送と同じゲージ（招待の QR の TickGauge の緑）。
+                TickGauge(fraction: left, ink: AuthStage.green, width: 327.7)
                 CopyText(Copy("txt.setup.done_countdown", String(Int(DeviceRules.welcomeDuration))))
                     .font(OnboardingFont.intern(15)).foregroundStyle(.black.opacity(0.29)).padding(.leading, 1.7)
                     .accessibilityIdentifier("welcome_done.countdown")
