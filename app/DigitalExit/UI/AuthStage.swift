@@ -39,6 +39,7 @@ struct AuthStage: View {
     @State private var demoBusy = false
     @State private var demoSent = Date.now
     @FocusState private var emailFocused: Bool
+    @Environment(\.videoCanvasScale) private var canvasScale
     @FocusState private var codeFocused: Bool
 
     static let unit: CGFloat = 1.388
@@ -49,7 +50,9 @@ struct AuthStage: View {
     private var busy: Bool { model.busy || demoBusy }
     private var verified: Bool { model.verified || success }
 
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
@@ -70,7 +73,7 @@ struct AuthStage: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             let height = max(0, UIScreen.main.bounds.height - frame.minY)
-            withAnimation(.easeOut(duration: 0.3)) { keyboard = height }
+            withAnimation(.easeOut(duration: 0.3)) { keyboard = height / canvasScale }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             withAnimation(.easeOut(duration: 0.3)) { keyboard = 0 }

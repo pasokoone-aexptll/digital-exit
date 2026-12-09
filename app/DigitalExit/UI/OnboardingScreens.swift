@@ -236,7 +236,9 @@ struct InviteScanScreen: View {
 
     private var scanning: Bool { model.inviteState == .scanning }
 
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
@@ -443,7 +445,9 @@ struct SetupStage: View {
     @State private var picking = false
     @FocusState private var nameFocused: Bool
 
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
@@ -625,14 +629,16 @@ struct WelcomeDoneScreen: View {
 
     private static let doorFull = ExitSign.door.width / ExitSign.reach
 
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
                 Color.white
                 ExitSign(unit: AuthStage.unit, reveal: reveal, person: 0, entering: entering)
                     .offset(x: AuthStage.door.x, y: AuthStage.door.y)
-                avatar.opacity(avatarShown ? 1 : 0)
+                avatar(size).opacity(avatarShown ? 1 : 0)
                 VStack(alignment: .leading, spacing: 2) {
                     LoadContent(state: model.profile, retry: { Task { await model.loadProfile() } }) { name in
                         CopyText(Copy("txt.setup.done_name", name)).accessibilityIdentifier("welcome_done.name")
@@ -656,11 +662,13 @@ struct WelcomeDoneScreen: View {
     }
 
     // 小さいとき：直径 102、中心 (191.8, 280.7)。ドアから出る前はドアの中ほど。大きいとき：直径 241.5、中心 (192.2, 326.9)。
-    private var avatar: some View {
+    private func avatar(_ size: CGSize) -> some View {
         // 大きいときの寸法で描き、拡大・縮小で動かす（写真の寸法を動かすと、写真だけ小さいまま残る）。
         let full: CGFloat = 241.5
         let side: CGFloat = grown ? full : 102
-        let center = grown ? CGPoint(x: 192.2, y: 326.9) : avatarOut ? CGPoint(x: 191.8, y: 280.7) : CGPoint(x: 84.5, y: 272.4)
+        // 出たあとは画面の真ん中（402 の画面で 192 前後。広い画面でも真ん中に）。
+        let middle = size.width / 2 - 201
+        let center = grown ? CGPoint(x: 192.2 + middle, y: 326.9) : avatarOut ? CGPoint(x: 191.8 + middle, y: 280.7) : CGPoint(x: 84.5, y: 272.4)
         return ZStack {
             Circle().fill(SetupStyle.ring)
             Group {
@@ -709,7 +717,9 @@ struct WelcomeDoneScreen: View {
 struct WithdrawScreen: View {
     @Bindable var model: OnboardingPresentation
     let cancel: () -> Void
-    var body: some View {
+    // 背の低い画面では、動画の寸法の画面を縮めて収める（VideoCanvas）。
+    var body: some View { canvas.videoCanvas() }
+    @ViewBuilder private var canvas: some View {
         GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
