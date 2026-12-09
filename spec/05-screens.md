@@ -341,7 +341,7 @@
 | `pin.counts` | 現地の人数/定員 | |
 | `pin.expires` | `txt.pin.remaining_format`（残り時間。`txt.format.remaining`） | `pin.expires_at` |
 | `pin.arrived_list` | 見出し `txt.pin.arrived_heading`。先頭にホスト（`txt.pin.host_mark`）、続けて `cmp.person_chip` | `pin.arrived` |
-| `pin.planned_list` | 見出し `txt.pin.planned_heading`、`cmp.person_chip` の並び。参加予定の人がいないときは、見出しも出さない。`pin.arrived_list` とともに、sheet を開いた高さでスクロールせずに見える | `pin.planned` |
+| `pin.planned_list` | 見出し `txt.pin.planned_heading`、`cmp.person_chip` の並び。参加予定の人がいないときは、見出しも出さない。`pin.arrived_list` とともに、sheet を開いた高さ（下半分）から続けて出し、人が多いときは sheet をスクロールして見る（今の実装に合わせた。オーナーの決定 2026-12-09） | `pin.planned` |
 | `pin.act.main` | 右下に浮いたボタン | `pin_attend`、`pin_edit` |
 | `pin.act.main.st.join` | `txt.pin.join`（参加する！） | `action: join` |
 | `pin.act.main.st.full` | `txt.pin.full`（押せない） | |
@@ -390,7 +390,7 @@
 | `pin_edit.act.save` | 作る：`txt.pin.create`、直す：`txt.common.save`。成功したら、その PIN の `pin` を開く。本文が空（3 の 1-5 を満たさない）の間は、押せない見た目にし、押したら `txt.pin.body_required` を `cmp.toast` で出して送らない。送っている間（`pin_edit.st.saving`）は、sheet の中央で回る印を出し、sheet のほかの要素の不透明度を下げる | `pin_create`、`pin_edit` |
 | `pin_edit.act.delete` | `txt.pin.delete`（直すときだけ）→ `cmp.confirm_dialog`（募集モードの PIN は `txt.pin.delete_confirm`、募集モードでない PIN は `txt.pin.delete_confirm_plain`） | `pin_delete` |
 | `pin_edit.act.close` | `txt.common.close`。保存していない変更は、確かめずに捨てる | |
-| `pin_edit.act.expand` | 上端のつまみ。sheet の高さは、下半分・75%・全画面の3つ。高さはアニメーションで変える（瞬時に変えない）。本文の欄でキーボードを出したときは、sheet を広げず、本文の欄のすぐ下にキーボードが来る高さにする（地図を見ながら書ける） | |
+| `pin_edit.act.expand` | 上端のつまみ。sheet の高さは、下半分・75%・全画面の3つ。高さはアニメーションで変える（瞬時に変えない）。本文の欄でキーボードを出したときは、sheet を広げず、本文の欄のすぐ下にキーボードが来る高さにする（地図を見ながら書ける。iOS 18 では半透明の sheet のため、欄とキーボードの間に余白が残ってよい。今の実装に合わせた。オーナーの決定 2026-12-09） | |
 | `pin_edit.limits_note` | `txt.pin.limits_note` | 3 の 1-5 |
 | `pin_edit.st.area_unpublished` | 街の範囲がまだないとき：`txt.map.area_unpublished`（場所を選べず、作れない） | `street_get.area` |
 | `pin_edit.st.saving` / `.st.restricted` / `.st.offline` | 送信中 / `txt.common.restricted` / `txt.common.offline_write` | |
@@ -1337,6 +1337,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | アプリのロゴ | [部品 / Home / ロゴ](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4119) |
 | 招待QR の中央のロゴ | [部品 / お知らせ設定 / 中央ロゴ付きQR](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=110-10633) |
 | 入街ステッカーポイント（地図のステッカーの印） | [入街ステッカーポイント](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-27351)（オーナーの素材。地図の部品の中で使う） |
-| 既定の街のアイコン | 仮：Apple 標準の人の形のアイコン（グレー）。Figma の仮の素材は使わない（オーナーの素材を待つ） |
+| 既定の街のアイコン | オーナーの灰色のアイコン（`default-street-icon`）を、背景 `#E3E3E3` の正方形に描く。縁は白のまま（オーナーの決定 2026-12-09） |
 | 起動の演出 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
 | 審査の見本の画像 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
