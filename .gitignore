@@ -15,3 +15,6 @@ app/Config/Local.xcconfig
 app/Config/Production.xcconfig
 
 backend/supabase/functions/.secrets/
+
+# Figma のモックの画像（見本の絵が写っている。公開しない。オーナーの決定 2026-12-09）
+design/mock/
