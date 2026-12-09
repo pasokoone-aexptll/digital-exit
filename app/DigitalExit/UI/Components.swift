@@ -302,6 +302,40 @@ struct TabBar: View {
     }
 }
 
+// 吹き出しの中の「…」の印（PIN の preview の空のときと、メールを送っている間の吹き出し）。
+// animated のときは、3つの点が順に大きく・濃くなる。
+struct TypingDots: View {
+    var color: Color
+    var animated = false
+    static let side: CGFloat = 6
+    static let spacing: CGFloat = 5
+    var body: some View {
+        Group {
+            if animated {
+                TimelineView(.animation) { timeline in
+                    let time = timeline.date.timeIntervalSinceReferenceDate
+                    dots { index in
+                        // 1周 1.2 秒。点ごとに 0.2 秒ずつ遅れて、山なりに大きく・濃くなる。
+                        let phase = (time / 1.2 - Double(index) * 0.17).truncatingRemainder(dividingBy: 1)
+                        let wave = max(0, sin((phase < 0 ? phase + 1 : phase) * 2 * .pi))
+                        return (1 + 0.35 * wave, 0.4 + 0.6 * wave)
+                    }
+                }
+            } else {
+                dots { _ in (1, 1) }
+            }
+        }.padding(.horizontal, 8).frame(minHeight: 21).accessibilityHidden(true)
+    }
+    private func dots(_ style: @escaping (Int) -> (CGFloat, Double)) -> some View {
+        HStack(spacing: Self.spacing) {
+            ForEach(0..<3, id: \.self) { index in
+                let (scale, opacity) = style(index)
+                Circle().fill(color).frame(width: Self.side, height: Self.side).scaleEffect(scale).opacity(opacity)
+            }
+        }
+    }
+}
+
 struct MarkerBubble: View {
     let text: String
     var recruiting = false
@@ -315,8 +349,7 @@ struct MarkerBubble: View {
             HStack(spacing: 4) {
                 if recruiting { Image("pin-recruiting-icon").resizable().frame(width: 19, height: 19) }
                 if placeholder {
-                    HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in Circle().frame(width: 6, height: 6) } }
-                        .foregroundStyle(Color(white: 89/255)).padding(.horizontal, 8).frame(minHeight: 21).transition(.opacity)
+                    TypingDots(color: Color(white: 89/255)).transition(.opacity)
                 } else {
                     Text(verbatim: text).font(ComponentStyle.rounded(16, .medium))
                         .foregroundStyle(presence ? AnyShapeStyle(LinearGradient(colors: [Color(red: 1, green: 80/255, blue: 226/255), Color(white: 161/255)], startPoint: .top, endPoint: .bottom)) :

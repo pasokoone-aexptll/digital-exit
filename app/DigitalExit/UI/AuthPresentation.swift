@@ -35,6 +35,8 @@ enum AuthFailure {
     private(set) var registeredNotice = false
     private(set) var awaitingAccount = false
     private(set) var sentAt: TimeInterval?
+    // コードを送った先。戻ってメールを変えずに押したら、送り直さずにコードの画面へ戻る。
+    private(set) var sentEmail: String?
     // コードが確かめられた。次の画面へ移る前に、成功の印を見せる間（画面が決める。既定は待たない）。
     private(set) var verified = false
     @ObservationIgnored var successPause: Duration = .zero
@@ -48,9 +50,11 @@ enum AuthFailure {
         self.auth = auth; self.router = router; self.connection = connection; self.now = now
     }
     var formVisible: Bool { screen != .welcome && !awaitingAccount }
-    var remaining: Int {
+    var remaining: Int { Int(ceil(remainingTime)) }
+    // 再送できるまでの残り（秒、小数）。ゲージを時間と一緒に減らすため。
+    var remainingTime: TimeInterval {
         guard let sentAt else { return 0 }
-        return max(0, Int(ceil(DeviceRules.codeResendInterval - (now() - sentAt))))
+        return max(0, DeviceRules.codeResendInterval - (now() - sentAt))
     }
     func choose(create: Bool) {
         guard !busy else { return }
@@ -69,13 +73,19 @@ enum AuthFailure {
         screen = .email; code = ""; error = nil; verified = false
     }
     func send() async {
-        guard !busy, remaining == 0 else { return }
+        guard !busy else { return }
+        // 前に送ってから60秒たつまでは送らない（spec/03 §1-1）。同じ宛先なら、コードはまだ使えるのでコードの画面へ戻る。
+        // 別の宛先なら、黙って何もしないのではなく、待つように伝える。
+        if remaining > 0 {
+            if email == sentEmail { screen = .code; error = nil } else { error = Copy("txt.common.rate_limited") }
+            return
+        }
         guard !connection.offline else { error = Copy("txt.common.offline_write"); return }
         busy = true; error = nil
         defer { busy = false }
         do {
             try await auth.sendCode(email: email)
-            sentAt = now(); code = ""; screen = .code
+            sentAt = now(); sentEmail = email; code = ""; screen = .code
         } catch { self.error = AuthFailure.copy(error, operation: .send) }
     }
     func editCode(_ input: String) async {

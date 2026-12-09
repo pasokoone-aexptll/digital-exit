@@ -30,19 +30,32 @@ struct AccountRootView: View {
         authFlow.successPause = .milliseconds(1060)
         _authFlow = State(initialValue: authFlow)
     }
+    static let slide = AnyTransition.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading))
+    static let slideMotion = Animation.smooth(duration: 0.45)
+    // どの枠の画面か（枠の中の切り替えは、それぞれの画面が動かす）。
+    private var rootKey: String {
+        if authFlow.formVisible && authFlow.screen == .review { return "review" }
+        if authFlow.formVisible || model.router.destination == .welcome { return "auth" }
+        switch model.router.destination {
+        case .launch: return "launch"
+        case .blocked_access: return "blocked"
+        case .home: return "home"
+        default: return "onboarding"
+        }
+    }
     var body: some View {
         Group {
             if !launchCompleted {
                 SplashLaunch(ready: model.router.destination != .launch || model.router.stateKey == "st.offline") { launchCompleted = true }
             } else if authFlow.formVisible && authFlow.screen == .review {
-                ReviewLoginScreen(model: authFlow)
+                ReviewLoginScreen(model: authFlow).transition(Self.slide)
             } else if authFlow.formVisible || model.router.destination == .welcome {
                 // ようこそ・メール・コードは1枚で動く（オーナーの動画）。
-                AuthStage(model: authFlow, review: authFlow.chooseReview)
+                AuthStage(model: authFlow, review: authFlow.chooseReview).transition(Self.slide)
             } else if model.router.destination == .launch {
                 LaunchScreen(done: true, offline: model.router.stateKey == "st.offline") {
                     Task { await model.router.refresh(); authFlow.accountUpdated() }
-                }
+                }.transition(.opacity)
             } else if model.router.destination == .blocked_access {
                 BlockedAccessScreen(suspended: model.router.account?.status == .suspended, offline: model.connection.offline,
                     logout: {
@@ -50,13 +63,15 @@ struct AccountRootView: View {
                         try await model.resumeVisit()
                         try await model.logout()
                         authFlow.signedOut()
-                    }, withdraw: { onboarding.error = nil; declining = true })
+                    }, withdraw: { onboarding.error = nil; declining = true }).transition(Self.slide)
             } else if model.router.destination == .home {
-                MemberTabsView(signals: model.signals, push: model.push, session: model)
+                MemberTabsView(signals: model.signals, push: model.push, session: model).transition(Self.slide)
             } else {
-                OnboardingScreens(model: onboarding)
+                OnboardingScreens(model: onboarding).transition(Self.slide)
             }
         }
+        // 画面が替わるときは、右から入り、前の画面は左へ抜ける（オーナーの指示 2026-12-09）。
+        .animation(Self.slideMotion, value: launchCompleted ? rootKey : "splash")
         .overlay(alignment: .top) {
             if authFlow.registeredNotice { RegisteredNotice().padding(.horizontal, 35).padding(.top, 60) }
         }
