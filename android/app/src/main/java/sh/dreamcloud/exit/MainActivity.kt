@@ -72,6 +72,16 @@ private class AccountApp(private val context: android.content.Context) {
     var inviteRemaining by mutableStateOf<Int?>(null)
     var notifications by mutableStateOf<List<JSONObject>>(emptyList())
     var profile by mutableStateOf<JSONObject?>(null)
+    var operator by mutableStateOf(false)
+    var operatorRows by mutableStateOf<List<JSONObject>>(emptyList())
+    suspend fun refreshOperator(kind: String) {
+        if (!operator || kind !in setOf("op_members", "op_reports", "op_invites", "op_stickers")) return
+        run {
+            val response = api!!.call(kind)
+            val rows = response.optJSONArray(kind.removePrefix("op_") )
+            operatorRows = if (rows == null) emptyList() else (0 until rows.length()).map(rows::getJSONObject)
+        }
+    }
     suspend fun refreshHome() {
         run {
             homePins = api!!.call("pin_list")
@@ -109,6 +119,7 @@ private class AccountApp(private val context: android.content.Context) {
         if (router == null) { screen = "welcome"; return }
         withContext(Dispatchers.IO) { router.refresh() }
         screen = router.destination
+        operator = router.account?.operator == true
         blocked = router.account?.status ?: ""
         if (router.stateKey != null) error = "txt.common.offline_read"
         if (screen == "consent") run { policy = api!!.call("policy_get") }
@@ -317,7 +328,20 @@ private class AccountApp(private val context: android.content.Context) {
                 KButton("settings.act.street_icon", "txt.settings.street_icon") { app.screen = "street_icon" }
                 KButton("settings.act.blocks", "txt.settings.blocks") { app.screen = "blocks" }
                 KButton("settings.act.account", "txt.settings.account") { app.screen = "account" }
+                if (app.operator) KButton("settings.act.operator", "txt.settings.operator") { app.screen = "op_home" }
                 KButton("tab.home", "txt.tab.home") { app.screen = "home" }
+            }
+            "op_home" -> {
+                KText("op_home.title", "txt.settings.operator")
+                for ((screen, key) in listOf("op_members" to "txt.op.home_members", "op_reports" to "txt.op.home_reports",
+                    "op_invites" to "txt.op.home_invites", "op_stickers" to "txt.op.home_stickers"))
+                    KButton("op_home.act.${screen.removePrefix("op_")}", key) { app.screen = screen }
+                KButton("op_home.act.back", "txt.common.back") { app.screen = "settings" }
+            }
+            "op_members", "op_reports", "op_invites", "op_stickers" -> {
+                KText("${app.screen}.title", "txt.op.home_${app.screen.removePrefix("op_")}")
+                for (row in app.operatorRows) Text(row.optString("name", row.optString("id")), Modifier.testTag("${app.screen}.list.row"))
+                KButton("${app.screen}.act.back", "txt.common.back") { app.screen = "op_home" }
             }
             "profile" -> {
                 KText("profile.title", "txt.settings.profile")
@@ -342,6 +366,7 @@ private class AccountApp(private val context: android.content.Context) {
             "home" -> app.refreshHome()
             "inbox" -> app.refreshNotifications()
             "profile" -> app.refreshProfile()
+            "op_members", "op_reports", "op_invites", "op_stickers" -> app.refreshOperator(app.screen)
         }
     }
     if (dialog.isNotEmpty()) AlertDialog(onDismissRequest = { dialog = "" },
