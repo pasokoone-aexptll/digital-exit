@@ -100,7 +100,10 @@ struct ChatMessage: Identifiable, Equatable {
     func tick(now: Date? = nil) async {
         self.now = now ?? serverAnchor.map { $0.0.addingTimeInterval(clock.monotonic() - $0.1) } ?? clock.wall()
         if error?.key == "txt.common.restricted", rejectedRestrictionUntil != nil, !restricted { error = nil; rejectedRestrictionUntil = nil }
-        messages.removeAll { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }
+        // 1秒ごとの tick で期限切れがないときは、監視中の一覧を書き換えない。
+        if messages.contains(where: { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }) {
+            messages.removeAll { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }
+        }
         if fetched, messages.isEmpty, load.stateKey == "st.ready" { load = .empty(Copy("txt.chat.empty")) }
         await refresh(signal: pendingSignal)
     }
