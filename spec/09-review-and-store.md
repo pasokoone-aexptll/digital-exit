@@ -87,7 +87,7 @@
 > This app is invite-only and uses NFC stickers placed in a real city district. For review, please use the demo accounts below.
 >
 > 1. On the welcome screen, tap "App Review ログイン" at the top right and sign in with the demo account (email and password are provided in the Sign-In Information).
-> 2. The demo account is connected to a review-only district. You can join the district without NFC: tap the large switch at the top of the Map tab, then tap "審査用入口：タップして入街" in the sheet.
+> 2. The demo account is connected to a review-only district. You can join the district without NFC: tap the large switch at the top of the Map tab, then tap "入街する" in the dialog that says "審査用入口：タップして入街".
 > 3. While joined, your presence is shown on the map only as an anonymous, rounded marker. Location permission ("While Using the App") is requested but your real location is not used for the review district.
 > 4. You can view and join Denshin PINs (map pins), use the district chat, and report or block users from a profile or a PIN.
 > 5. A second demo account is provided to try joining a PIN and mentions between two users.
