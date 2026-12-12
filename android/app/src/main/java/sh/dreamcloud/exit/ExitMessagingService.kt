@@ -11,7 +11,7 @@ import com.google.firebase.messaging.RemoteMessage
 class ExitMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("notices", "お知らせ", NotificationManager.IMPORTANCE_HIGH))
+        manager.createNotificationChannel(NotificationChannel("notices", TextCatalog.get("txt.tab.inbox"), NotificationManager.IMPORTANCE_HIGH))
         val intent = Intent(this, MainActivity::class.java).putExtra("destination", "inbox")
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
