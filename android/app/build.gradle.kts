@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val localConfig = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
 
 android {
@@ -22,6 +29,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        buildConfigField("String", "SUPABASE_URL", "\"${localConfig.getProperty("supabase.url", "")}\"")
+        buildConfigField("String", "SUPABASE_PUBLIC_KEY", "\"${localConfig.getProperty("supabase.publicKey", "")}\"")
+    }
 }
 
 dependencies {
