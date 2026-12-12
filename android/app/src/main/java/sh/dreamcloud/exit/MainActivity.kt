@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ private class AccountApp(private val context: android.content.Context) {
     private val auth = transport?.let { AuthSession(it, KeystoreCredentials(context)) }
     private val api = if (transport != null && auth != null) StreetClient(transport, auth) else null
     private val router = if (auth != null && api != null) AccountRouter(auth) { api } else null
+    private val mapRepository = api?.let(::MapRepository)
     var screen by mutableStateOf("launch")
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
@@ -62,6 +64,16 @@ private class AccountApp(private val context: android.content.Context) {
     var agreed by mutableStateOf(false)
     var name by mutableStateOf("")
     var blocked by mutableStateOf("")
+    var mapCount by mutableStateOf<String?>(null)
+    var mapMessages by mutableStateOf<List<JSONObject>>(emptyList())
+    var mapStateKey by mutableStateOf<String?>(null)
+    suspend fun refreshMap() {
+        val repository = mapRepository ?: return
+        withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime()) }
+        mapCount = repository.presence?.optInt("count")?.toString()
+        mapMessages = repository.messagesOldestFirst()
+        mapStateKey = repository.stateKey
+    }
     private suspend fun run(block: () -> Unit): Boolean {
         if (busy) return false
         busy = true; error = null
@@ -150,6 +162,22 @@ private class AccountApp(private val context: android.content.Context) {
 
 @Composable private fun AccountScreen(app: AccountApp) {
     val scope = rememberCoroutineScope()
+    if (app.screen == "map") {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) { MapSurface() }
+            Text(app.mapCount ?: "—", Modifier.testTag("map.street_count"))
+            KText("map.chat.title", "txt.chat.title")
+            for (message in app.mapMessages) {
+                message.optString("body").takeIf(String::isNotBlank)?.let { Text(it, Modifier.testTag("map.chat.messages.row.body")) }
+            }
+            if (app.mapStateKey == "st.offline") KText("map.toast", "txt.common.offline_read")
+            KButton("tab.home", "txt.tab.home") { app.screen = "home" }
+        }
+        LaunchedEffect(app.screen) {
+            while (app.screen == "map") { app.refreshMap(); kotlinx.coroutines.delay(30000) }
+        }
+        return
+    }
     val context = LocalContext.current
     var cameraOpen by remember { mutableStateOf(false) }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -238,7 +266,10 @@ private class AccountApp(private val context: android.content.Context) {
                 KButton("withdraw.act.cancel", "txt.common.cancel") { scope.launch { app.refresh() } }
             }
             "welcome_done" -> KButton("welcome_done.act.go_home", "txt.setup.go_home") { app.screen = "home" }
-            "home" -> KText("home.title", "txt.tab.home")
+            "home" -> {
+                KText("home.title", "txt.tab.home")
+                KButton("tab.map", "txt.tab.map") { app.screen = "map" }
+            }
         }
         app.error?.let { KText("${app.screen}.error", it) }
         if (app.busy) CircularProgressIndicator()
