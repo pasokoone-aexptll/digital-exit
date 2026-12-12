@@ -21,3 +21,10 @@ design/mock/
 
 # オーナー提供の画像・提出用バイナリ・作業原稿（公開しない）
 owner-assets/
+
+# Android のローカル設定・生成物
+android/local.properties
+android/.gradle/
+android/.avd/
+android/build/
+android/app/build/

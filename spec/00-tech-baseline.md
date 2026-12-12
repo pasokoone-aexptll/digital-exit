@@ -16,6 +16,15 @@
 - 地図：Apple の地図（MapKit）。見た目は Figma で決める。
 - 位置：`CLLocationUpdate.liveUpdates` と `CLBackgroundActivitySession`、許可は「使用中のみ」。中か外かと気配の点の決まりは「3. 状態と規則」に書く。
 
+## Android（P-40、2026-12-13）
+
+- Kotlin + Jetpack Compose + Material 3、minSdk 29、compileSdk/targetSdk 36。アプリ ID は iOS と同じ `sh.dreamcloud.exit`。
+- JDK 21、Android Gradle Plugin 8.13.1、Gradle 8.14.3、Kotlin と Compose Compiler 2.2.10。Gradle wrapper で固定する。
+- 地図は MapLibre を使用する。配信元の URL と鍵は `android/local.properties` から読み、無いときは空の背景にする。Push の Firebase 設定も Git に入れず、無いときは Push 無効で動かす。
+- 位置は使用中だけ許可を求め、入街中は foreground service で測る。NFC は reader mode を使う。
+- Android 35 Google APIs arm64 の `exit-android` エミュレーターでテストする。
+- 公式資料：[Android 16 SDK](https://developer.android.com/about/versions/16/setup-sdk)、[Compose の設定](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler)、[AGP と Gradle の互換性](https://developer.android.com/build/releases/about-agp)、[Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html)、[avdmanager](https://developer.android.com/tools/avdmanager)。
+
 ## バックエンド
 
 （2026-11-29、オーナーが候補から選んだ）
