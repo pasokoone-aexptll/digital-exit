@@ -1,8 +1,8 @@
 # 審査と掲載情報：電信出口
 
-この文書は、App Store に出すための情報と、審査のための準備を書く。Claude Code は、ここに書いたとおりに入れる。ここにないことを入れるときは、オーナーに聞く。
+この文書は、App Store に出すための情報と、審査のための準備を書く。ここにないことを入れるときは、オーナーに聞く。
 
-- App Store Connect に入れるのは Claude Code（Apple のアカウントの操作が要るところはオーナー）。**提出のボタンはオーナーが押す。**
+- App Store Connect の操作（ビルドと画像のアップロード、掲載情報・審査メモ・審査用アカウント・プライバシー・年齢区分の入力、提出）はオーナーが行う。Codex は提出用の成果物と入力内容、確認結果、操作の順番を一覧にして渡す（オーナーの決定 2026-12-10）。
 
 ## 1. アプリの情報
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | 名前 | 電信出口 |
 | Bundle ID | `sh.dreamcloud.exit`（00-tech-baseline.md） |
-| サブタイトル | Nodeを捨てよ、町へ出よう |
+| サブタイトル | Feedを捨てよ、町へ出よう |
 | カテゴリ | ソーシャルネットワーキング |
 | 価格 | 無料 |
 | 配信する国と地域 | 日本だけ |
@@ -20,28 +20,23 @@
 
 ## 2. 説明文（下書き。オーナーが確かめる）
 
-> 電信出口は、ある街に、今、仲間が何人いて、どのあたりにいるかを、地図で感じられるアプリです。
+> 「電信出口」は、同じ街に今どれくらいの仲間がいて、どのあたりに集まっているかを、地図上でゆるやかに感じられるアプリです
 >
-> ・街に貼られた NFC ステッカーにかざすと、その街に入れます。
-> ・街に入っている間、あなたは名前のない「気配」として地図に出ます。誰なのかは分かりません。
-> ・地図を開けば、街に今何人いるか、どこに集まっているかが分かります。投稿も返事もしなくてかまいません。
-> ・会いたくなったら、街のチャットや「電信PIN」で、名前を出して呼びかけられます。行くかどうかは自由です。
+> ・街に貼られたNFCステッカーにスマホをかざすと、その街に入れます
+> ・滞在している間、あなたは名前のない「気配」として地図に表示されます
+> ・地図を開けば、今その街に何人いるか、どのあたりに人が集まっているかが分かります
+> ・誰かと会いたくなったら、街のチャットや「電信PIN」を使って、名前を出して呼びかけることもできます
 >
-> 招待制です。会員から招待QRを受け取って始めます。
+> ※本アプリは招待制で、すでに利用しているメンバーから招待QRコードを受け取ることで始められます
 
-- キーワード（カンマ区切り、100文字まで）：`オフ会,通話,街,地図,気配,池袋,招待制,合流,チャット,居場所,界隈,ゆるいつながり,近くの人,集まり,オフライン,散歩,NFC,匿名`
+- キーワード（カンマ区切り、100文字まで）：`オフ会,街,地図,気配,池袋,招待制,合流,チャット,居場所,界隈,ゆるいつながり,近くの人,集まり,オフライン,散歩,NFC,匿名`
 - 宣伝の文（Promotional Text）：なし。
 
 ## 3. スクリーンショット
 
-- 大きさ：App Store Connect の「スクリーンショットの仕様」で今必須とされている iPhone の大きさ（2026-11-29 に読んだときは、Dynamic Island のある iPhone の画面の大きさのうち少なくとも1つ。提出の準備のときに、その時点の仕様を読み直して決める）。
-- 枚数と順番（審査用の街で、審査用のアカウントと見本のデータで撮る。本番の会員のものを写さない）：
-  1. 地図：気配のまとまりと、街の人数、PIN が見える
-  2. 地図のチャット
-  3. PIN の sheet（募集モード、現地の人がいる）
-  4. Home
-  5. 入街の成功（iOS の NFC の読み取りの画面に成功が出ているところ。オーナーの決定 2026-12-08：入街の sheet はなくなった）
-- 説明の帯などの飾りを付ける。飾りはオーナーが Figma で作る（スクリーンショットの画像は Claude Code が撮って渡す）。
+- オーナーが2026-12-12に作成した掲載用 JPEG 7枚を、親リポジトリ直下の `owner-assets/app-store/screenshots/`（Git 管理外）に保存した。各 `1206×2622` px、透過チャンネルなし。以前の9枚は `owner-assets/app-store/previous-screenshots/2026-12-10/` に1枚ずつ保管した。最初の10枚に含まれた手書き画像は `owner-assets/app-store/excluded/` に1枚だけ保管した。
+- 掲載順：地図とチャット／NFCの読み取り／匿名の気配／地図のPINとチャット／HomeのPIN／コンセプト／アプリアイコン（オーナーが2026-12-12に承認）。詳細と確認事項は `owner-assets/app-store/REVIEW.md`。
+- 本番の会員の情報は載せない。表示名・画像・投稿・写真の掲載権利と、アプリの使用中を示しているかを、提出前にオーナーが確認する。撮影と飾り、アップロードはオーナーが行う。
 
 ## 4. 年齢区分の質問票の答え方（事実だけを答える）
 
@@ -92,7 +87,7 @@
 > This app is invite-only and uses NFC stickers placed in a real city district. For review, please use the demo accounts below.
 >
 > 1. On the welcome screen, tap "App Review ログイン" at the top right and sign in with the demo account (email and password are provided in the Sign-In Information).
-> 2. The demo account is connected to a review-only district. You can join the district without NFC: tap the large switch at the top of the Map tab, then tap "審査用入口：タップして入街" in the sheet.
+> 2. The demo account is connected to a review-only district. You can join the district without NFC: tap the large switch at the top of the Map tab, then tap "入街する" in the dialog that says "審査用入口：タップして入街".
 > 3. While joined, your presence is shown on the map only as an anonymous, rounded marker. Location permission ("While Using the App") is requested but your real location is not used for the review district.
 > 4. You can view and join Denshin PINs (map pins), use the district chat, and report or block users from a profile or a PIN.
 > 5. A second demo account is provided to try joining a PIN and mentions between two users.
