@@ -84,3 +84,4 @@
 | P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | まだ | | |
 | P-40h | M5 | Android：Push（FCM）と合図（Realtime）（`prompts/P-40.md`） | まだ | | |
 | P-40i | M5 | Android：台帳と仕上げ（`prompts/P-40.md`） | まだ | | |
+| P-41 | — | iOS 版の実装品質の監査と改善（特に UI。ブランチ `ios-quality`、`prompts/P-41.md`） | まだ | | |
