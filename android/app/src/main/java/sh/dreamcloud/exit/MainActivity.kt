@@ -1,14 +1,255 @@
 package sh.dreamcloud.exit
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import sh.dreamcloud.exit.core.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Surface {} } }
+        setContent {
+            val app = remember { AccountApp(this) }
+            LaunchedEffect(Unit) { app.refresh() }
+            MaterialTheme { Surface { AccountScreen(app) } }
+        }
     }
+}
+
+private class AccountApp(private val context: android.content.Context) {
+    private val transport = if (BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_PUBLIC_KEY.isNotBlank())
+        Transport(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLIC_KEY) else null
+    private val auth = transport?.let { AuthSession(it, KeystoreCredentials(context)) }
+    private val api = if (transport != null && auth != null) StreetClient(transport, auth) else null
+    private val router = if (auth != null && api != null) AccountRouter(auth) { api } else null
+    var screen by mutableStateOf("launch")
+    var error by mutableStateOf<String?>(null)
+    var busy by mutableStateOf(false)
+    var creating by mutableStateOf(false)
+    var email by mutableStateOf("")
+    var code by mutableStateOf("")
+    var password by mutableStateOf("")
+    var sentAt by mutableLongStateOf(0L)
+    var sentEmail by mutableStateOf("")
+    var policy by mutableStateOf<JSONObject?>(null)
+    var age by mutableStateOf("")
+    var guardian by mutableStateOf(false)
+    var agreed by mutableStateOf(false)
+    var name by mutableStateOf("")
+    var blocked by mutableStateOf("")
+    private suspend fun run(block: () -> Unit): Boolean {
+        if (busy) return false
+        busy = true; error = null
+        return try { withContext(Dispatchers.IO) { block() }; true }
+        catch (failure: Exception) {
+            error = when {
+                failure is ApiFailure && failure.word == "name_taken" -> "txt.profile.name_taken"
+                failure is ApiFailure && failure.word == "version_conflict" -> "txt.err.version_conflict"
+                failure is ClientFailure && failure.reason == "offline" -> "txt.common.offline_write"
+                else -> "txt.common.failed"
+            }; false
+        } finally { busy = false }
+    }
+    suspend fun refresh() {
+        if (router == null) { screen = "welcome"; return }
+        withContext(Dispatchers.IO) { router.refresh() }
+        screen = router.destination
+        blocked = router.account?.status ?: ""
+        if (router.stateKey != null) error = "txt.common.offline_read"
+        if (screen == "consent") run { policy = api!!.call("policy_get") }
+    }
+    fun choose(create: Boolean) { creating = create; screen = "auth_email"; error = null }
+    suspend fun sendCode() {
+        if (sentAt != 0L && SystemClock.elapsedRealtime() - sentAt < 60000L) {
+            if (email == sentEmail) screen = "auth_code" else error = "txt.common.rate_limited"
+            return
+        }
+        if (run { (auth ?: throw ClientFailure("invalid_configuration")).sendCode(email) }) {
+            sentAt = SystemClock.elapsedRealtime(); sentEmail = email; code = ""; screen = "auth_code"
+        }
+    }
+    suspend fun verify() {
+        if (code.length != 6) return
+        if (run { (auth ?: throw ClientFailure("invalid_configuration")).login(email, code) }) { email = ""; code = ""; refresh() }
+    }
+    suspend fun review() {
+        if (run { (auth ?: throw ClientFailure("invalid_configuration")).loginReview(email, password) }) { email = ""; password = ""; refresh() }
+    }
+    suspend fun consent() {
+        if (!agreed || (age != "18_plus" && !(age == "13_17" && guardian))) return
+        val version = policy?.optString("version") ?: return
+        if (run { api!!.call("consent_accept", JSONObject().put("age_band", age).put("guardian_declared", guardian)
+            .put("terms_accepted", true).put("policy_version", version)) }) refresh()
+    }
+    suspend fun decline() {
+        if (blocked.isNotEmpty()) { screen = "withdraw"; return }
+        if (run { api!!.call("consent_decline"); auth!!.clear() }) refresh()
+    }
+    suspend fun saveName() {
+        if (name.trim().codePointCount(0, name.trim().length) !in 1..10) { error = "txt.profile.name_invalid"; return }
+        if (run { api!!.call("profile_save", JSONObject().put("name", name)) }) refresh()
+    }
+    suspend fun scan(code: String) {
+        if (!Regex("[A-Z0-9]{16}").matches(code)) { error = "txt.invite.not_invite"; return }
+        screen = "invite_checking"
+        if (run { api!!.call("invite_accept", JSONObject().put("code", code)) }) refresh()
+        else { error = "txt.invite.failed"; screen = "invite_scan" }
+    }
+    suspend fun uploadPhoto(uri: Uri, avatar: Boolean) {
+        if (run {
+            val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri))
+            val side = minOf(bitmap.width, bitmap.height)
+            val square = Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
+            val scaled = Bitmap.createScaledBitmap(square, minOf(side, 512), minOf(side, 512), true)
+            var bytes = byteArrayOf()
+            for (quality in 90 downTo 30 step 10) {
+                val stream = ByteArrayOutputStream()
+                scaled.compress(Bitmap.CompressFormat.JPEG, quality, stream)
+                bytes = stream.toByteArray()
+                if (bytes.size <= 2097152) break
+            }
+            if (bytes.isEmpty() || bytes.size > 2097152) throw ClientFailure("invalid_input")
+            val prepared = api!!.call(if (avatar) "profile_get" else "street_icon_prepare")
+            val path = prepared.getString(if (avatar) "avatar_upload_path" else "upload_path")
+            transport!!.uploadJpeg(if (avatar) "avatars" else "street-icons", path, bytes, auth!!.authorize())
+            api.call(if (avatar) "profile_avatar_set" else "street_icon_publish",
+                if (avatar) JSONObject().put("path", path) else JSONObject().put("id", prepared.getString("id")))
+        }) refresh()
+    }
+    suspend fun logout() { if (run { auth!!.serverLogout(); auth.clear() }) refresh() }
+    suspend fun withdraw() {
+        if (run { val ticket = api!!.call("withdraw_prepare").getString("ticket")
+            api.call("withdraw_confirm", JSONObject().put("ticket", ticket)); auth!!.clear() }) refresh()
+    }
+}
+
+@Composable private fun AccountScreen(app: AccountApp) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var cameraOpen by remember { mutableStateOf(false) }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        cameraOpen = granted
+        if (!granted) app.error = "txt.invite.camera_denied"
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { app.uploadPhoto(uri, app.screen == "setup_avatar") }
+    }
+    var dialog by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when (app.screen) {
+            "launch" -> CircularProgressIndicator(Modifier.testTag("launch.st.playing"))
+            "welcome" -> {
+                KText("welcome.title", "txt.auth.welcome_title")
+                KButton("welcome.act.create", "txt.auth.create_account") { app.choose(true) }
+                KButton("welcome.act.login", "txt.auth.have_account") { app.choose(false) }
+                KText("welcome.note", "txt.auth.invite_required")
+                KButton("welcome.act.review_entry", "txt.auth.review_entry") { app.screen = "review_login" }
+            }
+            "auth_email" -> {
+                KText("auth_email.title", if (app.creating) "txt.auth.email_title_create" else "txt.auth.email_title_login")
+                OutlinedTextField(app.email, { app.email = it }, label = { Text(TextCatalog.get("txt.auth.email_placeholder")) }, modifier = Modifier.testTag("auth_email.act.email"))
+                KButton("auth_email.act.send", "txt.auth.touch_to_send") { scope.launch { app.sendCode() } }
+                KButton("auth_email.act.back", "txt.common.back") { app.screen = "welcome" }
+            }
+            "auth_code" -> {
+                KText("auth_code.sent", "txt.auth.code_sent")
+                OutlinedTextField(app.code, { app.code = it.filter(Char::isDigit).take(6); if (app.code.length == 6) scope.launch { app.verify() } }, modifier = Modifier.testTag("auth_code.act.code"))
+                val remaining = ((60000 - (SystemClock.elapsedRealtime() - app.sentAt)).coerceAtLeast(0) / 1000).toInt()
+                if (remaining > 0) KText("auth_code.resend_wait", "txt.auth.resend_wait")
+                else KButton("auth_code.act.resend", "txt.auth.resend") { scope.launch { app.sendCode() } }
+                KButton("auth_code.act.change_email", "txt.auth.change_email") { app.screen = "auth_email" }
+            }
+            "review_login" -> {
+                KText("review_login.note", "txt.auth.review_note")
+                OutlinedTextField(app.email, { app.email = it }, modifier = Modifier.testTag("review_login.act.email"))
+                OutlinedTextField(app.password, { app.password = it }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.testTag("review_login.act.password"))
+                KButton("review_login.act.login", "txt.auth.login") { scope.launch { app.review() } }
+            }
+            "consent" -> {
+                KText("consent.title", "txt.consent.title")
+                for ((age, tag, key) in listOf(Triple("under13", "consent.age.act.under13", "txt.consent.age_under13"),
+                    Triple("13_17", "consent.age.act.13_17", "txt.consent.age_13_17"), Triple("18_plus", "consent.age.act.18_plus", "txt.consent.age_18_plus"))) {
+                    KButton(tag, key) { app.age = age; app.guardian = false }
+                }
+                if (app.age == "under13") KText("consent.age.st.under13", "txt.consent.under13_blocked")
+                if (app.age == "13_17") Row(Modifier.testTag("consent.guardian.act.check")) { Checkbox(app.guardian, { app.guardian = it }); Text(TextCatalog.get("txt.consent.guardian")) }
+                KText("consent.age_private", "txt.consent.age_private")
+                KText("consent.meetup_notice", "txt.consent.meetup_notice")
+                Row(Modifier.testTag("consent.act.agree_switch")) { Checkbox(app.agreed, { app.agreed = it }); Text(TextCatalog.get("txt.consent.agree_label")) }
+                KButton("consent.act.next", "txt.consent.next", app.agreed && (app.age == "18_plus" || (app.age == "13_17" && app.guardian))) { scope.launch { app.consent() } }
+                KButton("consent.act.decline", "txt.consent.decline_unregistered") { scope.launch { app.decline() } }
+            }
+            "setup_name" -> {
+                KText("setup_name.title", "txt.setup.name_title")
+                OutlinedTextField(app.name, { app.name = it }, modifier = Modifier.testTag("setup_name.act.name"))
+                KButton("setup_name.act.next", "txt.common.next") { scope.launch { app.saveName() } }
+            }
+            "setup_avatar", "setup_icon" -> {
+                KText("${app.screen}.title", if (app.screen == "setup_avatar") "txt.setup.avatar_title" else "txt.setup.icon_title")
+                KText("${app.screen}.note", if (app.screen == "setup_avatar") "txt.profile.avatar_note" else "txt.icon.pool_note")
+                KButton("${app.screen}.act.pick", "txt.profile.pick_photo") {
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            }
+            "invite_scan" -> {
+                KText("invite_scan.title", "txt.invite.scan_title")
+                KText("invite_scan.guide", "txt.invite.scan_guide")
+                KButton("invite_scan.act.open_camera", "txt.invite.scan_button") {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) cameraOpen = true
+                    else cameraPermission.launch(Manifest.permission.CAMERA)
+                }
+                if (cameraOpen) InviteCamera { code -> cameraOpen = false; scope.launch { app.scan(code) } }
+            }
+            "invite_checking" -> KText("invite_checking.message", "txt.invite.checking")
+            "blocked_access" -> {
+                KText("blocked_access.st.${app.blocked}", if (app.blocked == "suspended") "txt.access.suspended" else "txt.access.withdrawn")
+                KButton("blocked_access.act.logout", "txt.common.logout") { dialog = "logout" }
+                if (app.blocked == "suspended") KButton("blocked_access.act.withdraw", "txt.account.delete") { app.screen = "withdraw" }
+            }
+            "withdraw" -> {
+                KText("withdraw.title", "txt.withdraw.title")
+                KText("withdraw.detail", "txt.withdraw.detail")
+                KButton("withdraw.act.confirm", "txt.withdraw.confirm") { dialog = "withdraw" }
+                KButton("withdraw.act.cancel", "txt.common.cancel") { scope.launch { app.refresh() } }
+            }
+            "welcome_done" -> KButton("welcome_done.act.go_home", "txt.setup.go_home") { app.screen = "home" }
+            "home" -> KText("home.title", "txt.tab.home")
+        }
+        app.error?.let { KText("${app.screen}.error", it) }
+        if (app.busy) CircularProgressIndicator()
+    }
+    if (dialog.isNotEmpty()) AlertDialog(onDismissRequest = { dialog = "" },
+        title = { Text(TextCatalog.get(if (dialog == "logout") "txt.common.logout" else "txt.withdraw.title")) },
+        confirmButton = { TextButton(onClick = { val action = dialog; dialog = ""; scope.launch { if (action == "logout") app.logout() else app.withdraw() } }) { Text(TextCatalog.get(if (dialog == "logout") "txt.common.logout" else "txt.withdraw.confirm")) } },
+        dismissButton = { TextButton(onClick = { dialog = "" }) { Text(TextCatalog.get("txt.common.cancel")) } })
+}
+
+@Composable private fun KText(tag: String, key: String) { Text(TextCatalog.get(key), Modifier.testTag(tag)) }
+@Composable private fun KButton(tag: String, key: String, enabled: Boolean = true, action: () -> Unit) {
+    Button(onClick = action, enabled = enabled, modifier = Modifier.testTag(tag)) { Text(TextCatalog.get(key)) }
 }

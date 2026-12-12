@@ -13,6 +13,21 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class CoreInstrumentedTest {
+    @Test fun accountRoutesToFirstMissingStep() {
+        fun access(status: String, missing: List<String> = emptyList(), consented: Boolean = false): AccountAccess {
+            val array = org.json.JSONArray().apply { missing.forEach(::put) }
+            return AccountAccess.parse(JSONObject().put("status", status).put("missing", array)
+                .put("consented", consented).put("operator", false).put("review", false))
+        }
+        assertEquals("consent", access("unregistered").destination())
+        assertEquals("invite_scan", access("unregistered", consented = true).destination())
+        assertEquals("setup_name", access("setup_required", listOf("name", "avatar", "street_icon")).destination())
+        assertEquals("setup_avatar", access("setup_required", listOf("avatar", "street_icon")).destination())
+        assertEquals("setup_icon", access("setup_required", listOf("street_icon")).destination())
+        assertEquals("home", access("active").destination())
+        assertEquals("blocked_access", access("suspended").destination())
+    }
+
     @Test fun offlineWriteKeepsPendingIdAndNeverRetriesByItself() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = IntentStore(context, "https://example.invalid", UUID.randomUUID())

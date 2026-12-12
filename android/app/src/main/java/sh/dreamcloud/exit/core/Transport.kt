@@ -69,6 +69,25 @@ class Transport(private val baseUrl: String, private val publicKey: String) {
             connection.disconnect()
         }
     }
+    fun uploadJpeg(bucket: String, path: String, data: ByteArray, token: String) {
+        require(bucket in setOf("avatars", "street-icons") && !path.contains("..") && !path.startsWith("/"))
+        val connection = URL(baseUrl.trimEnd('/') + "/storage/v1/object/$bucket/$path").openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = DeviceRules.timeoutMillis
+            connection.readTimeout = DeviceRules.timeoutMillis
+            connection.useCaches = false
+            connection.doOutput = true
+            connection.setRequestProperty("apikey", publicKey)
+            connection.setRequestProperty("Authorization", "Bearer $token")
+            connection.setRequestProperty("Content-Type", "image/jpeg")
+            connection.setRequestProperty("x-upsert", "true")
+            connection.outputStream.use { it.write(data) }
+            if (connection.responseCode !in 200..299) throw ApiFailure("request_failed", connection.responseCode)
+        } catch (failure: ApiFailure) { throw failure }
+        catch (_: java.io.IOException) { throw ClientFailure("offline") }
+        finally { connection.disconnect() }
+    }
 }
 
 interface StreetCalling { fun call(operation: String, payload: JSONObject = JSONObject()): JSONObject }

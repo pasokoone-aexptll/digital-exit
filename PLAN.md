@@ -77,7 +77,7 @@
 | P-38 | M4 | 提出の準備（F3） | 審査中（オーナーが提出。未確認項目は結果に記録） | 2026-12-13 | `results/P-38.md` |
 | P-40a | M5 | Android：土台（Gradle・Compose・エミュレーター・android-check.sh）（`prompts/P-40.md`） | 済み | 2026-12-13 | `results/P-40.md` |
 | P-40b | M5 | Android：通信・ログイン・時計・受付・意思の記録（`prompts/P-40.md`） | 止まった（§1-10 の Realtime と §12 の画面が後段依存） | | `results/P-40.md` |
-| P-40c | M5 | Android：アカウントの画面（`prompts/P-40.md`） | まだ | | |
+| P-40c | M5 | Android：アカウントの画面（`prompts/P-40.md`） | 止まった（新規会員の招待から初期設定までの通し試験が未達） | | `results/P-40.md` |
 | P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | まだ | | |
 | P-40e | M5 | Android：地図（MapLibre）・気配・チャット（`prompts/P-40.md`） | まだ | | |
 | P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | まだ | | |
