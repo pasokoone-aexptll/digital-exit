@@ -272,11 +272,32 @@ struct ChatMessage: Identifiable, Equatable {
 }
 
 // 文言表の書式キーを受け取り、サーバーの日時データを表示する。
-enum ChatDate {
+@MainActor enum ChatDate {
+    private static var formatters: [String: DateFormatter] = [:]
+    private static var cachedTimeZone: TimeZone?
+    private static var cachedCalendar: Calendar.Identifier?
+
     static func text(_ date: Date, key: String, now: Date) -> String {
-        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "ja_JP")
-        if key == "txt.format.time" { formatter.dateFormat = "HH:mm" }
-        else { formatter.dateFormat = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: now) ? "M/d HH:mm" : "yyyy/M/d HH:mm" }
+        let calendar = Calendar.current
+        let format = key == "txt.format.time" ? "HH:mm" :
+            calendar.component(.year, from: date) == calendar.component(.year, from: now) ? "M/d HH:mm" : "yyyy/M/d HH:mm"
+        let timeZone = TimeZone.current
+        // 端末の時刻帯や暦が変わったら、次の表示で新しい書式を使う。
+        if cachedTimeZone != timeZone || cachedCalendar != calendar.identifier {
+            formatters.removeAll()
+            cachedTimeZone = timeZone
+            cachedCalendar = calendar.identifier
+        }
+        let formatter: DateFormatter
+        if let existing = formatters[format] { formatter = existing }
+        else {
+            let created = DateFormatter()
+            created.locale = Locale(identifier: "ja_JP")
+            created.timeZone = timeZone
+            created.dateFormat = format
+            formatters[format] = created
+            formatter = created
+        }
         return formatter.string(from: date)
     }
 }
