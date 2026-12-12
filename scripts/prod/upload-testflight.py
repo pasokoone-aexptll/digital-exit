@@ -55,11 +55,11 @@ def archive_arguments(folder, number):
                                              '-allowProvisioningUpdates', 'archive']
 
 
-def export_options(destination):
+def export_options(destination, for_app_store=False):
     if destination not in ('export', 'upload'):
         raise ValueError('書き出し先が不正です。')
     return dict(method='app-store-connect', destination=destination, signingStyle='automatic',
-                manageAppVersionAndBuildNumber=False, testFlightInternalTestingOnly=True,
+                manageAppVersionAndBuildNumber=False, testFlightInternalTestingOnly=not for_app_store,
                 uploadSymbols=True)
 
 
@@ -69,8 +69,8 @@ def export_arguments(folder, destination):
             str(folder/(destination+'-ExportOptions.plist')), '-allowProvisioningUpdates']
 
 
-def export(folder, destination):
-    (folder/(destination+'-ExportOptions.plist')).write_bytes(plistlib.dumps(export_options(destination)))
+def export(folder, destination, for_app_store=False):
+    (folder/(destination+'-ExportOptions.plist')).write_bytes(plistlib.dumps(export_options(destination, for_app_store)))
     run(export_arguments(folder, destination))
 
 
@@ -106,9 +106,12 @@ def inspect_ipa(folder):
         return inspect_app(apps[0], '書き出し後')
 
 
-def finish(folder, upload):
+def finish(folder, upload, for_app_store=False):
     print('App Store Connect 用の IPA を書き出しています。')
-    export(folder, 'export')
+    if for_app_store:
+        export(folder, 'export', True)
+    else:
+        export(folder, 'export')
     environment = inspect_ipa(folder)
     print('IPA の保存先: '+str(folder.relative_to(common.ROOT)/'export'))
     if not upload:
@@ -126,6 +129,7 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--export-only', action='store_true', help='IPA の書き出しだけ行う')
+    parser.add_argument('--app-store-export-only', action='store_true', help='公開審査に出せる IPA を書き出し、送信しない')
     args = parser.parse_args()
     os.umask(0o077)
     WORK.mkdir(parents=True, exist_ok=True)
@@ -141,7 +145,7 @@ def main():
     print('署名付き Release アーカイブを作っています。')
     run(archive_arguments(folder, str(number)))
     inspect_app(folder/'DigitalExit.xcarchive/Products/Applications/DigitalExit.app', 'アーカイブ')
-    finish(folder, not args.export_only)
+    finish(folder, not (args.export_only or args.app_store_export_only), args.app_store_export_only)
 
 
 if __name__ == '__main__':

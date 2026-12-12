@@ -96,6 +96,14 @@ class TestFlightTests(unittest.TestCase):
                 self.assertIn('-exportArchive', args)
                 self.assertEqual(args[args.index('-exportPath')+1], str(folder/destination))
 
+    def test_app_store_export_is_not_internal_only(self):
+        options = m.export_options('export', for_app_store=True)
+        self.assertIs(options['testFlightInternalTestingOnly'], False)
+        with tempfile.TemporaryDirectory() as d, patch.object(m, 'run'):
+            m.export(Path(d), 'export', for_app_store=True)
+            saved = plistlib.loads((Path(d)/'export-ExportOptions.plist').read_bytes())
+            self.assertIs(saved['testFlightInternalTestingOnly'], False)
+
     def test_tag_entitlement(self):
         data = plistlib.loads((ROOT/'app/Config/DigitalExit.entitlements').read_bytes())
         self.assertEqual(data[m.NFC], ['TAG'])

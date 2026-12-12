@@ -119,6 +119,8 @@ def main():
     parser.add_argument('action', choices=['list', 'register', 'installed', 'preview', 'publish', 'copy-review-area'])
     parser.add_argument('--local', action='store_true', help='手元の Supabase にだけ接続する')
     args = parser.parse_args()
+    if args.action == 'copy-review-area' and not args.local:
+        parser.error('審査用の街は P-37 の専用の範囲を使います。本番の範囲はコピーしません。')
     url = None
     if args.local:
         status = json.loads(subprocess.check_output(

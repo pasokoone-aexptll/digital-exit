@@ -103,10 +103,14 @@ export async function handler(request: Request): Promise<Response> {
         await tx`select private.review_refresh(true)`;
         const samples = await tx`select p.avatar_path,i.path from private.review_samples r join private.profiles p on p.id=r.person_id join private.street_icons i on i.owner_id=r.person_id where i.published`;
         if (!samples.length) return;
-        const image = Uint8Array.from(atob(env('REVIEW_IMAGE_BASE64')), x => x.charCodeAt(0));
-        for (const sample of samples) for (const [bucket, path] of [['avatars', sample.avatar_path], ['street-icons', sample.path]]) {
-          const { error } = await admin.storage.from(bucket).upload(path, image, { contentType: 'image/jpeg', upsert: true });
-          if (error) throw new Error('review_image_failed');
+        // ローカルの連携試験だけが画像を渡す。本番の既存画像は P-37 で配置し、毎時上書きしない。
+        const encoded = Deno.env.get('REVIEW_IMAGE_BASE64');
+        if (encoded && samples.length) {
+          const image = Uint8Array.from(atob(encoded), x => x.charCodeAt(0));
+          for (const sample of samples) for (const [bucket, path] of [['avatars', sample.avatar_path], ['street-icons', sample.path]]) {
+            const { error } = await admin.storage.from(bucket).upload(path, image, { contentType: 'image/jpeg', upsert: true });
+            if (error) throw new Error('review_image_failed');
+          }
         }
       });
     }

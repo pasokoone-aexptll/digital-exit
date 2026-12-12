@@ -1337,6 +1337,6 @@ Auth の失敗の振り分け：コードが違う・期限切れ → `txt.auth.
 | アプリのロゴ | [部品 / Home / ロゴ](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=70-4119) |
 | 招待QR の中央のロゴ | [部品 / お知らせ設定 / 中央ロゴ付きQR](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=110-10633) |
 | 入街ステッカーポイント（地図のステッカーの印） | [入街ステッカーポイント](https://www.figma.com/design/RPfItvzY0j8AO2Vg2IMdPa/?node-id=179-27351)（オーナーの素材。地図の部品の中で使う） |
-| 既定の街のアイコン | オーナーの灰色のアイコン（`default-street-icon`）を、背景 `#E3E3E3` の正方形に描く。縁は白のまま（オーナーの決定 2026-12-09） |
+| 既定の街のアイコン | オーナーの灰色のアイコン（`icon-art-2`。City pool icon の見本と同じ素材を使う）を、背景 `#E3E3E3` の正方形に描く。縁は白のまま（オーナーの決定 2026-12-09） |
 | 起動の演出 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |
 | 審査の見本の画像 | まだない（オーナーの素材を待つ。それまでは仮の素材で作る） |

@@ -26,7 +26,7 @@ struct SheetActionGlass: ViewModifier {
 struct SheetPinLogo: View {
     var body: some View {
         Color.clear.glassSurface(.regular, in: .rect)
-            .mask { Image("pin-logo").resizable().scaledToFit() }
+            .mask { Image("map-logo").resizable().scaledToFit() }
     }
 }
 
