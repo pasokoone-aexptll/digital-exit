@@ -15,3 +15,5 @@
 合計 2,702 ファイル、約 1,001.6 MiB。移動後に全ファイルの SHA256 が一致し、欠けはなかった。同一内容の画像 569 件はハードリンクにして、画像データを二重に保存していない。
 
 `.build` に残したのは、ビルドキャッシュ、試験ログ、xcresult、古い xcarchive などの生成物。**親の `.build/wt/` には R26 を含む Git worktree 自体がある。親の `.build` を丸ごと削除する前に worktree の移動か作り直しが必要。**
+
+2026-12-12：掲載用スクリーンショットは新しい7枚に差し替えた。以前の9枚は `owner-assets/app-store/previous-screenshots/2026-12-10/` に移した。最初の手書き画像1枚は `owner-assets/app-store/excluded/` にある。
