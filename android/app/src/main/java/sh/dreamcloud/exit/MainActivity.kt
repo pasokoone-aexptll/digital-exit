@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.time.Instant
 import sh.dreamcloud.exit.core.*
 
 class MainActivity : ComponentActivity() {
@@ -67,6 +68,23 @@ private class AccountApp(private val context: android.content.Context) {
     var mapCount by mutableStateOf<String?>(null)
     var mapMessages by mutableStateOf<List<JSONObject>>(emptyList())
     var mapStateKey by mutableStateOf<String?>(null)
+    var homePins by mutableStateOf<JSONObject?>(null)
+    var inviteRemaining by mutableStateOf<Int?>(null)
+    var notifications by mutableStateOf<List<JSONObject>>(emptyList())
+    var profile by mutableStateOf<JSONObject?>(null)
+    suspend fun refreshHome() {
+        run {
+            homePins = api!!.call("pin_list")
+            inviteRemaining = api.call("invite_list").optInt("remaining")
+        }
+    }
+    suspend fun refreshNotifications() {
+        run {
+            val result = api!!.call("notification_list").optJSONArray("notifications")
+            notifications = if (result == null) emptyList() else (0 until result.length()).map(result::getJSONObject)
+        }
+    }
+    suspend fun refreshProfile() { run { profile = api!!.call("profile_get") } }
     suspend fun refreshMap() {
         val repository = mapRepository ?: return
         withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime()) }
@@ -268,11 +286,63 @@ private class AccountApp(private val context: android.content.Context) {
             "welcome_done" -> KButton("welcome_done.act.go_home", "txt.setup.go_home") { app.screen = "home" }
             "home" -> {
                 KText("home.title", "txt.tab.home")
+                app.inviteRemaining?.let { Text(it.toString(), Modifier.testTag("home.invite_remaining")) }
+                val pins = app.homePins
+                if (pins != null) for ((section, key) in listOf(
+                    HomeSection.MINE to "txt.home.section_mine",
+                    HomeSection.RECRUITING to "txt.home.section_recruiting",
+                    HomeSection.PLAIN to "txt.home.section_plain",
+                    HomeSection.JOINED to "txt.home.section_joined")) {
+                    KText("home.section.${section.name.lowercase()}", key)
+                    for (pin in HomePins.rows(pins, section, Instant.now())) {
+                        Text(pin.optString("body"), Modifier.testTag("home.pin.row"))
+                    }
+                }
                 KButton("tab.map", "txt.tab.map") { app.screen = "map" }
+                KButton("tab.inbox", "txt.tab.inbox") { app.screen = "inbox" }
+                KButton("tab.settings", "txt.tab.settings") { app.screen = "settings" }
+            }
+            "inbox" -> {
+                KText("inbox.title", "txt.tab.inbox")
+                for (notice in app.notifications) {
+                    val key = "txt.notice.${notice.optString("kind")}" 
+                    KText("inbox.row", key)
+                }
+                KButton("tab.home", "txt.tab.home") { app.screen = "home" }
+            }
+            "settings" -> {
+                KText("settings.title", "txt.tab.settings")
+                KButton("settings.act.profile", "txt.settings.profile") { app.screen = "profile" }
+                KButton("settings.act.invite", "txt.settings.invite") { app.screen = "invite" }
+                KButton("settings.act.street_icon", "txt.settings.street_icon") { app.screen = "street_icon" }
+                KButton("settings.act.blocks", "txt.settings.blocks") { app.screen = "blocks" }
+                KButton("settings.act.account", "txt.settings.account") { app.screen = "account" }
+                KButton("tab.home", "txt.tab.home") { app.screen = "home" }
+            }
+            "profile" -> {
+                KText("profile.title", "txt.settings.profile")
+                app.profile?.optString("name")?.let { Text(it, Modifier.testTag("profile.name")) }
+                KButton("profile.act.back", "txt.common.back") { app.screen = "settings" }
+            }
+            "invite", "street_icon", "blocks", "account" -> {
+                KText("${app.screen}.title", when (app.screen) {
+                    "invite" -> "txt.settings.invite"
+                    "street_icon" -> "txt.settings.street_icon"
+                    "blocks" -> "txt.settings.blocks"
+                    else -> "txt.settings.account"
+                })
+                KButton("${app.screen}.act.back", "txt.common.back") { app.screen = "settings" }
             }
         }
         app.error?.let { KText("${app.screen}.error", it) }
         if (app.busy) CircularProgressIndicator()
+    }
+    LaunchedEffect(app.screen) {
+        when (app.screen) {
+            "home" -> app.refreshHome()
+            "inbox" -> app.refreshNotifications()
+            "profile" -> app.refreshProfile()
+        }
     }
     if (dialog.isNotEmpty()) AlertDialog(onDismissRequest = { dialog = "" },
         title = { Text(TextCatalog.get(if (dialog == "logout") "txt.common.logout" else "txt.withdraw.title")) },

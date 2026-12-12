@@ -80,7 +80,7 @@
 | P-40c | M5 | Android：アカウントの画面（`prompts/P-40.md`） | 止まった（新規会員の招待から初期設定までの通し試験が未達） | | `results/P-40.md` |
 | P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | 止まった（入街・観測・退出をつなぐ連携が未実装） | | `results/P-40.md` |
 | P-40e | M5 | Android：地図（MapLibre）・気配・チャット（`prompts/P-40.md`） | 止まった（地図上の印・PIN・チャット送信が未実装） | | `results/P-40.md` |
-| P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | まだ | | |
+| P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | 止まった（PIN操作・招待発行・ブロック・通報の画面が未実装） | | `results/P-40.md` |
 | P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | まだ | | |
 | P-40h | M5 | Android：Push（FCM）と合図（Realtime）（`prompts/P-40.md`） | まだ | | |
 | P-40i | M5 | Android：台帳と仕上げ（`prompts/P-40.md`） | まだ | | |
