@@ -22,6 +22,16 @@
 | M2 | 本物のステッカーで入街し、地図に気配が出る。裏で位置が届き続け、範囲の外に出ると退出する（仮の画面で） | P-27 | まだ |
 | M3 | Figma どおりの全画面で、一通り使える | P-35 | 済み（2026-12-09） |
 | M4 | 実機の確認がすべて合格し、提出の準備が済み、オーナーが提出のボタンを押せる | P-38 | 審査中（審査用アカウントの全手順をオーナーが実機で確認 2026-12-13） |
+| P-40a | M5 | Android：土台（Gradle・Compose・エミュレーター・android-check.sh）（`prompts/P-40.md`） | まだ | | |
+| P-40b | M5 | Android：通信・ログイン・時計・受付・意思の記録（`prompts/P-40.md`） | まだ | | |
+| P-40c | M5 | Android：アカウントの画面（`prompts/P-40.md`） | まだ | | |
+| P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | まだ | | |
+| P-40e | M5 | Android：地図（MapLibre）・気配・チャット（`prompts/P-40.md`） | まだ | | |
+| P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | まだ | | |
+| P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | まだ | | |
+| P-40h | M5 | Android：Push（FCM）と合図（Realtime）（`prompts/P-40.md`） | まだ | | |
+| P-40i | M5 | Android：台帳と仕上げ（`prompts/P-40.md`） | まだ | | |
+| M5 | Android 版が、エミュレーターで iOS 版と同じに動き、`spec/07` のアプリの条件がすべて Android のテストで通る | P-40i | まだ |
 
 ## プロンプトの表
 
