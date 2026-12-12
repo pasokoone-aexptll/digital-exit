@@ -442,6 +442,7 @@ Auth の設定：
 - 出力：`{registered}`。
 - 1人が持てる登録は、セッションごとに1つ。ログアウト・退会・利用停止で消える。
 - `remove` に `environment`・`token` を付けたら `invalid_input`（消すのは、呼んだセッションの登録）（2026-11-30、Claude Code が P-16 で足した）。
+- Android（P-40）：`environment="fcm"` と FCM の登録トークン（空白なし、1〜4096文字）を `register` に渡す。`push_devices.platform` は `fcm`、従来の `development`・`production` は `apns`。セッションごとに1つという決まりは同じ。FCM HTTP v1 で配信し、資格情報は Edge Function の環境にだけ置く。Push に本文・人名は入れない。配信が無効トークンと答えた場合は登録を消し、一時失敗時は既存の間隔で再試行する。
 
 ---
 

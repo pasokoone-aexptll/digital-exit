@@ -1,6 +1,7 @@
 package sh.dreamcloud.exit
 
 import android.os.Bundle
+import android.content.Intent
 import android.os.SystemClock
 import android.net.Uri
 import android.graphics.Bitmap
@@ -30,17 +31,32 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.time.Instant
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.messaging.FirebaseMessaging
 import sh.dreamcloud.exit.core.*
 
 class MainActivity : ComponentActivity() {
+    private var requestedScreen by mutableStateOf<String?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedScreen = intent.getStringExtra("destination")
+        if (BuildConfig.FCM_APP_ID.isNotBlank() && BuildConfig.FCM_API_KEY.isNotBlank() &&
+            BuildConfig.FCM_PROJECT_ID.isNotBlank() && BuildConfig.FCM_SENDER_ID.isNotBlank()) {
+            FirebaseApp.initializeApp(this, FirebaseOptions.Builder().setApplicationId(BuildConfig.FCM_APP_ID)
+                .setApiKey(BuildConfig.FCM_API_KEY).setProjectId(BuildConfig.FCM_PROJECT_ID)
+                .setGcmSenderId(BuildConfig.FCM_SENDER_ID).build())
+        }
         setContent {
             val app = remember { AccountApp(this) }
             LaunchedEffect(Unit) { app.refresh() }
+            LaunchedEffect(requestedScreen, app.screen) {
+                if (requestedScreen == "inbox" && app.screen == "home") { app.screen = "inbox"; requestedScreen = null }
+            }
             MaterialTheme { Surface { AccountScreen(app) } }
         }
     }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); requestedScreen = intent.getStringExtra("destination") }
 }
 
 private class AccountApp(private val context: android.content.Context) {
@@ -95,6 +111,9 @@ private class AccountApp(private val context: android.content.Context) {
         }
     }
     suspend fun refreshProfile() { run { profile = api!!.call("profile_get") } }
+    suspend fun registerPush(token: String) {
+        run { api!!.call("push_registration", JSONObject().put("action", "register").put("environment", "fcm").put("token", token)) }
+    }
     suspend fun refreshMap() {
         val repository = mapRepository ?: return
         withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime()) }
@@ -191,6 +210,21 @@ private class AccountApp(private val context: android.content.Context) {
 
 @Composable private fun AccountScreen(app: AccountApp) {
     val scope = rememberCoroutineScope()
+    val contextForPush = LocalContext.current
+    var pushAsked by remember { mutableStateOf(false) }
+    val pushPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && FirebaseApp.getApps(contextForPush).isNotEmpty()) {
+            FirebaseMessaging.getInstance().token.addOnSuccessListener { token -> scope.launch { app.registerPush(token) } }
+        }
+    }
+    LaunchedEffect(app.screen) {
+        if (app.screen == "home" && !pushAsked && FirebaseApp.getApps(contextForPush).isNotEmpty()) {
+            pushAsked = true
+            if (ContextCompat.checkSelfPermission(contextForPush, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+                FirebaseMessaging.getInstance().token.addOnSuccessListener { token -> scope.launch { app.registerPush(token) } }
+            else pushPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     if (app.screen == "map") {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) { MapSurface() }

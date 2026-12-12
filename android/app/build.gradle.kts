@@ -34,6 +34,10 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"${localConfig.getProperty("supabase.url", "")}\"")
         buildConfigField("String", "SUPABASE_PUBLIC_KEY", "\"${localConfig.getProperty("supabase.publicKey", "")}\"")
         buildConfigField("String", "MAP_STYLE_URL", "\"${localConfig.getProperty("map.styleUrl", "")}\"")
+        buildConfigField("String", "FCM_APP_ID", "\"${localConfig.getProperty("fcm.appId", "")}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${localConfig.getProperty("fcm.apiKey", "")}\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${localConfig.getProperty("fcm.projectId", "")}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${localConfig.getProperty("fcm.senderId", "")}\"")
     }
 }
 
@@ -50,6 +54,8 @@ dependencies {
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("com.google.guava:guava:33.3.1-android")
     implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

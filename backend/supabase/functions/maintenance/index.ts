@@ -2,10 +2,12 @@ import postgres from 'npm:postgres@3.4.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.87.1';
 import { timingSafeEqual } from 'node:crypto';
 import { APNs, type Device } from './apns.ts';
+import { FCM, type FCMDevice } from './fcm.ts';
 import texts from './push-text.json' with { type: 'json' };
 
 const env = (name: string) => { const v = Deno.env.get(name); if (!v) throw new Error('missing_configuration'); return v; };
 let apns: APNs | undefined;
+let fcm: FCM | undefined;
 export async function handler(request: Request): Promise<Response> {
   const secret = Deno.env.get('MAINTENANCE_SECRET');
   const supplied = request.headers.get('apikey');
@@ -26,9 +28,6 @@ export async function handler(request: Request): Promise<Response> {
       if (error) { console.error('storage_delete_failed', error.name); throw new Error('storage_delete_failed'); }
     };
     if (task === 'push') {
-      apns ??= new APNs({ key: env('APNS_PRIVATE_KEY').replaceAll('\\n', '\n'), keyID: env('APNS_KEY_ID'), teamID: env('APNS_TEAM_ID'),
-        topic: 'sh.dreamcloud.exit', refreshSeconds: c.apns_refresh_seconds, timeoutMS: c.worker_timeout_ms,
-        development: Deno.env.get('APNS_DEVELOPMENT_URL'), production: Deno.env.get('APNS_PRODUCTION_URL') });
       const pending = await sql`select id,notification_id from private.push_pending()`;
       for (const item of pending) {
         await sql.begin(async tx => {
@@ -53,7 +52,21 @@ export async function handler(request: Request): Promise<Response> {
             const [{ badge }] = await tx`select count(*)::int badge from private.notifications n
               where n.recipient_id=${notice.recipient_id} and private.notification_active(n,clock_timestamp())`;
             let result: 'sent' | 'invalid' | 'retry' = 'retry';
-            try { result = await apns!.send(device as Device, text, badge); } catch { /* DB に再試行だけを記録。 */ }
+            try {
+              if (device.platform === 'fcm') {
+                if (!fcm) {
+                  const service = JSON.parse(env('FCM_SERVICE_ACCOUNT_JSON'));
+                  fcm = new FCM({ projectID: env('FCM_PROJECT_ID'), clientEmail: service.client_email,
+                    privateKey: service.private_key, endpoint: Deno.env.get('FCM_SEND_URL'), oauthEndpoint: Deno.env.get('FCM_OAUTH_URL') });
+                }
+                result = await fcm.send(device as FCMDevice, text, badge);
+              } else {
+                apns ??= new APNs({ key: env('APNS_PRIVATE_KEY').replaceAll('\\n', '\n'), keyID: env('APNS_KEY_ID'), teamID: env('APNS_TEAM_ID'),
+                  topic: 'sh.dreamcloud.exit', refreshSeconds: c.apns_refresh_seconds, timeoutMS: c.worker_timeout_ms,
+                  development: Deno.env.get('APNS_DEVELOPMENT_URL'), production: Deno.env.get('APNS_PRODUCTION_URL') });
+                result = await apns.send(device as Device, text, badge);
+              }
+            } catch { /* DB に再試行だけを記録。 */ }
             if (result === 'retry') failed = true;
             else {
               await tx`insert into private.push_deliveries values(${item.id},${device.session_id}) on conflict do nothing`;
