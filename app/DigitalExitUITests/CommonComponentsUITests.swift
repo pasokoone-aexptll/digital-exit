@@ -2,6 +2,17 @@ import XCTest
 import UIKit
 
 final class CommonComponentsUITests: XCTestCase {
+    @MainActor func testResendGaugeRestartsAfterWait() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--p29-sample", "auth_code", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        let resend = app.buttons["メッセージを再送信"]
+        XCTAssertTrue(resend.waitForExistence(timeout: 80))
+        resend.tap()
+        let waiting = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "秒後に再送信")).firstMatch
+        XCTAssertTrue(waiting.waitForExistence(timeout: 10))
+    }
+
     @MainActor private func shot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
