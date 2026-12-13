@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedScreen = intent.getStringExtra("destination")
-        if (BuildConfig.FCM_APP_ID.isNotBlank() && BuildConfig.FCM_API_KEY.isNotBlank() &&
+        if (FirebaseApp.getApps(this).none { it.name == FirebaseApp.DEFAULT_APP_NAME } && BuildConfig.FCM_APP_ID.isNotBlank() && BuildConfig.FCM_API_KEY.isNotBlank() &&
             BuildConfig.FCM_PROJECT_ID.isNotBlank() && BuildConfig.FCM_SENDER_ID.isNotBlank()) {
             FirebaseApp.initializeApp(this, FirebaseOptions.Builder().setApplicationId(BuildConfig.FCM_APP_ID)
                 .setApiKey(BuildConfig.FCM_API_KEY).setProjectId(BuildConfig.FCM_PROJECT_ID)
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { owner.lifecycle.removeObserver(observer); app.close() }
             }
             LaunchedEffect(requestedScreen, app.screen) {
-                if (requestedScreen == "inbox" && app.screen == "home") { app.screen = "inbox"; requestedScreen = null }
+                if (requestedScreen == "inbox" && app.screen in setOf("home", "map", "settings", "inbox")) { app.screen = "inbox"; requestedScreen = null }
             }
             MaterialTheme { Surface { AccountScreen(app) } }
         }
