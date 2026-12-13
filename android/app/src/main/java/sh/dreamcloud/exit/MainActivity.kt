@@ -248,6 +248,16 @@ private class AccountApp(private val context: android.content.Context) {
         (0 until rows.length()).map(rows::getJSONObject)
     }
     suspend fun sendChat(draft: ChatDraft) = run { submit("chat_send",draft.payload()) }
+    suspend fun attend(id: String, action: String) = run {
+        submit("pin_attend",JSONObject().put("id",id).put("action",action))
+    }
+    suspend fun acknowledge(id: String) {
+        if (run { api!!.call("notification_ack",JSONObject().put("id",id)) }) refreshNotifications()
+    }
+    suspend fun reportPin(id: String, reason: String) = run {
+        api!!.call("report_create",JSONObject().put("target_kind","pin").put("target_id",id)
+            .put("reason",reason).put("description",""))
+    }
     suspend fun refreshProfile() { run { profile = api!!.call("profile_get") } }
     suspend fun registerPush(token: String) {
         run { api!!.call("push_registration", JSONObject().put("action", "register").put("environment", "fcm").put("token", token)) }
@@ -475,6 +485,53 @@ private class AccountApp(private val context: android.content.Context) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch { app.uploadPhoto(uri, app.screen == "setup_avatar") }
     }
+    var selectedPin by remember { mutableStateOf<JSONObject?>(null) }
+    var joined by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
+    selectedPin?.let { pin ->
+        fun dismiss() { if (joined || reporting) { joined = false; reporting = false } else selectedPin = null }
+        ModalBottomSheet(onDismissRequest = { dismiss() }) {
+            Column(Modifier.padding(20.dp)) {
+                if (joined) {
+                    KText("pin_joined.title","txt.pin.joined_title")
+                    KText("pin_joined.message","txt.pin.joined_message")
+                    KButton("pin_joined.act.close","txt.common.close") { dismiss() }
+                } else if (reporting) {
+                    KText("report.title","txt.report.title")
+                    var reason by remember { mutableStateOf("") }
+                    for (option in listOf("spam","harassment","other"))
+                        KButton("report.act.$option","txt.report.reason_$option",option != reason) { reason = option }
+                    KButton("report.act.send","txt.report.send",reason.isNotEmpty() && !app.busy) {
+                        scope.launch { if (app.reportPin(pin.getString("id"),reason)) { reporting = false; app.error = "txt.report.sent" } }
+                    }
+                } else {
+                    Text(pin.optString("body"), Modifier.testTag("pin.body"))
+                    val state = pin.optString("my_state")
+                    if (state != "host") {
+                        if (pin.optBoolean("recruiting")) {
+                            val actions = when (state) {
+                                "planned" -> listOf("arrive","cancel")
+                                "arrived" -> listOf("leave")
+                                else -> listOf("join")
+                            }
+                            for (action in actions) KButton("pin.act.main.st.$action","txt.pin.$action",!app.busy) {
+                                scope.launch {
+                                    if (app.attend(pin.getString("id"),action)) {
+                                        joined = action == "join"
+                                        selectedPin = if (joined) JSONObject(pin.toString()).put("my_state","planned") else null
+                                        app.refreshHome()
+                                    }
+                                }
+                            }
+                        }
+                        KButton("pin.act.report","txt.report.report") { reporting = true }
+                    }
+                    KButton("pin.act.close","txt.common.close") { dismiss() }
+                }
+                app.error?.let { KText("pin.error",it) }
+            }
+        }
+    }
     var dialog by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (app.screen) {
@@ -572,7 +629,7 @@ private class AccountApp(private val context: android.content.Context) {
                     HomeSection.JOINED to "txt.home.section_joined")) {
                     KText("home.section.${section.name.lowercase()}", key)
                     for (pin in HomePins.rows(pins, section, Instant.now())) {
-                        Text(pin.optString("body"), Modifier.testTag("home.pin.row"))
+                        TextButton(onClick = { selectedPin = pin }) { Text(pin.optString("body"), Modifier.testTag("home.pins.row.body")) }
                     }
                 }
                 KButton("tab.map", "txt.tab.map") { app.screen = "map" }
@@ -584,6 +641,7 @@ private class AccountApp(private val context: android.content.Context) {
                 for (notice in app.notifications) {
                     val key = "txt.notice.${notice.optString("kind")}" 
                     KText("inbox.row", key)
+                    KButton("inbox_detail.act.ack","txt.inbox.ack",!app.busy) { scope.launch { app.acknowledge(notice.getString("id")) } }
                 }
                 KButton("tab.home", "txt.tab.home") { app.screen = "home" }
             }
@@ -621,6 +679,13 @@ private class AccountApp(private val context: android.content.Context) {
                     "blocks" -> "txt.settings.blocks"
                     else -> "txt.settings.account"
                 })
+                if (app.screen == "account") {
+                    KButton("account.act.logout","txt.common.logout") { dialog = "logout" }
+                    KButton("account.act.delete","txt.account.delete") { app.screen = "withdraw" }
+                }
+                if (app.screen == "street_icon") KButton("street_icon.act.pick","txt.profile.pick_photo") {
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
                 KButton("${app.screen}.act.back", "txt.common.back") { app.screen = "settings" }
             }
         }
