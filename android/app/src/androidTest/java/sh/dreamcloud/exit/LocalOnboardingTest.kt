@@ -13,8 +13,11 @@ import java.util.UUID
 /** Run with scripts/android-onboarding-local.py against only the local Supabase stack. */
 class LocalOnboardingTest {
     @Test fun inviteThroughFullSetupWithLocalSupabase() {
-        assumeTrue(BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.LOCAL_TEST_TOKEN.isNotBlank() &&
-            BuildConfig.LOCAL_TEST_USER.isNotBlank() && BuildConfig.LOCAL_TEST_SESSION.isNotBlank() && BuildConfig.LOCAL_TEST_INVITE.isNotBlank())
+        val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
+        assumeTrue(assets.list("")?.contains("onboarding.properties") == true)
+        check(BuildConfig.SUPABASE_URL.trimEnd('/') == "http://10.0.2.2:56321")
+        val inputs = java.util.Properties()
+        assets.open("onboarding.properties").use { inputs.load(it) }
         val transport = Transport(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLIC_KEY)
         val store = object : CredentialStore {
             private var value: Credentials? = null
@@ -23,8 +26,8 @@ class LocalOnboardingTest {
             override fun remove() { value = null }
         }
         val auth = AuthSession(transport, store)
-        auth.install(Credentials(BuildConfig.LOCAL_TEST_TOKEN, "", Instant.now().epochSecond + 3600,
-            UUID.fromString(BuildConfig.LOCAL_TEST_USER), UUID.fromString(BuildConfig.LOCAL_TEST_SESSION), false))
+        auth.install(Credentials(inputs.getProperty("localTest.token"), "", Instant.now().epochSecond + 3600,
+            UUID.fromString(inputs.getProperty("localTest.user")), UUID.fromString(inputs.getProperty("localTest.session")), false))
         val api = StreetClient(transport, auth)
         val router = AccountRouter(auth) { api }
         router.refresh()
@@ -33,7 +36,7 @@ class LocalOnboardingTest {
         api.call("consent_accept", JSONObject().put("age_band", "18_plus").put("guardian_declared", false)
             .put("terms_accepted", true).put("policy_version", policy.getString("version")))
         router.refresh(); assertEquals("invite_scan", router.destination)
-        api.call("invite_accept", JSONObject().put("code", BuildConfig.LOCAL_TEST_INVITE))
+        api.call("invite_accept", JSONObject().put("code", inputs.getProperty("localTest.invite")))
         router.refresh(); assertEquals("setup_name", router.destination)
         api.call("profile_save", JSONObject().put("name", "Android試験"))
         router.refresh(); assertEquals("setup_avatar", router.destination)

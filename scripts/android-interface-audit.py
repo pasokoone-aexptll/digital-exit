@@ -18,4 +18,6 @@ print(f'spec items={len(expected)} literal Android tags={len(literal)} matched={
 print(f'not matched={len(missing)} extra literal tags={len(extra)}')
 print('sample not matched:', ', '.join(missing[:20]))
 print('dynamic tags require an emulator semantics audit and are not counted here')
-sys.exit(1 if missing or extra else 0)
+inline = re.findall(r'(?:Text|KButton|KText|contentDescription\s*=)\s*\(?\s*"[^"\n]*[ぁ-んァ-ヶ一-龯][^"\n]*"', source)
+print(f'Japanese literals at direct UI call sites={len(inline)} (indirect strings require review)')
+sys.exit(1 if missing or extra or inline else 0)

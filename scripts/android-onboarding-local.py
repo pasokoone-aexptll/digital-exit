@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Exercise Android onboarding with synthetic users on the local Supabase stack."""
+import os
+import xml.etree.ElementTree as ET
 import base64
 import hashlib
 import hmac
@@ -13,7 +15,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / 'backend'
-CONFIG = ROOT / 'android/local.properties'
+CONFIG = ROOT / 'android/app/build/local-test-assets/onboarding.properties'
 status = json.loads(subprocess.check_output(['npx', '--no-install', 'supabase', 'status', '-o', 'json'], cwd=BACKEND, stderr=subprocess.DEVNULL))
 assert status['API_URL'] == 'http://127.0.0.1:56321', 'local stack only'
 
@@ -28,7 +30,7 @@ def remove_storage(bucket, paths):
     request = urllib.request.Request(status['API_URL']+'/storage/v1/object/'+bucket,
         data=json.dumps({'prefixes':paths}).encode(), method='DELETE',
         headers={'apikey':status['SERVICE_ROLE_KEY'], 'Authorization':'Bearer '+status['SERVICE_ROLE_KEY'], 'Content-Type':'application/json'})
-    with urllib.request.urlopen(request, timeout=20) as response:
+    with urllib.request.urlopen(request, timeout=60) as response:
         if response.status != 200: raise RuntimeError('local storage cleanup failed')
 
 def b64(value):
@@ -46,12 +48,13 @@ def rpc(operation, payload, token):
         data=json.dumps({'operation':operation,'payload':payload}).encode(),
         headers={'apikey':status['ANON_KEY'],'Authorization':'Bearer '+token,'Content-Type':'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=20) as response: return json.load(response)
+        with urllib.request.urlopen(request, timeout=60) as response: return json.load(response)
     except urllib.error.HTTPError as error:
         raise RuntimeError(f'local fixture API failed: {operation} ({error.code})') from None
 
 inviter, recipient = str(uuid.uuid4()), str(uuid.uuid4())
-old_config = CONFIG.read_bytes() if CONFIG.exists() else None
+CONFIG.parent.mkdir(parents=True, exist_ok=True)
+if CONFIG.exists(): raise RuntimeError("Previous local test fixture still exists")
 created = False
 try:
     created = True
@@ -72,20 +75,22 @@ try:
     assert len(issued['code']) == 16
     extra = '\n'.join([f'localTest.token={jwt(recipient)}', f'localTest.user={recipient}',
                        f'localTest.session={recipient}', f'localTest.invite={issued["code"]}'])+'\n'
-    CONFIG.write_bytes((old_config or b'') + b'\n' + extra.encode())
+    CONFIG.write_text(extra)
     run = subprocess.run(['bash','scripts/android-check.sh'], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print('\n'.join(run.stdout.splitlines()[-12:]))
     if run.returncode: raise RuntimeError('Android local onboarding test failed')
-    reports = list((ROOT/'android/app/build/outputs/androidTest-results/connected').rglob('test-results.log'))
-    if not reports: raise RuntimeError('Android local onboarding report missing')
-    report = reports[0].read_text()
-    if 'class=sh.dreamcloud.exit.LocalOnboardingTest' not in report or 'test=inviteThroughFullSetupWithLocalSupabase' not in report or \
-       'sh.dreamcloud.exit.LocalOnboardingTest' not in report or 'OK (19 tests)' not in report:
+    reports = (ROOT/'android/app/build/outputs/androidTest-results/connected').rglob('TEST-*.xml')
+    cases = [case for path in reports for case in ET.parse(path).iter('testcase')
+             if case.get('classname') == 'sh.dreamcloud.exit.LocalOnboardingTest'
+             and case.get('name') == 'inviteThroughFullSetupWithLocalSupabase']
+    if not cases or any(any(child.tag in ('skipped','error','failure') for child in case) for case in cases):
         raise RuntimeError('Android local onboarding was skipped or failed')
     print('LocalOnboardingTest: 1/1 executed and passed')
+    for folder in ('outputs/androidTest-results/connected','test-results/testDebugUnitTest'):
+        suites = [ET.parse(xml).getroot() for xml in (ROOT/'android/app/build'/folder).rglob('TEST-*.xml')]
+        print(folder, {key: sum(int(s.get(key, 0)) for s in suites) for key in ('tests','failures','errors','skipped')})
 finally:
-    if old_config is None: CONFIG.unlink(missing_ok=True)
-    else: CONFIG.write_bytes(old_config)
+    CONFIG.unlink(missing_ok=True)
     if created:
         for bucket in ('avatars', 'street-icons'):
             names = sql(f"select name from storage.objects where bucket_id='{bucket}' and split_part(name,'/',1) in ('{recipient}','{inviter}');")
@@ -98,4 +103,7 @@ finally:
           delete from private.profiles where id in ('{inviter}','{recipient}');
           delete from private.members where id in ('{inviter}','{recipient}');
           delete from auth.users where id in ('{inviter}','{recipient}');""")
-    subprocess.run(['./gradlew', ':app:clean'], cwd=ROOT/'android', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    env = os.environ.copy()
+    env.setdefault('ANDROID_HOME', str(Path.home()/'Library/Android/sdk'))
+    env.setdefault('JAVA_HOME', '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home')
+    subprocess.run(['./gradlew', ':app:clean'], cwd=ROOT/'android', env=env, check=True, stdout=subprocess.DEVNULL)
