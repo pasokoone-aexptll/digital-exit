@@ -104,6 +104,9 @@ private class AccountApp(private val context: android.content.Context) {
     var name by mutableStateOf("")
     var blocked by mutableStateOf("")
     var mapCount by mutableStateOf<String?>(null)
+    var mapStreet by mutableStateOf<JSONObject?>(null)
+    var mapPresence by mutableStateOf<JSONObject?>(null)
+    var mapPins by mutableStateOf<JSONObject?>(null)
     var mapMessages by mutableStateOf<List<JSONObject>>(emptyList())
     var mapStateKey by mutableStateOf<String?>(null)
     var homePins by mutableStateOf<JSONObject?>(null)
@@ -230,10 +233,21 @@ private class AccountApp(private val context: android.content.Context) {
     }
     suspend fun refreshNotifications() {
         run {
-            val result = api!!.call("notification_list").optJSONArray("notifications")
+            val result = api!!.call("notification_list").optJSONArray("items")
             notifications = if (result == null) emptyList() else (0 until result.length()).map(result::getJSONObject)
         }
     }
+    fun submit(kind: String, body: JSONObject): JSONObject {
+        val store = visitIntent ?: throw ClientFailure("stale_session")
+        val clock = ServerClock()
+        clock.synchronize(api!!)
+        return CommandClient(api,store,clock).submit(kind,body)
+    }
+    suspend fun search(query: String, purpose: String = "mention"): List<JSONObject> = withContext(Dispatchers.IO) {
+        val rows = api!!.call("member_search",JSONObject().put("query",query).put("for",purpose)).getJSONArray("people")
+        (0 until rows.length()).map(rows::getJSONObject)
+    }
+    suspend fun sendChat(draft: ChatDraft) = run { submit("chat_send",draft.payload()) }
     suspend fun refreshProfile() { run { profile = api!!.call("profile_get") } }
     suspend fun registerPush(token: String) {
         run { api!!.call("push_registration", JSONObject().put("action", "register").put("environment", "fcm").put("token", token)) }
@@ -241,6 +255,9 @@ private class AccountApp(private val context: android.content.Context) {
     suspend fun refreshMap(signal: String? = null) {
         val repository = mapRepository ?: return
         withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime(), signal) }
+        mapStreet = repository.street
+        mapPresence = repository.presence
+        mapPins = repository.pins
         mapCount = repository.presence?.optInt("count")?.toString()
         mapMessages = repository.messagesOldestFirst()
         mapStateKey = repository.stateKey
@@ -371,7 +388,7 @@ private class AccountApp(private val context: android.content.Context) {
             if (grants.values.any { it }) permissionGranted() else app.error = "txt.entry.location_denied"
         }
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) { MapSurface() }
+            Box(Modifier.weight(1f).fillMaxWidth()) { MapSurface(app.mapStreet, app.mapPresence, app.mapPins) }
             Text(app.mapCount ?: "—", Modifier.testTag("map.street_count"))
             Box(Modifier.testTag("map.act.entry_switch.st.${if (app.visitState in setOf("observing", "ghost")) "on" else "off"}")) {
             KButton("map.act.entry_switch", if (app.visitState in setOf("observing", "ghost")) "txt.exit.confirm" else "txt.entry.review_enter") {
@@ -382,9 +399,37 @@ private class AccountApp(private val context: android.content.Context) {
             }
             }
             KText("map.visit_state", if (app.visitState == "location_permission_lost") "txt.state.location_lost" else "txt.state.${app.visitState}")
-            KText("map.chat.title", "txt.chat.title")
-            for (message in app.mapMessages) {
-                message.optString("body").takeIf(String::isNotBlank)?.let { Text(it, Modifier.testTag("map.chat.messages.row.body")) }
+            var draft by remember { mutableStateOf(ChatDraft()) }
+            var suggestions by remember { mutableStateOf(emptyList<JSONObject>()) }
+            LaunchedEffect(draft.query) {
+                suggestions = emptyList()
+                val query = draft.query ?: return@LaunchedEffect
+                kotlinx.coroutines.delay(180)
+                try { suggestions = app.search(query) }
+                catch (_: kotlinx.coroutines.CancellationException) { return@LaunchedEffect }
+                catch (_: Exception) { app.error = "txt.common.offline_read" }
+            }
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(0.6f).fillMaxWidth(), reverseLayout = true) {
+                items(app.mapMessages.size) { index ->
+                    val message = app.mapMessages[app.mapMessages.lastIndex-index]
+                    if (!message.isNull("body")) Text(message.getString("body"), Modifier.testTag("map.chat.messages.row.body"))
+                }
+            }
+            if (suggestions.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.testTag("map.chat.mention_candidates")) {
+                items(suggestions.size) { index ->
+                    val person = suggestions[index]
+                    TextButton(onClick = {
+                        val next = draft.select(person.getString("id"),person.getString("name"))
+                        if (next == draft) app.error = "txt.chat.mention_limit" else draft = next
+                    }) { Text(person.getString("name")) }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(draft.text, { draft = draft.edit(it) }, Modifier.weight(1f).testTag("map.chat.act.input"),
+                    enabled = !app.busy, maxLines = 3, placeholder = { Text(TextCatalog.get("txt.chat.input_placeholder")) })
+                KButton("map.chat.act.send","txt.chat.send",!app.busy && draft.text.isNotBlank() && draft.text.codePointCount(0,draft.text.length) <= 500) {
+                    scope.launch { if (app.sendChat(draft)) { draft = ChatDraft(); app.refreshMap("chat") } }
+                }
             }
             if (app.mapStateKey == "st.offline") KText("map.toast", "txt.common.offline_read")
             app.error?.let { KText("map.error", it) }
