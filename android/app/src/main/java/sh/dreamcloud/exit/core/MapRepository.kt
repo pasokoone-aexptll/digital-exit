@@ -15,7 +15,7 @@ class MapRepository(private val api: StreetCalling) {
         if (!visible) return
         try {
             if (street == null) street = api.call("street_get")
-            if (presencePoller.shouldFetch(true, nowMillis)) presence = api.call("presence_get")
+            if (signal == null && presencePoller.shouldFetch(true, nowMillis)) presence = api.call("presence_get")
             if (signal == null || signal == "pin") pins = api.call("pin_list")
             if (signal == null || signal == "chat") chat = api.call("chat_list")
             stateKey = null

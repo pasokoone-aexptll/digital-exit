@@ -22,6 +22,8 @@ class MapRepositoryTest {
         calls.clear(); map.refresh(true, 1000, "chat")
         assertEquals(listOf("chat_list"), calls)
         calls.clear(); map.refresh(true, 30000, "pin")
-        assertEquals(listOf("presence_get", "pin_list"), calls)
+        assertEquals(listOf("pin_list"), calls)
+        calls.clear(); map.refresh(true, 30000)
+        assertEquals(listOf("presence_get", "pin_list", "chat_list"), calls)
     }
 }

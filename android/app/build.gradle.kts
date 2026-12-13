@@ -54,6 +54,7 @@ dependencies {
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("com.google.guava:guava:33.3.1-android")
     implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
+    implementation("com.squareup.okhttp3:okhttp:5.3.0")
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-messaging")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

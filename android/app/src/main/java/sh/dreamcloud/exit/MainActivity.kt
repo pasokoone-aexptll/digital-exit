@@ -15,6 +15,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +27,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -34,6 +38,8 @@ import java.time.Instant
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import sh.dreamcloud.exit.core.*
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +56,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             val app = remember { AccountApp(this) }
             LaunchedEffect(Unit) { app.refresh() }
+            val owner = LocalLifecycleOwner.current
+            DisposableEffect(owner, app) {
+                val observer = LifecycleEventObserver { _, event ->
+                    when (event) {
+                        Lifecycle.Event.ON_RESUME -> app.foreground(true)
+                        Lifecycle.Event.ON_PAUSE -> app.foreground(false)
+                        else -> Unit
+                    }
+                }
+                owner.lifecycle.addObserver(observer)
+                onDispose { owner.lifecycle.removeObserver(observer); app.close() }
+            }
             LaunchedEffect(requestedScreen, app.screen) {
                 if (requestedScreen == "inbox" && app.screen == "home") { app.screen = "inbox"; requestedScreen = null }
             }
@@ -60,6 +78,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private class AccountApp(private val context: android.content.Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val transport = if (BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_PUBLIC_KEY.isNotBlank())
         Transport(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLIC_KEY) else null
     private val auth = transport?.let { AuthSession(it, KeystoreCredentials(context)) }
@@ -90,6 +109,41 @@ private class AccountApp(private val context: android.content.Context) {
     var profile by mutableStateOf<JSONObject?>(null)
     var operator by mutableStateOf(false)
     var operatorRows by mutableStateOf<List<JSONObject>>(emptyList())
+    private var foreground = true
+    private var signals: RealtimeSignals? = null
+    private var signalSession: java.util.UUID? = null
+    fun foreground(active: Boolean) {
+        foreground = active
+        if (active) scope.launch { startSignals() } else signals?.stop()
+    }
+    fun close() { signals?.close(); signals = null; scope.cancel() }
+    private suspend fun startSignals() {
+        if (!foreground || router?.account?.status != "active") return
+        val credentials = auth?.current() ?: return
+        if (signals == null || signalSession != credentials.sessionId) {
+            signals?.close(); signals = null; signalSession = credentials.sessionId
+            val streetId = runCatching { withContext(Dispatchers.IO) { api!!.call("street_get").getString("id") } }.getOrNull() ?: return
+            signals = RealtimeSignals(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLIC_KEY,
+                streetId, credentials.userId.toString(), { auth!!.authorize() }) { event ->
+                scope.launch {
+                    when (event) {
+                        SignalEvent.Connected -> {
+                            if (screen == "map") refreshMap()
+                            if (screen == "inbox") refreshNotifications()
+                        }
+                        SignalEvent.Disconnected -> { if (screen == "map") mapStateKey = "st.offline" }
+                        is SignalEvent.Changed -> when (event.kind) {
+                            SignalKind.PIN, SignalKind.CHAT -> if (screen == "map") refreshMap(event.kind.name.lowercase())
+                            SignalKind.NOTIFICATION -> if (screen == "inbox") refreshNotifications()
+                            SignalKind.ACCOUNT -> refresh()
+                            SignalKind.VISIBILITY -> if (screen == "map") refreshMap()
+                        }
+                    }
+                }
+            }
+        }
+        signals?.start()
+    }
     suspend fun refreshOperator(kind: String) {
         if (!operator || kind !in setOf("op_members", "op_reports", "op_invites", "op_stickers")) return
         run {
@@ -114,9 +168,9 @@ private class AccountApp(private val context: android.content.Context) {
     suspend fun registerPush(token: String) {
         run { api!!.call("push_registration", JSONObject().put("action", "register").put("environment", "fcm").put("token", token)) }
     }
-    suspend fun refreshMap() {
+    suspend fun refreshMap(signal: String? = null) {
         val repository = mapRepository ?: return
-        withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime()) }
+        withContext(Dispatchers.IO) { repository.refresh(true, SystemClock.elapsedRealtime(), signal) }
         mapCount = repository.presence?.optInt("count")?.toString()
         mapMessages = repository.messagesOldestFirst()
         mapStateKey = repository.stateKey
@@ -139,6 +193,8 @@ private class AccountApp(private val context: android.content.Context) {
         withContext(Dispatchers.IO) { router.refresh() }
         screen = router.destination
         operator = router.account?.operator == true
+        if (router.account?.status != "active") { signals?.close(); signals = null; signalSession = null }
+        else startSignals()
         blocked = router.account?.status ?: ""
         if (router.stateKey != null) error = "txt.common.offline_read"
         if (screen == "consent") run { policy = api!!.call("policy_get") }
