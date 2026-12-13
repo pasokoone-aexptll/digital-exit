@@ -239,8 +239,15 @@ struct ChatHistory: UIViewControllerRepresentable {
         }
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
             jumping = false
-            let point = scrollView.panGestureRecognizer.location(in: scrollView)
-            fingerRow = orderedIDs.first { sizes[$0]?.contains(point) == true }
+            #if DEBUG
+            if GestureTrace.shared.enabled {
+                let point = scrollView.panGestureRecognizer.location(in: scrollView)
+                // 行間から始まったときも、新着の前後で同じ行を測る。
+                fingerRow = orderedIDs.first { sizes[$0]?.contains(point) == true }
+                    ?? orderedIDs.first { (sizes[$0]?.maxY ?? -.infinity) >= point.y }
+                    ?? orderedIDs.last
+            }
+            #endif
             // 速さは動き出しでは小さく出るので、広げるかどうかは少し待って決める。
             flicking = false; expandPending = !model.historyDragging; dragStartedAt = CACurrentMediaTime()
             record()
