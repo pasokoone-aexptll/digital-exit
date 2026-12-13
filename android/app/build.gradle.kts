@@ -38,6 +38,10 @@ android {
         buildConfigField("String", "FCM_API_KEY", "\"${localConfig.getProperty("fcm.apiKey", "")}\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"${localConfig.getProperty("fcm.projectId", "")}\"")
         buildConfigField("String", "FCM_SENDER_ID", "\"${localConfig.getProperty("fcm.senderId", "")}\"")
+        buildConfigField("String", "LOCAL_TEST_TOKEN", "\"${localConfig.getProperty("localTest.token", "")}\"")
+        buildConfigField("String", "LOCAL_TEST_USER", "\"${localConfig.getProperty("localTest.user", "")}\"")
+        buildConfigField("String", "LOCAL_TEST_SESSION", "\"${localConfig.getProperty("localTest.session", "")}\"")
+        buildConfigField("String", "LOCAL_TEST_INVITE", "\"${localConfig.getProperty("localTest.invite", "")}\"")
     }
 }
 

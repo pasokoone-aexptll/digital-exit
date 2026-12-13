@@ -9,6 +9,7 @@ data class AccountAccess(
     val operator: Boolean,
     val review: Boolean,
 ) {
+    val member: Boolean get() = status != "unregistered"
     companion object {
         private val statuses = setOf("unregistered", "consent_required", "setup_required", "active", "suspended", "withdrawn")
         private val missingOrder = listOf("name", "avatar", "street_icon")

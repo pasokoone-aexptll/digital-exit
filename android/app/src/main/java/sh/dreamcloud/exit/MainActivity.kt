@@ -94,6 +94,7 @@ private class AccountApp(private val context: android.content.Context) {
     var password by mutableStateOf("")
     var sentAt by mutableLongStateOf(0L)
     var sentEmail by mutableStateOf("")
+    var registeredNotice by mutableStateOf(false)
     var policy by mutableStateOf<JSONObject?>(null)
     var age by mutableStateOf("")
     var guardian by mutableStateOf(false)
@@ -199,9 +200,9 @@ private class AccountApp(private val context: android.content.Context) {
         if (router.stateKey != null) error = "txt.common.offline_read"
         if (screen == "consent") run { policy = api!!.call("policy_get") }
     }
-    fun choose(create: Boolean) { creating = create; screen = "auth_email"; error = null }
+    fun choose(create: Boolean) { creating = create; registeredNotice = false; screen = "auth_email"; error = null }
     suspend fun sendCode() {
-        if (sentAt != 0L && SystemClock.elapsedRealtime() - sentAt < 60000L) {
+        if (AuthCodeTimer.remainingSeconds(sentAt, SystemClock.elapsedRealtime()) > 0) {
             if (email == sentEmail) screen = "auth_code" else error = "txt.common.rate_limited"
             return
         }
@@ -211,7 +212,11 @@ private class AccountApp(private val context: android.content.Context) {
     }
     suspend fun verify() {
         if (code.length != 6) return
-        if (run { (auth ?: throw ClientFailure("invalid_configuration")).login(email, code) }) { email = ""; code = ""; refresh() }
+        if (run { (auth ?: throw ClientFailure("invalid_configuration")).login(email, code) }) {
+            email = ""; code = ""; refresh()
+            registeredNotice = creating && router?.account?.member == true
+            creating = false
+        }
     }
     suspend fun review() {
         if (run { (auth ?: throw ClientFailure("invalid_configuration")).loginReview(email, password) }) { email = ""; password = ""; refresh() }
@@ -223,7 +228,7 @@ private class AccountApp(private val context: android.content.Context) {
             .put("terms_accepted", true).put("policy_version", version)) }) refresh()
     }
     suspend fun decline() {
-        if (blocked.isNotEmpty()) { screen = "withdraw"; return }
+        if (router?.account?.member == true) { screen = "withdraw"; return }
         if (run { api!!.call("consent_decline"); auth!!.clear() }) refresh()
     }
     suspend fun saveName() {
@@ -309,7 +314,10 @@ private class AccountApp(private val context: android.content.Context) {
     var dialog by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (app.screen) {
-            "launch" -> CircularProgressIndicator(Modifier.testTag("launch.st.playing"))
+            "launch" -> {
+                CircularProgressIndicator(Modifier.testTag("launch.st.playing"))
+                if (app.error == "txt.common.offline_read") KButton("launch.act.retry", "txt.common.retry") { scope.launch { app.refresh() } }
+            }
             "welcome" -> {
                 KText("welcome.title", "txt.auth.welcome_title")
                 KButton("welcome.act.create", "txt.auth.create_account") { app.choose(true) }
@@ -324,9 +332,13 @@ private class AccountApp(private val context: android.content.Context) {
                 KButton("auth_email.act.back", "txt.common.back") { app.screen = "welcome" }
             }
             "auth_code" -> {
+                var tick by remember(app.sentAt) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+                LaunchedEffect(app.sentAt) {
+                    while (app.screen == "auth_code") { tick = SystemClock.elapsedRealtime(); kotlinx.coroutines.delay(1000) }
+                }
                 KText("auth_code.sent", "txt.auth.code_sent")
-                OutlinedTextField(app.code, { app.code = it.filter(Char::isDigit).take(6); if (app.code.length == 6) scope.launch { app.verify() } }, modifier = Modifier.testTag("auth_code.act.code"))
-                val remaining = ((60000 - (SystemClock.elapsedRealtime() - app.sentAt)).coerceAtLeast(0) / 1000).toInt()
+                OutlinedTextField(app.code, { app.code = it.filter { char -> char in '0'..'9' }.take(6); if (app.code.length == 6) scope.launch { app.verify() } }, modifier = Modifier.testTag("auth_code.act.code"))
+                val remaining = AuthCodeTimer.remainingSeconds(app.sentAt, tick)
                 if (remaining > 0) KText("auth_code.resend_wait", "txt.auth.resend_wait")
                 else KButton("auth_code.act.resend", "txt.auth.resend") { scope.launch { app.sendCode() } }
                 KButton("auth_code.act.change_email", "txt.auth.change_email") { app.screen = "auth_email" }
@@ -448,6 +460,7 @@ private class AccountApp(private val context: android.content.Context) {
                 KButton("${app.screen}.act.back", "txt.common.back") { app.screen = "settings" }
             }
         }
+        if (app.registeredNotice) KText("auth_code.st.registered_notice", "txt.auth.already_registered")
         app.error?.let { KText("${app.screen}.error", it) }
         if (app.busy) CircularProgressIndicator()
     }

@@ -26,6 +26,8 @@ class CoreInstrumentedTest {
         assertEquals("setup_icon", access("setup_required", listOf("street_icon")).destination())
         assertEquals("home", access("active").destination())
         assertEquals("blocked_access", access("suspended").destination())
+        assertFalse(access("unregistered").member)
+        assertTrue(access("consent_required").member)
     }
 
     @Test fun offlineWriteKeepsPendingIdAndNeverRetriesByItself() {
