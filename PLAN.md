@@ -79,7 +79,7 @@
 | P-40a | M5 | Android：土台（Gradle・Compose・エミュレーター・android-check.sh）（`prompts/P-40.md`） | 済み | 2026-12-13 | `results/P-40.md` |
 | P-40b | M5 | Android：通信・ログイン・時計・受付・意思の記録（`prompts/P-40.md`） | 止まった（Realtime の通し試験と §12 の画面が未達） | | `results/P-40.md` |
 | P-40c | M5 | Android：アカウントの画面（`prompts/P-40.md`） | 止まった（ローカル通し試験は成功、画面操作の通し試験が未達） | | `results/P-40.md` |
-| P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | 止まった（入街・観測・退出をつなぐ連携が未実装） | | `results/P-40.md` |
+| P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | 止まった（基本の連携は追加、ゴースト・背面観測・通知の通し試験が未達） | | `results/P-40.md` |
 | P-40e | M5 | Android：地図（MapLibre）・気配・チャット（`prompts/P-40.md`） | 止まった（地図上の印・PIN・チャット送信が未実装） | | `results/P-40.md` |
 | P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | 止まった（PIN操作・招待発行・ブロック・通報の画面が未実装） | | `results/P-40.md` |
 | P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | 止まった（運営操作と NFC 書込の画面連携・結果通知が未実装） | | `results/P-40.md` |

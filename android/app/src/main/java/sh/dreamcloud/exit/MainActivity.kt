@@ -2,10 +2,12 @@ package sh.dreamcloud.exit
 
 import android.os.Bundle
 import android.content.Intent
+import android.app.Activity
 import android.os.SystemClock
 import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.location.Location
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -113,11 +115,78 @@ private class AccountApp(private val context: android.content.Context) {
     private var foreground = true
     private var signals: RealtimeSignals? = null
     private var signalSession: java.util.UUID? = null
+    private var visitCoordinator: VisitCoordinator? = null
+    private var visitSession: java.util.UUID? = null
+    private var visitIntent: IntentStore? = null
+    private var locationStarted = false
+    var visitState by mutableStateOf("not_joined")
+    val reviewAccount get() = router?.account?.review == true
+    private fun ensureVisit(): VisitCoordinator? {
+        val credentials = auth?.current() ?: return null
+        if (visitCoordinator == null || visitSession != credentials.sessionId) {
+            VisitLocationEvents.listener = null
+            val intent = IntentStore(context, BuildConfig.SUPABASE_URL, credentials.sessionId)
+            visitIntent = intent; visitSession = credentials.sessionId
+            visitCoordinator = VisitCoordinator(api ?: return null, intent, ServerClock())
+        }
+        return visitCoordinator
+    }
+    private fun locationReceived(location: Location) {
+        val coordinator = visitCoordinator ?: return
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    coordinator.observe(LocationSample(GeoCoordinate(location.latitude, location.longitude),
+                        Instant.ofEpochMilli(location.time), location.accuracy.toDouble()))
+                }
+            } catch (_: Exception) { }
+            visitState = coordinator.state
+            if (visitState !in setOf("observing", "ghost", "no_location")) stopLocation()
+        }
+    }
+    private fun startLocation() {
+        if (locationStarted || reviewAccount || visitState !in setOf("observing", "ghost", "no_location")) return
+        VisitLocationEvents.listener = ::locationReceived
+        try { ContextCompat.startForegroundService(context, Intent(context, VisitLocationService::class.java)); locationStarted = true }
+        catch (_: Exception) { visitState = "location_permission_lost" }
+    }
+    private fun stopLocation() {
+        locationStarted = false
+        VisitLocationEvents.listener = null
+        context.stopService(Intent(context, VisitLocationService::class.java))
+    }
+    suspend fun resumeVisit() {
+        val coordinator = ensureVisit() ?: return
+        try { withContext(Dispatchers.IO) { coordinator.resume() }; visitState = coordinator.state; startLocation() }
+        catch (_: Exception) { visitState = "offline" }
+    }
+    suspend fun enterVisit(stickerId: String? = null) {
+        val coordinator = ensureVisit() ?: return
+        try {
+            withContext(Dispatchers.IO) {
+                coordinator.enter(stickerId, reviewAccount)
+                if (reviewAccount && coordinator.state == "observing") {
+                    val now = Instant.now()
+                    coordinator.area?.reviewCoordinate()?.let { point -> coordinator.observe(LocationSample(point, now, 5.0), now) }
+                }
+            }
+            visitState = coordinator.state; startLocation()
+        } catch (failure: Exception) {
+            visitState = coordinator.state
+            error = if (failure is ClientFailure && failure.reason == "offline") "txt.entry.network_failed" else "txt.entry.nfc_failed"
+        }
+    }
+    suspend fun exitVisit(reason: String = "manual") {
+        val coordinator = ensureVisit() ?: return
+        stopLocation()
+        try { withContext(Dispatchers.IO) { coordinator.exit(reason) }; visitState = coordinator.state }
+        catch (_: Exception) { visitState = "exit_pending"; error = "txt.common.offline_write" }
+    }
     fun foreground(active: Boolean) {
         foreground = active
         if (active) scope.launch { startSignals() } else signals?.stop()
     }
-    fun close() { signals?.close(); signals = null; scope.cancel() }
+    fun close() { stopLocation(); signals?.close(); signals = null; scope.cancel() }
     private suspend fun startSignals() {
         if (!foreground || router?.account?.status != "active") return
         val credentials = auth?.current() ?: return
@@ -195,7 +264,7 @@ private class AccountApp(private val context: android.content.Context) {
         screen = router.destination
         operator = router.account?.operator == true
         if (router.account?.status != "active") { signals?.close(); signals = null; signalSession = null }
-        else startSignals()
+        else { startSignals(); resumeVisit() }
         blocked = router.account?.status ?: ""
         if (router.stateKey != null) error = "txt.common.offline_read"
         if (screen == "consent") run { policy = api!!.call("policy_get") }
@@ -262,13 +331,20 @@ private class AccountApp(private val context: android.content.Context) {
                 if (avatar) JSONObject().put("path", path) else JSONObject().put("id", prepared.getString("id")))
         }) refresh()
     }
-    suspend fun logout() { if (run { auth!!.serverLogout(); auth.clear() }) refresh() }
+    suspend fun logout() {
+        if (run {
+            api!!.call("push_registration", JSONObject().put("action", "remove"))
+            ensureVisit()?.exit("logout")
+            auth!!.serverLogout(); auth.clear(); visitIntent?.erase()
+        }) { stopLocation(); visitCoordinator = null; visitSession = null; refresh() }
+    }
     suspend fun withdraw() {
         if (run { val ticket = api!!.call("withdraw_prepare").getString("ticket")
             api.call("withdraw_confirm", JSONObject().put("ticket", ticket)); auth!!.clear() }) refresh()
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun AccountScreen(app: AccountApp) {
     val scope = rememberCoroutineScope()
     val contextForPush = LocalContext.current
@@ -287,22 +363,65 @@ private class AccountApp(private val context: android.content.Context) {
         }
     }
     if (app.screen == "map") {
+        var nfcOpen by remember { mutableStateOf(false) }
+        var reviewOpen by remember { mutableStateOf(false) }
+        var exitOpen by remember { mutableStateOf(false) }
+        fun permissionGranted() { if (app.reviewAccount) reviewOpen = true else nfcOpen = true }
+        val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+            if (grants.values.any { it }) permissionGranted() else app.error = "txt.entry.location_denied"
+        }
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) { MapSurface() }
             Text(app.mapCount ?: "—", Modifier.testTag("map.street_count"))
+            Box(Modifier.testTag("map.act.entry_switch.st.${if (app.visitState in setOf("observing", "ghost")) "on" else "off"}")) {
+            KButton("map.act.entry_switch", if (app.visitState in setOf("observing", "ghost")) "txt.exit.confirm" else "txt.entry.review_enter") {
+                if (app.visitState in setOf("observing", "ghost")) exitOpen = true
+                else if (ContextCompat.checkSelfPermission(contextForPush, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(contextForPush, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) permissionGranted()
+                else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            }
+            }
+            KText("map.visit_state", if (app.visitState == "location_permission_lost") "txt.state.location_lost" else "txt.state.${app.visitState}")
             KText("map.chat.title", "txt.chat.title")
             for (message in app.mapMessages) {
                 message.optString("body").takeIf(String::isNotBlank)?.let { Text(it, Modifier.testTag("map.chat.messages.row.body")) }
             }
             if (app.mapStateKey == "st.offline") KText("map.toast", "txt.common.offline_read")
+            app.error?.let { KText("map.error", it) }
             KButton("tab.home", "txt.tab.home") { app.screen = "home" }
         }
+        if (nfcOpen) {
+            DisposableEffect(nfcOpen) {
+                val started = SystemClock.elapsedRealtime()
+                val reader = StickerReader(contextForPush as Activity) { identifier ->
+                    if (identifier == null) { app.error = "txt.entry.nfc_failed"; nfcOpen = false }
+                    else scope.launch {
+                        app.enterVisit(identifier)
+                        val wait = 3000L - (SystemClock.elapsedRealtime() - started)
+                        if (wait > 0) kotlinx.coroutines.delay(wait)
+                        nfcOpen = false
+                    }
+                }
+                if (!reader.start()) { app.error = "txt.entry.nfc_failed"; nfcOpen = false }
+                onDispose { reader.stop() }
+            }
+            ModalBottomSheet(onDismissRequest = { nfcOpen = false }) { KText("entry.st.reading", "txt.entry.nfc_prompt") }
+        }
+        if (reviewOpen) AlertDialog(onDismissRequest = { reviewOpen = false },
+            title = { Text(TextCatalog.get("txt.entry.review_note")) },
+            confirmButton = { TextButton(onClick = { reviewOpen = false; scope.launch { app.enterVisit() } }, Modifier.testTag("entry.act.review_enter")) { Text(TextCatalog.get("txt.entry.review_enter")) } },
+            dismissButton = { TextButton(onClick = { reviewOpen = false }, Modifier.testTag("entry.act.close")) { Text(TextCatalog.get("txt.common.cancel")) } })
+        if (exitOpen) AlertDialog(onDismissRequest = { exitOpen = false },
+            title = { Text(TextCatalog.get("txt.exit.title")) },
+            text = { Text(TextCatalog.get("txt.exit.detail")) },
+            confirmButton = { TextButton(onClick = { exitOpen = false; scope.launch { app.exitVisit() } }, Modifier.testTag("exit_dialog.act.confirm")) { Text(TextCatalog.get("txt.exit.confirm")) } },
+            dismissButton = { TextButton(onClick = { exitOpen = false }, Modifier.testTag("exit_dialog.act.cancel")) { Text(TextCatalog.get("txt.common.cancel")) } })
         LaunchedEffect(app.screen) {
             while (app.screen == "map") { app.refreshMap(); kotlinx.coroutines.delay(30000) }
         }
         return
     }
-    val context = LocalContext.current
+    val context = contextForPush
     var cameraOpen by remember { mutableStateOf(false) }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         cameraOpen = granted
