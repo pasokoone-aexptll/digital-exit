@@ -82,7 +82,7 @@
 | P-40d | M5 | Android：位置・入街・滞在・退出・ゴースト・NFC（`prompts/P-40.md`） | 止まった（基本の連携は追加、ゴースト・背面観測・通知の通し試験が未達） | | `results/P-40.md` |
 | P-40e | M5 | Android：地図（MapLibre）・気配・チャット（`prompts/P-40.md`） | 止まった（地図操作とチャットの全条件を画面で未検証） | | `results/P-40.md` |
 | P-40f | M5 | Android：Home・PIN・お知らせ・設定・ブロック・通報（`prompts/P-40.md`） | 止まった（PIN・設定・通報等に画面未検証と未実装あり） | | `results/P-40.md` |
-| P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | 止まった（運営操作と NFC 書込の画面連携・結果通知が未実装） | | `results/P-40.md` |
+| P-40g | M5 | Android：運営の画面と NFC の書き込み（`prompts/P-40.md`） | 止まった（運営画面と NFC 書込・結果送信が未接続） | | `results/P-40.md` |
 | P-40h | M5 | Android：Push（FCM）と合図（Realtime）（`prompts/P-40.md`） | 止まった（Realtime と FCM の端末通し試験が未達） | | `results/P-40.md` |
 | P-40i | M5 | Android：台帳と仕上げ（`prompts/P-40.md`） | 止まった（Android 条件の一部20件・未試験23件） | | `results/P-40.md` |
 | P-41 | — | iOS 版の実装品質の監査と改善（特に UI。ブランチ `ios-quality`、`prompts/P-41.md`） | まだ | | |

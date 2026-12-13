@@ -9,6 +9,7 @@ import android.nfc.tech.NdefFormatable
 interface WritableSticker {
     fun write(message: NdefMessage)
     fun read(): NdefMessage?
+    fun isLocked(): Boolean = false
     fun lock()
 }
 
@@ -17,6 +18,7 @@ class StickerWriteFlow(private val target: WritableSticker) {
     fun execute(identifier: String): Boolean {
         require(Regex("DX1-[A-Z0-9]{16}").matches(identifier))
         val message = NdefMessage(arrayOf(NdefRecord.createTextRecord("en", identifier)))
+        if (target.isLocked()) return StickerRecord.identifier(target.read()) == identifier
         target.write(message)
         if (StickerRecord.identifier(target.read()) != identifier) return false
         target.lock()
@@ -25,6 +27,7 @@ class StickerWriteFlow(private val target: WritableSticker) {
 }
 
 class AndroidWritableSticker(private val tag: Tag) : WritableSticker {
+    override fun isLocked() = Ndef.get(tag)?.isWritable == false
     override fun write(message: NdefMessage) {
         val ndef = Ndef.get(tag)
         if (ndef != null) {
@@ -49,4 +52,12 @@ class AndroidWritableSticker(private val tag: Tag) : WritableSticker {
         ndef.connect()
         try { require(ndef.canMakeReadOnly()); require(ndef.makeReadOnly()) } finally { ndef.close() }
     }
+}
+
+// A retry after a lost RPC response must never rewrite a locked sticker.
+suspend fun verifySticker(target: WritableSticker, id: String, identifier: String,
+                          step: suspend (String, org.json.JSONObject) -> Unit): Boolean {
+    if (!StickerWriteFlow(target).execute(identifier)) return false
+    step("op_sticker_step", org.json.JSONObject().put("id", id).put("step", "verified_locked"))
+    return true
 }

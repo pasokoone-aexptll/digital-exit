@@ -28,4 +28,21 @@ class StickerWriteFlowTest {
         assertFalse(StickerWriteFlow(fake).execute(id))
         assertFalse(fake.locked)
     }
+    @Test fun lockedRetryOnlyAcknowledgesMatchingTag() = kotlinx.coroutines.runBlocking {
+        val fake = object : WritableSticker {
+            override fun isLocked() = true
+            override fun write(message: NdefMessage) = error("unexpected write")
+            override fun read() = NdefMessage(arrayOf(android.nfc.NdefRecord.createTextRecord("en", id)))
+            override fun lock() = error("unexpected lock")
+        }
+        assertFalse(verifySticker(fake, "row", "DX1-ABCDEFGHIJKLMNOP".replace("A","Z")) { _, _ -> fail() })
+        var calls = 0
+        assertTrue(verifySticker(fake, "row", id) { method, args ->
+            assertEquals("op_sticker_step", method)
+            assertEquals("row", args.getString("id"))
+            assertEquals("verified_locked", args.getString("step"))
+            calls++
+        })
+        assertEquals(1, calls)
+    }
 }
