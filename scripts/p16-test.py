@@ -84,10 +84,17 @@ JPEG = base64.b64decode('/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYd
 BUILD = Path(os.environ.get('TASK_BUILD_DIR', ROOT/'.build/P-16'))
 BUILD.mkdir(parents=True, exist_ok=True)
 SECRET = secrets.token_urlsafe(32)
-FAKE = subprocess.Popen(['deno','run','--allow-net','scripts/p16-fake-apns.ts'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+ANDROID = os.environ.get('P40_ANDROID') == '1'
+FAKE = subprocess.Popen(['deno','run','--allow-net','scripts/p16-fake-apns.ts']+(['--android'] if ANDROID else []),cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
 CONFIG = json.loads(FAKE.stdout.readline())
+android_env = []
+if ANDROID:
+    endpoint='http://host.docker.internal:'+str(CONFIG['fcmPort'])
+    service=json.dumps({'client_email':'test@example.invalid','private_key':CONFIG['fcmKey']})
+    android_env=['FCM_PROJECT_ID=local-test', "FCM_SERVICE_ACCOUNT_JSON='"+service+"'",
+                 'FCM_SEND_URL='+endpoint+'/send','FCM_OAUTH_URL='+endpoint+'/token']
 ENVFILE = BUILD/'functions.env'
-ENVFILE.write_text('\n'.join([
+ENVFILE.write_text('\n'.join(android_env+[
     'MAINTENANCE_SECRET='+SECRET,
     'MAINTENANCE_DB_URL='+STATUS['DB_URL'].replace('127.0.0.1','host.docker.internal'),
     'MAINTENANCE_API_KEY='+STATUS['SECRET_KEY'],
@@ -179,6 +186,19 @@ try:
     nid=notify(); sql(f"update private.members set withdrawn_at=now() where id='{PEOPLE[0]}';")
     check(worker('push')==200 and len(fake()['records'])==before and outbox(nid)['state']=='cancelled','会員でなくなれば送信中止')
     sql(f"update private.members set withdrawn_at=null where id='{PEOPLE[0]}';")
+    if ANDROID:
+        rpc('push_registration',{'action':'register','environment':'fcm','token':'local:synthetic'})
+        nid=notify('pin_changed')
+        check(worker('push')==200 and outbox(nid)['state']=='sent','FCM HTTP v1 配信完了')
+        records=fake()['android']
+        check(len(records)==1,'FCM セッションへ一度だけ送る')
+        message=records[0]['body']['message']
+        check(message['notification']=={'body':'参加中の電信PINが変更されました'} and
+              message['data']=={'destination':'inbox','kind':'pin_changed'} and
+              set(message)=={'notification','data','android','token'},'FCM には固定文言と遷移先のみ')
+        fake('UNREGISTERED'); nid=notify()
+        check(worker('push')==200 and sql(f"select count(*) from private.push_devices where person_id='{PEOPLE[0]}';")=='0','FCM 無効登録を削除')
+        fake('')
     for reason in ['BadDeviceToken','Unregistered','DeviceTokenNotForTopic']:
         rpc('push_registration',{'action':'register','environment':'development','token':'ab12'})
         fake(reason); nid=notify(); check(worker('push')==200,'APNs拒否を処理')

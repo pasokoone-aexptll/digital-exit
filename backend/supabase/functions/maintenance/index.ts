@@ -59,7 +59,7 @@ export async function handler(request: Request): Promise<Response> {
                   fcm = new FCM({ projectID: env('FCM_PROJECT_ID'), clientEmail: service.client_email,
                     privateKey: service.private_key, endpoint: Deno.env.get('FCM_SEND_URL'), oauthEndpoint: Deno.env.get('FCM_OAUTH_URL') });
                 }
-                result = await fcm.send(device as FCMDevice, text, badge);
+                result = await fcm.send(device as FCMDevice, text, badge, notice.kind);
               } else {
                 apns ??= new APNs({ key: env('APNS_PRIVATE_KEY').replaceAll('\\n', '\n'), keyID: env('APNS_KEY_ID'), teamID: env('APNS_TEAM_ID'),
                   topic: 'sh.dreamcloud.exit', refreshSeconds: c.apns_refresh_seconds, timeoutMS: c.worker_timeout_ms,

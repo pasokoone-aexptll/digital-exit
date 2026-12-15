@@ -23,11 +23,11 @@ export class FCM {
     this.cached = { token: result.access_token, expires: now + result.expires_in };
     return result.access_token;
   }
-  async send(device: FCMDevice, text: string, badge: number): Promise<'sent' | 'invalid' | 'retry'> {
+  async send(device: FCMDevice, text: string, badge: number, kind?: string): Promise<'sent' | 'invalid' | 'retry'> {
     const token = await this.authorization();
     const endpoint = this.config.endpoint ?? `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(this.config.projectID)}/messages:send`;
     const response = await this.request(endpoint, { method: 'POST', signal: AbortSignal.timeout(10000), headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ message: { token: device.token, notification: { body: text }, android: { notification: { notification_count: badge } }, data: { destination: 'inbox' } } }) });
+      body: JSON.stringify({ message: { token: device.token, notification: { body: text }, android: { notification: { notification_count: badge } }, data: { destination: 'inbox', ...(kind === 'pin_changed' ? { kind: 'pin_changed' } : {}) } } }) });
     if (response.ok) return 'sent';
     if (response.status === 404 || response.status === 400) {
       const result = await response.json().catch(() => ({}));
