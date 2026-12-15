@@ -29,19 +29,43 @@ import org.json.JSONObject
 import sh.dreamcloud.exit.core.MapFeatures
 import java.time.Instant
 
-@Composable fun MapSurface(street: JSONObject? = null, presence: JSONObject? = null, pins: JSONObject? = null) {
+@Composable fun MapSurface(street: JSONObject? = null, presence: JSONObject? = null, pins: JSONObject? = null,
+    focus: android.location.Location? = null, onCenter: ((LatLng) -> Unit)? = null, onPin: ((JSONObject) -> Unit)? = null) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var fittedArea by remember { mutableStateOf<String?>(null) }
+    val center = androidx.compose.runtime.rememberUpdatedState(onCenter)
+    val select = androidx.compose.runtime.rememberUpdatedState(onPin)
+    val rows = androidx.compose.runtime.rememberUpdatedState(pins)
     val mapView = remember {
         MapLibre.getInstance(context)
         MapView(context).apply {
             onCreate(null)
             getMapAsync { map ->
+                map.addOnCameraIdleListener { map.cameraPosition.target?.let { center.value?.invoke(it) } }
+                map.addOnMapClickListener { position ->
+                    val point = map.projection.toScreenLocation(position)
+                    val records = rows.value?.optJSONArray("pins") ?: return@addOnMapClickListener false
+                    for (index in 0 until records.length()) {
+                        val pin = records.getJSONObject(index)
+                        val place = pin.optJSONObject("place") ?: continue
+                        val pos = map.projection.toScreenLocation(LatLng(place.getDouble("lat"),place.getDouble("lon")))
+                        if (kotlin.math.hypot(point.x-pos.x,point.y-pos.y) < 24 * resources.displayMetrics.density) {
+                            select.value?.invoke(pin)
+                            return@addOnMapClickListener true
+                        }
+                    }
+                    false
+                }
                 val source = BuildConfig.MAP_STYLE_URL
                 if (source.isNotBlank()) map.setStyle(source)
                 else map.setStyle(Style.Builder().fromJson("{\"version\":8,\"sources\":{},\"layers\":[{\"id\":\"background\",\"type\":\"background\",\"paint\":{\"background-color\":\"#ffffff\"}}]}"))
             }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(focus) {
+        if (focus != null) mapView.getMapAsync { map ->
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(focus.latitude,focus.longitude),16.0))
         }
     }
     DisposableEffect(owner, mapView) {
@@ -58,7 +82,7 @@ import java.time.Instant
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer); mapView.onPause(); mapView.onStop(); mapView.onDestroy() }
     }
-    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().testTag("map.surface"), update = { view ->
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().testTag("map.map"), update = { view ->
         view.getMapAsync { map -> map.getStyle { style ->
             fun source(id: String, geojson: String) {
                 val old = style.getSourceAs<GeoJsonSource>(id)

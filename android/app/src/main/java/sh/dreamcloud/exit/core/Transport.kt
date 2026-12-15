@@ -69,6 +69,22 @@ class Transport(private val baseUrl: String, private val publicKey: String) {
             connection.disconnect()
         }
     }
+    fun image(bucket:String,path:String,token:String):android.graphics.Bitmap? {
+        require(bucket in setOf("avatars","street-icons") && path.matches(Regex("[a-zA-Z0-9_./-]+")) && ".." !in path)
+        val connection=URL(baseUrl.trimEnd('/')+"/storage/v1/object/authenticated/$bucket/$path").openConnection() as HttpURLConnection
+        try {
+            connection.useCaches=false
+            connection.instanceFollowRedirects=false
+            connection.connectTimeout=DeviceRules.timeoutMillis
+            connection.readTimeout=DeviceRules.timeoutMillis
+            connection.setRequestProperty("Cache-Control","no-store")
+            connection.setRequestProperty("apikey",publicKey)
+            connection.setRequestProperty("Authorization","Bearer $token")
+            if(connection.responseCode!=200) return null
+            return connection.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }
+        } finally { connection.disconnect() }
+    }
+
     fun uploadJpeg(bucket: String, path: String, data: ByteArray, token: String) {
         require(bucket in setOf("avatars", "street-icons") && !path.contains("..") && !path.startsWith("/"))
         val connection = URL(baseUrl.trimEnd('/') + "/storage/v1/object/$bucket/$path").openConnection() as HttpURLConnection

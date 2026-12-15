@@ -25,6 +25,7 @@ owner-assets/
 # Android のローカル設定・生成物
 android/local.properties
 android/.gradle/
+android/.kotlin/
 android/.avd/
 android/build/
 android/app/build/

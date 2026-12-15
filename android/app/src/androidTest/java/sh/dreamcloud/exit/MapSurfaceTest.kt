@@ -9,6 +9,6 @@ class MapSurfaceTest {
     @get:Rule val compose = createComposeRule()
     @Test fun blankMapCanRenderWithoutStyleConfiguration() {
         compose.setContent { MapSurface() }
-        compose.onNodeWithTag("map.surface").assertExists()
+        compose.onNodeWithTag("map.map").assertExists()
     }
 }

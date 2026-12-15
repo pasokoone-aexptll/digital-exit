@@ -75,10 +75,16 @@ try:
     assert len(issued['code']) == 16
     extra = '\n'.join([f'localTest.token={jwt(recipient)}', f'localTest.user={recipient}',
                        f'localTest.session={recipient}', f'localTest.invite={issued["code"]}'])+'\n'
-    CONFIG.write_text(extra)
-    run = subprocess.run(['bash','scripts/android-check.sh'], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    with CONFIG.open('x') as fixture:
+        CONFIG.chmod(0o600)
+        fixture.write(extra)
+    run = subprocess.run(['bash','scripts/android-check.sh','--fixture-ready'], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print('\n'.join(run.stdout.splitlines()[-12:]))
-    if run.returncode: raise RuntimeError('Android local onboarding test failed')
+    if run.returncode:
+        for line in run.stdout.splitlines():
+            if 'Error:' in line or 'FAILED' in line or line.startswith('e: ') or 'Test.kt:' in line:
+                print(line[:200])
+        raise RuntimeError('Android local onboarding test failed')
     reports = (ROOT/'android/app/build/outputs/androidTest-results/connected').rglob('TEST-*.xml')
     cases = [case for path in reports for case in ET.parse(path).iter('testcase')
              if case.get('classname') == 'sh.dreamcloud.exit.LocalOnboardingTest'
@@ -88,7 +94,10 @@ try:
     print('LocalOnboardingTest: 1/1 executed and passed')
     for folder in ('outputs/androidTest-results/connected','test-results/testDebugUnitTest'):
         suites = [ET.parse(xml).getroot() for xml in (ROOT/'android/app/build'/folder).rglob('TEST-*.xml')]
-        print(folder, {key: sum(int(s.get(key, 0)) for s in suites) for key in ('tests','failures','errors','skipped')})
+        totals={key: sum(int(s.get(key, 0)) for s in suites) for key in ('tests','failures','errors','skipped')}
+        print(folder, totals)
+        if not totals['tests'] or any(totals[k] for k in ('skipped','failures','errors')):
+            raise RuntimeError('Incomplete Android suite')
 finally:
     CONFIG.unlink(missing_ok=True)
     if created:

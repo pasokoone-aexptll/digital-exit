@@ -9,10 +9,10 @@ class LocationGeometryTest {
         val origin = StreetProjection.project(GeoCoordinate(LocationRules.originLatitude, LocationRules.centralLongitude))
         assertEquals(0.0, origin.x, 0.001)
         assertEquals(0.0, origin.y, 0.001)
-        val north = StreetProjection.project(GeoCoordinate(36.00901, LocationRules.centralLongitude))
-        val east = StreetProjection.project(GeoCoordinate(LocationRules.originLatitude, 139.84442))
-        assertTrue(north.y in 999.0..1001.0)
-        assertTrue(east.x in 999.0..1001.0)
+        val north = StreetProjection.project(GeoCoordinate(36.00901233, LocationRules.centralLongitude))
+        val east = StreetProjection.project(GeoCoordinate(LocationRules.originLatitude, 139.8444241))
+        assertTrue(north.y in 999.8..1000.2)
+        assertTrue(east.x in 999.8..1000.2)
     }
 
     @Test fun signedDistanceAndAccuracyTable() {

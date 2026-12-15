@@ -45,4 +45,22 @@ class StickerWriteFlowTest {
         })
         assertEquals(1, calls)
     }
+    @Test fun lostAcknowledgementRetriesWithoutAnotherWrite() = kotlinx.coroutines.runBlocking {
+        var writes=0
+        var reports=0
+        val tag=object:WritableSticker {
+            var value:NdefMessage?=null
+            var locked=false
+            override fun isLocked()=locked
+            override fun read()=value
+            override fun write(message:NdefMessage){writes++;value=message}
+            override fun lock(){locked=true}
+        }
+        try { verifySticker(tag,"row",id){_,_->reports++;throw ClientFailure("offline")};fail() }
+        catch (_:ClientFailure) {}
+        assertTrue(tag.locked)
+        assertTrue(verifySticker(tag,"row",id){_,_->reports++})
+        assertEquals(2,reports)
+        assertEquals(1,writes)
+    }
 }

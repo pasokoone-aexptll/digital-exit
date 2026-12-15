@@ -23,6 +23,7 @@ class ServerClock(
         return Instant.ofEpochMilli(a.serverMillis + elapsedMillis() - a.elapsedMillis)
     }
     fun synchronize(api: StreetCalling) {
+        anchor = null
         var best: Pair<Long, Anchor>? = null
         repeat(DeviceRules.clockSamples) {
             val before = elapsedMillis()

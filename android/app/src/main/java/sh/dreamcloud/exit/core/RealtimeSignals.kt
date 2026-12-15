@@ -54,7 +54,8 @@ class RealtimeSignals(
     private val userTopic = "realtime:user:${userId.lowercase()}"
     private val client = OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).build()
     private val executor = Executors.newSingleThreadScheduledExecutor()
-    private var socket: WebSocket? = null
+    @Volatile var phase="idle"; private set
+    @Volatile private var socket: WebSocket? = null
     private var heartbeat: ScheduledFuture<*>? = null
     private var reconnect: ScheduledFuture<*>? = null
     private var active = false
@@ -74,20 +75,23 @@ class RealtimeSignals(
         socket?.close(1000, null); socket = null
         joined.clear()
     }
+    @Synchronized fun connected() = active && socket != null && joined.size == 2
     fun close() { stop(); executor.shutdownNow(); client.dispatcher.executorService.shutdown() }
     private fun connect(id: Int) {
         executor.execute {
             if (!current(id)) return@execute
             try {
+                phase="authorizing"
                 val access = token()
-                val url = baseUrl.trimEnd('/').replaceFirst(Regex("^http"), "ws") + "/realtime/v1/websocket"
-                val request = Request.Builder().url(url).header("apikey", publicKey)
-                    .header("x-api-key", access).header("Authorization", "Bearer $access").build()
+                val url = baseUrl.trimEnd('/') + "/realtime/v1/websocket?vsn=1.0.0&apikey=" +
+                    java.net.URLEncoder.encode(publicKey,"UTF-8")
+                val request = Request.Builder().url(url).build()
+                phase="connecting"
                 client.newWebSocket(request, object : WebSocketListener() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
                         if (!current(id)) { webSocket.close(1000, null); return }
                         synchronized(this@RealtimeSignals) {
-                            socket = webSocket; joined.clear(); joins.clear()
+                            phase="joining"; socket = webSocket; joined.clear(); joins.clear()
                             for (topic in listOf(streetTopic, userTopic)) {
                                 val payload = JSONObject().put("access_token", access).put("config", JSONObject()
                                     .put("private", true).put("broadcast", JSONObject().put("ack", false).put("self", false))
@@ -98,15 +102,15 @@ class RealtimeSignals(
                         executor.schedule({ if (current(id) && joined.size < 2) webSocket.cancel() }, 12, TimeUnit.SECONDS)
                     }
                     override fun onMessage(webSocket: WebSocket, text: String) {
-                        if (!current(id)) return
+                        if (!current(id) || webSocket !== socket) return
                         val value = runCatching { JSONObject(text) }.getOrNull() ?: return
                         val topic = value.optString("topic")
                         when (value.optString("event")) {
                             "phx_reply" -> if (joins[topic] == value.optString("ref")) {
-                                if (value.optJSONObject("payload")?.optString("status") != "ok") { webSocket.cancel(); return }
+                                if (value.optJSONObject("payload")?.optString("status") != "ok") { phase="join_rejected"; webSocket.cancel(); return }
                                 synchronized(this@RealtimeSignals) { joined.add(topic) }
-                                if (joined.size == 2) {
-                                    attempts = 0; event(SignalEvent.Connected)
+                                if (joined.size == 2 && heartbeat?.isCancelled != false) {
+                                    phase="ready"; attempts = 0; event(SignalEvent.Connected)
                                     heartbeat?.cancel(false)
                                     heartbeat = executor.scheduleAtFixedRate({
                                         try {
@@ -123,15 +127,15 @@ class RealtimeSignals(
                             }
                         }
                     }
-                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { failed(id) }
+                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { if(current(id)) phase="failed:"+t.javaClass.simpleName+":"+response?.code; failed(id) }
                     override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { failed(id) }
                 })
-            } catch (_: Exception) { failed(id) }
+            } catch (ex: Exception) { phase="connect:"+ex.javaClass.simpleName; failed(id) }
         }
     }
     @Synchronized private fun failed(id: Int) {
         if (!current(id) || reconnect?.isDone == false) return
-        heartbeat?.cancel(false); socket = null; joined.clear()
+        heartbeat?.cancel(false); heartbeat = null; socket = null; joined.clear()
         event(SignalEvent.Disconnected)
         val delay = intArrayOf(1, 2, 5, 10)[attempts.coerceAtMost(3)]
         attempts++

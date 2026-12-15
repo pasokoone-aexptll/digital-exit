@@ -9,6 +9,12 @@ export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$repo_dir/android/.avd}"
 adb="$sdk_dir/platform-tools/adb"
 emulator="$sdk_dir/emulator/emulator"
 
+# Use the disposable invitation fixture for a local stack. The inner pass performs the build.
+if [[ "${1:-}" != --fixture-ready ]] && grep -Eq '^supabase.url=http://10\.0\.2\.2:56321/?$' "$repo_dir/android/local.properties" 2>/dev/null; then
+    exec python3 -B "$repo_dir/scripts/android-onboarding-local.py"
+fi
+python3 -B "$repo_dir/scripts/android-generate-text.py" --check
+python3 -B "$repo_dir/scripts/android-interface-audit.py"
 cd "$repo_dir/android"
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 

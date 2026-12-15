@@ -8,7 +8,9 @@ data class AccountAccess(
     val consented: Boolean,
     val operator: Boolean,
     val review: Boolean,
+    val hiddenImages: List<String> = emptyList(),
 ) {
+    fun showRegisteredNotice(creating: Boolean) = creating && member
     val member: Boolean get() = status != "unregistered"
     companion object {
         private val statuses = setOf("unregistered", "consent_required", "setup_required", "active", "suspended", "withdrawn")
@@ -22,7 +24,7 @@ data class AccountAccess(
                     (0 until array.length()).map(array::getString)
                 } else emptyList()
                 if (status == "setup_required" && (missing.isEmpty() || missingOrder.filter { it in missing } != missing)) throw ClientFailure("invalid_response")
-                return AccountAccess(status, missing, value.getBoolean("consented"), value.getBoolean("operator"), value.getBoolean("review"))
+                return AccountAccess(status, missing, value.getBoolean("consented"), value.getBoolean("operator"), value.getBoolean("review"), value.optJSONArray("hidden_images")?.let { rows -> (0 until rows.length()).map(rows::getString) }.orEmpty())
             } catch (_: Exception) { throw ClientFailure("invalid_response") }
         }
     }
