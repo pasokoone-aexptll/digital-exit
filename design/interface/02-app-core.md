@@ -44,7 +44,7 @@ flowchart LR
   n_a669b25331c34949("command_cancel<br>取り消し")
   n_6f3f4b88b99c9123 -->|"呼び出し Core/Commands.swift:61"| n_a669b25331c34949
   n_d6759460b63235d3("time<br>サーバーの時刻を返す")
-  n_5dfa1502654f1859 -->|"呼び出し Core/ServerClock.swift:40"| n_d6759460b63235d3
+  n_5dfa1502654f1859 -->|"呼び出し Core/ServerClock.swift:41"| n_d6759460b63235d3
   n_3ade176e997c055c("checkin_prepare_review<br>NFC を読んだことにする")
   n_23c3cdcaca778b86 -->|"呼び出し Core/Visit/VisitCoordinator.swift:125"| n_3ade176e997c055c
   n_3128ffb2e94be889("checkin_prepare<br>入街の試みを受け付ける")

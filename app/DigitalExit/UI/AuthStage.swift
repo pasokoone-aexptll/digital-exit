@@ -211,7 +211,7 @@ struct AuthStage: View {
                 }
             }
             .padding(.leading, 33.7).frame(width: size.width, height: boxesBottom, alignment: .bottomLeading)
-            ResendGauge(remaining: { demo ? max(0, DeviceRules.codeResendInterval - Date.now.timeIntervalSince(demoSent)) : model.remainingTime }, busy: busy) {
+            ResendGauge(active: phase == .code, remaining: { demo ? max(0, DeviceRules.codeResendInterval - Date.now.timeIntervalSince(demoSent)) : model.remainingTime }, busy: busy) {
                 if demo { demoSent = .now; return }
                 Task { await model.send() }
             }
@@ -545,11 +545,14 @@ struct CodeDigits: View {
 // 再送までのゲージ（招待の QR と同じ TickGauge の緑）が時間と一緒に減り、下の文が「あと何秒」を数える。
 // 60秒たったら、文が青い押せる「メッセージを再送信」に変わる。
 struct ResendGauge: View {
+    let active: Bool
     let remaining: () -> TimeInterval
     let busy: Bool
     let resend: () -> Void
+    @State private var timerPaused = false
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { _ in
+        // ほかの認証段階と再送できる状態では、時間の更新だけ休める。
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !active || timerPaused)) { _ in
             let left = remaining()
             let ready = left <= 0
             VStack(alignment: .leading, spacing: 8) {
@@ -569,7 +572,7 @@ struct ResendGauge: View {
                 }.font(ComponentStyle.rounded(15, .medium)).padding(.leading, 4).frame(height: 20, alignment: .leading).clipped()
                     .animation(.smooth(duration: 0.35), value: ready)
                     .animation(.smooth(duration: 0.25), value: Int(ceil(left)))
-            }
+            }.onChange(of: ready, initial: true) { _, value in timerPaused = value }
         }
     }
 }

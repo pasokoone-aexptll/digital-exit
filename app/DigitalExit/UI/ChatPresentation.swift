@@ -100,7 +100,10 @@ struct ChatMessage: Identifiable, Equatable {
     func tick(now: Date? = nil) async {
         self.now = now ?? serverAnchor.map { $0.0.addingTimeInterval(clock.monotonic() - $0.1) } ?? clock.wall()
         if error?.key == "txt.common.restricted", rejectedRestrictionUntil != nil, !restricted { error = nil; rejectedRestrictionUntil = nil }
-        messages.removeAll { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }
+        // 1秒ごとの tick で期限切れがないときは、監視中の一覧を書き換えない。
+        if messages.contains(where: { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }) {
+            messages.removeAll { self.now.timeIntervalSince($0.created) >= ChatRules.lifetime }
+        }
         if fetched, messages.isEmpty, load.stateKey == "st.ready" { load = .empty(Copy("txt.chat.empty")) }
         await refresh(signal: pendingSignal)
     }
@@ -269,11 +272,32 @@ struct ChatMessage: Identifiable, Equatable {
 }
 
 // 文言表の書式キーを受け取り、サーバーの日時データを表示する。
-enum ChatDate {
+@MainActor enum ChatDate {
+    private static var formatters: [String: DateFormatter] = [:]
+    private static var cachedTimeZone: TimeZone?
+    private static var cachedCalendar: Calendar.Identifier?
+
     static func text(_ date: Date, key: String, now: Date) -> String {
-        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "ja_JP")
-        if key == "txt.format.time" { formatter.dateFormat = "HH:mm" }
-        else { formatter.dateFormat = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: now) ? "M/d HH:mm" : "yyyy/M/d HH:mm" }
+        let calendar = Calendar.current
+        let format = key == "txt.format.time" ? "HH:mm" :
+            calendar.component(.year, from: date) == calendar.component(.year, from: now) ? "M/d HH:mm" : "yyyy/M/d HH:mm"
+        let timeZone = TimeZone.current
+        // 端末の時刻帯や暦が変わったら、次の表示で新しい書式を使う。
+        if cachedTimeZone != timeZone || cachedCalendar != calendar.identifier {
+            formatters.removeAll()
+            cachedTimeZone = timeZone
+            cachedCalendar = calendar.identifier
+        }
+        let formatter: DateFormatter
+        if let existing = formatters[format] { formatter = existing }
+        else {
+            let created = DateFormatter()
+            created.locale = Locale(identifier: "ja_JP")
+            created.timeZone = timeZone
+            created.dateFormat = format
+            formatters[format] = created
+            formatter = created
+        }
         return formatter.string(from: date)
     }
 }

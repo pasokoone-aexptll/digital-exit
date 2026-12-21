@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 struct ClockSource: Sendable {
     let monotonic: @Sendable () -> TimeInterval
@@ -77,10 +78,15 @@ actor ServerClock {
         defer { retryDelay = min(retryDelay * 2, DeviceRules.retryMaximum) }
         return retryDelay
     }
-    static func date(_ value: JSONValue) -> Date? {
-        guard let text = value.string else { return nil }
+    // 地図・PIN・お知らせの期限判定で共用する。解析器をロックの外に出さない。
+    private static let dateParser = Mutex<ISO8601DateFormatter>({
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: text)
+        return formatter
+    }())
+
+    static func date(_ value: JSONValue) -> Date? {
+        guard let text = value.string else { return nil }
+        return dateParser.withLock { $0.date(from: text) }
     }
 }

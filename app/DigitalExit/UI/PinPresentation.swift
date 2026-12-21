@@ -211,7 +211,9 @@ extension GeoCoordinate {
     }
     func tick(_ date: Date) {
         now = date
-        pins.removeAll { $0.expires <= now }
+        if pins.contains(where: { $0.expires <= now }) {
+            pins.removeAll { $0.expires <= now }
+        }
         if let selected, selected.expires <= now, surface == .detail { errorWord = "not_found"; notice = Copy("txt.pin.gone") }
     }
     func beginCreate() async {
